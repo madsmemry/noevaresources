@@ -3216,8 +3216,22 @@
 
     function openDayFormModal(dayId = '') {
       if (!requireAdmin()) return;
-      const existing = dayId ? appState.days.find(d => d.id === dayId) : null;
-      const nextNum = appState.days.length + 1;
+      const existingIdx = dayId ? appState.days.findIndex(d => d.id === dayId) : -1;
+      const existing = existingIdx > -1 ? appState.days[existingIdx] : null;
+      let defaultIso = '';
+      if (existing) {
+        defaultIso = getIsoForDay(existing, existingIdx);
+      } else if (appState.days.length > 0) {
+        const lastIdx = appState.days.length - 1;
+        const lastIso = getIsoForDay(appState.days[lastIdx], lastIdx);
+        const [ly, lm, ld] = lastIso.split('-').map(Number);
+        const nextDt = new Date(ly, (lm || 1) - 1, (ld || 1) + 1);
+        defaultIso = `${nextDt.getFullYear()}-${String(nextDt.getMonth() + 1).padStart(2, '0')}-${String(nextDt.getDate()).padStart(2, '0')}`;
+      } else {
+        defaultIso = appState.meta.departureDate || '2027-01-23';
+      }
+      const previewLabel = formatDisplayDateFromIso(defaultIso);
+
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Day ' + existing.dayNum : 'Add New Day'}</h3>
@@ -3226,8 +3240,13 @@
         <form onsubmit="saveDayForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Date Label</label>
-              <input id="f-day-date" required value="${existing ? esc(existing.date) : `Day ${nextNum}`}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <div class="flex items-center justify-between gap-1">
+                <label class="font-bold text-muted uppercase text-[10px]">Select Date</label>
+                <span id="f-day-date-preview" class="text-[10px] font-display font-extrabold text-sky-700">${esc(previewLabel)}</span>
+              </div>
+              <input id="f-day-iso" type="date" required value="${esc(defaultIso)}"
+                oninput="document.getElementById('f-day-date-preview').textContent = this.value ? formatDisplayDateFromIso(this.value) : ''"
+                class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">City / Base</label>
@@ -3252,10 +3271,13 @@
 
     function saveDayForm(e, dayId) {
       e.preventDefault();
+      const isoVal = document.getElementById('f-day-iso').value;
+      const formattedDate = isoVal ? formatDisplayDateFromIso(isoVal) : '';
       if (dayId) {
         const d = appState.days.find(x => x.id === dayId);
         if (d) {
-          d.date = document.getElementById('f-day-date').value.trim();
+          if (isoVal) d.isoDate = isoVal;
+          d.date = formattedDate || d.date;
           d.city = document.getElementById('f-day-city').value.trim();
           d.title = document.getElementById('f-day-title').value.trim();
           d.badge = document.getElementById('f-day-badge').value.trim();
@@ -3264,7 +3286,8 @@
         const newDay = {
           id: 'day-' + Date.now(),
           dayNum: appState.days.length + 1,
-          date: document.getElementById('f-day-date').value.trim(),
+          date: formattedDate,
+          isoDate: isoVal,
           city: document.getElementById('f-day-city').value.trim(),
           title: document.getElementById('f-day-title').value.trim(),
           badge: document.getElementById('f-day-badge').value.trim(),
@@ -3273,6 +3296,8 @@
         appState.days.push(newDay);
         selectedDayId = newDay.id;
       }
+      appState.days.sort((a, b) => getIsoForDay(a, 0).localeCompare(getIsoForDay(b, 0)));
+      appState.days.forEach((d, idx) => { d.dayNum = idx + 1; });
       persist();
       renderItinerary();
       lucide.createIcons();

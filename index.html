@@ -2744,13 +2744,16 @@
         <div class="p-8 rounded-2xl bg-canvas border border-dashed border-hairline text-center space-y-2">
           <i data-lucide="map" class="w-8 h-8 text-muted mx-auto"></i>
           <p class="font-display font-bold text-sm text-ink">No train map uploaded for this route yet</p>
-          <p class="text-[11px] text-muted">${isAdmin ? 'Upload any file type (subway map image, PDF route map, screenshot, etc.)' : 'No map file attached by the organizer.'}</p>
+          <p class="text-[11px] text-muted">${isAdmin ? 'Upload a train or station map (.png, .jpg, or .pdf)' : 'No map file attached by the organizer.'}</p>
         </div>
       `;
       if (f && f.dataUrl) {
-        if (f.type.startsWith('image/')) {
+        const lowerName = (f.name || '').toLowerCase();
+        const isImg = (f.type && f.type.startsWith('image/')) || lowerName.endsWith('.png') || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg');
+        const isPdf = f.type === 'application/pdf' || lowerName.endsWith('.pdf');
+        if (isImg) {
           viewerHtml = `<div class="rounded-2xl overflow-hidden border border-hairline bg-canvas p-2"><img src="${f.dataUrl}" alt="${esc(f.name)}" class="w-full max-h-[52vh] object-contain rounded-xl mx-auto" /></div>`;
-        } else if (f.type === 'application/pdf') {
+        } else if (isPdf) {
           viewerHtml = `<div class="rounded-2xl overflow-hidden border border-hairline bg-canvas"><iframe src="${f.dataUrl}" class="w-full h-[52vh]" title="${esc(f.name)}"></iframe></div>`;
         } else {
           viewerHtml = `<div class="p-6 rounded-2xl bg-canvas border border-hairline text-center space-y-2"><i data-lucide="file-check-2" class="w-8 h-8 text-ink mx-auto"></i><p class="font-display font-bold text-sm text-ink">${esc(f.name)}</p><p class="text-[11px] text-muted">File ready for download (${esc(f.type || 'File')})</p></div>`;
@@ -2770,8 +2773,8 @@
             ${isAdmin ? `
               <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>${f ? 'Replace Map File' : 'Upload Train Map (Any File)'}</span>
-                <input type="file" class="hidden" onchange="handleTrainMapUpload(event, '${tr.id}')" />
+                <span>${f ? 'Replace Train Map' : 'Upload Train Map (PNG, JPG, PDF)'}</span>
+                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainMapUpload(event, '${tr.id}')" />
               </label>
             ` : '<span></span>'}
             ${f ? `
@@ -2795,6 +2798,8 @@
       reader.onload = (ev) => {
         tr.mapFile = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: ev.target.result };
         persist();
+        if (currentView === 'trains') renderTrains();
+        if (currentView === 'itinerary') renderItinerary();
         openTrainMapModal(trainId);
         showToast('Train map saved!');
       };
@@ -2807,6 +2812,8 @@
       if (!tr) return;
       tr.mapFile = null;
       persist();
+      if (currentView === 'trains') renderTrains();
+      if (currentView === 'itinerary') renderItinerary();
       openTrainMapModal(trainId);
       showToast('Train map removed');
     }
@@ -3281,9 +3288,43 @@
       `).join('');
     }
 
+    let _pendingTrainModalMap = undefined;
+
+    function handleTrainModalMapSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        _pendingTrainModalMap = {
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          dataUrl: ev.target.result
+        };
+        const statusEl = document.getElementById('f-tr-map-status');
+        if (statusEl) {
+          statusEl.textContent = `Attached: ${file.name}`;
+          statusEl.classList.remove('text-muted');
+          statusEl.classList.add('text-sky-700', 'font-bold');
+        }
+        showToast('Train map ready — tap Save!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTrainModalMap() {
+      _pendingTrainModalMap = null;
+      const statusEl = document.getElementById('f-tr-map-status');
+      if (statusEl) {
+        statusEl.textContent = 'No map file attached';
+        statusEl.classList.add('text-muted');
+        statusEl.classList.remove('text-sky-700', 'font-bold');
+      }
+    }
+
     function openTrainModal(trainId = '') {
       if (!requireAdmin()) return;
       const existing = trainId ? appState.trains.find(t => t.id === trainId) : null;
+      _pendingTrainModalMap = undefined;
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Train Route' : 'Add Train / Transit Route'}</h3>
@@ -3332,6 +3373,22 @@
             <label class="font-bold text-muted uppercase text-[10px]">Elevator / Exit Tip</label>
             <textarea id="f-tr-tip" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.tip) : ''}</textarea>
           </div>
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-muted uppercase text-[10px]">Train / Station Map (PNG, JPG, PDF)</span>
+              ${existing?.mapFile ? `<button type="button" onclick="clearTrainModalMap()" class="text-[10px] font-bold text-red-600 hover:underline">Remove</button>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="f-tr-map-status" class="text-[11px] ${existing?.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">
+                ${existing?.mapFile ? `Attached: ${esc(existing.mapFile.name)}` : 'No map file attached'}
+              </span>
+              <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+                <i data-lucide="upload" class="w-3 h-3"></i>
+                <span>${existing?.mapFile ? 'Change File' : 'Upload Map'}</span>
+                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainModalMapSelect(event)" />
+              </label>
+            </div>
+          </div>
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Route' : 'Add Route'}</button>
             ${existing ? `<button type="button" onclick="deleteTrain('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Delete</button>` : ''}
@@ -3343,6 +3400,7 @@
     function saveTrainForm(e, trainId) {
       e.preventDefault();
       const existing = trainId ? appState.trains.find(t => t.id === trainId) : null;
+      const finalMapFile = _pendingTrainModalMap !== undefined ? _pendingTrainModalMap : (existing?.mapFile || null);
       const obj = {
         id: trainId || ('tr-' + Date.now()),
         city: document.getElementById('f-tr-city').value.trim(),
@@ -3354,7 +3412,7 @@
         fare: document.getElementById('f-tr-fare').value.trim(),
         transfers: document.getElementById('f-tr-trans').value.trim(),
         tip: document.getElementById('f-tr-tip').value.trim(),
-        mapFile: existing?.mapFile || null
+        mapFile: finalMapFile
       };
       if (trainId) {
         const idx = appState.trains.findIndex(t => t.id === trainId);

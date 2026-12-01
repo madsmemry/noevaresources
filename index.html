@@ -908,6 +908,7 @@
           duration: '14 min',
           fare: '¥240 (IC Tap)',
           transfers: '1 transfer at Tanimachi 9-chome',
+          transferSteps: [{ station: 'Tanimachi 9-chome', toLine: 'Tanimachi Line', getOff: 'Tanimachi 4-chome', note: '' }],
           tip: 'Use Exit 1-B elevator at Tanimachi 4-chome for closest step-free entry to Osaka Castle Park.',
           mapFile: null
         },
@@ -934,6 +935,7 @@
           duration: '20 min',
           fare: '¥290 (IC Tap)',
           transfers: '1 transfer at Hommachi',
+          transferSteps: [{ station: 'Hommachi', toLine: 'Midosuji Line', getOff: 'Namba', note: 'Follow red Midosuji Line signs.' }],
           tip: 'Follow red Midosuji Line signs at Hommachi.',
           mapFile: null
         },
@@ -947,6 +949,7 @@
           duration: '48 min',
           fare: '¥410 (IC Tap)',
           transfers: '1 cross-platform transfer at Katsura',
+          transferSteps: [{ station: 'Katsura', toLine: 'Arashiyama Line', getOff: 'Arashiyama', note: 'Cross-platform, flat.' }],
           tip: 'Katsura transfer is flat across the platform.',
           mapFile: null
         },
@@ -1012,6 +1015,7 @@
           duration: '32 min',
           fare: '¥330 (IC Tap)',
           transfers: '1 transfer at Nishi-Nippori',
+          transferSteps: [{ station: 'Nishi-Nippori', toLine: 'Chiyoda Line', getOff: 'Yoyogi-Uehara', note: '' }],
           tip: 'Tokyo Camii is a 5-min flat walk from Yoyogi-Uehara South Exit.',
           mapFile: null
         },
@@ -2703,6 +2707,32 @@
       `;
     }
 
+    function isDirectTransfer(txt) {
+      return /^\s*0\b|direct|no transfer/i.test(String(txt || ''));
+    }
+
+    function renderTransferSteps(tr, dark) {
+      const steps = (tr.transferSteps || []).filter(x => x && (x.station || x.toLine || x.getOff || x.note));
+      if (!steps.length) return '';
+      const wrap = dark ? 'border-t border-white/15 pt-2' : 'pt-2.5 border-t border-dashed border-hairline';
+      const title = dark ? 'text-lime' : 'text-sky-700';
+      const text = dark ? 'text-white' : 'text-ink';
+      const sub = dark ? 'text-white/70' : 'text-muted';
+      return `
+        <div class="${wrap} space-y-1.5">
+          <div class="text-[9px] uppercase font-bold ${title}">Transfer Details</div>
+          ${steps.map((x, i) => `
+            <div class="flex items-start gap-2 text-[11px]">
+              <span class="shrink-0 w-4 h-4 rounded-full bg-lime text-ink font-display font-extrabold text-[9px] flex items-center justify-center mt-0.5">${i + 1}</span>
+              <div class="${text} leading-snug">
+                <span class="font-bold">${esc(x.station || 'Transfer station')}</span>${x.toLine ? ` <span class="${sub}">→ change to</span> <span class="font-semibold">${esc(x.toLine)}</span>` : ''}${x.getOff ? ` <span class="${sub}">→ get off at</span> <span class="font-bold">${esc(x.getOff)}</span>` : ''}
+                ${x.note ? `<div class="${sub} text-[10px]">${esc(x.note)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
     function openTrainDetailPopup(trainId) {
       const tr = appState.trains.find(t => t.id === trainId);
       if (!tr) return;
@@ -2722,6 +2752,7 @@
           <div class="text-xs text-white/80 pt-2 border-t border-white/15">
             <span class="font-bold text-white">Transfers:</span> ${esc(tr.transfers)}
           </div>
+          ${renderTransferSteps(tr, true)}
         </div>
         ${(tr.mapFile || isAdmin) ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
@@ -3329,7 +3360,7 @@
       const q = (document.getElementById('train-search-input')?.value || '').trim().toLowerCase();
       const filtered = appState.trains.filter(t => {
         const cityOk = selectedTrainCity === 'All' || t.city === selectedTrainCity;
-        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city}`.toLowerCase().includes(q);
+        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${(t.transferSteps || []).map(x => x.station + ' ' + x.toLine + ' ' + (x.getOff || '')).join(' ')}`.toLowerCase().includes(q);
         return cityOk && textOk;
       });
 
@@ -3353,6 +3384,7 @@
               <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-sky-700">${esc(tr.fare)}</span></div>
               <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
             </div>
+            ${renderTransferSteps(tr, false)}
             ${(tr.mapFile || isAdmin) ? `
               <button onclick="openTrainMapModal('${tr.id}')" class="w-full py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Attached Train Map' : 'Upload / View Train Map'}
@@ -3423,12 +3455,19 @@
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveTrainForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+            <span class="font-bold text-muted uppercase text-[10px]">Does this route need a transfer?</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="f-tr-mode-no" onclick="setTransferMode(false)" class="py-2 rounded-full font-display font-bold text-[11px] transition">No, direct</button>
+              <button type="button" id="f-tr-mode-yes" onclick="setTransferMode(true)" class="py-2 rounded-full font-display font-bold text-[11px] transition">Yes, change lines</button>
+            </div>
+          </div>
           <div class="grid grid-cols-2 gap-3">
-            <div>
+            <div id="f-tr-city-wrap">
               <label class="font-bold text-muted uppercase text-[10px]">City / Region</label>
               <input id="f-tr-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
-            <div>
+            <div id="f-tr-line-wrap">
               <label class="font-bold text-muted uppercase text-[10px]">Line Name</label>
               <input id="f-tr-line" required value="${existing ? esc(existing.line) : ''}" placeholder="Nankai Airport Express" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
@@ -3465,8 +3504,23 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Transfers</label>
-              <input id="f-tr-trans" value="${existing ? esc(existing.transfers) : '0 transfers (Direct)'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-tr-trans" readonly value="${existing ? esc(existing.transfers) : '0 transfers (Direct)'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline cursor-default" />
             </div>
+          </div>
+
+          <div id="f-tr-xfer-section" class="hidden rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-muted uppercase text-[10px]">Transfer Details</span>
+              <button type="button" onclick="addTransferRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+                <i data-lucide="plus" class="w-3 h-3"></i><span>Add Transfer</span>
+              </button>
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Start on (first line you ride)</label>
+              <input id="f-tr-startline" oninput="updateTransferTally()" value="${esc(existing ? (existing.startLine || (existing.line || '').split('→')[0].trim()) : '')}" placeholder="e.g. Osaka Metro Yotsubashi Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
+              <p id="f-tr-line-preview" class="text-[10px] text-muted mt-1"></p>
+            </div>
+            <div id="f-tr-xfer-list" class="space-y-2"></div>
           </div>
 
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
@@ -3491,6 +3545,100 @@
           </div>
         </form>
       `);
+      (existing?.transferSteps || []).forEach(x => addTransferRow(x, true));
+      const startYes = !!existing && ((existing.transferSteps || []).length > 0 || !isDirectTransfer(existing.transfers));
+      setTransferMode(startYes);
+    }
+
+    function addTransferRow(vals = {}, silent = false) {
+      const list = document.getElementById('f-tr-xfer-list');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.setAttribute('data-xfer-row', '1');
+      row.className = 'rounded-xl bg-white border border-hairline p-2.5 space-y-2';
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span data-xnum class="px-2.5 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">Transfer</span>
+          <button type="button" onclick="removeTransferRow(this)" class="w-7 h-7 shrink-0 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Remove transfer"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+        </div>
+        <input data-xf="station" oninput="updateTransferTally()" value="${esc(vals.station || '')}" placeholder="Transfer station (e.g. Hommachi)" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+        <div class="grid grid-cols-2 gap-2">
+          <input data-xf="toLine" oninput="updateTransferTally()" value="${esc(vals.toLine || '')}" placeholder="Change to line (e.g. Midosuji Line)" class="min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <input data-xf="getOff" value="${esc(vals.getOff || '')}" placeholder="Get off at (station)" class="min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+        </div>
+        <input data-xf="note" value="${esc(vals.note || '')}" placeholder="Platform, exit, elevator or wait-time notes" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+      `;
+      list.appendChild(row);
+      const hint = document.getElementById('f-tr-xfer-empty');
+      if (hint) hint.classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+      if (!silent) updateTransferTally(); else renumberTransferRows();
+    }
+
+    function removeTransferRow(btn) {
+      const row = btn.closest('[data-xfer-row]');
+      if (row) row.remove();
+      updateTransferTally();
+      const hint = document.getElementById('f-tr-xfer-empty');
+      if (hint && !document.querySelector('#f-tr-xfer-list [data-xfer-row]')) hint.classList.remove('hidden');
+    }
+
+    function renumberTransferRows() {
+      document.querySelectorAll('#f-tr-xfer-list [data-xfer-row]').forEach((r, i) => {
+        const tag = r.querySelector('[data-xnum]');
+        if (tag) tag.textContent = `Transfer ${i + 1}`;
+      });
+    }
+
+    let _trainXferMode = false;
+
+    function formatTransferText(steps) {
+      const n = steps.length;
+      if (!n) return '0 transfers (Direct)';
+      const stations = steps.map(x => x.station).filter(Boolean);
+      return `${n} transfer${n > 1 ? 's' : ''}` + (stations.length ? ` at ${stations.join(', ')}` : '');
+    }
+
+    function readTransferRows() {
+      return [...document.querySelectorAll('#f-tr-xfer-list [data-xfer-row]')].map(r => ({
+        station: r.querySelector('[data-xf="station"]').value.trim(),
+        toLine: r.querySelector('[data-xf="toLine"]').value.trim(),
+        getOff: r.querySelector('[data-xf="getOff"]').value.trim(),
+        note: r.querySelector('[data-xf="note"]').value.trim()
+      }));
+    }
+
+    // Keeps the Transfers field and the line preview in step with the rows
+    function updateTransferTally() {
+      renumberTransferRows();
+      const inp = document.getElementById('f-tr-trans');
+      if (!inp) return;
+      if (!_trainXferMode) { inp.value = '0 transfers (Direct)'; return; }
+      const rows = readTransferRows();
+      inp.value = formatTransferText(rows);
+      const start = (document.getElementById('f-tr-startline')?.value || '').trim();
+      const lineText = [start, ...rows.map(x => x.toLine)].filter(Boolean).join(' → ');
+      const prev = document.getElementById('f-tr-line-preview');
+      if (prev) prev.textContent = lineText ? `Line shown on the route: ${lineText}` : '';
+    }
+
+    function setTransferMode(yes) {
+      _trainXferMode = !!yes;
+      const on = 'flex-1 bg-ink text-lime', off = 'bg-softpill text-ink hover:bg-hairline';
+      const yesBtn = document.getElementById('f-tr-mode-yes');
+      const noBtn = document.getElementById('f-tr-mode-no');
+      if (yesBtn) yesBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? on : off}`;
+      if (noBtn) noBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? off : on}`;
+      document.getElementById('f-tr-xfer-section')?.classList.toggle('hidden', !yes);
+      document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
+      document.getElementById('f-tr-city-wrap')?.classList.toggle('col-span-2', !!yes);
+      const lineInp = document.getElementById('f-tr-line');
+      if (lineInp) lineInp.required = !yes;
+      const startInp = document.getElementById('f-tr-startline');
+      if (startInp) startInp.required = !!yes;
+      const list = document.getElementById('f-tr-xfer-list');
+      if (yes && list && !list.children.length) addTransferRow({}, true);
+      updateTransferTally();
     }
 
     function saveTrainForm(e, trainId) {
@@ -3503,16 +3651,26 @@
         ? (rawAmt.startsWith(cur) ? rawAmt : `${cur}${cur.length > 1 ? ' ' : ''}${rawAmt}`)
         : '';
 
+      const yes = _trainXferMode;
+      const steps = yes ? readTransferRows().filter(x => x.station || x.toLine || x.getOff || x.note) : [];
+      const startLine = yes ? document.getElementById('f-tr-startline').value.trim() : '';
+      const lineName = yes
+        ? [startLine, ...steps.map(x => x.toLine)].filter(Boolean).join(' → ')
+        : document.getElementById('f-tr-line').value.trim();
+
       const obj = {
         id: trainId || ('tr-' + Date.now()),
         city: document.getElementById('f-tr-city').value.trim(),
-        line: document.getElementById('f-tr-line').value.trim(),
+        line: lineName,
+        startLine: startLine,
         from: document.getElementById('f-tr-from').value.trim(),
         to: document.getElementById('f-tr-to').value.trim(),
         stops: document.getElementById('f-tr-stops').value.trim(),
         duration: document.getElementById('f-tr-dur').value.trim(),
         fare: formattedFare,
-        transfers: document.getElementById('f-tr-trans').value.trim(),
+        transfers: formatTransferText(steps),
+        transferSteps: steps,
+        tip: existing?.tip,
         mapFile: finalMapFile
       };
       if (trainId) {

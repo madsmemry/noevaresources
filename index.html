@@ -592,13 +592,13 @@
           col1Val: 'VN678/320',
           col2Label: 'SGN Transit',
           col2Val: '3h 05m',
-          col3Label: 'Assist',
-          col3Val: 'KLIA 15:00',
+          col3Label: 'Arrive KLIA',
+          col3Val: '15:00',
           routeTitle: 'KUL → SGN → KIX',
           details: [
             'Leg 1: Sat, 23 Jan • Vietnam Airlines VN678 (KUL 19:50 → SGN 21:00, 3h 05m layover).',
             'Leg 2: Sun, 24 Jan • Vietnam Airlines VN320 (SGN 00:05 → KIX T1 07:00).',
-            'Arrive at KLIA T1 by 15:00 to register Ayah’s electric wheelchair battery specs.'
+            'Arrive at KLIA T1 by 15:00 to dine first with Ayah’s electric wheelchair, then wrap wheelchair & check in by 16:45.'
           ]
         },
         {
@@ -680,8 +680,12 @@
           title: 'Departure from Kuala Lumpur (KLIA T1)',
           badge: 'Flight Day',
           activities: [
-            { id: 'd1-a1', time: '15:00', title: 'Arrive at KLIA Terminal 1 & Wheelchair Battery Check', category: 'Transport', location: 'KLIA Terminal 1, Sepang', notes: 'Complete electric wheelchair battery declaration & group bag drop 4h+ before departure.', trainIds: [] },
-            { id: 'd1-a2', time: '19:50', title: 'Flight VN678: Kuala Lumpur (KUL) → Ho Chi Minh (SGN)', category: 'Transport', location: 'KLIA T1 → Tan Son Nhat (SGN)', notes: 'Lands 21:00 local time. 3h 05m transit before midnight flight to Osaka.', trainIds: [] }
+            { id: 'd1-a1', time: '13:45', title: 'Head to KLIA Terminal 1', category: 'Transport', location: 'Home → KLIA Terminal 1, Sepang', notes: 'Aim to reach KLIA T1 by 15:00 for 12 pax + luggage convoy; bring winter jackets in carry-on and keep power banks & spare wheelchair batteries out of checked bags.', trainIds: [] },
+            { id: 'd1-a2', time: '15:00', title: 'Arrive KLIA T1, Walk Around & Early Halal Dinner', category: 'Food', location: 'KLIA Terminal 1 (Main Terminal Bldg)', notes: 'Use Ayah’s electric wheelchair freely while walking around and having an unhurried early meal before check-in counters open at 16:50.', trainIds: [] },
+            { id: 'd1-a3', time: '16:45', title: 'Transfer to Airline Wheelchair, Wrap Electric Wheelchair & Check-In', category: 'Transport', location: 'KLIA Terminal 1 (Departure Hall & Baggage Wrap)', notes: 'Request Vietnam Airlines wheelchair escort, transfer Ayah to the airline wheelchair, wrap Ayah’s electric wheelchair in plastic at the wrapping counter, register battery specs, and tag all bags straight through to KIX.', trainIds: [] },
+            { id: 'd1-a4', time: '17:45', title: 'Maghrib/Isya Jama’ Prayer & Clear Immigration to Gate', category: 'Prayer', location: 'KLIA Terminal 1 (Surau & Satellite Pier)', notes: 'Perform Maghrib/Isya Jama’ prayer at the surau and clear immigration/security early with wheelchair escort. Boarding Gate: [Update on day]', trainIds: [] },
+            { id: 'd1-a5', time: '19:50', title: 'Fly to Ho Chi Minh City (Flight VN678)', category: 'Transport', location: 'KLIA Terminal 1 → Tan Son Nhat Airport (SGN)', notes: 'Vietnam Airlines VN678 departs 19:50 and lands in Ho Chi Minh City at 21:00 local time (2h 10m flight).', trainIds: [] },
+            { id: 'd1-a6', time: '21:00', title: 'Layover at Tan Son Nhat Airport (SGN)', category: 'Transport', location: 'Tan Son Nhat International Airport, Terminal 2', notes: '3h 05m transit in SGN. Follow International Transfer signs with wheelchair escort, stretch legs, and wait near departure gate for midnight flight VN320 (00:05) to Osaka (KIX).', trainIds: [] }
           ]
         },
         {
@@ -2963,6 +2967,14 @@
       box.classList.toggle('hidden', !checked);
     }
 
+    function normalizeTimeForInput(rawTime) {
+      const match = String(rawTime || '').trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!match) return '10:00';
+      const hh = String(Math.min(23, Math.max(0, Number(match[1])))).padStart(2, '0');
+      const mm = String(Math.min(59, Math.max(0, Number(match[2])))).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
     function openActivityModal(dayId = selectedDayId, actId = '') {
       if (!requireAdmin()) return;
       const targetDayIdx = appState.days.findIndex(d => d.id === dayId);
@@ -2970,6 +2982,7 @@
       const existing = actId ? day?.activities.find(a => a.id === actId) : null;
       const linkedSet = new Set(existing?.trainIds || []);
       const hasTrains = linkedSet.size > 0;
+      const timeInputVal = existing ? normalizeTimeForInput(existing.time) : '10:00';
 
       _calSelectedIso = day ? getIsoForDay(day, Math.max(0, targetDayIdx)) : (appState.meta.departureDate || '2027-01-23');
       const [initY, initM] = _calSelectedIso.split('-').map(Number);
@@ -3009,7 +3022,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Time</label>
-              <input id="f-act-time" required value="${existing ? esc(existing.time) : '10:00'}" placeholder="09:30" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-act-time" type="time" required value="${esc(timeInputVal)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Category</label>

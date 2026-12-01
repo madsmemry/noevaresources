@@ -2701,7 +2701,6 @@
     function openTrainDetailPopup(trainId) {
       const tr = appState.trains.find(t => t.id === trainId);
       if (!tr) return;
-      const stepsList = Array.isArray(tr.stepsList) ? tr.stepsList.filter(Boolean) : [];
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] uppercase">${esc(tr.city)} Transit Guide</span>
@@ -2718,19 +2717,6 @@
           <div class="text-xs text-white/80 pt-2 border-t border-white/15">
             <span class="font-bold text-white">Transfers:</span> ${esc(tr.transfers)}
           </div>
-          ${stepsList.length ? `
-            <div class="pt-2 border-t border-white/15 space-y-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-lime block">Step-by-Step Instructions</span>
-              <ol class="space-y-1.5">
-                ${stepsList.map((st, idx) => `
-                  <li class="flex items-start gap-2.5 text-xs text-white/95">
-                    <span class="w-5 h-5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                    <span class="leading-relaxed">${esc(st)}</span>
-                  </li>
-                `).join('')}
-              </ol>
-            </div>
-          ` : ''}
         </div>
         ${(tr.mapFile || isAdmin) ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
@@ -3188,7 +3174,6 @@
             duration: document.getElementById('f-act-tr-dur').value.trim() || '—',
             fare: 'IC Tap',
             transfers: '0 transfers',
-            stepsList: [],
             mapFile: null
           };
           appState.trains.push(newTrain);
@@ -3314,14 +3299,11 @@
       const q = (document.getElementById('train-search-input')?.value || '').trim().toLowerCase();
       const filtered = appState.trains.filter(t => {
         const cityOk = selectedTrainCity === 'All' || t.city === selectedTrainCity;
-        const stepsJoined = Array.isArray(t.stepsList) ? t.stepsList.join(' ') : '';
-        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${stepsJoined}`.toLowerCase().includes(q);
+        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city}`.toLowerCase().includes(q);
         return cityOk && textOk;
       });
 
-      document.getElementById('trains-list-container').innerHTML = filtered.map(tr => {
-        const stepsList = Array.isArray(tr.stepsList) ? tr.stepsList.filter(Boolean) : [];
-        return `
+      document.getElementById('trains-list-container').innerHTML = filtered.map(tr => `
         <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -3341,19 +3323,6 @@
               <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-sky-700">${esc(tr.fare)}</span></div>
               <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
             </div>
-            ${stepsList.length ? `
-              <div class="bg-canvas rounded-2xl p-3 border border-hairline space-y-1.5">
-                <span class="text-[9px] uppercase font-bold tracking-wider text-muted block">Step-by-Step Instructions</span>
-                <ol class="space-y-1.5">
-                  ${stepsList.map((st, idx) => `
-                    <li class="flex items-start gap-2 text-[11px] text-ink">
-                      <span class="w-4 h-4 rounded-full bg-ink text-lime font-display font-extrabold text-[9px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                      <span class="leading-snug">${esc(st)}</span>
-                    </li>
-                  `).join('')}
-                </ol>
-              </div>
-            ` : ''}
             ${(tr.mapFile || isAdmin) ? `
               <button onclick="openTrainMapModal('${tr.id}')" class="w-full py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Attached Train Map' : 'Upload / View Train Map'}
@@ -3361,8 +3330,7 @@
             ` : ''}
           </div>
         </div>
-      `;
-      }).join('');
+      `).join('');
     }
 
     let _pendingTrainModalMap = undefined;
@@ -3376,31 +3344,6 @@
         }
       }
       return { currency: '¥', amount: str };
-    }
-
-    function addTrainStepInput(value = '') {
-      const listEl = document.getElementById('f-tr-steps-list');
-      if (!listEl) return;
-      const idx = listEl.children.length + 1;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-2 tr-step-row';
-      row.innerHTML = `
-        <span class="tr-step-num w-6 h-6 rounded-full bg-ink text-lime font-display font-extrabold text-[10px] flex items-center justify-center shrink-0">${idx}</span>
-        <input type="text" value="${esc(value)}" placeholder="e.g. Take the elevator UP to 2F" class="tr-step-input flex-1 px-3 py-1.5 rounded-xl bg-white border border-hairline text-xs" />
-        <button type="button" onclick="removeTrainStepInput(this)" class="w-6 h-6 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center shrink-0" title="Remove step">
-          <i data-lucide="x" class="w-3 h-3"></i>
-        </button>
-      `;
-      listEl.appendChild(row);
-      lucide.createIcons();
-    }
-
-    function removeTrainStepInput(btn) {
-      const row = btn.closest('.tr-step-row');
-      if (row) row.remove();
-      document.querySelectorAll('#f-tr-steps-list .tr-step-num').forEach((el, i) => {
-        el.textContent = i + 1;
-      });
     }
 
     function handleTrainModalMapSelect(e) {
@@ -3443,9 +3386,6 @@
       if (parsedFare.currency && !currencyOpts.includes(parsedFare.currency)) {
         currencyOpts.unshift(parsedFare.currency);
       }
-      const initialSteps = (Array.isArray(existing?.stepsList) && existing.stepsList.length)
-        ? existing.stepsList
-        : [''];
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
@@ -3499,17 +3439,6 @@
             </div>
           </div>
 
-          <!-- Step-by-Step Instructions -->
-          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="font-bold text-muted uppercase text-[10px]">Step-by-Step Instructions</label>
-              <button type="button" onclick="addTrainStepInput('')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[10px] transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Step
-              </button>
-            </div>
-            <div id="f-tr-steps-list" class="space-y-2"></div>
-          </div>
-
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-muted uppercase text-[10px]">Train / Station Map (PNG, JPG, PDF)</span>
@@ -3532,7 +3461,6 @@
           </div>
         </form>
       `);
-      initialSteps.forEach(st => addTrainStepInput(st));
     }
 
     function saveTrainForm(e, trainId) {
@@ -3544,9 +3472,6 @@
       const formattedFare = rawAmt
         ? (rawAmt.startsWith(cur) ? rawAmt : `${cur}${cur.length > 1 ? ' ' : ''}${rawAmt}`)
         : '';
-      const stepsList = Array.from(document.querySelectorAll('#f-tr-steps-list .tr-step-input'))
-        .map(inp => inp.value.trim())
-        .filter(Boolean);
 
       const obj = {
         id: trainId || ('tr-' + Date.now()),
@@ -3558,7 +3483,6 @@
         duration: document.getElementById('f-tr-dur').value.trim(),
         fare: formattedFare,
         transfers: document.getElementById('f-tr-trans').value.trim(),
-        stepsList,
         mapFile: finalMapFile
       };
       if (trainId) {

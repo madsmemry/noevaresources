@@ -1330,7 +1330,7 @@
     function encodeSharedHashState(stateObj) {
       const lite = cloneObj(stateObj);
       lite.passes.forEach(p => { delete p.ticketFile; });
-      lite.trains.forEach(t => { t.mapFile = null; });
+      lite.trains.forEach(t => { t.mapFile = null; (t.transferSteps || []).forEach(x => { x.mapFile = null; }); });
       if (lite.meta.heroBannerUrl && lite.meta.heroBannerUrl.startsWith('data:')) {
         lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
       }
@@ -2717,7 +2717,7 @@
     }
 
     function renderTransferSteps(tr, dark) {
-      const steps = (tr.transferSteps || []).filter(x => x && (x.station || x.toLine || x.getOff || x.note));
+      const steps = (tr.transferSteps || []).map((x, idx) => ({ ...normalizeXferStep(x), _idx: idx })).filter(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile);
       if (!steps.length) return '';
       const wrap = dark ? 'border-t border-white/15 pt-2' : 'pt-2.5 border-t border-dashed border-hairline';
       const title = dark ? 'text-lime' : 'text-sky-700';
@@ -2726,15 +2726,19 @@
       return `
         <div class="${wrap} space-y-1.5">
           <div class="text-[9px] uppercase font-bold ${title}">Transfer Details</div>
-          ${steps.map((x, i) => `
+          ${steps.map((x, i) => {
+            const meta = [x.stops, x.duration, x.fare].filter(Boolean).join(' · ');
+            return `
             <div class="flex items-start gap-2 text-[11px]">
               <span class="shrink-0 w-4 h-4 rounded-full bg-lime text-ink font-display font-extrabold text-[9px] flex items-center justify-center mt-0.5">${i + 1}</span>
               <div class="${text} leading-snug">
-                <span class="font-bold">${esc(x.station || 'Transfer station')}</span>${x.toLine ? ` <span class="${sub}">→ change to</span> <span class="font-semibold">${esc(x.toLine)}</span>` : ''}${x.getOff ? ` <span class="${sub}">→ get off at</span> <span class="font-bold">${esc(x.getOff)}</span>` : ''}
-                ${x.note ? `<div class="${sub} text-[10px]">${esc(x.note)}</div>` : ''}
+                ${x.line ? `<span class="font-bold">${esc(x.line)}</span>` : ''}
+                ${(x.from || x.to) ? `<div><span class="font-semibold">${esc(x.from || '—')}</span> <span class="${sub}">→</span> <span class="font-semibold">${esc(x.to || '—')}</span></div>` : ''}
+                ${meta ? `<div class="${sub} text-[10px]">${esc(meta)}</div>` : ''}
+                ${(x.mapFile || isAdmin) ? `<button type="button" onclick="openTrainMapModal('${tr.id}', ${x._idx})" class="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition"><i data-lucide="map" class="w-3 h-3"></i> ${x.mapFile ? 'View Map' : 'Upload Map'}</button>` : ''}
               </div>
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>`;
     }
 
@@ -2776,10 +2780,21 @@
       `);
     }
 
-    function openTrainMapModal(trainId) {
+    // idx < 0 → the whole route's map; idx >= 0 → the map of that transfer
+    function getTrainMapOwner(trainId, idx = -1) {
+      const tr = appState.trains.find(t => t.id === trainId);
+      if (!tr) return null;
+      if (idx >= 0) return (tr.transferSteps || [])[idx] || null;
+      return tr;
+    }
+
+    function openTrainMapModal(trainId, idx = -1) {
       const tr = appState.trains.find(t => t.id === trainId);
       if (!tr) return;
-      const f = tr.mapFile;
+      const owner = getTrainMapOwner(trainId, idx);
+      if (!owner) return;
+      const step = idx >= 0 ? normalizeXferStep(owner) : null;
+      const f = owner.mapFile;
       let isImg = false;
       let viewerHtml = `
         <div class="p-8 rounded-2xl bg-canvas border border-dashed border-hairline text-center space-y-2">
@@ -2825,8 +2840,8 @@
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <div>
-            <span class="text-[10px] font-bold uppercase text-muted">${esc(tr.from)} → ${esc(tr.to)}</span>
-            <h3 class="font-display font-extrabold text-lg text-ink">Train &amp; Station Map</h3>
+            <span class="text-[10px] font-bold uppercase text-muted">${step ? `Transfer ${idx + 1}${step.line ? ' · ' + esc(step.line) : ''} · ${esc(step.from || '—')} → ${esc(step.to || '—')}` : `${esc(tr.from)} → ${esc(tr.to)}`}</span>
+            <h3 class="font-display font-extrabold text-lg text-ink">${step ? 'Transfer Map' : 'Train &amp; Station Map'}</h3>
           </div>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -2837,13 +2852,13 @@
               <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                 <span>${f ? 'Replace Train Map' : 'Upload Train Map (PNG, JPG, PDF)'}</span>
-                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainMapUpload(event, '${tr.id}')" />
+                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainMapUpload(event, '${tr.id}', ${idx})" />
               </label>
             ` : '<span></span>'}
             ${f ? `
               <div class="flex items-center gap-2">
                 <a href="${f.dataUrl}" download="${esc(f.name)}" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-ink text-white font-display font-bold text-xs">Download</a>
-                ${isAdmin ? `<button onclick="removeTrainMap('${tr.id}')" class="px-3 py-2.5 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Remove</button>` : ''}
+                ${isAdmin ? `<button onclick="removeTrainMap('${tr.id}', ${idx})" class="px-3 py-2.5 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Remove</button>` : ''}
               </div>
             ` : ''}
           </div>
@@ -2877,11 +2892,11 @@
       if (lbl) lbl.textContent = `${Math.round(scale * 100)}%`;
     }
 
-    function handleTrainMapUpload(e, trainId) {
+    function handleTrainMapUpload(e, trainId, idx = -1) {
       if (!requireAdmin()) return;
       const file = e.target.files[0];
       if (!file) return;
-      const tr = appState.trains.find(t => t.id === trainId);
+      const tr = getTrainMapOwner(trainId, idx);
       if (!tr) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -2889,22 +2904,22 @@
         persist();
         if (currentView === 'trains') renderTrains();
         if (currentView === 'itinerary') renderItinerary();
-        openTrainMapModal(trainId);
-        showToast('Train map saved!');
+        openTrainMapModal(trainId, idx);
+        showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
       };
       reader.readAsDataURL(file);
     }
 
-    function removeTrainMap(trainId) {
+    function removeTrainMap(trainId, idx = -1) {
       if (!requireAdmin()) return;
-      const tr = appState.trains.find(t => t.id === trainId);
+      const tr = getTrainMapOwner(trainId, idx);
       if (!tr) return;
       tr.mapFile = null;
       persist();
       if (currentView === 'trains') renderTrains();
       if (currentView === 'itinerary') renderItinerary();
-      openTrainMapModal(trainId);
-      showToast('Train map removed');
+      openTrainMapModal(trainId, idx);
+      showToast(idx >= 0 ? 'Transfer map removed' : 'Train map removed');
     }
 
     function openLinkTrainModal(dayId, actId) {
@@ -3405,7 +3420,7 @@
       const q = (document.getElementById('train-search-input')?.value || '').trim().toLowerCase();
       const filtered = appState.trains.filter(t => {
         const cityOk = selectedTrainCity === 'All' || t.city === selectedTrainCity;
-        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${(t.transferSteps || []).map(x => x.station + ' ' + x.toLine + ' ' + (x.getOff || '')).join(' ')}`.toLowerCase().includes(q);
+        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${(t.transferSteps || []).map(normalizeXferStep).map(x => x.line + ' ' + x.from + ' ' + x.to).join(' ')}`.toLowerCase().includes(q);
         return cityOk && textOk;
       });
 
@@ -3527,6 +3542,7 @@
               <input id="f-tr-to" required value="${existing ? esc(existing.to) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
+          <div id="f-tr-direct-fields" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
@@ -3552,18 +3568,14 @@
               <input id="f-tr-trans" readonly value="${existing ? esc(existing.transfers) : '0 transfers (Direct)'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline cursor-default" />
             </div>
           </div>
+          </div>
 
           <div id="f-tr-xfer-section" class="hidden rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-muted uppercase text-[10px]">Transfer Details</span>
+              <span class="font-bold text-muted uppercase text-[10px]">Transfers</span>
               <button type="button" onclick="addTransferRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
                 <i data-lucide="plus" class="w-3 h-3"></i><span>Add Transfer</span>
               </button>
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Start on (first line you ride)</label>
-              <input id="f-tr-startline" oninput="updateTransferTally()" value="${esc(existing ? (existing.startLine || (existing.line || '').split('→')[0].trim()) : '')}" placeholder="e.g. Osaka Metro Yotsubashi Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
-              <p id="f-tr-line-preview" class="text-[10px] text-muted mt-1"></p>
             </div>
             <div id="f-tr-xfer-list" class="space-y-2"></div>
           </div>
@@ -3595,9 +3607,22 @@
       setTransferMode(startYes);
     }
 
+    const XFER_CURRENCIES = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'THB', 'EUR', 'GBP', '$'];
+
+    // Old saved steps used station / toLine / getOff / note — map them onto the new fields
+    function normalizeXferStep(x = {}) {
+      const hasNew = x.line !== undefined || x.from !== undefined || x.to !== undefined || x.stops !== undefined || x.duration !== undefined || x.fare !== undefined;
+      if (hasNew) return { line: x.line || '', from: x.from || '', to: x.to || '', stops: x.stops || '', duration: x.duration || '', fare: x.fare || '', mapFile: x.mapFile || null };
+      return { line: x.toLine || '', from: x.station || '', to: x.getOff || '', stops: '', duration: '', fare: '', mapFile: x.mapFile || null };
+    }
+
     function addTransferRow(vals = {}, silent = false) {
       const list = document.getElementById('f-tr-xfer-list');
       if (!list) return;
+      const v = normalizeXferStep(vals);
+      const pf = parseTrainFare(v.fare);
+      const opts = [...XFER_CURRENCIES];
+      if (pf.currency && !opts.includes(pf.currency)) opts.unshift(pf.currency);
       const row = document.createElement('div');
       row.setAttribute('data-xfer-row', '1');
       row.className = 'rounded-xl bg-white border border-hairline p-2.5 space-y-2';
@@ -3606,18 +3631,94 @@
           <span data-xnum class="px-2.5 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">Transfer</span>
           <button type="button" onclick="removeTransferRow(this)" class="w-7 h-7 shrink-0 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Remove transfer"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
         </div>
-        <input data-xf="station" oninput="updateTransferTally()" value="${esc(vals.station || '')}" placeholder="Transfer station (e.g. Hommachi)" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-        <div class="grid grid-cols-2 gap-2">
-          <input data-xf="toLine" oninput="updateTransferTally()" value="${esc(vals.toLine || '')}" placeholder="Change to line (e.g. Midosuji Line)" class="min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-          <input data-xf="getOff" value="${esc(vals.getOff || '')}" placeholder="Get off at (station)" class="min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+        <div>
+          <label class="font-bold text-muted uppercase text-[10px]">Transfer (line / train)</label>
+          <input data-xf="line" required oninput="updateTransferTally()" value="${esc(v.line)}" placeholder="e.g. Midosuji Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
         </div>
-        <input data-xf="note" value="${esc(vals.note || '')}" placeholder="Platform, exit, elevator or wait-time notes" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">From Station</label>
+            <input data-xf="from" required oninput="updateTransferTally()" value="${esc(v.from)}" placeholder="Hommachi" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">To Station</label>
+            <input data-xf="to" required value="${esc(v.to)}" placeholder="Namba" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">No. of Stops</label>
+            <input data-xf="stops" required value="${esc(v.stops)}" placeholder="3 stops" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
+            <input data-xf="duration" required value="${esc(v.duration)}" placeholder="8 min" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
+          <div class="flex items-center gap-1.5 mt-1">
+            <select data-xf="currency" class="px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink shrink-0">
+              ${opts.map(c => `<option value="${esc(c)}" ${pf.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <input data-xf="fare" value="${esc(pf.amount)}" placeholder="180" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+        </div>
+        <div class="rounded-xl bg-canvas border border-hairline p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-muted uppercase text-[10px]">Transfer Map (PNG, JPG, PDF)</span>
+            <button type="button" data-xmap-remove onclick="clearTransferRowMap(this)" class="${v.mapFile ? '' : 'hidden'} text-[10px] font-bold text-red-600 hover:underline">Remove</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span data-xmap-status class="text-[11px] ${v.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">${v.mapFile ? 'Attached: ' + esc(v.mapFile.name) : 'No map file attached'}</span>
+            <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+              <i data-lucide="upload" class="w-3 h-3"></i>
+              <span data-xmap-label>${v.mapFile ? 'Change File' : 'Upload Map'}</span>
+              <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTransferRowMapSelect(event, this)" />
+            </label>
+          </div>
+        </div>
       `;
+      row._mapFile = v.mapFile || null;
       list.appendChild(row);
       const hint = document.getElementById('f-tr-xfer-empty');
       if (hint) hint.classList.add('hidden');
       if (window.lucide) lucide.createIcons();
       if (!silent) updateTransferTally(); else renumberTransferRows();
+    }
+
+    function setTransferRowMapUI(row) {
+      const f = row._mapFile;
+      const st = row.querySelector('[data-xmap-status]');
+      if (st) {
+        st.textContent = f ? `Attached: ${f.name}` : 'No map file attached';
+        st.classList.toggle('text-sky-700', !!f);
+        st.classList.toggle('font-bold', !!f);
+        st.classList.toggle('text-muted', !f);
+      }
+      const lb = row.querySelector('[data-xmap-label]');
+      if (lb) lb.textContent = f ? 'Change File' : 'Upload Map';
+      row.querySelector('[data-xmap-remove]')?.classList.toggle('hidden', !f);
+    }
+
+    function handleTransferRowMapSelect(e, input) {
+      const file = e.target.files[0];
+      const row = input.closest('[data-xfer-row]');
+      if (!file || !row) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        row._mapFile = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: ev.target.result };
+        setTransferRowMapUI(row);
+        showToast('Transfer map ready — tap Save!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTransferRowMap(btn) {
+      const row = btn.closest('[data-xfer-row]');
+      if (!row) return;
+      row._mapFile = null;
+      setTransferRowMapUI(row);
     }
 
     function removeTransferRow(btn) {
@@ -3640,31 +3741,74 @@
     function formatTransferText(steps) {
       const n = steps.length;
       if (!n) return '0 transfers (Direct)';
-      const stations = steps.map(x => x.station).filter(Boolean);
+      const stations = steps.map(x => x.from).filter(Boolean);
       return `${n} transfer${n > 1 ? 's' : ''}` + (stations.length ? ` at ${stations.join(', ')}` : '');
     }
 
     function readTransferRows() {
-      return [...document.querySelectorAll('#f-tr-xfer-list [data-xfer-row]')].map(r => ({
-        station: r.querySelector('[data-xf="station"]').value.trim(),
-        toLine: r.querySelector('[data-xf="toLine"]').value.trim(),
-        getOff: r.querySelector('[data-xf="getOff"]').value.trim(),
-        note: r.querySelector('[data-xf="note"]').value.trim()
-      }));
+      return [...document.querySelectorAll('#f-tr-xfer-list [data-xfer-row]')].map(r => {
+        const g = k => r.querySelector(`[data-xf="${k}"]`).value.trim();
+        const cur = g('currency'), amt = g('fare');
+        return {
+          line: g('line'),
+          from: g('from'),
+          to: g('to'),
+          stops: g('stops'),
+          duration: g('duration'),
+          fare: amt ? (amt.startsWith(cur) ? amt : `${cur}${cur.length > 1 ? ' ' : ''}${amt}`) : '',
+          mapFile: r._mapFile || null
+        };
+      });
     }
 
-    // Keeps the Transfers field and the line preview in step with the rows
+    // Totals for the route card, built from the individual transfers
+    function sumTransferStops(steps) {
+      const nums = steps.map(x => parseInt(String(x.stops).match(/\d+/)?.[0], 10));
+      if (nums.length && nums.every(n => !isNaN(n))) {
+        const t = nums.reduce((a, b) => a + b, 0);
+        return `${t} stop${t === 1 ? '' : 's'}`;
+      }
+      return steps.map(x => x.stops).filter(Boolean).join(' + ');
+    }
+
+    function sumTransferDuration(steps) {
+      let total = 0;
+      for (const x of steps) {
+        const str = String(x.duration || '');
+        const h = str.match(/(\d+(?:\.\d+)?)\s*h/i), m = str.match(/(\d+)\s*m/i);
+        if (!h && !m) {
+          const bare = str.match(/^\s*(\d+)\s*$/);
+          if (!bare) return steps.map(y => y.duration).filter(Boolean).join(' + ');
+          total += parseInt(bare[1], 10);
+        } else {
+          total += (h ? parseFloat(h[1]) * 60 : 0) + (m ? parseInt(m[1], 10) : 0);
+        }
+      }
+      total = Math.round(total);
+      const hh = Math.floor(total / 60), mm = total % 60;
+      return hh ? `${hh} hr${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`;
+    }
+
+    function sumTransferFare(steps) {
+      const parsed = steps.filter(x => x.fare).map(x => parseTrainFare(x.fare));
+      if (!parsed.length) return '';
+      const sameCur = parsed.every(p => p.currency === parsed[0].currency);
+      const nums = parsed.map(p => parseFloat(String(p.amount).replace(/,/g, '')));
+      if (sameCur && nums.every(n => !isNaN(n))) {
+        const t = Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100;
+        const c = parsed[0].currency;
+        return `${c}${c.length > 1 ? ' ' : ''}${t}`;
+      }
+      return steps.map(x => x.fare).filter(Boolean).join(' + ');
+    }
+
+    // Keeps the Transfers field in step with the rows
     function updateTransferTally() {
       renumberTransferRows();
       const inp = document.getElementById('f-tr-trans');
       if (!inp) return;
       if (!_trainXferMode) { inp.value = '0 transfers (Direct)'; return; }
-      const rows = readTransferRows();
-      inp.value = formatTransferText(rows);
-      const start = (document.getElementById('f-tr-startline')?.value || '').trim();
-      const lineText = [start, ...rows.map(x => x.toLine)].filter(Boolean).join(' → ');
-      const prev = document.getElementById('f-tr-line-preview');
-      if (prev) prev.textContent = lineText ? `Line shown on the route: ${lineText}` : '';
+      inp.value = formatTransferText(readTransferRows());
     }
 
     function setTransferMode(yes) {
@@ -3675,12 +3819,14 @@
       if (yesBtn) yesBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? on : off}`;
       if (noBtn) noBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? off : on}`;
       document.getElementById('f-tr-xfer-section')?.classList.toggle('hidden', !yes);
+      // With transfers, only city / from / to are asked up top — the rest lives in each transfer
       document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
+      document.getElementById('f-tr-direct-fields')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-city-wrap')?.classList.toggle('col-span-2', !!yes);
-      const lineInp = document.getElementById('f-tr-line');
-      if (lineInp) lineInp.required = !yes;
-      const startInp = document.getElementById('f-tr-startline');
-      if (startInp) startInp.required = !!yes;
+      ['f-tr-line', 'f-tr-stops', 'f-tr-dur'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.required = !yes;
+      });
       const list = document.getElementById('f-tr-xfer-list');
       if (yes && list && !list.children.length) addTransferRow({}, true);
       updateTransferTally();
@@ -3697,22 +3843,20 @@
         : '';
 
       const yes = _trainXferMode;
-      const steps = yes ? readTransferRows().filter(x => x.station || x.toLine || x.getOff || x.note) : [];
-      const startLine = yes ? document.getElementById('f-tr-startline').value.trim() : '';
+      const steps = yes ? readTransferRows().filter(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile) : [];
       const lineName = yes
-        ? [startLine, ...steps.map(x => x.toLine)].filter(Boolean).join(' → ')
+        ? steps.map(x => x.line).filter(Boolean).join(' → ')
         : document.getElementById('f-tr-line').value.trim();
 
       const obj = {
         id: trainId || ('tr-' + Date.now()),
         city: document.getElementById('f-tr-city').value.trim(),
         line: lineName,
-        startLine: startLine,
         from: document.getElementById('f-tr-from').value.trim(),
         to: document.getElementById('f-tr-to').value.trim(),
-        stops: document.getElementById('f-tr-stops').value.trim(),
-        duration: document.getElementById('f-tr-dur').value.trim(),
-        fare: formattedFare,
+        stops: yes ? sumTransferStops(steps) : document.getElementById('f-tr-stops').value.trim(),
+        duration: yes ? sumTransferDuration(steps) : document.getElementById('f-tr-dur').value.trim(),
+        fare: yes ? sumTransferFare(steps) : formattedFare,
         transfers: formatTransferText(steps),
         transferSteps: steps,
         tip: existing?.tip,

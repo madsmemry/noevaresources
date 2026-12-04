@@ -3086,6 +3086,20 @@
       return `${hh}:${mm}`;
     }
 
+    function activityTimeToMinutes(rawTime) {
+      const m = String(rawTime || '').trim().match(/^(\d{1,2}):(\d{2})/);
+      return m ? Number(m[1]) * 60 + Number(m[2]) : Number.POSITIVE_INFINITY;
+    }
+
+    // Stable sort: earliest first; activities with equal or unreadable times keep their current order.
+    function sortActivitiesByTime(day) {
+      if (!day || !Array.isArray(day.activities)) return;
+      day.activities = day.activities
+        .map((a, i) => ({ a, i, t: activityTimeToMinutes(a.time) }))
+        .sort((x, y) => (x.t - y.t) || (x.i - y.i))
+        .map(x => x.a);
+    }
+
     function openActivityModal(dayId = selectedDayId, actId = '') {
       if (!requireAdmin()) return;
       const targetDayIdx = appState.days.findIndex(d => d.id === dayId);
@@ -3296,6 +3310,7 @@
         }
         targetDay.activities.push(obj);
       }
+      sortActivitiesByTime(targetDay);
 
       selectedDayId = targetDay.id;
       persist();

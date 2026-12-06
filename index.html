@@ -3930,6 +3930,50 @@
       return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
     }
 
+    const PLACE_TAG_PRESETS = [
+      { key: 'halal', label: 'Halal', icon: 'badge-check' },
+      { key: 'muslim-friendly', label: 'Muslim-friendly', icon: 'heart-handshake' },
+      { key: 'prayer-room', label: 'Prayer room', icon: 'moon-star' },
+      { key: 'wheelchair', label: 'Wheelchair friendly', icon: 'accessibility' },
+      { key: 'kid-friendly', label: 'Kid / stroller friendly', icon: 'baby' },
+      { key: 'big-group', label: 'Good for big groups', icon: 'users' },
+      { key: 'vegetarian', label: 'Vegetarian options', icon: 'leaf' },
+      { key: 'reservation', label: 'Reservation needed', icon: 'calendar-check' },
+      { key: 'cash-only', label: 'Cash only', icon: 'banknote' },
+      { key: 'card-ok', label: 'Cards accepted', icon: 'credit-card' },
+      { key: 'english-menu', label: 'English menu', icon: 'languages' },
+      { key: 'wifi', label: 'Free Wi-Fi', icon: 'wifi' },
+      { key: 'tax-free', label: 'Tax-free', icon: 'receipt' },
+      { key: 'near-station', label: 'Near station', icon: 'train-front' }
+    ];
+
+    function placeTagChipHtml(tag, checked) {
+      return `
+        <label class="pl-tag-chip cursor-pointer">
+          <input type="checkbox" class="peer hidden" data-key="${esc(tag.key)}" data-label="${esc(tag.label)}" data-icon="${esc(tag.icon || 'tag')}" ${checked ? 'checked' : ''} />
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-softpill border border-hairline text-[10px] font-bold text-ink hover:bg-hairline peer-checked:bg-ink peer-checked:text-lime peer-checked:border-ink transition">
+            <i data-lucide="${esc(tag.icon || 'tag')}" class="w-3 h-3"></i>${esc(tag.label)}
+          </span>
+        </label>
+      `;
+    }
+
+    function addCustomPlaceTag() {
+      const input = document.getElementById('f-pl-tag-custom');
+      const label = input.value.trim().slice(0, 30);
+      if (!label) return;
+      const box = document.getElementById('f-pl-tags');
+      const same = Array.from(box.querySelectorAll('input[type="checkbox"]')).find(cb => cb.dataset.label.toLowerCase() === label.toLowerCase());
+      if (same) {
+        same.checked = true;
+      } else {
+        box.insertAdjacentHTML('beforeend', placeTagChipHtml({ key: 'custom-' + Date.now(), label, icon: 'tag' }, true));
+        lucide.createIcons();
+      }
+      input.value = '';
+      input.focus();
+    }
+
     const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
 
     function renderPlaces(searchQuery = '') {
@@ -3944,7 +3988,8 @@
       const filtered = appState.places.filter(p => {
         const catOk = selectedPlaceFilter === 'All' || p.category === selectedPlaceFilter;
         const branchText = getPlaceBranches(p).map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
-        const textOk = !searchQuery || `${p.name} ${branchText} ${p.notes} ${p.category}`.toLowerCase().includes(searchQuery);
+        const tagText = (p.tags || []).map(t => t.label).join(' ');
+        const textOk = !searchQuery || `${p.name} ${branchText} ${p.notes} ${p.category} ${tagText}`.toLowerCase().includes(searchQuery);
         return catOk && textOk;
       });
 
@@ -3991,6 +4036,10 @@
             </div>
             <h4 class="font-display font-extrabold text-base text-ink">${esc(pl.name)}</h4>
             <p class="text-xs text-muted mt-1 leading-relaxed">${esc(pl.notes)}</p>
+            ${(pl.tags && pl.tags.length) ? `
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                ${pl.tags.map(t => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-softpill border border-hairline text-[10px] font-bold text-ink"><i data-lucide="${esc(t.icon || 'tag')}" class="w-3 h-3"></i>${esc(t.label)}</span>`).join('')}
+              </div>` : ''}
             ${(siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${siteChip}${singleMapChip}</div>` : ''}
             ${branchList}
           </div>
@@ -4042,6 +4091,13 @@
       if (!requireAdmin()) return;
       const existing = placeId ? appState.places.find(p => p.id === placeId) : null;
       const branches = existing ? getPlaceBranches(existing) : [{}];
+      const chosen = (existing && Array.isArray(existing.tags)) ? existing.tags : [];
+      const chosenLabels = new Set(chosen.map(t => String(t.label).toLowerCase()));
+      const presetLabels = new Set(PLACE_TAG_PRESETS.map(t => t.label.toLowerCase()));
+      const tagChips = [
+        ...PLACE_TAG_PRESETS.map(t => placeTagChipHtml(t, chosenLabels.has(t.label.toLowerCase()))),
+        ...chosen.filter(t => !presetLabels.has(String(t.label).toLowerCase())).map(t => placeTagChipHtml(t, true))
+      ].join('');
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Place' : 'Add Place / Restaurant'}</h3>
@@ -4073,6 +4129,17 @@
               ${branches.map(br => placeBranchRowHtml(br)).join('')}
             </div>
             <button type="button" onclick="addPlaceBranchRow()" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">+ Add another branch</button>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Labels</label>
+            <p class="text-muted text-[11px] mt-0.5 mb-2">Tap to choose what applies. Selected labels show as icons on the card.</p>
+            <div id="f-pl-tags" class="flex flex-wrap gap-1.5">
+              ${tagChips}
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <input id="f-pl-tag-custom" maxlength="30" placeholder="Add your own label, e.g. Counter seating" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomPlaceTag();}" class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <button type="button" onclick="addCustomPlaceTag()" class="px-3 py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">Add</button>
+            </div>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Notes</label>
@@ -4109,6 +4176,12 @@
       }
       if (!branches.length) { showToast('Add at least one branch / location'); return; }
 
+      const tags = Array.from(document.querySelectorAll('#f-pl-tags input[type="checkbox"]:checked')).map(cb => ({
+        key: cb.dataset.key,
+        label: cb.dataset.label,
+        icon: cb.dataset.icon || 'tag'
+      }));
+
       const obj = {
         id: placeId || ('pl-' + Date.now()),
         name: document.getElementById('f-pl-name').value.trim(),
@@ -4118,6 +4191,7 @@
         area: branches[0].area,
         website,
         branches,
+        tags,
         notes: document.getElementById('f-pl-notes').value.trim()
       };
       if (placeId) {

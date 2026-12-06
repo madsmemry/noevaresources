@@ -3905,6 +3905,33 @@
     // =========================================================================
     // 8. PLACES & DINING VIEW
     // =========================================================================
+    function safeWebUrl(raw) {
+      let u = String(raw || '').trim();
+      if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try {
+        const parsed = new URL(u);
+        return /^https?:$/.test(parsed.protocol) ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // Older places have a single city/area; newer ones keep a list of branches.
+    function getPlaceBranches(pl) {
+      if (Array.isArray(pl.branches) && pl.branches.length) return pl.branches;
+      return [{ id: 'br-1', city: pl.city || '', area: pl.area || '', mapUrl: '', note: '' }];
+    }
+
+    function branchMapHref(pl, br) {
+      const own = safeWebUrl(br.mapUrl);
+      if (own) return own;
+      const q = [pl.name, br.area, br.city].filter(Boolean).join(' ');
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    }
+
+    const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
+
     function renderPlaces(searchQuery = '') {
       const cats = ['All', ...new Set(appState.places.map(p => p.category))];
       if (!cats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
@@ -3916,17 +3943,46 @@
 
       const filtered = appState.places.filter(p => {
         const catOk = selectedPlaceFilter === 'All' || p.category === selectedPlaceFilter;
-        const textOk = !searchQuery || `${p.name} ${p.city} ${p.area} ${p.notes} ${p.category}`.toLowerCase().includes(searchQuery);
+        const branchText = getPlaceBranches(p).map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
+        const textOk = !searchQuery || `${p.name} ${branchText} ${p.notes} ${p.category}`.toLowerCase().includes(searchQuery);
         return catOk && textOk;
       });
 
-      document.getElementById('places-grid-container').innerHTML = filtered.map(pl => `
+      document.getElementById('places-grid-container').innerHTML = filtered.map(pl => {
+        const branches = getPlaceBranches(pl);
+        const multi = branches.length > 1;
+        const cities = [...new Set(branches.map(br => br.city).filter(Boolean))];
+        const where = multi
+          ? `${cities.join(', ')} • ${branches.length} branches`
+          : [branches[0].city, branches[0].area].filter(Boolean).join(' • ');
+        const siteHref = safeWebUrl(pl.website);
+        const siteChip = siteHref ? `
+          <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
+            <i data-lucide="globe" class="w-3 h-3"></i><span>Website</span>
+          </a>` : '';
+        const singleMapChip = !multi ? `
+          <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
+            <i data-lucide="map-pin" class="w-3 h-3"></i><span>Map</span>
+          </a>` : '';
+        const branchList = multi ? `
+          <ul class="mt-3 space-y-2 border-t border-hairline/70 pt-3">
+            ${branches.map(br => `
+              <li class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                <i data-lucide="map-pin" class="w-3 h-3 text-muted shrink-0"></i>
+                <span class="font-bold text-ink">${esc(br.city)}</span>
+                ${br.area ? `<span class="text-muted">${esc(br.area)}</span>` : ''}
+                <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">Map</a>
+                ${br.note ? `<span class="text-muted w-full pl-5">${esc(br.note)}</span>` : ''}
+              </li>
+            `).join('')}
+          </ul>` : '';
+        return `
         <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink">${esc(pl.category)}</span>
-                <span class="text-[11px] text-muted">${esc(pl.city)} • ${esc(pl.area)}</span>
+                <span class="text-[11px] text-muted">${esc(where)}</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">★ ${esc(pl.rating)}</span>
@@ -3935,14 +3991,57 @@
             </div>
             <h4 class="font-display font-extrabold text-base text-ink">${esc(pl.name)}</h4>
             <p class="text-xs text-muted mt-1 leading-relaxed">${esc(pl.notes)}</p>
+            ${(siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${siteChip}${singleMapChip}</div>` : ''}
+            ${branchList}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function placeBranchRowHtml(br = {}) {
+      return `
+        <div class="pl-branch p-3 rounded-2xl border border-hairline space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="pl-branch-title font-bold text-muted uppercase text-[10px]">Branch</span>
+            <button type="button" onclick="removePlaceBranchRow(this)" class="pl-branch-remove text-[10px] font-bold text-red-700 hover:underline">Remove</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input class="f-br-city w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Osaka)" value="${esc(br.city || '')}" />
+            <input class="f-br-area w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Neighborhood / Station" value="${esc(br.area || '')}" />
+          </div>
+          <input class="f-br-map w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Google Maps link for this branch (optional)" value="${esc(br.mapUrl || '')}" />
+          <input class="f-br-note w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Branch note, e.g. hours or reservation (optional)" value="${esc(br.note || '')}" />
+        </div>
+      `;
+    }
+
+    function refreshPlaceBranchRows() {
+      const rows = document.querySelectorAll('#f-pl-branches .pl-branch');
+      rows.forEach((row, i) => {
+        row.querySelector('.pl-branch-title').textContent = `Branch ${i + 1}`;
+        row.querySelector('.pl-branch-remove').style.display = rows.length > 1 ? '' : 'none';
+      });
+    }
+
+    function addPlaceBranchRow() {
+      document.getElementById('f-pl-branches').insertAdjacentHTML('beforeend', placeBranchRowHtml());
+      refreshPlaceBranchRows();
+      const rows = document.querySelectorAll('#f-pl-branches .pl-branch');
+      rows[rows.length - 1].querySelector('.f-br-city').focus();
+    }
+
+    function removePlaceBranchRow(btn) {
+      const rows = document.querySelectorAll('#f-pl-branches .pl-branch');
+      if (rows.length <= 1) return;
+      btn.closest('.pl-branch').remove();
+      refreshPlaceBranchRows();
     }
 
     function openPlaceModal(placeId = '') {
       if (!requireAdmin()) return;
       const existing = placeId ? appState.places.find(p => p.id === placeId) : null;
+      const branches = existing ? getPlaceBranches(existing) : [{}];
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Place' : 'Add Place / Restaurant'}</h3>
@@ -3963,15 +4062,17 @@
               <input id="f-pl-rat" value="${existing ? esc(existing.rating) : '4.8'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">City</label>
-              <input id="f-pl-city" required value="${existing ? esc(existing.city) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Website (optional)</label>
+            <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Branches / Locations</label>
+            <p class="text-muted text-[11px] mt-0.5 mb-2">One row per branch. Add more if the place has branches in other cities or areas.</p>
+            <div id="f-pl-branches" class="space-y-2">
+              ${branches.map(br => placeBranchRowHtml(br)).join('')}
             </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Neighborhood / Station</label>
-              <input id="f-pl-area" value="${existing ? esc(existing.area) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
+            <button type="button" onclick="addPlaceBranchRow()" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">+ Add another branch</button>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Notes</label>
@@ -3983,17 +4084,40 @@
           </div>
         </form>
       `);
+      refreshPlaceBranchRows();
     }
 
     function savePlaceForm(e, placeId) {
       e.preventDefault();
+
+      const websiteRaw = document.getElementById('f-pl-website').value.trim();
+      const website = safeWebUrl(websiteRaw);
+      if (websiteRaw && !website) { showToast("That website link doesn't look right"); return; }
+
+      const branches = [];
+      for (const row of document.querySelectorAll('#f-pl-branches .pl-branch')) {
+        const mapRaw = row.querySelector('.f-br-map').value.trim();
+        const mapUrl = safeWebUrl(mapRaw);
+        if (mapRaw && !mapUrl) { showToast("A branch's map link doesn't look right"); return; }
+        branches.push({
+          id: 'br-' + (branches.length + 1),
+          city: row.querySelector('.f-br-city').value.trim(),
+          area: row.querySelector('.f-br-area').value.trim(),
+          mapUrl,
+          note: row.querySelector('.f-br-note').value.trim()
+        });
+      }
+      if (!branches.length) { showToast('Add at least one branch / location'); return; }
+
       const obj = {
         id: placeId || ('pl-' + Date.now()),
         name: document.getElementById('f-pl-name').value.trim(),
         category: document.getElementById('f-pl-cat').value.trim(),
         rating: document.getElementById('f-pl-rat').value.trim(),
-        city: document.getElementById('f-pl-city').value.trim(),
-        area: document.getElementById('f-pl-area').value.trim(),
+        city: branches[0].city,
+        area: branches[0].area,
+        website,
+        branches,
         notes: document.getElementById('f-pl-notes').value.trim()
       };
       if (placeId) {

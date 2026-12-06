@@ -6,6 +6,8 @@
   <title>Pinvara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="icon" type="image/png" href="./logo.png?v=2" />
   <link rel="apple-touch-icon" href="./logo.png?v=2" />
   <script>
@@ -1369,6 +1371,7 @@
       } catch (e) {
         showToast('Storage full — consider smaller images');
       }
+      cloudPush();
     }
 
     function syncRoleUI() {
@@ -1502,8 +1505,7 @@
 
     function copyViewerShareLink() {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      const encoded = encodeSharedHashState(appState);
-      const shareUrl = `${baseUrl}#trip=${encoded}`;
+      const shareUrl = (cloudRef && cloudHasData) ? baseUrl : `${baseUrl}#trip=${encodeSharedHashState(appState)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
           showToast('Family View-Only link copied!');
@@ -4240,6 +4242,13 @@
           </div>
 
           <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
+            <h4 class="font-display font-extrabold text-sm text-ink">Cloud Sync</h4>
+            <p id="cloud-status" class="text-muted text-[11px]">${cloudStatusText()}</p>
+            <p class="text-muted text-[11px]">Edits sync automatically. Ticket files and map images stay on this device only.</p>
+            <button onclick="cloudPushNow()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Push to Cloud now</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
             <h4 class="font-display font-extrabold text-sm text-ink">Switch Trip Template</h4>
             <p class="text-muted text-[11px]">Start fresh for any destination or load the 14-day Japan family sample.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -4265,6 +4274,7 @@
 
     function loadTemplate(kind) {
       if (!requireAdmin()) return;
+      if (cloudHasData && !confirm('This replaces the trip for everyone (all phones). Continue?')) return;
       appState = cloneObj(kind === 'blank' ? BLANK_COUNTRY_TEMPLATE : DEFAULT_JAPAN_DATA);
       selectedDayId = appState.days[0]?.id || '';
       persist();
@@ -4334,12 +4344,137 @@
       lucide.createIcons();
     }
 
+    // =========================================================================
+    // CLOUD SYNC (Firebase Firestore) — admin saves are pushed, everyone else updates live
+    // =========================================================================
+    const CLOUD_CONFIG = {
+      apiKey: "AIzaSyCgZDuRiYFDdhrvYHG3xBS2M4xzB0TqRYE",
+      authDomain: "japan-trip-2027-7dcc3.firebaseapp.com",
+      projectId: "japan-trip-2027-7dcc3",
+      storageBucket: "japan-trip-2027-7dcc3.firebasestorage.app",
+      messagingSenderId: "437733338606",
+      appId: "1:437733338606:web:502bafa713014aed83f2ff"
+    };
+    const CLOUD_MAX_BYTES = 950000;
+    let cloudRef = null;
+    let cloudTimer = null;
+    let cloudLastJson = '';
+    let cloudHasData = false;
+    let cloudStatus = 'connecting';
+
+    function setCloudStatus(status) {
+      cloudStatus = status;
+      const el = document.getElementById('cloud-status');
+      if (el) el.textContent = cloudStatusText();
+    }
+
+    function cloudStatusText() {
+      return ({
+        connecting: 'Connecting to cloud…',
+        synced: 'Cloud sync on — all devices show the latest saved plan.',
+        empty: 'Cloud is connected but empty. Tap "Push to Cloud now" to upload this trip.',
+        saving: 'Saving to cloud…',
+        error: 'Cloud problem — changes are saved on this device only.',
+        offline: 'Cloud unavailable (offline) — using the copy saved on this device.'
+      })[cloudStatus] || '';
+    }
+
+    // Big attachments (ticket files, map images) are kept on this device only, because a database record is limited to ~1 MB.
+    function cloudSerialize(state) {
+      const lite = cloneObj(state);
+      (lite.passes || []).forEach(p => { delete p.ticketFile; });
+      (lite.trains || []).forEach(t => {
+        t.mapFile = null;
+        (t.transferSteps || []).forEach(x => { x.mapFile = null; });
+      });
+      if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
+        lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
+      }
+      return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 30000) ? undefined : v);
+    }
+
+    function cloudPush(immediate) {
+      if (!cloudRef || !isAdmin) return;
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(async () => {
+        const json = cloudSerialize(appState);
+        if (new TextEncoder().encode(json).length > CLOUD_MAX_BYTES) {
+          setCloudStatus('error');
+          showToast('Trip is too large to sync to the cloud — remove some big images');
+          return;
+        }
+        if (json === cloudLastJson && cloudHasData) { setCloudStatus('synced'); return; }
+        setCloudStatus('saving');
+        try {
+          await cloudRef.set({ json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          cloudLastJson = json;
+          cloudHasData = true;
+          setCloudStatus('synced');
+          if (immediate) showToast('Trip pushed to the cloud!');
+        } catch (err) {
+          console.error('Cloud save failed', err);
+          setCloudStatus('error');
+          showToast('Cloud save failed — saved on this device only');
+        }
+      }, immediate ? 0 : 700);
+    }
+
+    function cloudPushNow() {
+      if (!requireAdmin()) return;
+      if (!cloudRef) { showToast('Cloud is not available right now'); return; }
+      cloudPush(true);
+    }
+
+    function applyRemoteState(parsed) {
+      if (!(parsed && parsed.days && parsed.trains && parsed.passes)) return;
+      parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
+      parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
+      parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
+      appState = parsed;
+      if (!appState.days.some(d => d.id === selectedDayId)) selectedDayId = appState.days[0]?.id || '';
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      renderAll();
+    }
+
+    function handleCloudSnapshot(snap) {
+      if (!snap.exists) {
+        cloudHasData = false;
+        setCloudStatus('empty');
+        return;
+      }
+      cloudHasData = true;
+      const data = snap.data() || {};
+      if (typeof data.json !== 'string') return;
+      if (snap.metadata.hasPendingWrites || data.json === cloudLastJson) { setCloudStatus('synced'); return; }
+      cloudLastJson = data.json;
+      setCloudStatus('synced');
+      // The admin's device is the source of truth, so only viewers take over what's in the cloud.
+      if (isAdmin) return;
+      try { applyRemoteState(JSON.parse(data.json)); } catch (e) { console.error('Bad cloud data', e); }
+    }
+
+    function initCloud() {
+      if (typeof firebase === 'undefined' || !firebase.firestore) { setCloudStatus('offline'); return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(CLOUD_CONFIG);
+        cloudRef = firebase.firestore().collection('trips').doc('main');
+        cloudRef.onSnapshot(handleCloudSnapshot, err => {
+          console.error('Cloud listener error', err);
+          setCloudStatus('error');
+        });
+      } catch (err) {
+        console.error('Cloud init failed', err);
+        setCloudStatus('offline');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
         isAdmin = true;
       }
       renderAll();
+      initCloud();
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();
       }

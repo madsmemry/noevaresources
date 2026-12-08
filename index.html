@@ -4078,7 +4078,7 @@
             <h4 class="font-display font-extrabold text-base text-ink">${esc(pl.name)}</h4>
             <p class="text-xs text-muted mt-1 leading-relaxed">${esc(pl.notes)}</p>
             ${pl.price ? `
-              <p class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-ink"><i data-lucide="banknote" class="w-3.5 h-3.5 text-muted"></i>${esc(pl.price)}</p>` : ''}
+              <p class="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700"><i data-lucide="banknote" class="w-3.5 h-3.5"></i>${esc(pl.price)}</p>` : ''}
             ${(detailsBtn || siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${detailsBtn}${siteChip}${singleMapChip}</div>` : ''}
             ${hasDetails ? `
               <dl class="pl-details-panel ${detailsOpen ? '' : 'hidden'} mt-3 rounded-2xl bg-canvas border border-hairline/70 px-3 divide-y divide-hairline/70">

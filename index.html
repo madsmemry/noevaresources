@@ -107,9 +107,9 @@
             <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Itinerary</span>
           </button>
-          <button data-view="trains" onclick="switchView('trains')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="train-front" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Train Guide</span>
+          <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Checklist</span>
           </button>
           <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
             <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
@@ -151,9 +151,9 @@
           <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Itinerary</span>
         </button>
-        <button data-view="trains" onclick="switchView('trains')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="train-front" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Train Guide</span>
+        <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
+          <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Checklist</span>
         </button>
         <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
           <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
@@ -169,7 +169,7 @@
       <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
         <div class="relative flex-1 lg:w-60">
           <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="global-search" type="text" placeholder="Search station, food, day..." oninput="handleGlobalSearch(this.value)"
+          <input id="global-search" type="text" placeholder="Search activity, food, checklist..." oninput="handleGlobalSearch(this.value)"
             class="w-full pl-9 pr-4 py-2 rounded-full bg-softpill text-xs text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-ink/20" />
         </div>
         <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
@@ -189,7 +189,7 @@
     <!-- MAIN ASYMMETRIC TWO-COLUMN DASHBOARD -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- LEFT SIDEBAR: FLIGHTS, PASSES & STAYS (Hidden inline on mobile; accessible via top pill / slide-over drawer) -->
+      <!-- LEFT SIDEBAR: FLIGHTS, PASSES & STAYS -->
       <aside id="desktop-flights-sidebar" class="hidden lg:block lg:col-span-4 lg:order-1 space-y-5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
@@ -201,7 +201,7 @@
               <p class="text-[11px] text-muted">Tickets, intercity rail &amp; stays</p>
             </div>
           </div>
-          <span id="countdown-pill" class="px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold">60 Days Left</span>
+          <span id="countdown-pill" class="px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold">Days Left</span>
         </div>
 
         <!-- Flight & Transit Passes -->
@@ -232,7 +232,7 @@
         </div>
       </aside>
 
-      <!-- RIGHT MAIN PANEL (Appears FIRST on mobile) -->
+      <!-- RIGHT MAIN PANEL -->
       <main class="order-1 lg:order-2 lg:col-span-8 space-y-6">
 
         <!-- VIEW 0: HOMEPAGE OVERVIEW -->
@@ -240,16 +240,16 @@
 
           <!-- Hero Scenic Picture Banner + Date & Countdown -->
           <div class="relative rounded-[28px] overflow-hidden text-white p-6 sm:p-7 card-shadow min-h-[260px] flex flex-col justify-between bg-ink">
-            <img id="hero-banner-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80"
+            <img id="hero-banner-img" src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=80"
                  alt="Destination Hero Banner"
                  onerror="this.style.display='none'"
                  class="absolute inset-0 w-full h-full object-cover object-center opacity-65" />
             <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/55 to-ink/35"></div>
 
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <span id="hero-date-badge" class="px-3.5 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs shadow-sm">23 JAN – 5 FEB 2027</span>
+              <span id="hero-date-badge" class="px-3.5 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs shadow-sm">10 OCT – 17 OCT 2027</span>
               <div class="flex items-center gap-2">
-                <span id="home-countdown-big" class="px-3.5 py-1.5 rounded-full bg-ink/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">60 Days Until Departure</span>
+                <span id="home-countdown-big" class="px-3.5 py-1.5 rounded-full bg-ink/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">Days Until Departure</span>
                 <button onclick="openHeroEditModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white text-ink font-display font-bold text-xs shadow hover:bg-lime transition">
                   <i data-lucide="pencil" class="w-3 h-3"></i> Edit Banner
                 </button>
@@ -257,27 +257,90 @@
             </div>
 
             <div class="relative z-10 mt-6">
-              <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight drop-shadow-sm">Osaka &amp; Tokyo Family Adventure</h1>
-              <p id="hero-subtitle-text" class="text-white/85 text-xs sm:text-sm mt-1">Kuala Lumpur (KUL) → Osaka Kansai (KIX) → Tokyo → Haneda (HND) → KUL</p>
+              <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight drop-shadow-sm">World Explorer Trip Plan</h1>
+              <p id="hero-subtitle-text" class="text-white/85 text-xs sm:text-sm mt-1">Origin → Destination City → Return</p>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/20">
                 <div>
                   <span class="text-[10px] uppercase tracking-wider text-white/70 block">Group Size</span>
-                  <span id="hero-pax-text" class="font-display font-extrabold text-base text-lime">12 Pax</span>
+                  <span id="hero-pax-text" class="font-display font-extrabold text-base text-lime">4 Pax</span>
                 </div>
                 <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m1-label">Osaka Stay</span>
-                  <span id="hero-m1-val" class="font-display font-bold text-sm">23–28 Jan (5N)</span>
+                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m1-label">Base 1</span>
+                  <span id="hero-m1-val" class="font-display font-bold text-sm">10–14 Oct (4N)</span>
                 </div>
                 <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m2-label">Tokyo Stay</span>
-                  <span id="hero-m2-val" class="font-display font-bold text-sm">28 Jan–5 Feb (8N)</span>
+                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m2-label">Base 2</span>
+                  <span id="hero-m2-val" class="font-display font-bold text-sm">14–17 Oct (3N)</span>
                 </div>
                 <div>
                   <span class="text-[10px] uppercase tracking-wider text-white/70 block">Trip Duration</span>
-                  <span id="hero-duration-text" class="font-display font-bold text-sm">14 Days • 13 Nights</span>
+                  <span id="hero-duration-text" class="font-display font-bold text-sm">8 Days • 7 Nights</span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Quick Tools Row: Currency Converter & Essential Info -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Quick Currency Converter -->
+            <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/70 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4 text-white"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-display font-extrabold text-sm leading-tight">Quick Currency Converter</h2>
+                    <p class="text-[11px] text-muted">Convert local prices to home currency</p>
+                  </div>
+                </div>
+                <button onclick="openEssentialsEditModal()" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center" title="Edit Rate & Emergency Info">
+                  <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="rounded-2xl bg-canvas border border-hairline p-2.5">
+                  <span id="fx-local-label" class="text-[10px] uppercase font-bold text-muted block">Local (JPY)</span>
+                  <input id="fx-local-input" type="number" step="any" value="1000" oninput="recalcCurrency('local')"
+                    class="w-full mt-0.5 bg-transparent font-display font-extrabold text-base text-ink focus:outline-none" />
+                </div>
+                <div class="rounded-2xl bg-softpill/70 border border-hairline p-2.5">
+                  <span id="fx-home-label" class="text-[10px] uppercase font-bold text-sky-700 block">Home (MYR)</span>
+                  <input id="fx-home-input" type="number" step="any" oninput="recalcCurrency('home')"
+                    class="w-full mt-0.5 bg-transparent font-display font-extrabold text-base text-ink focus:outline-none" />
+                </div>
+              </div>
+              <p id="fx-rate-caption" class="text-[11px] text-muted">Rate: 1 JPY = 0.0300 MYR</p>
+            </div>
+
+            <!-- Emergency & Local Essentials Card -->
+            <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/70 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-ink flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-lime"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-display font-extrabold text-sm leading-tight">Emergency &amp; Trip Essentials</h2>
+                    <p class="text-[11px] text-muted">Important contacts &amp; Wi-Fi / travel notes</p>
+                  </div>
+                </div>
+                <button onclick="openEssentialsEditModal()" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center" title="Edit Emergency Info">
+                  <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-2xl bg-canvas border border-hairline p-2.5">
+                  <span class="text-[10px] uppercase font-bold text-muted block">Police / Ambulance</span>
+                  <span id="ess-emergency-val" class="font-display font-extrabold text-sm text-ink mt-0.5 block">112 / 911</span>
+                </div>
+                <div class="rounded-2xl bg-canvas border border-hairline p-2.5">
+                  <span class="text-[10px] uppercase font-bold text-muted block">Embassy / Group Lead</span>
+                  <span id="ess-contact-val" class="font-display font-bold text-xs text-ink mt-0.5 block truncate">+00 123-456-789</span>
+                </div>
+              </div>
+              <p id="ess-note-val" class="text-[11px] text-muted leading-relaxed">Keep digital copies of passports, travel insurance, and eSIM QR codes offline.</p>
             </div>
           </div>
 
@@ -286,7 +349,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="thermometer-snowflake" class="w-4 h-4 text-white"></i>
+                  <i data-lucide="cloud-sun" class="w-4 h-4 text-white"></i>
                 </div>
                 <div>
                   <h2 id="weather-section-title" class="font-display font-extrabold text-base sm:text-lg leading-tight">Weather &amp; Temperature</h2>
@@ -294,7 +357,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <span id="weather-badge-text" class="px-3 py-1 rounded-full bg-softpill text-ink text-xs font-semibold">Crisp &amp; Dry</span>
+                <span id="weather-badge-text" class="px-3 py-1 rounded-full bg-softpill text-ink text-xs font-semibold">Seasonal Guide</span>
                 <button onclick="openWeatherModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add City
                 </button>
@@ -331,7 +394,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 id="itin-page-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Day-by-Day Itinerary</h2>
-                <p class="text-xs text-muted mt-0.5">Tap any day pill or use arrows to switch • Tap any train badge inside an activity to view train guides</p>
+                <p class="text-xs text-muted mt-0.5">Tap any day pill to view schedule, attached train routes &amp; estimated daily transit fare</p>
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="openDayFormModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink text-lime font-display font-bold text-xs hover:opacity-90 transition">
@@ -361,32 +424,33 @@
           <div id="day-detail-container" class="space-y-3"></div>
         </section>
 
-        <!-- VIEW 2: TRAIN & TRANSIT GUIDE -->
-        <section id="view-trains" class="hidden space-y-5">
+        <!-- VIEW 2: TRIP & PACKING CHECKLIST -->
+        <section id="view-checklist" class="hidden space-y-5">
           <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="trains-page-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Train &amp; Transit Guide</h2>
-                <p class="text-xs text-muted mt-0.5">Exact lines, stops, duration &amp; fares for your journey</p>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Trip &amp; Packing Checklist</h2>
+                <p class="text-xs text-muted mt-0.5">Tap items to check them off • Your checkmarks are saved automatically on your device</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openTrainModal()" class="admin-only-inline items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Route</span>
+              <div class="flex items-center gap-2">
+                <button onclick="resetChecklistProgress()" class="px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
+                  Reset Checks
                 </button>
-                <div id="train-city-filters" class="flex flex-wrap items-center gap-1.5"></div>
+                <button onclick="openChecklistModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Add Item</span>
+                </button>
               </div>
             </div>
 
-            <!-- Quick Station Search -->
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
-              <input id="train-search-input" type="text" placeholder="Filter by station, line, or route..." oninput="renderTrains()"
-                class="w-full pl-10 pr-4 py-2.5 rounded-full bg-canvas border border-hairline text-xs focus:outline-none focus:border-ink" />
-            </div>
+            <!-- Progress Bar -->
+            <div id="checklist-progress-box" class="rounded-2xl bg-canvas border border-hairline p-3.5 space-y-2"></div>
+
+            <!-- Category Filter Pills -->
+            <div id="checklist-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
 
-          <div id="trains-list-container" class="columns-1 md:columns-2 gap-4"></div>
+          <div id="checklist-items-container" class="space-y-2.5"></div>
         </section>
 
         <!-- VIEW 3: PLACES & DINING -->
@@ -455,7 +519,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mobile-drawer-countdown" class="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">60 Days Left</span>
+          <span id="mobile-drawer-countdown" class="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">Days Left</span>
           <button type="button" onclick="closeMobileFlightsDrawer()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
             <i data-lucide="x" class="w-4 h-4 text-ink"></i>
           </button>
@@ -511,10 +575,160 @@
       <circle cx="18" cy="15" r="3.5" fill="currentColor"/>
     </svg>`;
 
+    const DEFAULT_CHECKLIST_ITEMS = [
+      { id: 'chk-1', category: 'Documents', text: 'Passports (valid at least 6 months from return date)', note: 'Keep both physical copy & cloud photo' },
+      { id: 'chk-2', category: 'Documents', text: 'Flight e-tickets, hotel confirmations & travel insurance', note: 'Save offline PDFs on phone' },
+      { id: 'chk-3', category: 'Documents', text: 'Arrival card / customs QR registration', note: 'Complete 1–3 days before departure' },
+      { id: 'chk-4', category: 'Tech & Gear', text: 'Universal travel adapter, charging cables & power bank', note: 'Keep power banks in carry-on luggage only' },
+      { id: 'chk-5', category: 'Tech & Gear', text: 'Travel eSIM / roaming data plan activated', note: 'Test connection before boarding' },
+      { id: 'chk-6', category: 'Packing', text: 'Weather-appropriate clothing & comfortable walking shoes', note: 'Check Home page forecast card' },
+      { id: 'chk-7', category: 'Health & Essentials', text: 'Personal medications, band-aids & basic first-aid kit', note: 'Bring prescription copies if needed' },
+      { id: 'chk-8', category: 'Bookings', text: 'Local currency cash + multi-currency travel card', note: 'Enable overseas card usage in banking app' }
+    ];
+
     // =========================================================================
-    // 1. DEFAULT TRIP DATA (100% EDITABLE FOR ANY COUNTRY)
+    // 1. DEFAULT UNIVERSAL TRIP DATA (FOR ANY DESTINATION WORLDWIDE)
     // =========================================================================
-    const DEFAULT_JAPAN_DATA = {
+    const BLANK_COUNTRY_TEMPLATE = {
+      meta: {
+        brandName: 'Pinvara',
+        heroTitle: 'My Custom Trip Adventure',
+        heroSubtitle: 'Origin Airport → Destination City → Return',
+        heroDateBadge: '10 OCT – 17 OCT 2027',
+        departureDate: '2027-10-10',
+        heroBannerUrl: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=80',
+        paxCount: 4,
+        currency: 'USD',
+        localCurrency: 'EUR',
+        homeCurrency: 'USD',
+        fxRate: 1.08,
+        emergencyNumber: '112 / 911',
+        emergencyContact: '+1 555-019-2834',
+        essentialsNote: 'Save offline maps, boarding passes, and hotel addresses before flying.',
+        metric1Label: 'Base 1',
+        metric1Value: '10–14 Oct (4N)',
+        metric2Label: 'Base 2',
+        metric2Value: '14–17 Oct (3N)',
+        durationText: '8 Days • 7 Nights',
+        weatherTitle: 'Weather & Temperature',
+        weatherSub: 'Seasonal forecast & packing notes',
+        weatherBadge: 'Mild & Sunny',
+        phrasesTitle: 'Tap-to-Show Local Cards',
+        phrasesSub: 'Tap any card to show full-screen to local staff'
+      },
+      weatherCards: [
+        {
+          id: 'w-new-1',
+          region: 'Main Destination (10–17 Oct)',
+          temp: '15°C – 22°C',
+          feels: 'Pleasant breeze',
+          icon: 'sun',
+          iconColor: 'text-ambertag',
+          notes: 'Light layers, comfortable walking shoes, and a compact rain jacket.'
+        }
+      ],
+      phrases: [
+        {
+          id: 'ph-new-1',
+          tag: 'Dietary / Halal Request',
+          jp: 'No pork, lard, or alcohol please.',
+          en: 'Tap Edit to customize into the local language of your destination.'
+        },
+        {
+          id: 'ph-new-2',
+          tag: 'Nearest Elevator / Accessible Access',
+          jp: 'Where is the nearest elevator or step-free entrance?',
+          en: 'Helpful for strollers, luggage, and wheelchairs.'
+        }
+      ],
+      checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_ITEMS)),
+      passes: [
+        {
+          id: 'pass-new-1',
+          badge: 'OUTBOUND',
+          badgeStyle: 'bg-lime text-ink',
+          fromCode: 'ORG',
+          toCode: 'DST',
+          depTime: '09:00 (10 Oct)',
+          arrTime: '14:30 (10 Oct)',
+          col1Label: 'Flight',
+          col1Val: 'XX101',
+          col2Label: 'Transit',
+          col2Val: 'Direct',
+          col3Label: 'Terminal',
+          col3Val: 'T1',
+          routeTitle: 'ORG → DST',
+          details: ['Tap Edit Pass to enter your real flight number, gate, and baggage details.']
+        }
+      ],
+      stays: [
+        {
+          id: 'stay-new-1',
+          city: 'City Center • 7 Nights',
+          checkIn: '10 Oct 2027',
+          checkOut: '17 Oct 2027',
+          dates: '10–17 Oct 2027',
+          name: 'Central Family Hotel / Apartment',
+          location: 'City Center Downtown',
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=City+Center+Hotel',
+          guests: '4 Pax',
+          cost: 1200,
+          notes: 'Near main metro/train station.'
+        }
+      ],
+      days: [
+        {
+          id: 'day-new-1',
+          dayNum: 1,
+          date: 'Sun, 10 Oct',
+          isoDate: '2027-10-10',
+          city: 'Arrival',
+          title: 'Arrival, Hotel Check-In & First Dinner',
+          badge: 'Arrival',
+          activities: [
+            { id: 'dn-a1', time: '14:30', title: 'Arrive at Airport & Take Express Train to City', category: 'Transport', location: 'Airport → Central Station', notes: 'Pick up transit card at airport counter.', trainIds: ['tr-new-1'] },
+            { id: 'dn-a2', time: '19:00', title: 'Evening Stroll & Welcome Dinner', category: 'Food', location: 'Old Town Square', notes: 'Explore local restaurants near the hotel.', trainIds: ['tr-new-2'] }
+          ]
+        }
+      ],
+      trains: [
+        {
+          id: 'tr-new-1',
+          city: 'Metro / Rail',
+          from: 'Airport Station',
+          to: 'Central Station',
+          line: 'Airport Express Line',
+          stops: '4 stops',
+          duration: '28 min',
+          fare: '$12',
+          transfers: '0 transfers (Direct)',
+          tip: 'Trains depart every 15 minutes from Terminal 1.',
+          mapFile: null
+        },
+        {
+          id: 'tr-new-2',
+          city: 'Metro / Rail',
+          from: 'Central Station',
+          to: 'Old Town Square',
+          line: 'City Metro Line 1',
+          stops: '3 stops',
+          duration: '10 min',
+          fare: '$3',
+          transfers: '0 transfers (Direct)',
+          tip: 'Tap contactless card or transit pass at the gate.',
+          mapFile: null
+        }
+      ],
+      places: [
+        { id: 'pl-new-1', name: 'Old Town Historic Square', category: 'Sightseeing', city: 'City Center', area: 'Downtown', rating: '4.8', notes: 'Must-visit landmark and evening walk.' }
+      ],
+      budget: [
+        { id: 'bg-new-1', title: 'Return Flights (4 Pax)', category: 'Flights', amount: 2400, paid: true },
+        { id: 'bg-new-2', title: 'Hotel Accommodation (7 Nights)', category: 'Accommodation', amount: 1200, paid: false }
+      ]
+    };
+
+    const SAMPLE_JAPAN_DATA = {
       meta: {
         brandName: 'Pinvara',
         heroTitle: 'Osaka & Tokyo Family Adventure',
@@ -524,6 +738,12 @@
         heroBannerUrl: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80',
         paxCount: 12,
         currency: 'RM',
+        localCurrency: 'JPY',
+        homeCurrency: 'RM',
+        fxRate: 0.03,
+        emergencyNumber: '110 (Police) / 119 (Ambulance)',
+        emergencyContact: 'Embassy of Malaysia Tokyo: +81-3-3476-3840',
+        essentialsNote: 'Load Suica/ICOCA on iPhone Apple Wallet or physical IC card for seamless tap-and-go rail.',
         metric1Label: 'Osaka Stay',
         metric1Value: '23–28 Jan (5N)',
         metric2Label: 'Tokyo Stay',
@@ -581,6 +801,7 @@
           en: 'Where can we process Tax-Free shopping?'
         }
       ],
+      checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_ITEMS)),
       passes: [
         {
           id: 'pass-out',
@@ -599,8 +820,7 @@
           routeTitle: 'KUL → SGN → KIX',
           details: [
             'Leg 1: Sat, 23 Jan • Vietnam Airlines VN678 (KUL 19:50 → SGN 21:00, 3h 05m layover).',
-            'Leg 2: Sun, 24 Jan • Vietnam Airlines VN320 (SGN 00:05 → KIX T1 07:00).',
-            'Arrive at KLIA T1 by 15:00 to dine first with Ayah’s electric wheelchair, then wrap wheelchair & check in by 16:45.'
+            'Leg 2: Sun, 24 Jan • Vietnam Airlines VN320 (SGN 00:05 → KIX T1 07:00).'
           ]
         },
         {
@@ -619,8 +839,6 @@
           col3Val: 'Left D & E',
           routeTitle: 'Tokaido Shinkansen Nozomi (~2h 30m)',
           details: [
-            'Ayah: Car 11, Seat 13B / 13E (wheelchair-accessible space).',
-            'Mommy: Car 11, Seat 12A • Rest of family: Car 11 standard seats.',
             'Book 30 days ahead on SmartEX with Oversized Baggage Area (161–250cm).'
           ]
         },
@@ -657,7 +875,7 @@
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Dotonbori+Namba+Osaka',
           guests: '12 Pax',
           cost: 3737,
-          notes: 'Booked from 23 Jan so family can drop bags & rest immediately after 07:00 KIX landing on 24 Jan. Elevator access.'
+          notes: 'Booked from 23 Jan so family can drop bags & rest immediately after 07:00 KIX landing on 24 Jan.'
         },
         {
           id: 'stay-tokyo',
@@ -670,625 +888,55 @@
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ueno+Asakusa+Taito+City+Tokyo',
           guests: '12 Pax',
           cost: 6580,
-          notes: 'Step-free access near Ueno / Asakusa station for Ginza Line, Yamanote Line & Keisei Skyliner / Haneda Airport connection.'
+          notes: 'Step-free access near Ueno / Asakusa station.'
         }
       ],
       days: [
         {
-          id: 'day-1',
-          dayNum: 1,
-          date: 'Sat, 23 Jan',
-          city: 'KL → Transit',
-          title: 'Departure from Kuala Lumpur (KLIA T1)',
-          badge: 'Flight Day',
-          activities: [
-            { id: 'd1-a1', time: '13:45', title: 'Head to KLIA Terminal 1', category: 'Transport', location: 'Home → KLIA Terminal 1, Sepang', notes: 'Aim to reach KLIA T1 by 15:00 for 12 pax + luggage convoy; bring winter jackets in carry-on and keep power banks & spare wheelchair batteries out of checked bags.', trainIds: [] },
-            { id: 'd1-a2', time: '15:00', title: 'Arrive KLIA T1, Walk Around & Early Halal Dinner', category: 'Food', location: 'KLIA Terminal 1 (Main Terminal Bldg)', notes: 'Use Ayah’s electric wheelchair freely while walking around and having an unhurried early meal before check-in counters open at 16:50.', trainIds: [] },
-            { id: 'd1-a3', time: '16:45', title: 'Transfer to Airline Wheelchair, Wrap Electric Wheelchair & Check-In', category: 'Transport', location: 'KLIA Terminal 1 (Departure Hall & Baggage Wrap)', notes: 'Request Vietnam Airlines wheelchair escort, transfer Ayah to the airline wheelchair, wrap Ayah’s electric wheelchair in plastic at the wrapping counter, register battery specs, and tag all bags straight through to KIX.', trainIds: [] },
-            { id: 'd1-a4', time: '17:45', title: 'Maghrib/Isya Jama’ Prayer & Clear Immigration to Gate', category: 'Prayer', location: 'KLIA Terminal 1 (Surau & Satellite Pier)', notes: 'Perform Maghrib/Isya Jama’ prayer at the surau and clear immigration/security early with wheelchair escort. Boarding Gate: [Update on day]', trainIds: [] },
-            { id: 'd1-a5', time: '19:50', title: 'Fly to Ho Chi Minh City (Flight VN678)', category: 'Transport', location: 'KLIA Terminal 1 → Tan Son Nhat Airport (SGN)', notes: 'Vietnam Airlines VN678 departs 19:50 and lands in Ho Chi Minh City at 21:00 local time (2h 10m flight).', trainIds: [] },
-            { id: 'd1-a6', time: '21:00', title: 'Layover at Tan Son Nhat Airport (SGN)', category: 'Transport', location: 'Tan Son Nhat International Airport, Terminal 2', notes: '3h 05m transit in SGN. Follow International Transfer signs with wheelchair escort, stretch legs, and wait near departure gate for midnight flight VN320 (00:05) to Osaka (KIX).', trainIds: [] }
-          ]
-        },
-        {
           id: 'day-2',
-          dayNum: 2,
+          dayNum: 1,
           date: 'Sun, 24 Jan',
+          isoDate: '2027-01-24',
           city: 'Osaka',
           title: 'Arrive KIX, Drop Bags, Kuromon & Dotonbori',
           badge: 'Osaka Base',
           activities: [
-            { id: 'd2-a1', time: '07:00', title: 'Land at Kansai International Airport (KIX T1)', category: 'Transport', location: 'KIX Terminal 1', notes: 'Clear immigration & customs, pick up ICOCA / Suica cards & pocket Wi-Fi.', trainIds: [] },
-            { id: 'd2-a2', time: '08:45', title: 'Nankai Rapi:t Limited Express → Namba Station', category: 'Transport', location: 'Kansai Airport → Nankai Namba', notes: 'Book Regular Seat Car 3 at Rinku Nankai Counter (wheelchair bay). Drop luggage at Airbnb.', trainIds: ['tr-kix-namba'] },
-            { id: 'd2-a3', time: '12:00', title: 'Halal Lunch at Matsuri or Naritaya Osaka', category: 'Food', location: 'Namba / Fukushima', notes: 'Split into two tables of 6 or reserve in advance for 12 pax.', trainIds: [] },
-            { id: 'd2-a4', time: '14:30', title: 'Kuromon Ichiba Market & Dotonbori Glico Sign', category: 'Sightseeing', location: 'Chuo Ward, Osaka', notes: 'Flat stroller/wheelchair-friendly covered arcade; try grilled scallops & fresh strawberries.', trainIds: [] },
-            { id: 'd2-a5', time: '19:00', title: 'Halal Wagyu Yakiniku Dinner (Zerohachi / Panga)', category: 'Food', location: 'Namba, Osaka', notes: 'Pre-book 12 seats at least 2 weeks ahead.', trainIds: [] }
+            { id: 'd2-a1', time: '07:00', title: 'Land at Kansai International Airport (KIX T1)', category: 'Transport', location: 'KIX Terminal 1', notes: 'Clear immigration & customs, pick up ICOCA / Suica cards.', trainIds: [] },
+            { id: 'd2-a2', time: '08:45', title: 'Nankai Rapi:t Limited Express → Namba Station', category: 'Transport', location: 'Kansai Airport → Nankai Namba', notes: 'Book Regular Seat Car 3 at Rinku Nankai Counter.', trainIds: ['tr-kix-namba'] },
+            { id: 'd2-a4', time: '14:30', title: 'Kuromon Ichiba Market & Dotonbori Glico Sign', category: 'Sightseeing', location: 'Chuo Ward, Osaka', notes: 'Flat covered arcade; try grilled scallops & fresh strawberries.', trainIds: [] }
           ]
         },
         {
           id: 'day-3',
-          dayNum: 3,
+          dayNum: 2,
           date: 'Mon, 25 Jan',
+          isoDate: '2027-01-25',
           city: 'Nara Day Trip',
           title: 'Nara Deer Park, Todai-ji & Nakatanidou Mochi',
           badge: 'Day Trip',
           activities: [
-            { id: 'd3-a1', time: '09:00', title: 'Kintetsu Rapid Express: Osaka-Namba → Kintetsu-Nara', category: 'Transport', location: 'Osaka-Namba → Kintetsu-Nara', notes: 'Direct train, zero transfers. Exit via station elevator to street level.', trainIds: ['tr-namba-nara'] },
-            { id: 'd3-a2', time: '10:00', title: 'Nara Park Deer Feeding & Todai-ji Great Buddha', category: 'Sightseeing', location: 'Nara Park', notes: 'Todai-ji has a step-free wooden ramp entrance on the left side for wheelchairs.', trainIds: [] },
-            { id: 'd3-a3', time: '13:00', title: 'Lunch & Nakatanidou Fresh Yomogi Mochi', category: 'Food', location: 'Sanjo-dori, Nara', notes: 'Watch high-speed mochi pounding near Kintetsu-Nara Station.', trainIds: [] },
-            { id: 'd3-a4', time: '16:30', title: 'Return Train to Namba & Shinsaibashi Shopping', category: 'Shopping', location: 'Shinsaibashi-suji, Osaka', notes: 'PARCO, Daimaru Tax-Free counter & Uniqlo flagship.', trainIds: ['tr-nara-namba'] }
-          ]
-        },
-        {
-          id: 'day-4',
-          dayNum: 4,
-          date: 'Tue, 26 Jan',
-          city: 'Osaka',
-          title: 'Osaka Castle Park, Kaiyukan Aquarium & Tempozan',
-          badge: 'Family Fun',
-          activities: [
-            { id: 'd4-a1', time: '09:30', title: 'Osaka Castle Grounds & Main Keep Elevator', category: 'Sightseeing', location: 'Chuo Ward, Osaka', notes: 'Use elevator inside main keep up to 8F observation deck; smooth paved paths.', trainIds: ['tr-namba-osakacastle'] },
-            { id: 'd4-a2', time: '13:30', title: 'Osaka Aquarium Kaiyukan & Tempozan Harbor', category: 'Sightseeing', location: 'Minato Ward, Osaka', notes: '100% ramp-based spiral layout from 8F down to 4F—ideal for wheelchairs & kids.', trainIds: ['tr-castle-kaiyukan'] },
-            { id: 'd4-a3', time: '18:30', title: 'Halal Ramen Honolu / Ali’s Kitchen Dinner', category: 'Food', location: 'Namba / Shinsaibashi', notes: 'Warm rich chicken paitan ramen for chilly January evening.', trainIds: ['tr-kaiyukan-namba'] }
-          ]
-        },
-        {
-          id: 'day-5',
-          dayNum: 5,
-          date: 'Wed, 27 Jan',
-          city: 'Kyoto / Osaka',
-          title: 'Arashiyama Bamboo Grove or USJ / Umeda Sky',
-          badge: 'Flexible Day',
-          activities: [
-            { id: 'd5-a1', time: '09:00', title: 'Morning Excursion: Kyoto Arashiyama OR Osaka Free & Easy', category: 'Sightseeing', location: 'Arashiyama / Umeda', notes: 'Option A: Kyoto Togetsukyo Bridge & Halal Ramen Naritaya Kyoto. Option B: Umeda Sky & Kizu Market.', trainIds: ['tr-osaka-kyoto'] },
-            { id: 'd5-a2', time: '18:00', title: 'Pack Luggage & Prep for Shinkansen Transfer', category: 'Hotel', location: 'Osaka Airbnb', notes: 'Keep oversized bags (161–250cm) tagged for Car 11 baggage deck.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-6',
-          dayNum: 6,
-          date: 'Thu, 28 Jan',
-          city: 'Osaka → Tokyo',
-          title: 'Shinkansen Nozomi to Tokyo + Asakusa Senso-ji',
-          badge: 'Bullet Train',
-          activities: [
-            { id: 'd6-a1', time: '09:00', title: 'Osaka Metro Midosuji Line → Shin-Osaka Station', category: 'Transport', location: 'Namba → Shin-Osaka', notes: 'Use central elevator at Shin-Osaka to Shinkansen South Concourse.', trainIds: ['tr-namba-shinosaka'] },
-            { id: 'd6-a2', time: '10:30', title: 'Tokaido Shinkansen Nozomi (Car 11) → Tokyo Station', category: 'Transport', location: 'Shin-Osaka → Tokyo', notes: 'Ayah 13B/E, Mommy 12A. Watch Mt. Fuji on left (Seats D/E) ~45 min before Tokyo.', trainIds: ['tr-shinkansen-tokyo'] },
-            { id: 'd6-a3', time: '14:30', title: 'Check-In Tokyo Airbnb & Rest', category: 'Hotel', location: 'Ueno / Asakusa, Tokyo', notes: 'Drop suitcases and freshen up.', trainIds: ['tr-tokyo-ueno'] },
-            { id: 'd6-a4', time: '16:30', title: 'Asakusa Senso-ji Temple, Kaminarimon & Nakamise Street', category: 'Sightseeing', location: 'Taito City, Tokyo', notes: 'Side ramp near Hozomon Gate leads straight to main hall; Halal Ramen Naritaya Asakusa nearby.', trainIds: ['tr-ueno-asakusa'] }
-          ]
-        },
-        {
-          id: 'day-7',
-          dayNum: 7,
-          date: 'Fri, 29 Jan',
-          city: 'Tokyo',
-          title: 'Tokyo Camii Friday Prayer, Harajuku & Shibuya Sky',
-          badge: 'Iconic Tokyo',
-          activities: [
-            { id: 'd7-a1', time: '11:30', title: 'Jumu’ah Prayer at Tokyo Camii & Turkish Culture Center', category: 'Sightseeing', location: 'Yoyogi-Uehara, Shibuya', notes: 'Japan’s largest mosque with full elevator access and halal market on 1F.', trainIds: ['tr-ueno-camii'] },
-            { id: 'd7-a2', time: '14:30', title: 'Harajuku Takeshita Street & Omotesando', category: 'Shopping', location: 'Jingumae, Shibuya', notes: 'Wide tree-lined Omotesando sidewalks are great for group walking.', trainIds: ['tr-camii-harajuku'] },
-            { id: 'd7-a3', time: '17:00', title: 'Shibuya Scramble Crossing & Shibuya Sky Sunset', category: 'Sightseeing', location: 'Shibuya Scramble Square', notes: 'Book sunset slot 4 weeks in advance; rooftop deck is wheelchair-friendly.', trainIds: ['tr-harajuku-shibuya'] }
-          ]
-        },
-        {
-          id: 'day-8',
-          dayNum: 8,
-          date: 'Sat, 30 Jan',
-          city: 'Mt. Fuji Day Trip',
-          title: 'Lake Kawaguchiko, Oishi Park & Mt. Fuji Views',
-          badge: 'Day Trip',
-          activities: [
-            { id: 'd8-a1', time: '08:00', title: 'Private Van Charter or Fuji Excursion Train → Kawaguchiko', category: 'Transport', location: 'Tokyo → Lake Kawaguchiko', notes: 'For 12 pax + wheelchair, a chartered HiAce/Coaster van is easiest & warmest.', trainIds: ['tr-shinjuku-fuji'] },
-            { id: 'd8-a2', time: '10:30', title: 'Oishi Park & Kawaguchiko Lakeside Promenade', category: 'Sightseeing', location: 'Fujikawaguchiko', notes: 'Flat lakeside boardwalk with unobstructed Mt. Fuji backdrop & soft-serve ice cream.', trainIds: [] },
-            { id: 'd8-a3', time: '13:00', title: 'Halal Houtou Noodle Lunch (Alladin Indo / Fujiyama)', category: 'Food', location: 'Kawaguchiko', notes: 'Warm pumpkin miso noodle soup specialty of Yamanashi.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-9',
-          dayNum: 9,
-          date: 'Sun, 31 Jan',
-          city: 'Tokyo',
-          title: 'Tsukiji Outer Market, Ginza Flagships & Tokyo Tower',
-          badge: 'Food & City',
-          activities: [
-            { id: 'd9-a1', time: '09:00', title: 'Tsukiji Outer Market Fresh Seafood & Tamagoyaki', category: 'Food', location: 'Tsukiji, Chuo City', notes: 'Arrive early before peak crowds; grab grilled crab, tuna & matcha.', trainIds: ['tr-ueno-tsukiji'] },
-            { id: 'd9-a2', time: '13:00', title: 'Ginza Pedestrian Paradise (Chuo-dori Sunday Closure)', category: 'Shopping', location: 'Ginza, Chuo City', notes: 'Main avenue closes to cars on Sunday afternoons—super spacious for 12 pax!', trainIds: ['tr-tsukiji-ginza'] },
-            { id: 'd9-a3', time: '18:00', title: 'Halal Tendon Itsuki Ginza & Tokyo Tower Night View', category: 'Food', location: 'Ginza / Minato City', notes: 'Famous crispy halal tempura bowl right in Ginza.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-10',
-          dayNum: 10,
-          date: 'Mon, 1 Feb',
-          city: 'Tokyo',
-          title: 'Tokyo DisneySea or Disneyland Full-Day Adventure',
-          badge: 'Theme Park',
-          activities: [
-            { id: 'd10-a1', time: '08:15', title: 'JR Keiyo Line → Maihama Station (Tokyo Disney Resort)', category: 'Transport', location: 'Tokyo → Maihama', notes: 'Request Disney Disability Access Service (DAS) at Guest Relations upon entry.', trainIds: ['tr-ueno-maihama'] },
-            { id: 'd10-a2', time: '10:00', title: 'Fantasy Springs, Mediterranean Harbor & Evening Parade', category: 'Sightseeing', location: 'Urayasu, Chiba', notes: 'Bring halal snacks/onigiri inside (permitted for dietary needs).', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-11',
-          dayNum: 11,
-          date: 'Tue, 2 Feb',
-          city: 'Tokyo',
-          title: 'teamLab Planets Toyosu & Odaiba Waterfront',
-          badge: 'Digital Art',
-          activities: [
-            { id: 'd11-a1', time: '10:00', title: 'teamLab Planets TOKYO (Toyosu)', category: 'Sightseeing', location: 'Toyosu, Koto City', notes: 'Wear shorts/rollable pants for knee-deep water rooms; staff assist wheelchair guests.', trainIds: ['tr-ueno-toyosu'] },
-            { id: 'd11-a2', time: '14:00', title: 'Odaiba DiverCity Gundam Statue & Aqua City', category: 'Shopping', location: 'Odaiba, Minato City', notes: 'Wide waterfront decks with Rainbow Bridge views.', trainIds: ['tr-toyosu-odaiba'] }
-          ]
-        },
-        {
-          id: 'day-12',
-          dayNum: 12,
-          date: 'Wed, 3 Feb',
-          city: 'Tokyo',
-          title: 'Ueno Park, Ameyoko Market & Akihabara Electric Town',
-          badge: 'Local Culture',
-          activities: [
-            { id: 'd12-a1', time: '09:30', title: 'Ueno Park Stroll & Tokyo National Museum', category: 'Sightseeing', location: 'Ueno Park, Taito', notes: 'Easy morning right next to home base.', trainIds: [] },
-            { id: 'd12-a2', time: '12:30', title: 'Ameyoko Shopping Street & Halal Kebab / Ramen', category: 'Shopping', location: 'Ueno, Taito', notes: 'Great bargains on snacks, dried fruits, sneakers & souvenirs.', trainIds: [] },
-            { id: 'd12-a3', time: '15:30', title: 'Akihabara Anime, Electronics & Gachapon Hall', category: 'Shopping', location: 'Akihabara, Chiyoda', notes: 'Yodobashi Akiba has full elevator access & huge tax-free floors.', trainIds: ['tr-ueno-akiba'] }
-          ]
-        },
-        {
-          id: 'day-13',
-          dayNum: 13,
-          date: 'Thu, 4 Feb',
-          city: 'Tokyo',
-          title: 'Final Souvenir Run, Don Quijote & Farewell Dinner',
-          badge: 'Last Full Day',
-          activities: [
-            { id: 'd13-a1', time: '10:30', title: 'Don Quijote Asakusa / Ueno Tax-Free Souvenir Haul', category: 'Shopping', location: 'Asakusa / Ueno', notes: 'Bring physical passports for tax-free seal; keep liquids in check-in bags.', trainIds: [] },
-            { id: 'd13-a2', time: '18:30', title: 'Farewell Halal Wagyu Feast (Yakiniku Panga Ueno)', category: 'Food', location: 'Taito, Tokyo', notes: 'Walking distance from Ueno base—book 12 seats early!', trainIds: [] },
-            { id: 'd13-a3', time: '21:00', title: 'Final Luggage Weigh-In & Airport Van / Train Check', category: 'Hotel', location: 'Tokyo Airbnb', notes: 'Verify all 12 passports, IC cards & power banks in carry-on.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-14',
-          dayNum: 14,
-          date: 'Fri, 5 Feb',
-          city: 'Tokyo → KL',
-          title: 'Transfer to Haneda Airport (HND T3) & Fly Home',
-          badge: 'Departure',
-          activities: [
-            { id: 'd14-a1', time: '07:00', title: 'Transfer to Tokyo Haneda Airport Terminal 3', category: 'Transport', location: 'Ueno → Haneda T3', notes: 'Aim to reach HND T3 by 07:45 for group check-in & wheelchair assistance.', trainIds: ['tr-ueno-haneda'] },
-            { id: 'd14-a2', time: '10:35', title: 'Thai Airways TG683 (HND → BKK) & TG419 (BKK → KUL)', category: 'Transport', location: 'Haneda T3 → KLIA T1', notes: 'Lands KLIA at 22:10. Welcome home!', trainIds: [] }
+            { id: 'd3-a1', time: '09:00', title: 'Kintetsu Rapid Express: Osaka-Namba → Kintetsu-Nara', category: 'Transport', location: 'Osaka-Namba → Kintetsu-Nara', notes: 'Direct train, zero transfers.', trainIds: ['tr-namba-nara'] },
+            { id: 'd3-a4', time: '16:30', title: 'Return Train to Namba & Shinsaibashi Shopping', category: 'Shopping', location: 'Shinsaibashi-suji, Osaka', notes: 'PARCO & Daimaru Tax-Free counter.', trainIds: ['tr-nara-namba'] }
           ]
         }
       ],
       trains: [
-        {
-          id: 'tr-kix-namba',
-          city: 'Osaka',
-          from: 'Kansai Airport (KIX)',
-          to: 'Nankai Namba',
-          line: 'Nankai Rapi:t Limited Express',
-          stops: '6 stops',
-          duration: '34–38 min',
-          fare: '¥1,490 (Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Book Regular Seat Car 3 at Rinku Nankai Counter for wheelchair space (Super Seat has no bay).',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-nara',
-          city: 'Nara',
-          from: 'Osaka-Namba',
-          to: 'Kintetsu-Nara',
-          line: 'Kintetsu Nara Line Rapid Express (A)',
-          stops: '8–10 stops',
-          duration: '35–38 min',
-          fare: '¥680 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Board front or middle cars; Kintetsu-Nara has a large elevator straight to street level.',
-          mapFile: null
-        },
-        {
-          id: 'tr-nara-namba',
-          city: 'Nara',
-          from: 'Kintetsu-Nara',
-          to: 'Osaka-Namba',
-          line: 'Kintetsu Nara Line Rapid Express',
-          stops: '8–10 stops',
-          duration: '36 min',
-          fare: '¥680 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Trains run every 15–20 minutes.',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-osakacastle',
-          city: 'Osaka',
-          from: 'Namba',
-          to: 'Tanimachi 4-chome',
-          line: 'Sennichimae → Tanimachi Line',
-          stops: '4 stops total',
-          duration: '14 min',
-          fare: '¥240 (IC Tap)',
-          transfers: '1 transfer at Tanimachi 9-chome',
-          transferSteps: [{ station: 'Tanimachi 9-chome', toLine: 'Tanimachi Line', getOff: 'Tanimachi 4-chome', note: '' }],
-          tip: 'Use Exit 1-B elevator at Tanimachi 4-chome for closest step-free entry to Osaka Castle Park.',
-          mapFile: null
-        },
-        {
-          id: 'tr-castle-kaiyukan',
-          city: 'Osaka',
-          from: 'Tanimachi 4-chome',
-          to: 'Osakako (Kaiyukan)',
-          line: 'Osaka Metro Chuo Line (C)',
-          stops: '7 stops',
-          duration: '15 min',
-          fare: '¥290 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Direct green Chuo Line straight to Tempozan / Kaiyukan Aquarium.',
-          mapFile: null
-        },
-        {
-          id: 'tr-kaiyukan-namba',
-          city: 'Osaka',
-          from: 'Osakako',
-          to: 'Namba',
-          line: 'Chuo Line → Midosuji Line',
-          stops: '7 stops total',
-          duration: '20 min',
-          fare: '¥290 (IC Tap)',
-          transfers: '1 transfer at Hommachi',
-          transferSteps: [{ station: 'Hommachi', toLine: 'Midosuji Line', getOff: 'Namba', note: 'Follow red Midosuji Line signs.' }],
-          tip: 'Follow red Midosuji Line signs at Hommachi.',
-          mapFile: null
-        },
-        {
-          id: 'tr-osaka-kyoto',
-          city: 'Kyoto',
-          from: 'Osaka-Umeda',
-          to: 'Arashiyama (Hankyu)',
-          line: 'Hankyu Kyoto Line → Arashiyama Line',
-          stops: '11 stops total',
-          duration: '48 min',
-          fare: '¥410 (IC Tap)',
-          transfers: '1 cross-platform transfer at Katsura',
-          transferSteps: [{ station: 'Katsura', toLine: 'Arashiyama Line', getOff: 'Arashiyama', note: 'Cross-platform, flat.' }],
-          tip: 'Katsura transfer is flat across the platform.',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-shinosaka',
-          city: 'Osaka',
-          from: 'Namba (M20)',
-          to: 'Shin-Osaka (M13)',
-          line: 'Osaka Metro Midosuji Line (Red)',
-          stops: '7 stops',
-          duration: '15 min',
-          fare: '¥290 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Avoid 07:30–09:00 weekday rush hour with 12 pax + suitcases.',
-          mapFile: null
-        },
-        {
-          id: 'tr-shinkansen-tokyo',
-          city: 'Shinkansen',
-          from: 'Shin-Osaka',
-          to: 'Tokyo Station',
-          line: 'Tokaido Shinkansen Nozomi',
-          stops: '4 stops (Kyoto, Nagoya, Shin-Yokohama, Shinagawa)',
-          duration: '2h 27m',
-          fare: '¥14,720 (Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Car 11 wheelchair space + oversized baggage area. Mt. Fuji appears on left (Seats D/E) ~45 min before Tokyo.',
-          mapFile: null
-        },
-        {
-          id: 'tr-tokyo-ueno',
-          city: 'Tokyo',
-          from: 'Tokyo Station',
-          to: 'Ueno Station',
-          line: 'JR Yamanote Line (Outer Loop) / Keihin-Tohoku',
-          stops: '4 stops',
-          duration: '8 min',
-          fare: '¥170 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Use Ueno Park Exit or Iriya Exit elevators.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-asakusa',
-          city: 'Tokyo',
-          from: 'Ueno (G16)',
-          to: 'Asakusa (G19)',
-          line: 'Tokyo Metro Ginza Line (Orange)',
-          stops: '3 stops',
-          duration: '5 min',
-          fare: '¥180 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Exit 1 at Asakusa has a street-level elevator right near Kaminarimon Gate.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-camii',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Yoyogi-Uehara',
-          line: 'JR Yamanote → Chiyoda Line',
-          stops: '11 stops total',
-          duration: '32 min',
-          fare: '¥330 (IC Tap)',
-          transfers: '1 transfer at Nishi-Nippori',
-          transferSteps: [{ station: 'Nishi-Nippori', toLine: 'Chiyoda Line', getOff: 'Yoyogi-Uehara', note: '' }],
-          tip: 'Tokyo Camii is a 5-min flat walk from Yoyogi-Uehara South Exit.',
-          mapFile: null
-        },
-        {
-          id: 'tr-camii-harajuku',
-          city: 'Tokyo',
-          from: 'Yoyogi-Uehara',
-          to: 'Meiji-Jingumae (Harajuku)',
-          line: 'Tokyo Metro Chiyoda Line (Green)',
-          stops: '2 stops',
-          duration: '4 min',
-          fare: '¥180 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Elevator exit opens right onto Omotesando boulevard.',
-          mapFile: null
-        },
-        {
-          id: 'tr-harajuku-shibuya',
-          city: 'Tokyo',
-          from: 'Harajuku',
-          to: 'Shibuya',
-          line: 'JR Yamanote Line',
-          stops: '1 stop',
-          duration: '2 min',
-          fare: '¥150 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Or walk 15 min down wide Omotesando / Cat Street.',
-          mapFile: null
-        },
-        {
-          id: 'tr-shinjuku-fuji',
-          city: 'Mt. Fuji',
-          from: 'Shinjuku',
-          to: 'Kawaguchiko',
-          line: 'JR Limited Express Fuji Excursion',
-          stops: '7 stops',
-          duration: '1h 53m',
-          fare: '¥4,130 (All Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Must reserve seats 1 month ahead; private van is easier for 12 pax + wheelchair.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-tsukiji',
-          city: 'Tokyo',
-          from: 'Ueno (H18)',
-          to: 'Tsukiji (H11)',
-          line: 'Tokyo Metro Hibiya Line (Silver)',
-          stops: '7 stops',
-          duration: '14 min',
-          fare: '¥210 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Direct ride straight to Tsukiji Outer Market.',
-          mapFile: null
-        },
-        {
-          id: 'tr-tsukiji-ginza',
-          city: 'Tokyo',
-          from: 'Tsukiji (H11)',
-          to: 'Ginza (H09)',
-          line: 'Tokyo Metro Hibiya Line',
-          stops: '2 stops',
-          duration: '3 min',
-          fare: '¥180 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: '10-minute flat walk if weather is sunny.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-maihama',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Maihama (Tokyo Disney)',
-          line: 'JR Yamanote → JR Keiyo Line',
-          stops: '10 stops total',
-          duration: '34 min',
-          fare: '¥410 (IC Tap)',
-          transfers: '1 transfer at Tokyo Station',
-          tip: 'Follow red Keiyo Line moving walkways at Tokyo Station (allow 10 min transfer).',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-toyosu',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Shin-Toyosu (teamLab Planets)',
-          line: 'Ginza Line → Yurakucho → Yurikamome',
-          stops: '11 stops total',
-          duration: '32 min',
-          fare: '¥520 (IC Tap)',
-          transfers: '2 transfers (Ginza-itchome & Toyosu)',
-          tip: 'Shin-Toyosu station exit is 1 min from teamLab Planets.',
-          mapFile: null
-        },
-        {
-          id: 'tr-toyosu-odaiba',
-          city: 'Tokyo',
-          from: 'Shin-Toyosu',
-          to: 'Daiba (Odaiba)',
-          line: 'Yurikamome Automated Waterfront Line',
-          stops: '6 stops',
-          duration: '13 min',
-          fare: '¥330 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Sit at the very front for panoramic Tokyo Bay views!',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-akiba',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Akihabara',
-          line: 'JR Yamanote Line / Tokyo Metro Hibiya Line',
-          stops: '2 stops',
-          duration: '3 min',
-          fare: '¥150 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Electric Town Exit has wide step-free access.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-haneda',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Haneda Airport Terminal 3',
-          line: 'JR Yamanote → Tokyo Monorail (Hamamatsucho)',
-          stops: '7 stops total',
-          duration: '33 min',
-          fare: '¥690 (IC Tap)',
-          transfers: '1 transfer at Hamamatsucho',
-          tip: 'Hamamatsucho has a dedicated step-free elevator transfer directly to Tokyo Monorail.',
-          mapFile: null
-        }
+        { id: 'tr-kix-namba', city: 'Osaka', from: 'Kansai Airport (KIX)', to: 'Nankai Namba', line: 'Nankai Rapi:t Limited Express', stops: '6 stops', duration: '34–38 min', fare: '¥1,490', transfers: '0 transfers (Direct)', mapFile: null },
+        { id: 'tr-namba-nara', city: 'Nara', from: 'Osaka-Namba', to: 'Kintetsu-Nara', line: 'Kintetsu Nara Line Rapid Express', stops: '8–10 stops', duration: '35–38 min', fare: '¥680', transfers: '0 transfers (Direct)', mapFile: null },
+        { id: 'tr-nara-namba', city: 'Nara', from: 'Kintetsu-Nara', to: 'Osaka-Namba', line: 'Kintetsu Nara Line Rapid Express', stops: '8–10 stops', duration: '36 min', fare: '¥680', transfers: '0 transfers (Direct)', mapFile: null }
       ],
       places: [
-        { id: 'pl-1', name: 'Yakiniku Panga (Ueno)', category: 'Halal Food', city: 'Tokyo', area: 'Taito, Ueno', rating: '4.8', notes: 'Legendary Halal A5 Wagyu BBQ near Ueno Station. Reserve early for 12 pax.' },
-        { id: 'pl-2', name: 'Halal Ramen Honolu', category: 'Halal Food', city: 'Osaka', area: 'Namba, Osaka', rating: '4.7', notes: 'Rich creamy halal chicken ramen & gyoza. Great for chilly winter days.' },
-        { id: 'pl-3', name: 'Tendon Itsuki Ginza', category: 'Halal Food', city: 'Tokyo', area: 'Ginza INZ 1', rating: '4.8', notes: 'Muslim-friendly crispy prawn & vegetable tempura rice bowls.' },
-        { id: 'pl-4', name: 'Naritaya Halal Ramen', category: 'Halal Food', city: 'Tokyo', area: 'Asakusa', rating: '4.6', notes: 'Right behind Senso-ji Temple with prayer room upstairs.' },
-        { id: 'pl-5', name: 'Nara Park & Todai-ji', category: 'Attraction', city: 'Nara', area: 'Nara City', rating: '4.9', notes: 'Friendly bowing deer & Great Buddha Hall (wheelchair ramp on left side).' },
-        { id: 'pl-6', name: 'Osaka Aquarium Kaiyukan', category: 'Attraction', city: 'Osaka', area: 'Tempozan', rating: '4.8', notes: 'Whale sharks & fully sloped spiral walkway ideal for strollers/wheelchairs.' },
-        { id: 'pl-7', name: 'Shibuya Sky Observation Deck', category: 'Attraction', city: 'Tokyo', area: 'Shibuya', rating: '4.9', notes: '360° open-air rooftop views of Tokyo & Mt. Fuji at sunset.' },
-        { id: 'pl-8', name: 'teamLab Planets TOKYO', category: 'Attraction', city: 'Tokyo', area: 'Toyosu', rating: '4.8', notes: 'Immersive barefoot digital art museum; book morning time slot.' },
-        { id: 'pl-9', name: 'Tokyo Camii Mosque', category: 'Prayer / Culture', city: 'Tokyo', area: 'Yoyogi-Uehara', rating: '4.9', notes: 'Stunning Ottoman architecture, clean wudu facilities & halal shop.' },
-        { id: 'pl-10', name: 'Don Quijote Mega Store', category: 'Shopping', city: 'Tokyo', area: 'Asakusa / Shibuya', rating: '4.6', notes: 'Tax-free KitKats, skincare, winter heat packs (kairo) & souvenirs.' }
+        { id: 'pl-1', name: 'Yakiniku Panga (Ueno)', category: 'Dining', city: 'Tokyo', area: 'Taito, Ueno', rating: '4.8', notes: 'Halal A5 Wagyu BBQ near Ueno Station. Reserve early for groups.' },
+        { id: 'pl-5', name: 'Nara Park & Todai-ji', category: 'Sightseeing', city: 'Nara', area: 'Nara City', rating: '4.9', notes: 'Friendly deer & Great Buddha Hall.' }
       ],
       budget: [
-        { id: 'bg-1', title: 'Vietnam Airlines Flights (KUL → KIX) • 12 Pax', category: 'Flights', amount: 18600, paid: true },
-        { id: 'bg-2', title: 'Thai Airways Return Flights (HND → KUL) • 12 Pax', category: 'Flights', amount: 17400, paid: true },
-        { id: 'bg-3', title: 'Osaka Airbnb Stay (23–28 Jan • 5 Nights)', category: 'Accommodation', amount: 3737, paid: true },
-        { id: 'bg-4', title: 'Tokyo Airbnb Stay (28 Jan – 5 Feb • 8 Nights)', category: 'Accommodation', amount: 6580, paid: true },
-        { id: 'bg-5', title: 'Tokaido Shinkansen Nozomi Car 11 (12 Pax)', category: 'Trains', amount: 5280, paid: false },
-        { id: 'bg-6', title: 'ICOCA / Suica Top-ups & Nankai Rapi:t (12 Pax)', category: 'Trains', amount: 3100, paid: false },
-        { id: 'bg-7', title: 'Halal Meals & Family Dinners (13 Days • 12 Pax)', category: 'Food', amount: 11500, paid: false },
-        { id: 'bg-8', title: 'Attraction Tickets (Disney, Shibuya Sky, teamLab, Kaiyukan)', category: 'Tickets', amount: 8900, paid: false }
-      ]
-    };
-
-    const BLANK_COUNTRY_TEMPLATE = {
-      meta: {
-        brandName: 'Pinvara',
-        heroTitle: 'My Custom Trip Adventure',
-        heroSubtitle: 'Origin Airport → Destination City → Return',
-        heroDateBadge: '10 OCT – 17 OCT 2027',
-        departureDate: '2027-10-10',
-        heroBannerUrl: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=80',
-        paxCount: 4,
-        currency: 'USD',
-        metric1Label: 'Base 1',
-        metric1Value: '10–14 Oct (4N)',
-        metric2Label: 'Base 2',
-        metric2Value: '14–17 Oct (3N)',
-        durationText: '8 Days • 7 Nights',
-        weatherTitle: 'Weather & Temperature',
-        weatherSub: 'Seasonal forecast & packing notes',
-        weatherBadge: 'Mild & Sunny',
-        phrasesTitle: 'Tap-to-Show Local Cards',
-        phrasesSub: 'Tap any card to show full-screen to local staff'
-      },
-      weatherCards: [
-        {
-          id: 'w-new-1',
-          region: 'Main Destination (10–17 Oct)',
-          temp: '15°C – 22°C',
-          feels: 'Pleasant breeze',
-          icon: 'sun',
-          iconColor: 'text-ambertag',
-          notes: 'Light layers, comfortable walking shoes, and a compact rain jacket.'
-        }
-      ],
-      phrases: [
-        {
-          id: 'ph-new-1',
-          tag: 'Dietary / Halal Request',
-          jp: 'No pork, lard, or alcohol please.',
-          en: 'Tap Edit to customize into the local language of your destination.'
-        }
-      ],
-      passes: [
-        {
-          id: 'pass-new-1',
-          badge: 'OUTBOUND',
-          badgeStyle: 'bg-lime text-ink',
-          fromCode: 'ORG',
-          toCode: 'DST',
-          depTime: '09:00 (10 Oct)',
-          arrTime: '14:30 (10 Oct)',
-          col1Label: 'Flight',
-          col1Val: 'XX101',
-          col2Label: 'Transit',
-          col2Val: 'Direct',
-          col3Label: 'Terminal',
-          col3Val: 'T1',
-          routeTitle: 'ORG → DST',
-          details: ['Tap Edit Pass to enter your real flight number, gate, and baggage details.']
-        }
-      ],
-      stays: [
-        {
-          id: 'stay-new-1',
-          city: 'City Center • 7 Nights',
-          checkIn: '10 Oct 2027',
-          checkOut: '17 Oct 2027',
-          dates: '10–17 Oct 2027',
-          name: 'Central Family Hotel / Apartment',
-          location: 'City Center Downtown',
-          mapUrl: 'https://www.google.com/maps/search/?api=1&query=City+Center+Hotel',
-          guests: '4 Pax',
-          cost: 1200,
-          notes: 'Near main metro/train station.'
-        }
-      ],
-      days: [
-        {
-          id: 'day-new-1',
-          dayNum: 1,
-          date: 'Sun, 10 Oct',
-          isoDate: '2027-10-10',
-          city: 'Arrival',
-          title: 'Arrival, Hotel Check-In & First Dinner',
-          badge: 'Arrival',
-          activities: [
-            { id: 'dn-a1', time: '14:30', title: 'Arrive at Airport & Take Express Train to City', category: 'Transport', location: 'Airport → Central Station', notes: 'Pick up transit card at airport counter.', trainIds: ['tr-new-1'] }
-          ]
-        }
-      ],
-      trains: [
-        {
-          id: 'tr-new-1',
-          city: 'Metro / Rail',
-          from: 'Airport Station',
-          to: 'Central Station',
-          line: 'Airport Express Line',
-          stops: '4 stops',
-          duration: '28 min',
-          fare: '$12',
-          transfers: '0 transfers (Direct)',
-          tip: 'Trains depart every 15 minutes from Terminal 1.',
-          mapFile: null
-        }
-      ],
-      places: [
-        { id: 'pl-new-1', name: 'Old Town Historic Square', category: 'Attraction', city: 'City Center', area: 'Downtown', rating: '4.8', notes: 'Must-visit landmark and evening walk.' }
-      ],
-      budget: [
-        { id: 'bg-new-1', title: 'Return Flights (4 Pax)', category: 'Flights', amount: 2400, paid: true },
-        { id: 'bg-new-2', title: 'Hotel Accommodation (7 Nights)', category: 'Accommodation', amount: 1200, paid: false }
+        { id: 'bg-1', title: 'Return Flights (12 Pax)', category: 'Flights', amount: 36000, paid: true },
+        { id: 'bg-3', title: 'Osaka & Tokyo Stays (13 Nights)', category: 'Accommodation', amount: 10317, paid: true }
       ]
     };
 
     const STORAGE_KEY = 'pinvara_universal_trip_v1';
+    const CHECKLIST_DONE_KEY = 'pinvara_checklist_done_v1';
     const ADMIN_PIN_KEY = 'pinvara_admin_pin_v1';
     const ADMIN_SESSION_KEY = 'pinvara_admin_session_v1';
     const DEFAULT_ADMIN_PIN = '2027';
@@ -1297,8 +945,8 @@
     migratePlaceCategories(appState);
     let currentView = 'home';
     let selectedDayId = appState.days[0]?.id || '';
-    let selectedTrainCity = 'All';
     let selectedPlaceFilter = 'All';
+    let selectedChecklistCat = 'All';
     let isAdmin = false;
     let editMode = false;
 
@@ -1308,6 +956,32 @@
 
     function getAdminPin() {
       return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
+    }
+
+    function getCheckedChecklistIds() {
+      try {
+        const raw = localStorage.getItem(CHECKLIST_DONE_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveCheckedChecklistIds(setObj) {
+      try {
+        localStorage.setItem(CHECKLIST_DONE_KEY, JSON.stringify([...setObj]));
+      } catch (e) {}
+    }
+
+    function ensureStateDefaults(parsed) {
+      parsed.meta = Object.assign(cloneObj(BLANK_COUNTRY_TEMPLATE.meta), parsed.meta || {});
+      parsed.weatherCards = parsed.weatherCards || cloneObj(BLANK_COUNTRY_TEMPLATE.weatherCards);
+      parsed.phrases = parsed.phrases || cloneObj(BLANK_COUNTRY_TEMPLATE.phrases);
+      parsed.checklist = Array.isArray(parsed.checklist) ? parsed.checklist : cloneObj(DEFAULT_CHECKLIST_ITEMS);
+      parsed.trains = Array.isArray(parsed.trains) ? parsed.trains : [];
+      parsed.places = Array.isArray(parsed.places) ? parsed.places : [];
+      parsed.budget = Array.isArray(parsed.budget) ? parsed.budget : [];
+      return parsed;
     }
 
     function decodeSharedHashState() {
@@ -1320,11 +994,8 @@
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         const jsonStr = new TextDecoder().decode(bytes);
         const parsed = JSON.parse(jsonStr);
-        if (parsed && parsed.days && parsed.trains && parsed.passes) {
-          parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
-          parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
-          parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
-          return parsed;
+        if (parsed && parsed.days && parsed.passes) {
+          return ensureStateDefaults(parsed);
         }
       } catch (e) {}
       return null;
@@ -1335,7 +1006,7 @@
       lite.passes.forEach(p => { delete p.ticketFile; });
       lite.trains.forEach(t => { t.mapFile = null; (t.transferSteps || []).forEach(x => { x.mapFile = null; }); });
       if (lite.meta.heroBannerUrl && lite.meta.heroBannerUrl.startsWith('data:')) {
-        lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
+        lite.meta.heroBannerUrl = BLANK_COUNTRY_TEMPLATE.meta.heroBannerUrl;
       }
       const jsonStr = JSON.stringify(lite);
       const bytes = new TextEncoder().encode(jsonStr);
@@ -1354,15 +1025,12 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.days && parsed.trains && parsed.passes) {
-            parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
-            parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
-            parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
-            return parsed;
+          if (parsed && parsed.days && parsed.passes) {
+            return ensureStateDefaults(parsed);
           }
         }
       } catch (e) {}
-      return cloneObj(DEFAULT_JAPAN_DATA);
+      return ensureStateDefaults(cloneObj(BLANK_COUNTRY_TEMPLATE));
     }
 
     function persist() {
@@ -1428,9 +1096,9 @@
           <div class="space-y-3 text-xs">
             <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
               <h4 class="font-display font-extrabold text-sm text-ink">Share Read-Only Viewer Page</h4>
-              <p class="text-muted text-[11px]">Copy a viewer link for family members. Their phones open in Read-Only mode with your latest itinerary.</p>
+              <p class="text-muted text-[11px]">Copy a viewer link for travelers. Their phones open in Read-Only mode with your latest itinerary.</p>
               <button onclick="copyViewerShareLink()" class="w-full py-2.5 px-4 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy Family Viewer Link
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy Viewer Link
               </button>
             </div>
 
@@ -1453,13 +1121,13 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span class="text-[10px] font-bold uppercase text-muted">Developer / Organizer Only</span>
+            <span class="text-[10px] font-bold uppercase text-muted">Organizer Only</span>
             <h3 class="font-display font-extrabold text-xl text-ink">Unlock Admin Page</h3>
           </div>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="submitAdminUnlock(event)" class="space-y-3 text-xs">
-          <p class="text-muted text-[11px]">Regular visitors only have View-Only access. Enter your Admin PIN to edit itineraries, passes, stays, and budget.</p>
+          <p class="text-muted text-[11px]">Regular visitors have View-Only access. Enter your Admin PIN to edit itineraries, passes, stays, checklist, and budget.</p>
           <div>
             <input id="f-admin-pin-input" type="password" required autofocus placeholder="Enter PIN" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline font-display font-bold text-sm" />
           </div>
@@ -1509,7 +1177,7 @@
       const shareUrl = (cloudRef && cloudHasData) ? baseUrl : `${baseUrl}#trip=${encodeSharedHashState(appState)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast('Family View-Only link copied!');
+          showToast('View-Only link copied!');
         }).catch(() => fallbackCopyText(shareUrl));
       } else {
         fallbackCopyText(shareUrl);
@@ -1523,7 +1191,7 @@
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('Family View-Only link copied!');
+      showToast('View-Only link copied!');
     }
 
     function showToast(msg) {
@@ -1547,7 +1215,7 @@
     }
 
     function money(val) {
-      const cur = appState.meta.currency || 'RM';
+      const cur = appState.meta.currency || 'USD';
       return `${cur} ${Number(val || 0).toLocaleString()}`;
     }
 
@@ -1595,7 +1263,7 @@
     // =========================================================================
     function switchView(view) {
       currentView = view;
-      ['home', 'itinerary', 'trains', 'places', 'budget'].forEach(v => {
+      ['home', 'itinerary', 'checklist', 'places', 'budget'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-pill').forEach(btn => {
@@ -1616,7 +1284,7 @@
     function renderCurrentView() {
       if (currentView === 'home') renderHome();
       if (currentView === 'itinerary') renderItinerary();
-      if (currentView === 'trains') renderTrains();
+      if (currentView === 'checklist') renderChecklist();
       if (currentView === 'places') renderPlaces();
       if (currentView === 'budget') renderBudget();
     }
@@ -1627,13 +1295,12 @@
         renderCurrentView();
         return;
       }
-      if (query.includes('train') || query.includes('line') || query.includes('station') || query.includes('shinkansen') || query.includes('express')) {
-        switchView('trains');
-        document.getElementById('train-search-input').value = q;
-        renderTrains();
+      if (query.includes('check') || query.includes('pack') || query.includes('passport') || query.includes('esim')) {
+        switchView('checklist');
+        renderChecklist(query);
         return;
       }
-      if (query.includes('halal') || query.includes('food') || query.includes('wagyu') || query.includes('ramen') || query.includes('restaurant')) {
+      if (query.includes('halal') || query.includes('food') || query.includes('restaurant') || query.includes('cafe') || query.includes('shop')) {
         switchView('places');
         renderPlaces(query);
         return;
@@ -1643,7 +1310,7 @@
     }
 
     // =========================================================================
-    // 3. STATIC BRAND HEADER (DEVELOPER-OWNED)
+    // 3. STATIC BRAND HEADER
     // =========================================================================
     function renderBrand() {
       const slot = document.getElementById('brand-logo-slot');
@@ -1651,8 +1318,8 @@
       if (slot) {
         slot.innerHTML = `<img src="./logo.png?v=2" alt="Pinvara Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=DEFAULT_PIN_SVG" />`;
       }
-      if (nameEl) nameEl.textContent = 'Pinvara';
-      document.title = 'Pinvara';
+      if (nameEl) nameEl.textContent = appState.meta.brandName || 'Pinvara';
+      document.title = appState.meta.brandName || 'Pinvara';
     }
 
     // =========================================================================
@@ -1677,7 +1344,7 @@
     }
 
     function updateCountdown() {
-      const target = new Date(`${appState.meta.departureDate || '2027-01-23'}T00:00:00`);
+      const target = new Date(`${appState.meta.departureDate || '2027-10-10'}T00:00:00`);
       const now = new Date();
       const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
       const label = diffDays === 0 ? 'Trip Day!' : `${diffDays} Days Left`;
@@ -1767,11 +1434,9 @@
 
         return `
           <div onclick="openStayDetailModal('${s.id}')" class="cursor-pointer group rounded-[22px] bg-canvas hover:bg-softpill/70 border border-hairline overflow-hidden transition">
-            <!-- Top Color Accent Bar -->
             <div class="h-1.5 w-full ${th.bar}"></div>
 
             <div class="p-3.5 space-y-2.5">
-              <!-- Top Row: Icon + Stay Name + City/Nights + Cost -->
               <div class="flex items-start justify-between gap-2.5">
                 <div class="flex items-start gap-2.5 min-w-0">
                   <div class="w-9 h-9 rounded-2xl ${th.iconBg} border flex items-center justify-center shrink-0 mt-0.5">
@@ -1791,7 +1456,6 @@
                 </div>
               </div>
 
-              <!-- Check-In & Check-Out Strip with Calendar Icons -->
               <div class="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-hairline text-[11px]">
                 <div class="flex items-center gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-hairline/70">
                   <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
@@ -1809,7 +1473,6 @@
                 </div>
               </div>
 
-              <!-- Google Maps Location Pill -->
               <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white hover:bg-lime border border-hairline text-[11px] font-semibold text-ink transition group/map">
                 <span class="flex items-center gap-1.5 min-w-0">
@@ -1918,7 +1581,6 @@
         </div>
 
         <div class="rounded-[24px] bg-canvas border border-hairline overflow-hidden shadow-sm">
-          <!-- Dark Boarding Pass Header -->
           <div class="bg-ink text-white p-5">
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="px-3 py-1 rounded-full ${p.badgeStyle} font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(p.badge)}</span>
@@ -1949,14 +1611,12 @@
             </div>
           </div>
 
-          <!-- Perforated Tear-Off Divider -->
           <div class="relative flex items-center justify-between px-4 py-1 bg-card">
             <span class="w-4 h-4 rounded-full bg-canvas border border-hairline -ml-6"></span>
             <div class="flex-1 border-t-2 border-dashed border-hairline mx-2"></div>
             <span class="w-4 h-4 rounded-full bg-canvas border border-hairline -mr-6"></span>
           </div>
 
-          <!-- Boarding Pass Metadata & Timeline -->
           <div class="bg-card px-5 pt-2 pb-5 space-y-4">
             <div class="grid grid-cols-3 gap-2.5">
               <div class="rounded-2xl bg-canvas p-3 border border-hairline/80">
@@ -2006,7 +1666,6 @@
               </div>
             ` : ''}
 
-            <!-- Decorative Boarding Pass Barcode Strip -->
             <div class="pt-3 border-t border-dashed border-hairline flex items-center justify-between gap-3">
               <div class="flex items-center gap-[2px] h-6 opacity-75">
                 ${[2,1,3,1,2,2,1,3,1,1,2,3,1,2,1,3,2,1,1,2,3,1,2,1,3].map(w => `<span class="bg-ink h-full inline-block" style="width:${w}px"></span>`).join('')}
@@ -2065,24 +1724,24 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Destination Code</label>
-              <input id="f-pass-to" required value="${existing ? esc(existing.toCode) : ''}" placeholder="e.g. KIX" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline uppercase" />
+              <input id="f-pass-to" required value="${existing ? esc(existing.toCode) : ''}" placeholder="e.g. NRT" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline uppercase" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Departure Time &amp; Date</label>
-              <input id="f-pass-dep" required value="${existing ? esc(existing.depTime) : ''}" placeholder="19:50 (23 Jan)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-pass-dep" required value="${existing ? esc(existing.depTime) : ''}" placeholder="19:50 (10 Oct)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Arrival Time &amp; Date</label>
-              <input id="f-pass-arr" required value="${existing ? esc(existing.arrTime) : ''}" placeholder="07:00 (24 Jan)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-pass-arr" required value="${existing ? esc(existing.arrTime) : ''}" placeholder="07:00 (11 Oct)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Col 1 Label / Val</label>
               <input id="f-pass-c1l" value="${existing ? esc(existing.col1Label) : 'Flight'}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-pass-c1v" value="${existing ? esc(existing.col1Val) : ''}" placeholder="VN678" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-pass-c1v" value="${existing ? esc(existing.col1Val) : ''}" placeholder="XX101" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Col 2 Label / Val</label>
@@ -2097,7 +1756,7 @@
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Full Route Summary</label>
-            <input id="f-pass-route" required value="${existing ? esc(existing.routeTitle) : ''}" placeholder="KUL → SGN → KIX" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input id="f-pass-route" required value="${existing ? esc(existing.routeTitle) : ''}" placeholder="ORG → DST" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Leg &amp; Seat Notes (One per line)</label>
@@ -2165,35 +1824,35 @@
         </div>
         <form onsubmit="saveStayForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Hotel / Airbnb Name</label>
-            <input id="f-stay-name" required value="${existing ? esc(existing.name) : ''}" placeholder="Dotonbori Family Stay" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <label class="font-bold text-muted uppercase text-[10px]">Hotel / Apartment Name</label>
+            <input id="f-stay-name" required value="${existing ? esc(existing.name) : ''}" placeholder="Central Family Stay" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Check-In Date</label>
-              <input id="f-stay-checkin" required value="${esc(parsed.checkIn)}" placeholder="23 Jan 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-stay-checkin" required value="${esc(parsed.checkIn)}" placeholder="10 Oct 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Check-Out Date</label>
-              <input id="f-stay-checkout" required value="${esc(parsed.checkOut)}" placeholder="28 Jan 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-stay-checkout" required value="${esc(parsed.checkOut)}" placeholder="14 Oct 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">City &amp; Nights Tag</label>
-              <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Osaka • 5 Nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="City • 4 Nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Total Cost (${esc(appState.meta.currency)})</label>
-              <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" placeholder="3737" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" placeholder="1200" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Location / Address (Displayed on Front Card)</label>
-            <input id="f-stay-loc" required value="${existing ? esc(existing.location || '') : ''}" placeholder="Dotonbori, Chuo Ward, Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <label class="font-bold text-muted uppercase text-[10px]">Location / Address</label>
+            <input id="f-stay-loc" required value="${existing ? esc(existing.location || '') : ''}" placeholder="Downtown District" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional — Auto-generated from Location if blank)</label>
+            <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
             <input id="f-stay-mapurl" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
@@ -2251,8 +1910,22 @@
     }
 
     // =========================================================================
-    // 5. HOME VIEW: HERO BANNER, WEATHER & TAP-TO-SHOW PHRASES
+    // 5. HOME VIEW: HERO, CURRENCY CONVERTER, ESSENTIALS, WEATHER & PHRASES
     // =========================================================================
+    function recalcCurrency(source) {
+      const rate = Number(appState.meta.fxRate || 1);
+      const localInp = document.getElementById('fx-local-input');
+      const homeInp = document.getElementById('fx-home-input');
+      if (!localInp || !homeInp) return;
+      if (source === 'local') {
+        const val = parseFloat(localInp.value);
+        homeInp.value = isNaN(val) ? '' : (Math.round(val * rate * 100) / 100);
+      } else {
+        const val = parseFloat(homeInp.value);
+        localInp.value = (isNaN(val) || !rate) ? '' : (Math.round((val / rate) * 100) / 100);
+      }
+    }
+
     function renderHome() {
       const m = appState.meta;
       document.getElementById('hero-banner-img').src = m.heroBannerUrl || '';
@@ -2271,6 +1944,19 @@
       document.getElementById('weather-badge-text').textContent = m.weatherBadge;
       document.getElementById('phrases-section-title').textContent = m.phrasesTitle;
       document.getElementById('phrases-section-sub').textContent = m.phrasesSub;
+
+      // Currency & Essentials
+      const localCur = m.localCurrency || 'EUR';
+      const homeCur = m.homeCurrency || m.currency || 'USD';
+      const rate = Number(m.fxRate || 1);
+      document.getElementById('fx-local-label').textContent = `Local (${localCur})`;
+      document.getElementById('fx-home-label').textContent = `Home (${homeCur})`;
+      document.getElementById('fx-rate-caption').textContent = `Rate: 1 ${localCur} = ${rate} ${homeCur}`;
+      recalcCurrency('local');
+
+      document.getElementById('ess-emergency-val').textContent = m.emergencyNumber || '112 / 911';
+      document.getElementById('ess-contact-val').textContent = m.emergencyContact || '—';
+      document.getElementById('ess-note-val').textContent = m.essentialsNote || '';
       updateCountdown();
 
       const wGrid = document.getElementById('weather-cards-grid');
@@ -2309,6 +1995,63 @@
           <p class="text-[11px] text-muted mt-1">${esc(ph.en)}</p>
         </div>
       `).join('');
+    }
+
+    function openEssentialsEditModal() {
+      if (!requireAdmin()) return;
+      const m = appState.meta;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-xl text-ink">Edit Currency &amp; Essentials</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveEssentialsForm(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Local Currency</label>
+              <input id="f-ess-lcur" required value="${esc(m.localCurrency || 'EUR')}" placeholder="JPY / EUR" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline uppercase" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Home Currency</label>
+              <input id="f-ess-hcur" required value="${esc(m.homeCurrency || m.currency || 'USD')}" placeholder="MYR / USD" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline uppercase" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">1 Local = ? Home</label>
+              <input id="f-ess-rate" type="number" step="any" required value="${m.fxRate || 1}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Emergency Numbers</label>
+              <input id="f-ess-num" value="${esc(m.emergencyNumber || '')}" placeholder="110 / 119 or 911" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Embassy / Group Contact</label>
+              <input id="f-ess-contact" value="${esc(m.emergencyContact || '')}" placeholder="+1 555-019-2834" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Essential Travel Note</label>
+            <textarea id="f-ess-note" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${esc(m.essentialsNote || '')}</textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">Save Essentials</button>
+        </form>
+      `);
+    }
+
+    function saveEssentialsForm(e) {
+      e.preventDefault();
+      appState.meta.localCurrency = document.getElementById('f-ess-lcur').value.trim().toUpperCase();
+      appState.meta.homeCurrency = document.getElementById('f-ess-hcur').value.trim().toUpperCase();
+      appState.meta.fxRate = Number(document.getElementById('f-ess-rate').value || 1);
+      appState.meta.emergencyNumber = document.getElementById('f-ess-num').value.trim();
+      appState.meta.emergencyContact = document.getElementById('f-ess-contact').value.trim();
+      appState.meta.essentialsNote = document.getElementById('f-ess-note').value.trim();
+      persist();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast('Currency & essentials updated!');
     }
 
     function openPhraseZoomModal(phraseId) {
@@ -2549,11 +2292,11 @@
     }
 
     // =========================================================================
-    // 6. ITINERARY VIEW + INTERACTIVE CALENDAR + LINKED TRAINS
+    // 6. ITINERARY VIEW + DAILY ESTIMATED TRANSIT FARE + LINKED TRAINS
     // =========================================================================
     function getIsoForDay(day, idx = 0) {
       if (day?.isoDate) return day.isoDate;
-      const baseStr = appState.meta.departureDate || '2027-01-23';
+      const baseStr = appState.meta.departureDate || '2027-10-10';
       const [y, m, d] = baseStr.split('-').map(Number);
       const dt = new Date(y, (m || 1) - 1, (d || 1) + idx);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -2593,6 +2336,49 @@
       if (bar) bar.scrollBy({ left: offset, behavior: 'smooth' });
     }
 
+    function parseTrainFare(rawFare) {
+      const str = String(rawFare || '').trim();
+      const currencies = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'EUR', 'GBP', 'THB', '₩', '$', '€', '£'];
+      for (const cur of currencies) {
+        if (str.startsWith(cur)) {
+          return { currency: cur, amount: str.slice(cur.length).trim() };
+        }
+      }
+      return { currency: '¥', amount: str };
+    }
+
+    // Sums up all fares from train routes linked to a day's activities (per person)
+    function computeDailyTransitFare(day) {
+      if (!day || !Array.isArray(day.activities)) return '';
+      const totalsByCurrency = new Map();
+      const order = [];
+
+      day.activities.forEach(act => {
+        (act.trainIds || []).forEach(tid => {
+          const tr = appState.trains.find(t => t.id === tid);
+          if (!tr || !tr.fare) return;
+          const parsed = parseTrainFare(tr.fare);
+          const numMatch = String(parsed.amount || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+          if (!numMatch) return;
+          const val = parseFloat(numMatch[1]);
+          if (isNaN(val) || val <= 0) return;
+          const cur = parsed.currency || '';
+          if (!totalsByCurrency.has(cur)) {
+            totalsByCurrency.set(cur, 0);
+            order.push(cur);
+          }
+          totalsByCurrency.set(cur, totalsByCurrency.get(cur) + val);
+        });
+      });
+
+      if (!order.length) return '';
+      return order.map(cur => {
+        const sum = Math.round(totalsByCurrency.get(cur) * 100) / 100;
+        const sep = cur.length > 1 ? ' ' : '';
+        return `${cur}${sep}${sum.toLocaleString()}`;
+      }).join(' + ');
+    }
+
     function renderItinerary(searchFilter = '') {
       const pillsBar = document.getElementById('day-pills-bar');
       pillsBar.innerHTML = appState.days.map(d => {
@@ -2617,19 +2403,26 @@
         return;
       }
 
+      const dailyFareStr = computeDailyTransitFare(day);
       const filteredActs = searchFilter
         ? day.activities.filter(a => `${a.title} ${a.mapUrl || ''} ${(a.links || []).map(l => l.label + ' ' + l.url).join(' ')} ${a.notes} ${a.category}`.toLowerCase().includes(searchFilter))
         : day.activities;
 
       container.innerHTML = `
         <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[11px]">DAY ${day.dayNum} • ${esc(day.date)}</span>
               <span class="px-2.5 py-0.5 rounded-full bg-softpill text-ink text-[11px] font-semibold">${esc(day.city)}</span>
               <span class="px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-bold">${esc(day.badge)}</span>
             </div>
             <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink">${esc(day.title)}</h3>
+            <div class="pt-0.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-softpill border border-hairline text-xs font-display font-extrabold text-ink">
+                <i data-lucide="train-front" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>Est. Transit Fare: ${dailyFareStr ? `${esc(dailyFareStr)} / pax` : 'No transit rides'}</span>
+              </span>
+            </div>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openDayFormModal('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition">
@@ -2690,7 +2483,7 @@
                       <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px]">
                         <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/10 transition font-semibold">
                           <i data-lucide="train-front" class="w-3.5 h-3.5 text-lime"></i>
-                          <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
+                          <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(tr.fare)}` : ''}</span>
                         </button>
                         ${(tr.mapFile || isAdmin) ? `
                           <button onclick="openTrainMapModal('${tr.id}')" class="px-2.5 py-1.5 bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
@@ -2768,11 +2561,9 @@
         </div>
         ${(tr.mapFile || isAdmin) ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
-            ${(tr.mapFile || isAdmin) ? `
-              <button onclick="openTrainMapModal('${tr.id}')" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5">
-                <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Train Map' : 'Upload Train Map'}
-              </button>
-            ` : ''}
+            <button onclick="openTrainMapModal('${tr.id}')" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Train Map' : 'Upload Train Map'}
+            </button>
             ${isAdmin ? `
               <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Route
@@ -2783,7 +2574,6 @@
       `);
     }
 
-    // idx < 0 → the whole route's map; idx >= 0 → the map of that transfer
     function getTrainMapOwner(trainId, idx = -1) {
       const tr = appState.trains.find(t => t.id === trainId);
       if (!tr) return null;
@@ -2905,7 +2695,6 @@
       reader.onload = (ev) => {
         tr.mapFile = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: ev.target.result };
         persist();
-        if (currentView === 'trains') renderTrains();
         if (currentView === 'itinerary') renderItinerary();
         openTrainMapModal(trainId, idx);
         showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
@@ -2919,7 +2708,6 @@
       if (!tr) return;
       tr.mapFile = null;
       persist();
-      if (currentView === 'trains') renderTrains();
       if (currentView === 'itinerary') renderItinerary();
       openTrainMapModal(trainId, idx);
       showToast(idx >= 0 ? 'Transfer map removed' : 'Train map removed');
@@ -2942,14 +2730,19 @@
         </div>
         <form onsubmit="saveLinkedTrains(event, '${dayId}', '${actId}')" class="space-y-3 text-xs">
           <div class="max-h-64 overflow-y-auto space-y-2 pr-1">
-            ${appState.trains.map(tr => `
-              <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline cursor-pointer hover:border-ink">
-                <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
-                <div class="min-w-0">
-                  <div class="font-display font-bold text-ink">${esc(tr.from)} → ${esc(tr.to)}</div>
-                  <div class="text-[11px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
-                </div>
-              </label>
+            ${appState.trains.length === 0 ? `<p class="text-muted text-center py-4">No saved routes yet. Tap "+ New Train Route" below.</p>` : appState.trains.map(tr => `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-canvas border border-hairline hover:border-ink">
+                <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                  <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-ink truncate">${esc(tr.from)} → ${esc(tr.to)}</div>
+                    <div class="text-[11px] text-muted truncate">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)}) ${tr.fare ? `• ${esc(tr.fare)}` : ''}</div>
+                  </div>
+                </label>
+                <button type="button" onclick="openTrainModal('${tr.id}')" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center shrink-0" title="Edit Route">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+              </div>
             `).join('')}
           </div>
           <div class="flex items-center justify-between gap-2 pt-2">
@@ -3094,7 +2887,6 @@
       return m ? Number(m[1]) * 60 + Number(m[2]) : Number.POSITIVE_INFINITY;
     }
 
-    // Stable sort: earliest first; activities with equal or unreadable times keep their current order.
     function sortActivitiesByTime(day) {
       if (!day || !Array.isArray(day.activities)) return;
       day.activities = day.activities
@@ -3111,8 +2903,9 @@
       const linkedSet = new Set(existing?.trainIds || []);
       const hasTrains = linkedSet.size > 0;
       const timeInputVal = existing ? normalizeTimeForInput(existing.time) : '10:00';
+      const defaultCur = appState.meta.localCurrency || '¥';
 
-      _calSelectedIso = day ? getIsoForDay(day, Math.max(0, targetDayIdx)) : (appState.meta.departureDate || '2027-01-23');
+      _calSelectedIso = day ? getIsoForDay(day, Math.max(0, targetDayIdx)) : (appState.meta.departureDate || '2027-10-10');
       const [initY, initM] = _calSelectedIso.split('-').map(Number);
       _calViewYear = initY || 2027;
       _calViewMonth = (initM || 1) - 1;
@@ -3123,7 +2916,6 @@
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveActivityForm(event, '${day ? day.id : ''}', '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
-          <!-- Interactive Calendar Date Picker -->
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-muted uppercase text-[10px]">Select Date</span>
@@ -3165,7 +2957,7 @@
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
-            <input id="f-act-mapurl" type="url" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/... (leave blank if not needed)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input id="f-act-mapurl" type="url" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -3186,7 +2978,7 @@
             <label class="flex items-center justify-between cursor-pointer">
               <span class="flex items-center gap-2 font-display font-bold text-xs text-ink">
                 <i data-lucide="train-front" class="w-4 h-4 text-sky-600"></i>
-                <span>Requires Train / Transit Guide?</span>
+                <span>Requires Train / Transit Ride?</span>
               </span>
               <input id="f-act-has-train" type="checkbox" ${hasTrains ? 'checked' : ''} onchange="toggleActivityTrainPanel(this.checked)" class="w-4 h-4 accent-ink" />
             </label>
@@ -3200,7 +2992,7 @@
                       <input type="checkbox" name="act-tr-pick" value="${tr.id}" ${linkedSet.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
                       <div class="min-w-0">
                         <div class="font-display font-bold text-[11px] text-ink">${esc(tr.from)} → ${esc(tr.to)}</div>
-                        <div class="text-[10px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
+                        <div class="text-[10px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)}) ${tr.fare ? `• ${esc(tr.fare)}` : ''}</div>
                       </div>
                     </label>
                   `).join('')}
@@ -3208,13 +3000,16 @@
               </div>
 
               <div class="p-2.5 rounded-xl bg-white border border-hairline space-y-2">
-                <span class="text-[10px] font-bold uppercase text-sky-700 block">+ Or Create New Train Guide for This Activity</span>
+                <span class="text-[10px] font-bold uppercase text-sky-700 block">+ Or Create New Train Route for This Activity</span>
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="f-act-tr-from" placeholder="From Station (e.g. Ueno)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                  <input id="f-act-tr-to" placeholder="To Station (e.g. Shibuya)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
+                  <input id="f-act-tr-from" placeholder="From Station" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
+                  <input id="f-act-tr-to" placeholder="To Station" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
                 </div>
-                <div class="grid grid-cols-3 gap-1.5">
+                <div class="grid grid-cols-2 gap-1.5">
                   <input id="f-act-tr-line" placeholder="Line Name" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
+                  <input id="f-act-tr-fare" placeholder="Fare (e.g. ${esc(defaultCur)} 190)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
                   <input id="f-act-tr-stops" placeholder="Stops (e.g. 5 stops)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
                   <input id="f-act-tr-dur" placeholder="Duration (e.g. 15m)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
                 </div>
@@ -3275,6 +3070,7 @@
         const newFrom = document.getElementById('f-act-tr-from').value.trim();
         const newTo = document.getElementById('f-act-tr-to').value.trim();
         const newLine = document.getElementById('f-act-tr-line').value.trim();
+        const newFare = document.getElementById('f-act-tr-fare').value.trim();
         if (newFrom && newTo) {
           const newTrain = {
             id: 'tr-' + Date.now(),
@@ -3284,7 +3080,7 @@
             line: newLine || 'Local / Express Line',
             stops: document.getElementById('f-act-tr-stops').value.trim() || 'Direct',
             duration: document.getElementById('f-act-tr-dur').value.trim() || '—',
-            fare: 'IC Tap',
+            fare: newFare || 'IC Tap',
             transfers: '0 transfers',
             mapFile: null
           };
@@ -3337,7 +3133,7 @@
         const nextDt = new Date(ly, (lm || 1) - 1, (ld || 1) + 1);
         defaultIso = `${nextDt.getFullYear()}-${String(nextDt.getMonth() + 1).padStart(2, '0')}-${String(nextDt.getDate()).padStart(2, '0')}`;
       } else {
-        defaultIso = appState.meta.departureDate || '2027-01-23';
+        defaultIso = appState.meta.departureDate || '2027-10-10';
       }
       const previewLabel = formatDisplayDateFromIso(defaultIso);
 
@@ -3359,7 +3155,7 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">City / Base</label>
-              <input id="f-day-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Tokyo" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-day-city" required value="${existing ? esc(existing.city) : ''}" placeholder="City Name" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div>
@@ -3426,65 +3222,9 @@
     }
 
     // =========================================================================
-    // 7. TRAIN GUIDE VIEW
+    // 7. TRAIN ROUTE MODAL (ACCESSED DIRECTLY FROM ITINERARY)
     // =========================================================================
-    function renderTrains() {
-      const cities = ['All', ...new Set(appState.trains.map(t => t.city))];
-      document.getElementById('train-city-filters').innerHTML = cities.map(c => `
-        <button onclick="selectedTrainCity='${esc(c)}'; renderTrains(); lucide.createIcons();"
-          class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${selectedTrainCity === c ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(c)}</button>
-      `).join('');
-
-      const q = (document.getElementById('train-search-input')?.value || '').trim().toLowerCase();
-      const filtered = appState.trains.filter(t => {
-        const cityOk = selectedTrainCity === 'All' || t.city === selectedTrainCity;
-        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${(t.transferSteps || []).map(normalizeXferStep).map(x => x.line + ' ' + x.from + ' ' + x.to).join(' ')}`.toLowerCase().includes(q);
-        return cityOk && textOk;
-      });
-
-      document.getElementById('trains-list-container').innerHTML = filtered.map(tr => `
-        <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink">${esc(tr.city)}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">${esc(tr.stops)}</span>
-                <button onclick="openTrainModal('${tr.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-              </div>
-            </div>
-            <h4 class="font-display font-extrabold text-base text-ink">${esc(tr.from)} → ${esc(tr.to)}</h4>
-            <p class="text-xs font-semibold text-ink/80 mt-0.5">${esc(tr.line)}</p>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-dashed border-hairline text-[11px]">
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Duration</span><span class="font-bold text-ink">${esc(tr.duration)}</span></div>
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-sky-700">${esc(tr.fare)}</span></div>
-              <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
-            </div>
-            ${renderTransferSteps(tr, false)}
-            ${(tr.mapFile || isAdmin) ? `
-              <button onclick="openTrainMapModal('${tr.id}')" class="w-full py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Attached Train Map' : 'Upload / View Train Map'}
-              </button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
     let _pendingTrainModalMap = undefined;
-
-    function parseTrainFare(rawFare) {
-      const str = String(rawFare || '').trim();
-      const currencies = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'EUR', 'GBP', 'THB', '₩', '$', '€', '£'];
-      for (const cur of currencies) {
-        if (str.startsWith(cur)) {
-          return { currency: cur, amount: str.slice(cur.length).trim() };
-        }
-      }
-      return { currency: '¥', amount: str };
-    }
 
     function handleTrainModalMapSelect(e) {
       const file = e.target.files[0];
@@ -3543,11 +3283,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div id="f-tr-city-wrap">
               <label class="font-bold text-muted uppercase text-[10px]">City / Region</label>
-              <input id="f-tr-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-tr-city" required value="${existing ? esc(existing.city) : ''}" placeholder="City" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div id="f-tr-line-wrap">
               <label class="font-bold text-muted uppercase text-[10px]">Line Name</label>
-              <input id="f-tr-line" required value="${existing ? esc(existing.line) : ''}" placeholder="Nankai Airport Express" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-tr-line" required value="${existing ? esc(existing.line) : ''}" placeholder="Express Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -3573,7 +3313,7 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
+              <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency (Per Pax)</label>
               <div class="flex items-center gap-1.5 mt-1">
                 <select id="f-tr-currency" class="px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink shrink-0">
                   ${currencyOpts.map(c => `<option value="${esc(c)}" ${parsedFare.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
@@ -3627,7 +3367,6 @@
 
     const XFER_CURRENCIES = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'THB', 'EUR', 'GBP', '$'];
 
-    // Old saved steps used station / toLine / getOff / note — map them onto the new fields
     function normalizeXferStep(x = {}) {
       const hasNew = x.line !== undefined || x.from !== undefined || x.to !== undefined || x.stops !== undefined || x.duration !== undefined || x.fare !== undefined;
       if (hasNew) return { line: x.line || '', from: x.from || '', to: x.to || '', stops: x.stops || '', duration: x.duration || '', fare: x.fare || '', mapFile: x.mapFile || null };
@@ -3651,16 +3390,16 @@
         </div>
         <div>
           <label class="font-bold text-muted uppercase text-[10px]">Transfer (line / train)</label>
-          <input data-xf="line" required oninput="updateTransferTally()" value="${esc(v.line)}" placeholder="e.g. Midosuji Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <input data-xf="line" required oninput="updateTransferTally()" value="${esc(v.line)}" placeholder="e.g. Metro Line 2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">From Station</label>
-            <input data-xf="from" required oninput="updateTransferTally()" value="${esc(v.from)}" placeholder="Hommachi" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input data-xf="from" required oninput="updateTransferTally()" value="${esc(v.from)}" placeholder="Transfer Station" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">To Station</label>
-            <input data-xf="to" required value="${esc(v.to)}" placeholder="Namba" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input data-xf="to" required value="${esc(v.to)}" placeholder="Destination Station" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -3699,8 +3438,6 @@
       `;
       row._mapFile = v.mapFile || null;
       list.appendChild(row);
-      const hint = document.getElementById('f-tr-xfer-empty');
-      if (hint) hint.classList.add('hidden');
       if (window.lucide) lucide.createIcons();
       if (!silent) updateTransferTally(); else renumberTransferRows();
     }
@@ -3743,8 +3480,6 @@
       const row = btn.closest('[data-xfer-row]');
       if (row) row.remove();
       updateTransferTally();
-      const hint = document.getElementById('f-tr-xfer-empty');
-      if (hint && !document.querySelector('#f-tr-xfer-list [data-xfer-row]')) hint.classList.remove('hidden');
     }
 
     function renumberTransferRows() {
@@ -3779,7 +3514,6 @@
       });
     }
 
-    // Totals for the route card, built from the individual transfers
     function sumTransferStops(steps) {
       const nums = steps.map(x => parseInt(String(x.stops).match(/\d+/)?.[0], 10));
       if (nums.length && nums.every(n => !isNaN(n))) {
@@ -3820,7 +3554,6 @@
       return steps.map(x => x.fare).filter(Boolean).join(' + ');
     }
 
-    // Keeps the Transfers field in step with the rows
     function updateTransferTally() {
       renumberTransferRows();
       const inp = document.getElementById('f-tr-trans');
@@ -3837,7 +3570,6 @@
       if (yesBtn) yesBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? on : off}`;
       if (noBtn) noBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? off : on}`;
       document.getElementById('f-tr-xfer-section')?.classList.toggle('hidden', !yes);
-      // With transfers, only city / from / to are asked up top — the rest lives in each transfer
       document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-direct-fields')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-city-wrap')?.classList.toggle('col-span-2', !!yes);
@@ -3887,7 +3619,6 @@
         appState.trains.push(obj);
       }
       persist();
-      renderTrains();
       if (currentView === 'itinerary') renderItinerary();
       lucide.createIcons();
       closeModal();
@@ -3896,17 +3627,159 @@
 
     function deleteTrain(trainId) {
       appState.trains = appState.trains.filter(t => t.id !== trainId);
+      appState.days.forEach(d => {
+        (d.activities || []).forEach(a => {
+          if (Array.isArray(a.trainIds)) a.trainIds = a.trainIds.filter(id => id !== trainId);
+        });
+      });
       persist();
-      renderTrains();
+      if (currentView === 'itinerary') renderItinerary();
       lucide.createIcons();
       closeModal();
       showToast('Route deleted');
     }
 
     // =========================================================================
-    // 8. PLACES & DINING VIEW
+    // 8. TRIP & PACKING CHECKLIST VIEW
     // =========================================================================
-    // Older places used free-text categories; fold them into the basic one-word list.
+    function renderChecklist(searchQuery = '') {
+      const items = appState.checklist || [];
+      const doneSet = getCheckedChecklistIds();
+      const cats = ['All', ...new Set(items.map(i => i.category))];
+      if (!cats.includes(selectedChecklistCat)) selectedChecklistCat = 'All';
+
+      const doneCount = items.filter(i => doneSet.has(i.id)).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+      document.getElementById('checklist-progress-box').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-display font-bold text-ink">${doneCount} of ${items.length} completed</span>
+          <span class="font-display font-extrabold text-sky-700">${pct}%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-softpill overflow-hidden">
+          <div class="h-full bg-lime rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+      `;
+
+      document.getElementById('checklist-filter-pills').innerHTML = cats.map(c => `
+        <button onclick="selectedChecklistCat='${esc(c)}'; renderChecklist(); lucide.createIcons();"
+          class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${selectedChecklistCat === c ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(c)}</button>
+      `).join('');
+
+      const filtered = items.filter(it => {
+        const catOk = selectedChecklistCat === 'All' || it.category === selectedChecklistCat;
+        const textOk = !searchQuery || `${it.text} ${it.note || ''} ${it.category}`.toLowerCase().includes(searchQuery);
+        return catOk && textOk;
+      });
+
+      const container = document.getElementById('checklist-items-container');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-card rounded-[24px] p-8 text-center text-xs text-muted border border-hairline/70">No checklist items in this category yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const checked = doneSet.has(it.id);
+        return `
+          <div onclick="toggleChecklistItem('${it.id}')"
+            class="cursor-pointer bg-card rounded-[22px] p-4 card-shadow border ${checked ? 'border-hairline bg-softpill/30' : 'border-hairline/70 hover:border-ink/40'} flex items-center justify-between gap-3 transition">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition ${checked ? 'bg-lime text-white' : 'bg-canvas border border-hairline text-transparent'}">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <div class="min-w-0">
+                <span class="px-2 py-0.5 rounded-full bg-softpill text-[9px] font-bold uppercase tracking-wider text-ink inline-block mb-1">${esc(it.category)}</span>
+                <p class="font-display font-bold text-sm ${checked ? 'line-through text-muted' : 'text-ink'} leading-snug">${esc(it.text)}</p>
+                ${it.note ? `<p class="text-[11px] text-muted mt-0.5">${esc(it.note)}</p>` : ''}
+              </div>
+            </div>
+            <div class="edit-only items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="openChecklistModal('${it.id}')" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Edit Item"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+              <button onclick="deleteChecklistItem('${it.id}')" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Delete"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleChecklistItem(itemId) {
+      const doneSet = getCheckedChecklistIds();
+      if (doneSet.has(itemId)) doneSet.delete(itemId);
+      else doneSet.add(itemId);
+      saveCheckedChecklistIds(doneSet);
+      renderChecklist();
+      lucide.createIcons();
+    }
+
+    function resetChecklistProgress() {
+      saveCheckedChecklistIds(new Set());
+      renderChecklist();
+      lucide.createIcons();
+      showToast('Checklist cleared');
+    }
+
+    function openChecklistModal(itemId = '') {
+      if (!requireAdmin()) return;
+      const existing = itemId ? (appState.checklist || []).find(i => i.id === itemId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Checklist Item' : 'Add Checklist Item'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveChecklistForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Category</label>
+            <select id="f-chk-cat" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+              ${['Documents', 'Packing', 'Tech & Gear', 'Bookings', 'Health & Essentials', 'Other'].map(c => `<option value="${c}" ${existing?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Item Description</label>
+            <input id="f-chk-text" required value="${existing ? esc(existing.text) : ''}" placeholder="e.g. Travel adapter & power bank" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Helper Note (Optional)</label>
+            <input id="f-chk-note" value="${existing ? esc(existing.note || '') : ''}" placeholder="e.g. Keep in carry-on bag" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Item' : 'Add to Checklist'}</button>
+        </form>
+      `);
+    }
+
+    function saveChecklistForm(e, itemId) {
+      e.preventDefault();
+      if (!Array.isArray(appState.checklist)) appState.checklist = [];
+      const obj = {
+        id: itemId || ('chk-' + Date.now()),
+        category: document.getElementById('f-chk-cat').value,
+        text: document.getElementById('f-chk-text').value.trim(),
+        note: document.getElementById('f-chk-note').value.trim()
+      };
+      if (itemId) {
+        const idx = appState.checklist.findIndex(i => i.id === itemId);
+        if (idx > -1) appState.checklist[idx] = obj;
+      } else {
+        appState.checklist.push(obj);
+      }
+      persist();
+      renderChecklist();
+      lucide.createIcons();
+      closeModal();
+      showToast('Checklist updated!');
+    }
+
+    function deleteChecklistItem(itemId) {
+      if (!requireAdmin()) return;
+      appState.checklist = (appState.checklist || []).filter(i => i.id !== itemId);
+      persist();
+      renderChecklist();
+      lucide.createIcons();
+      showToast('Checklist item removed');
+    }
+
+    // =========================================================================
+    // 9. PLACES & DINING VIEW
+    // =========================================================================
     function migratePlaceCategories(state) {
       const valid = ['Dining', 'Cafe', 'Shopping', 'Sightseeing', 'Nature', 'Entertainment', 'Hotel', 'Other'];
       (state && Array.isArray(state.places) ? state.places : []).forEach(pl => {
@@ -3946,7 +3819,6 @@
       }
     }
 
-    // Older places have a single city/area; newer ones keep a list of branches.
     function getPlaceBranches(pl) {
       if (Array.isArray(pl.branches) && pl.branches.length) return pl.branches;
       return [{ id: 'br-1', city: pl.city || '', area: pl.area || '', rating: pl.rating || '', mapUrl: '', note: '' }];
@@ -3960,7 +3832,6 @@
     }
 
     const PLACE_CATEGORY_PRESETS = ['Dining', 'Cafe', 'Shopping', 'Sightseeing', 'Nature', 'Entertainment', 'Hotel', 'Other'];
-
     const PLACE_DETAIL_LABELS = ['Halal status', 'Muslim-friendly details', 'Wheelchair access', 'Good for large groups', 'Opening hours', 'Reservation / booking', 'Payment', 'Tips'];
     const PLACE_DETAIL_DEFAULTS = ['Halal status', 'Muslim-friendly details', 'Wheelchair access', 'Good for large groups'];
 
@@ -4104,7 +3975,7 @@
             <button type="button" onclick="removePlaceBranchRow(this)" class="pl-branch-remove text-[10px] font-bold text-red-700 hover:underline">Remove</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <input class="f-br-city w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Osaka)" value="${esc(br.city || '')}" />
+            <input class="f-br-city w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Tokyo)" value="${esc(br.city || '')}" />
             <input class="f-br-area w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Neighborhood / Station" value="${esc(br.area || '')}" />
           </div>
           <div class="grid grid-cols-3 gap-2">
@@ -4158,16 +4029,14 @@
             <input id="f-pl-name" required value="${existing ? esc(existing.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
-              <select id="f-pl-cat" required onchange="onPlaceCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
-                ${categoryOptions.map(c => `<option value="${esc(c)}" ${c === selectedCategory ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-              </select>
-            </div>
+            <label class="font-bold text-muted uppercase text-[10px]">Category</label>
+            <select id="f-pl-cat" required onchange="onPlaceCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+              ${categoryOptions.map(c => `<option value="${esc(c)}" ${c === selectedCategory ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Price range (optional)</label>
-            <input id="f-pl-price" placeholder="e.g. ¥2,000 – 6,000 per person" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input id="f-pl-price" placeholder="e.g. $15 – 35 per person" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Website (optional)</label>
@@ -4269,7 +4138,7 @@
     }
 
     // =========================================================================
-    // 9. BUDGET VIEW
+    // 10. BUDGET VIEW
     // =========================================================================
     function renderBudget() {
       const total = appState.budget.reduce((acc, b) => acc + Number(b.amount || 0), 0);
@@ -4299,7 +4168,7 @@
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
       const perPaxOf = amt => Number(amt || 0) / pax;
       const fmtPax = amt => {
-        const cur = appState.meta.currency || 'RM';
+        const cur = appState.meta.currency || 'USD';
         return `${cur} ${perPaxOf(amt).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
       };
 
@@ -4448,8 +4317,8 @@
         <form onsubmit="saveBudgetSettings(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Currency Code / Symbol</label>
-              <input id="f-cur-code" required value="${esc(appState.meta.currency)}" placeholder="RM / USD / EUR / ¥" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">Budget Currency Code</label>
+              <input id="f-cur-code" required value="${esc(appState.meta.currency)}" placeholder="USD / RM / EUR" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Group Pax Count</label>
@@ -4472,7 +4341,7 @@
     }
 
     // =========================================================================
-    // 10. BACKUP, EXPORT & TEMPLATES MODAL
+    // 11. BACKUP, EXPORT & TEMPLATES MODAL
     // =========================================================================
     function openBackupModal() {
       if (!requireAdmin()) return;
@@ -4486,9 +4355,9 @@
         </div>
         <div class="space-y-3 text-xs">
           <div class="p-4 rounded-2xl bg-softpill/50 border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Share Read-Only Link with Family</h4>
-            <p class="text-muted text-[11px]">Generates a link with your updated schedule. When family members open it, they see your exact itinerary in View-Only mode.</p>
-            <button onclick="copyViewerShareLink()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-[11px] transition">Copy Family View-Only Link</button>
+            <h4 class="font-display font-extrabold text-sm text-ink">Share Read-Only Link with Travelers</h4>
+            <p class="text-muted text-[11px]">Generates a link with your updated schedule. When others open it, they see your exact itinerary in View-Only mode.</p>
+            <button onclick="copyViewerShareLink()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-[11px] transition">Copy View-Only Link</button>
           </div>
 
           <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
@@ -4500,10 +4369,10 @@
 
           <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
             <h4 class="font-display font-extrabold text-sm text-ink">Switch Trip Template</h4>
-            <p class="text-muted text-[11px]">Start fresh for any destination or load the 14-day Japan family sample.</p>
+            <p class="text-muted text-[11px]">Start fresh for any country or load the Japan sample.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button onclick="loadTemplate('blank')" class="py-2.5 px-3 rounded-full bg-ink text-lime font-display font-bold text-[11px] hover:opacity-90 transition">Blank Trip (Any Country)</button>
-              <button onclick="loadTemplate('japan')" class="py-2.5 px-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">Japan 2027 Sample</button>
+              <button onclick="loadTemplate('japan')" class="py-2.5 px-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">Japan Sample</button>
             </div>
           </div>
 
@@ -4525,12 +4394,12 @@
     function loadTemplate(kind) {
       if (!requireAdmin()) return;
       if (cloudHasData && !confirm('This replaces the trip for everyone (all phones). Continue?')) return;
-      appState = migratePlaceCategories(cloneObj(kind === 'blank' ? BLANK_COUNTRY_TEMPLATE : DEFAULT_JAPAN_DATA));
+      appState = ensureStateDefaults(migratePlaceCategories(cloneObj(kind === 'blank' ? BLANK_COUNTRY_TEMPLATE : SAMPLE_JAPAN_DATA)));
       selectedDayId = appState.days[0]?.id || '';
       persist();
       renderAll();
       closeModal();
-      showToast(kind === 'blank' ? 'Blank trip template loaded!' : 'Japan 2027 sample loaded!');
+      showToast(kind === 'blank' ? 'Blank trip template loaded!' : 'Japan sample loaded!');
     }
 
     function exportTripJson() {
@@ -4552,7 +4421,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && parsed.days && parsed.passes) {
-            appState = migratePlaceCategories(parsed);
+            appState = ensureStateDefaults(migratePlaceCategories(parsed));
             selectedDayId = appState.days[0]?.id || '';
             persist();
             renderAll();
@@ -4569,7 +4438,7 @@
     }
 
     // =========================================================================
-    // 11. MODAL & BOOTSTRAP
+    // 12. MODAL & BOOTSTRAP
     // =========================================================================
     function openModal(html) {
       const root = document.getElementById('modal-root');
@@ -4629,7 +4498,6 @@
       })[cloudStatus] || '';
     }
 
-    // Big attachments (ticket files, map images) are kept on this device only, because a database record is limited to ~1 MB.
     function cloudSerialize(state) {
       const lite = cloneObj(state);
       (lite.passes || []).forEach(p => { delete p.ticketFile; });
@@ -4638,7 +4506,7 @@
         (t.transferSteps || []).forEach(x => { x.mapFile = null; });
       });
       if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
-        lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
+        lite.meta.heroBannerUrl = BLANK_COUNTRY_TEMPLATE.meta.heroBannerUrl;
       }
       return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 30000) ? undefined : v);
     }
@@ -4676,11 +4544,8 @@
     }
 
     function applyRemoteState(parsed) {
-      if (!(parsed && parsed.days && parsed.trains && parsed.passes)) return;
-      parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
-      parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
-      parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
-      appState = migratePlaceCategories(parsed);
+      if (!(parsed && parsed.days && parsed.passes)) return;
+      appState = ensureStateDefaults(migratePlaceCategories(parsed));
       if (!appState.days.some(d => d.id === selectedDayId)) selectedDayId = appState.days[0]?.id || '';
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
       renderAll();
@@ -4698,7 +4563,6 @@
       if (snap.metadata.hasPendingWrites || data.json === cloudLastJson) { setCloudStatus('synced'); return; }
       cloudLastJson = data.json;
       setCloudStatus('synced');
-      // The admin's device is the source of truth, so only viewers take over what's in the cloud.
       if (isAdmin) return;
       try { applyRemoteState(JSON.parse(data.json)); } catch (e) { console.error('Bad cloud data', e); }
     }

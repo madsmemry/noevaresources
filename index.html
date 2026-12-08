@@ -3961,7 +3961,7 @@
 
     const PLACE_CATEGORY_PRESETS = ['Dining', 'Cafe', 'Shopping', 'Sightseeing', 'Nature', 'Entertainment', 'Hotel', 'Other'];
 
-    const PLACE_DETAIL_LABELS = ['Halal status', 'Muslim-friendly details', 'Wheelchair access', 'Good for large groups', 'Price range', 'Opening hours', 'Reservation / booking', 'Payment', 'Tips'];
+    const PLACE_DETAIL_LABELS = ['Halal status', 'Muslim-friendly details', 'Wheelchair access', 'Good for large groups', 'Opening hours', 'Reservation / booking', 'Payment', 'Tips'];
     const PLACE_DETAIL_DEFAULTS = ['Halal status', 'Muslim-friendly details', 'Wheelchair access', 'Good for large groups'];
 
     function placeDetailRowHtml(d = {}) {
@@ -3996,6 +3996,18 @@
       rows[rows.length - 1].querySelector('.f-dt-text').focus();
     }
 
+    const openPlaceDetailIds = new Set();
+
+    function togglePlaceDetails(btn, placeId) {
+      const card = btn.closest('[data-place-card]');
+      const panel = card.querySelector('.pl-details-panel');
+      const open = panel.classList.toggle('hidden') === false;
+      if (open) openPlaceDetailIds.add(placeId); else openPlaceDetailIds.delete(placeId);
+      btn.querySelector('span').textContent = open ? 'Hide details' : 'Details';
+      const icon = btn.querySelector('svg');
+      if (icon) icon.classList.toggle('rotate-180', open);
+    }
+
     const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
 
     function renderPlaces(searchQuery = '') {
@@ -4011,7 +4023,7 @@
         const catOk = selectedPlaceFilter === 'All' || p.category === selectedPlaceFilter;
         const branchText = getPlaceBranches(p).map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
         const detailText = (p.details || []).map(d => `${d.label} ${d.text}`).join(' ');
-        const textOk = !searchQuery || `${p.name} ${branchText} ${p.notes} ${p.category} ${detailText}`.toLowerCase().includes(searchQuery);
+        const textOk = !searchQuery || `${p.name} ${branchText} ${p.notes} ${p.category} ${p.price || ''} ${detailText}`.toLowerCase().includes(searchQuery);
         return catOk && textOk;
       });
 
@@ -4027,6 +4039,12 @@
           <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
             <i data-lucide="globe" class="w-3 h-3"></i><span>Website</span>
           </a>` : '';
+        const hasDetails = !!(pl.details && pl.details.length);
+        const detailsOpen = hasDetails && openPlaceDetailIds.has(pl.id);
+        const detailsBtn = hasDetails ? `
+          <button type="button" onclick="togglePlaceDetails(this, '${pl.id}')" class="${PLACE_CHIP_CLASS}">
+            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform ${detailsOpen ? 'rotate-180' : ''}"></i><span>${detailsOpen ? 'Hide details' : 'Details'}</span>
+          </button>` : '';
         const singleMapChip = !multi ? `
           <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
             <i data-lucide="map-pin" class="w-3 h-3"></i><span>Map</span>
@@ -4045,7 +4063,7 @@
             `).join('')}
           </ul>` : '';
         return `
-        <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
+        <div data-place-card class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -4059,8 +4077,11 @@
             </div>
             <h4 class="font-display font-extrabold text-base text-ink">${esc(pl.name)}</h4>
             <p class="text-xs text-muted mt-1 leading-relaxed">${esc(pl.notes)}</p>
-            ${(pl.details && pl.details.length) ? `
-              <dl class="mt-3 border-t border-hairline/70 divide-y divide-hairline/70">
+            ${pl.price ? `
+              <p class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-ink"><i data-lucide="banknote" class="w-3.5 h-3.5 text-muted"></i>${esc(pl.price)}</p>` : ''}
+            ${(detailsBtn || siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${detailsBtn}${siteChip}${singleMapChip}</div>` : ''}
+            ${hasDetails ? `
+              <dl class="pl-details-panel ${detailsOpen ? '' : 'hidden'} mt-3 rounded-2xl bg-canvas border border-hairline/70 px-3 divide-y divide-hairline/70">
                 ${pl.details.map(d => `
                   <div class="py-2">
                     <dt class="text-[10px] uppercase font-bold text-muted tracking-wide">${esc(d.label)}</dt>
@@ -4068,7 +4089,6 @@
                   </div>
                 `).join('')}
               </dl>` : ''}
-            ${(siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${siteChip}${singleMapChip}</div>` : ''}
             ${branchList}
           </div>
         </div>
@@ -4146,6 +4166,10 @@
             </div>
           </div>
           <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Price range (optional)</label>
+            <input id="f-pl-price" placeholder="e.g. ¥2,000 – 6,000 per person" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
             <label class="font-bold text-muted uppercase text-[10px]">Website (optional)</label>
             <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
@@ -4217,6 +4241,7 @@
         city: branches[0].city,
         area: branches[0].area,
         website,
+        price: document.getElementById('f-pl-price').value.trim(),
         branches,
         details,
         notes: document.getElementById('f-pl-notes').value.trim()

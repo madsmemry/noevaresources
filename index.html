@@ -248,59 +248,25 @@
       <!-- COLUMN 2: CENTER MAIN STAGE -->
       <div class="lg:col-span-7 space-y-5 min-w-0">
 
-        <!-- TOP GREETING + DUAL-PILL SEARCH BAR -->
-        <header class="bg-card rounded-[28px] p-4 sm:p-5 card-shadow border border-hairline/80 space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span id="brand-logo-slot-mobile" class="lg:hidden w-10 h-10 rounded-2xl bg-lime text-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h1 id="top-greeting-title" class="font-display font-extrabold text-lg sm:text-xl text-ink truncate">Good Morning, Travelers 👋</h1>
-                  <span id="role-badge-pill" class="px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-lime uppercase tracking-wider shrink-0">User</span>
-                </div>
-                <p id="top-greeting-sub" class="text-xs text-muted truncate">Where is your next adventure taking you today?</p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openMobileFlightsDrawer()" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition">
-                <i data-lucide="plane" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span class="hidden sm:inline">Flights &amp; Stays</span>
-              </button>
-              <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="lg:hidden w-9 h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center text-ink transition" title="Admin Access">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-              </button>
-              <button id="edit-mode-btn-mobile" onclick="toggleEditMode()" class="admin-only lg:!hidden items-center gap-1 px-3 py-2 rounded-full bg-softpill text-xs font-bold text-ink transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                <span id="edit-mode-label-mobile">Edit</span>
-              </button>
-              <button onclick="openBackupModal()" class="admin-only lg:!hidden w-9 h-9 rounded-full bg-softpill items-center justify-center text-ink transition">
-                <i data-lucide="settings" class="w-4 h-4"></i>
-              </button>
-            </div>
+        <!-- COMPACT MOBILE-ONLY TOP BAR (Brand + Admin/Edit Controls) -->
+        <header class="lg:hidden bg-card rounded-[24px] px-4 py-3 card-shadow border border-hairline/80 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 select-none">
+            <span id="brand-logo-slot-mobile" class="w-9 h-9 rounded-2xl bg-lime text-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></span>
+            <span class="font-display font-extrabold text-base text-ink tracking-tight truncate">Pinvara</span>
+            <span id="role-badge-pill" class="px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-lime uppercase tracking-wider shrink-0">User</span>
           </div>
 
-          <!-- Visual Thumbnail Category Chips -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
-            <button onclick="switchView('home')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-softpill hover:bg-lime hover:text-white text-ink text-xs font-semibold transition">
-              <img src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
-              <span>Overview</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-bold text-ink whitespace-nowrap shrink-0 transition" title="Admin Access">
+              <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Admin</span>
             </button>
-            <button onclick="switchView('itinerary')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
-              <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
-              <span>Day Schedule</span>
+            <button id="edit-mode-btn-mobile" onclick="toggleEditMode()" class="admin-only items-center gap-1 px-3 py-2 rounded-full bg-softpill text-xs font-bold text-ink whitespace-nowrap shrink-0 transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="edit-mode-label-mobile">Edit</span>
             </button>
-            <button onclick="switchView('places'); selectedPlaceFilter='Dining'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
-              <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
-              <span>Halal Dining</span>
-            </button>
-            <button onclick="switchView('places'); selectedPlaceFilter='Sightseeing'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
-              <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
-              <span>Attractions</span>
-            </button>
-            <button onclick="switchView('budget')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
-              <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
-              <span>Trip Budget</span>
+            <button onclick="openBackupModal()" class="admin-only w-9 h-9 rounded-full bg-softpill items-center justify-center text-ink shrink-0 transition">
+              <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
         </header>
@@ -628,7 +594,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <span id="mobile-drawer-countdown" class="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">60 Days Left</span>
+          <span id="mobile-drawer-countdown" class="px-3 py-1 rounded-full bg-ink text-white text-[10px] font-bold whitespace-nowrap shrink-0">60 Days Left</span>
           <button type="button" onclick="closeMobileFlightsDrawer()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
             <i data-lucide="x" class="w-4 h-4 text-ink"></i>
           </button>
@@ -1556,20 +1522,21 @@ const DEFAULT_JAPAN_DATA = {
           roleBadge.className = 'px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-muted uppercase tracking-wider';
         }
       }
-      const unlockBtns = [document.getElementById('admin-unlock-btn'), document.getElementById('admin-unlock-btn-mobile')];
-      unlockBtns.forEach(btn => {
-        if (!btn) return;
-        if (isAdmin) {
-          btn.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i><span>Admin</span>`;
-        } else {
-          btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Admin</span>`;
-        }
-      });
+      const deskUnlock = document.getElementById('admin-unlock-btn');
+      if (deskUnlock) {
+        deskUnlock.innerHTML = isAdmin
+          ? `<span class="w-7 h-7 rounded-xl bg-softpill flex items-center justify-center text-lime"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span><span>Admin</span>`
+          : `<span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span><span>Admin Access</span>`;
+      }
+      const mobUnlock = document.getElementById('admin-unlock-btn-mobile');
+      if (mobUnlock) {
+        mobUnlock.innerHTML = isAdmin
+          ? `<i data-lucide="shield-check" class="w-3.5 h-3.5 text-lime shrink-0"></i><span>Admin</span>`
+          : `<i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i><span>Admin</span>`;
+      }
       const budgetSub = document.getElementById('budget-subtitle-text');
       if (budgetSub) {
-        budgetSub.textContent = isAdmin
-          ? 'Track flights, stays, rail passes, food & tickets • Tap status to toggle Paid / Pending'
-          : 'Overview of group flights, stays, rail passes, food & tickets (Read-Only)';
+        budgetSub.textContent = 'Track flights, stays, rail passes, food & tickets • Tap status to toggle Paid / Pending';
       }
     }
 
@@ -4866,15 +4833,9 @@ const DEFAULT_JAPAN_DATA = {
           <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(b.amount)}</td>
           <td class="py-3 pl-3 align-middle text-right whitespace-nowrap">
             <div class="flex items-center justify-end gap-2">
-              ${isAdmin ? `
-                <button onclick="toggleBudgetPaid('${b.id}')" class="px-3 py-1 rounded-full text-[11px] font-display font-extrabold transition ${b.paid ? 'bg-lime text-ink' : 'bg-softpill text-muted hover:bg-hairline'}">
-                  ${b.paid ? 'Paid' : 'Pending'}
-                </button>
-              ` : `
-                <span class="px-3 py-1 rounded-full text-[11px] font-display font-extrabold ${b.paid ? 'bg-lime text-ink' : 'bg-softpill text-muted'}">
-                  ${b.paid ? 'Paid' : 'Pending'}
-                </span>
-              `}
+              <button onclick="toggleBudgetPaid('${b.id}')" title="Tap to toggle Paid / Pending" class="cursor-pointer px-3 py-1 rounded-full text-[11px] font-display font-extrabold transition ${b.paid ? 'bg-lime text-ink' : 'bg-softpill text-muted hover:bg-hairline'}">
+                ${b.paid ? 'Paid' : 'Pending'}
+              </button>
               <button onclick="openExpenseModal('${b.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
             </div>
           </td>
@@ -4907,13 +4868,18 @@ const DEFAULT_JAPAN_DATA = {
     }
 
     function toggleBudgetPaid(id) {
-      if (!requireAdmin()) return;
       const item = appState.budget.find(b => b.id === id);
       if (!item) return;
       item.paid = !item.paid;
-      persist();
+      if (isAdmin) {
+        persist();
+      } else {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        cloudPushUserBudget();
+      }
       renderBudget();
       lucide.createIcons();
+      showToast(item.paid ? 'Marked as Paid' : 'Marked as Pending');
     }
 
     function openExpenseModal(expId = '') {
@@ -5257,6 +5223,23 @@ const DEFAULT_JAPAN_DATA = {
           console.error('Map upload failed', err);
         }
       }
+    }
+
+    function cloudPushUserBudget() {
+      if (!cloudRef) return;
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(async () => {
+        const json = cloudSerialize(appState);
+        if (new TextEncoder().encode(json).length > CLOUD_MAX_BYTES) return;
+        if (json === cloudLastJson && cloudHasData) return;
+        try {
+          await cloudRef.set({ json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          cloudLastJson = json;
+          cloudHasData = true;
+        } catch (err) {
+          console.error('Budget status sync failed', err);
+        }
+      }, 400);
     }
 
     function cloudPush(immediate) {

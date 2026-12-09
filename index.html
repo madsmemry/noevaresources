@@ -2612,10 +2612,9 @@
       container.innerHTML = `
         <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0 max-w-full">
-            <div class="flex items-center gap-2 mb-1">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
               <span class="shrink-0 whitespace-nowrap px-3 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[11px]">DAY ${day.dayNum} • ${esc(day.date)}</span>
-              <span title="${esc(day.city)}" class="min-w-[3.5rem] truncate px-2.5 py-0.5 rounded-full bg-softpill text-ink text-[11px] font-semibold">${esc(day.city)}</span>
-              <span title="${esc(day.badge)}" class="shrink-0 max-w-[8rem] truncate px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-bold">${esc(day.badge)}</span>
+              <span class="max-w-full px-2.5 py-0.5 rounded-full bg-softpill text-ink text-[11px] font-semibold">${esc(day.city)}</span>
             </div>
             <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink">${esc(day.title)}</h3>
             ${fareHtml}
@@ -3348,16 +3347,12 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">City / Base</label>
-              <input id="f-day-city" required maxlength="24" value="${existing ? esc(existing.city) : ''}" placeholder="Tokyo" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-day-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Tokyo" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Day Headline</label>
             <input id="f-day-title" required value="${existing ? esc(existing.title) : ''}" placeholder="City Highlights & Food Tour" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-          </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Badge</label>
-            <input id="f-day-badge" maxlength="16" value="${existing ? esc(existing.badge) : 'Explore'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Day' : 'Add Day'}</button>
@@ -3378,7 +3373,6 @@
           d.date = formattedDate || d.date;
           d.city = document.getElementById('f-day-city').value.trim();
           d.title = document.getElementById('f-day-title').value.trim();
-          d.badge = document.getElementById('f-day-badge').value.trim();
         }
       } else {
         const newDay = {
@@ -3388,7 +3382,6 @@
           isoDate: isoVal,
           city: document.getElementById('f-day-city').value.trim(),
           title: document.getElementById('f-day-title').value.trim(),
-          badge: document.getElementById('f-day-badge').value.trim(),
           activities: []
         };
         appState.days.push(newDay);

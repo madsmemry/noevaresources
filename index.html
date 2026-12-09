@@ -379,7 +379,7 @@
               <div class="h-2 rounded-full bg-softpill overflow-hidden mt-1"><div id="checklist-progress-bar" class="h-full bg-lime transition-all" style="width:0%"></div></div>
             </div>
           </div>
-          <div id="checklist-container" class="columns-1 md:columns-2 gap-4"></div>
+          <div id="checklist-container" class="space-y-4"></div>
         </section>
 
         <!-- VIEW 3: PLACES & DINING -->
@@ -3899,6 +3899,15 @@
     // Older places used free-text categories; fold them into the basic one-word list.
     function migratePlaceCategories(state) {
       if (state && !Array.isArray(state.checklist)) state.checklist = defaultChecklist();
+      (state && state.checklist || []).forEach(it => {
+        if (it.group) return;
+        const t = String(it.text || '').toLowerCase();
+        if (/passport|ticket|insurance|visa|confirmation|customs|document|arrival/.test(t)) it.group = 'Documents';
+        else if (/adapter|charg|power bank|esim|sim\b|roaming|phone|data plan|offline/.test(t)) it.group = 'Electronics';
+        else if (/cloth|shoes|jacket|umbrella|wear/.test(t)) it.group = 'Clothing';
+        else if (/medic|first-aid|vaccin|health/.test(t)) it.group = 'Health';
+        else if (/currency|cash|money|bank|travel card/.test(t)) it.group = 'Money';
+      });
       const valid = ['Dining', 'Cafe', 'Shopping', 'Sightseeing', 'Nature', 'Entertainment', 'Hotel', 'Other'];
       (state && Array.isArray(state.places) ? state.places : []).forEach(pl => {
         if (pl.rating && Array.isArray(pl.branches)) {
@@ -3960,14 +3969,14 @@
       box.innerHTML = groups.map(g => {
         const gi = items.filter(i => (i.group || 'Other') === g);
         return `
-          <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 break-inside-avoid mb-4">
+          <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70">
             <div class="flex items-center justify-between mb-1">
               <h4 class="font-display font-extrabold text-base text-ink">${esc(g)}</h4>
               <span class="text-[11px] font-bold text-muted">${gi.filter(i => done[i.id]).length}/${gi.length}</span>
             </div>
-            <ul>
+            <ul class="md:columns-2 md:gap-x-10">
               ${gi.map(i => `
-                <li class="flex items-start gap-2.5 py-2 border-t border-hairline/70">
+                <li class="break-inside-avoid flex items-start gap-2.5 py-2 border-t border-hairline/70">
                   <button type="button" onclick="toggleChecklistItem('${i.id}')" class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center ${done[i.id] ? 'bg-lime border-lime text-white' : 'border-hairline bg-canvas'}">${done[i.id] ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</button>
                   <span class="flex-1 text-sm leading-snug ${done[i.id] ? 'line-through text-muted' : 'text-ink'}">${esc(i.text)}</span>
                   <button onclick="openChecklistModal('${i.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>

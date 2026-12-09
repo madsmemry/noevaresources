@@ -2950,6 +2950,7 @@
                 <div class="min-w-0">
                   <div class="font-display font-bold text-ink">${esc(tr.from)} → ${esc(tr.to)}</div>
                   <div class="text-[11px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
+                  ${tr.mapFile ? '<div class="text-[10px] font-bold text-emerald-700 mt-0.5">Map attached</div>' : ''}
                 </div>
               </label>
             `).join('')}
@@ -3471,6 +3472,18 @@
     }
 
     let _pendingTrainModalMap = undefined;
+    let _trainModalEditingId = '';
+
+    // Saves a map straight onto an existing route so it is there whenever the route is reused.
+    function autoSaveTrainModalMap(file) {
+      const tr = _trainModalEditingId ? appState.trains.find(t => t.id === _trainModalEditingId) : null;
+      if (!tr) return false;
+      tr.mapFile = file;
+      persist();
+      if (currentView === 'itinerary') renderItinerary();
+      lucide.createIcons();
+      return true;
+    }
 
     function parseTrainFare(rawFare) {
       const str = String(rawFare || '').trim();
@@ -3493,9 +3506,10 @@
           type: file.type || 'application/octet-stream',
           dataUrl: ev.target.result
         };
+        const saved = autoSaveTrainModalMap(_pendingTrainModalMap);
         const statusEl = document.getElementById('f-tr-map-status');
         if (statusEl) {
-          statusEl.textContent = `Attached: ${file.name}`;
+          statusEl.textContent = saved ? `Saved: ${file.name}` : `Attached: ${file.name} (saved with the route)`;
           statusEl.classList.remove('text-muted');
           statusEl.classList.add('text-sky-700', 'font-bold');
         }
@@ -3506,6 +3520,7 @@
 
     function clearTrainModalMap() {
       _pendingTrainModalMap = null;
+      autoSaveTrainModalMap(null);
       const statusEl = document.getElementById('f-tr-map-status');
       if (statusEl) {
         statusEl.textContent = 'No map file attached';
@@ -3518,6 +3533,7 @@
       if (!requireAdmin()) return;
       const existing = trainId ? appState.trains.find(t => t.id === trainId) : null;
       _pendingTrainModalMap = undefined;
+      _trainModalEditingId = trainId || '';
       const parsedFare = parseTrainFare(existing?.fare || '');
       const currencyOpts = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'THB', 'EUR', 'GBP', '$'];
       if (parsedFare.currency && !currencyOpts.includes(parsedFare.currency)) {

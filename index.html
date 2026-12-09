@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinvara — Travel Planner</title>
+  <title>Pinvara — Travel Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -82,7 +82,9 @@
     /* Primary Azure Blue (#2B83F6) & Hover Contrast Overrides */
     .bg-lime { color: #FFFFFF !important; }
     .bg-lime:hover, .hover\:bg-lime:hover { background-color: #1D6CE0 !important; color: #FFFFFF !important; }
-    .hover\:bg-lime:hover * { color: #FFFFFF !important; }
+    .hover\:bg-lime:hover > span:not(.rail-icon-box), .hover\:bg-lime:hover > svg, .hover\:bg-lime:hover > i { color: #FFFFFF !important; }
+    .hover\:bg-lime:hover .rail-icon-box { background-color: rgba(255, 255, 255, 0.22) !important; color: #FFFFFF !important; }
+    .hover\:bg-lime:hover .rail-icon-box * { color: #FFFFFF !important; }
     .group\/map:hover span, .group\/map:hover svg { color: #FFFFFF !important; }
     .text-lime { color: #2B83F6 !important; }
     .bg-ink .text-lime, .bg-ink.text-lime { color: #60A5FA !important; }
@@ -187,7 +189,7 @@
             <span id="brand-logo-slot" class="w-9 h-9 rounded-full bg-lime text-white flex items-center justify-center overflow-hidden shadow-sm shrink-0"></span>
             <div class="min-w-0">
               <span id="brand-name-display" class="font-display font-extrabold text-base text-ink tracking-tight block leading-none">Pinvara</span>
-              <span class="text-[10px] text-muted font-medium">Travel Planner</span>
+              <span class="text-[10px] text-muted font-medium">Travel Studio</span>
             </div>
           </div>
 
@@ -244,12 +246,12 @@
             <span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="settings" class="w-3.5 h-3.5"></i></span>
             <span>Share &amp; Backup</span>
           </button>
-          <button id="edit-mode-btn" onclick="toggleEditMode()" class="admin-only w-full items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-ink bg-softpill hover:bg-lime hover:text-white transition">
-            <span class="w-7 h-7 rounded-xl bg-white/80 flex items-center justify-center text-lime"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></span>
+          <button id="edit-mode-btn" onclick="toggleEditMode()" class="admin-only group w-full items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-ink bg-softpill hover:bg-lime hover:text-white transition">
+            <span class="rail-icon-box w-7 h-7 rounded-xl bg-white flex items-center justify-center text-lime shadow-xs transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></span>
             <span id="edit-mode-label">Edit Mode</span>
           </button>
-          <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-muted hover:bg-red-50 hover:text-red-600 transition">
-            <span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
+          <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="group w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-muted hover:bg-red-50 hover:text-red-600 transition">
+            <span class="w-7 h-7 rounded-xl bg-canvas group-hover:bg-white flex items-center justify-center shadow-xs transition"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
             <span>Admin Access</span>
           </button>
         </div>
@@ -1516,8 +1518,8 @@ const DEFAULT_JAPAN_DATA = {
       const deskUnlock = document.getElementById('admin-unlock-btn');
       if (deskUnlock) {
         deskUnlock.innerHTML = isAdmin
-          ? `<span class="w-7 h-7 rounded-xl bg-softpill flex items-center justify-center text-lime"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span><span>Admin</span>`
-          : `<span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span><span>Admin Access</span>`;
+          ? `<span class="w-7 h-7 rounded-xl bg-softpill group-hover:bg-red-100 flex items-center justify-center text-lime group-hover:text-red-600 transition"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span><span>Admin</span>`
+          : `<span class="w-7 h-7 rounded-xl bg-canvas group-hover:bg-red-100 flex items-center justify-center text-muted group-hover:text-red-600 transition"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span><span>Admin Access</span>`;
       }
       const mobUnlock = document.getElementById('admin-unlock-btn-mobile');
       if (mobUnlock) {
@@ -1699,14 +1701,23 @@ const DEFAULT_JAPAN_DATA = {
       ];
       pairs.forEach(([btn, lbl]) => {
         if (!btn || !lbl) return;
+        const iconBox = btn.querySelector('.rail-icon-box');
         if (editMode) {
           btn.classList.remove('bg-softpill', 'text-ink');
-          btn.classList.add('bg-ink', 'text-lime');
+          btn.classList.add('bg-ink', 'text-white');
+          if (iconBox) {
+            iconBox.classList.remove('bg-white', 'text-lime');
+            iconBox.classList.add('bg-white/15', 'text-white');
+          }
           lbl.textContent = 'Done';
         } else {
           btn.classList.add('bg-softpill', 'text-ink');
-          btn.classList.remove('bg-ink', 'text-lime');
-          lbl.textContent = 'Edit';
+          btn.classList.remove('bg-ink', 'text-white');
+          if (iconBox) {
+            iconBox.classList.add('bg-white', 'text-lime');
+            iconBox.classList.remove('bg-white/15', 'text-white');
+          }
+          lbl.textContent = 'Edit Mode';
         }
       });
       showToast(editMode ? 'Edit mode ON' : 'Edit mode OFF');

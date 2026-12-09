@@ -2787,6 +2787,17 @@
       if (!tr) return;
       const owner = getTrainMapOwner(trainId, idx);
       if (!owner) return;
+      if (owner.mapFile && owner.mapFile.cloudKey && !owner.mapFile.dataUrl && !owner.mapFile.cloudMissing && typeof cloudRef !== 'undefined' && cloudRef) {
+        showToast('Loading map…');
+        cloudRef.collection('files').doc(owner.mapFile.cloudKey).get().then(d => {
+          if (d.exists && d.data().dataUrl) owner.mapFile.dataUrl = d.data().dataUrl; else owner.mapFile.cloudMissing = true;
+          openTrainMapModal(trainId, idx);
+        }).catch(() => {
+          owner.mapFile.cloudMissing = true;
+          showToast('Could not load the map — check your connection');
+        });
+        return;
+      }
       const step = idx >= 0 ? normalizeXferStep(owner) : null;
       const f = owner.mapFile;
       let isImg = false;
@@ -4791,14 +4802,76 @@
     function cloudSerialize(state) {
       const lite = cloneObj(state);
       (lite.passes || []).forEach(p => { delete p.ticketFile; });
+      const marker = (f, key) => (f && (f.dataUrl || f.cloudKey)) ? { name: f.name, type: f.type, cloudKey: key } : null;
       (lite.trains || []).forEach(t => {
-        t.mapFile = null;
-        (t.transferSteps || []).forEach(x => { x.mapFile = null; });
+        t.mapFile = marker(t.mapFile, 'map-' + t.id);
+        (t.transferSteps || []).forEach((x, i) => { x.mapFile = marker(x.mapFile, 'map-' + t.id + '-' + i); });
       });
       if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
         lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
       }
       return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 30000) ? undefined : v);
+    }
+
+    const cloudFileSig = {};
+
+    function cloudCollectFiles(state) {
+      const out = [];
+      (state.trains || []).forEach(t => {
+        if (t.mapFile && t.mapFile.dataUrl) out.push({ key: 'map-' + t.id, file: t.mapFile });
+        (t.transferSteps || []).forEach((x, i) => {
+          if (x.mapFile && x.mapFile.dataUrl) out.push({ key: 'map-' + t.id + '-' + i, file: x.mapFile });
+        });
+      });
+      return out;
+    }
+
+    // A database record holds ~1 MB, so big images are shrunk before they are shared.
+    function cloudShrinkImage(dataUrl, file) {
+      return new Promise(resolve => {
+        if (!/^image\//.test(file.type || '')) return resolve(null);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const encode = (sc, q) => {
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc);
+            c.height = Math.round(img.height * sc);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', q);
+          };
+          let out = encode(scale, 0.8);
+          if (out.length > 900000) out = encode(scale * 0.7, 0.7);
+          resolve(out.length <= 900000 ? out : null);
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function cloudSyncFiles() {
+      if (!cloudRef || !isAdmin) return;
+      for (const { key, file } of cloudCollectFiles(appState)) {
+        const sig = (file.name || '') + ':' + file.dataUrl.length;
+        if (cloudFileSig[key] === sig) continue;
+        let data = file.dataUrl;
+        let type = file.type || '';
+        if (data.length > 900000) {
+          const small = await cloudShrinkImage(data, file);
+          if (!small) { showToast(`"${file.name}" is too big to share with the family — try a smaller image`); cloudFileSig[key] = sig; continue; }
+          data = small;
+          type = 'image/jpeg';
+        }
+        try {
+          await cloudRef.collection('files').doc(key).set({ name: file.name || '', type, dataUrl: data });
+          cloudFileSig[key] = sig;
+        } catch (err) {
+          console.error('Map upload failed', err);
+        }
+      }
     }
 
     function cloudPush(immediate) {
@@ -4811,6 +4884,7 @@
           showToast('Trip is too large to sync to the cloud — remove some big images');
           return;
         }
+        cloudSyncFiles();
         if (json === cloudLastJson && cloudHasData) { setCloudStatus('synced'); return; }
         setCloudStatus('saving');
         try {

@@ -2884,7 +2884,7 @@ const DEFAULT_JAPAN_DATA = {
         : day.activities;
 
       const fareHtml = dayFareHtml(day);
-      const bannerPhoto = DAY_BANNER_PHOTOS[(Math.max(0, dayIdx)) % DAY_BANNER_PHOTOS.length];
+      const bannerPhoto = (day.bannerUrl && day.bannerUrl.trim()) ? day.bannerUrl.trim() : DAY_BANNER_PHOTOS[(Math.max(0, dayIdx)) % DAY_BANNER_PHOTOS.length];
 
       container.innerHTML = `
         <!-- Scenic Photo Day Header (Inspired by Screenshot 2 Right Panel) -->
@@ -3653,6 +3653,17 @@ const DEFAULT_JAPAN_DATA = {
             <label class="font-bold text-muted uppercase text-[10px]">Day Headline</label>
             <input id="f-day-title" required value="${existing ? esc(existing.title) : ''}" placeholder="City Highlights & Food Tour" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Background Picture URL (Optional — or Upload Below)</label>
+            <input id="f-day-banner" value="${existing ? esc(existing.bannerUrl || '') : ''}" placeholder="https://... (leave blank for default photo)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <div class="flex items-center gap-2 mt-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] cursor-pointer transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Upload Photo
+                <input type="file" accept="image/*" class="hidden" onchange="handleDayBannerUpload(event)" />
+              </label>
+              ${existing?.bannerUrl ? `<button type="button" onclick="document.getElementById('f-day-banner').value=''; showToast('Custom photo cleared — tap Save');" class="text-[11px] font-bold text-red-600 hover:underline">Reset to Default</button>` : ''}
+            </div>
+          </div>
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Day' : 'Add Day'}</button>
             ${existing && appState.days.length > 1 ? `<button type="button" onclick="deleteDay('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Delete</button>` : ''}
@@ -3661,10 +3672,32 @@ const DEFAULT_JAPAN_DATA = {
       `);
     }
 
+    function handleDayBannerUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const inp = document.getElementById('f-day-banner');
+          if (inp) inp.value = c.toDataURL('image/jpeg', 0.78);
+          showToast('Day background photo loaded — tap Save!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function saveDayForm(e, dayId) {
       e.preventDefault();
       const isoVal = document.getElementById('f-day-iso').value;
       const formattedDate = isoVal ? formatDisplayDateFromIso(isoVal) : '';
+      const bannerVal = (document.getElementById('f-day-banner')?.value || '').trim();
       if (dayId) {
         const d = appState.days.find(x => x.id === dayId);
         if (d) {
@@ -3672,6 +3705,7 @@ const DEFAULT_JAPAN_DATA = {
           d.date = formattedDate || d.date;
           d.city = document.getElementById('f-day-city').value.trim();
           d.title = document.getElementById('f-day-title').value.trim();
+          d.bannerUrl = bannerVal;
         }
       } else {
         const newDay = {
@@ -3681,6 +3715,7 @@ const DEFAULT_JAPAN_DATA = {
           isoDate: isoVal,
           city: document.getElementById('f-day-city').value.trim(),
           title: document.getElementById('f-day-title').value.trim(),
+          bannerUrl: bannerVal,
           activities: []
         };
         appState.days.push(newDay);
@@ -4681,6 +4716,14 @@ const DEFAULT_JAPAN_DATA = {
             <input id="f-pl-price" placeholder="e.g. ¥2,000 – 6,000 per person" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Cover Photo URL (optional — or Upload Below)</label>
+            <input id="f-pl-img" placeholder="https://... (leave blank for automatic category photo)" value="${existing ? esc(existing.imageUrl || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <label class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Upload Place Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handlePlaceImgUpload(event)" />
+            </label>
+          </div>
+          <div>
             <label class="font-bold text-muted uppercase text-[10px]">Website (optional)</label>
             <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
@@ -4711,6 +4754,27 @@ const DEFAULT_JAPAN_DATA = {
         </form>
       `);
       refreshPlaceBranchRows();
+    }
+
+    function handlePlaceImgUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const inp = document.getElementById('f-pl-img');
+          if (inp) inp.value = c.toDataURL('image/jpeg', 0.78);
+          showToast('Place photo loaded — tap Save!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function savePlaceForm(e, placeId) {
@@ -4749,6 +4813,7 @@ const DEFAULT_JAPAN_DATA = {
         id: placeId || ('pl-' + Date.now()),
         name: document.getElementById('f-pl-name').value.trim(),
         category: document.getElementById('f-pl-cat').value,
+        imageUrl: (document.getElementById('f-pl-img')?.value || '').trim(),
         city: branches[0].city,
         area: branches[0].area,
         website,
@@ -5149,10 +5214,10 @@ const DEFAULT_JAPAN_DATA = {
         t.mapFile = marker(t.mapFile, 'map-' + t.id);
         (t.transferSteps || []).forEach((x, i) => { x.mapFile = marker(x.mapFile, 'map-' + t.id + '-' + i); });
       });
-      if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
+      if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:') && lite.meta.heroBannerUrl.length > 120000) {
         lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
       }
-      return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 30000) ? undefined : v);
+      return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 120000) ? undefined : v);
     }
 
     const cloudFileSig = {};

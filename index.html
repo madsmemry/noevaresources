@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinvara</title>
+  <title>Pinvara — Travel Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -11,7 +11,6 @@
   <link rel="icon" type="image/png" href="./logo.png?v=2" />
   <link rel="apple-touch-icon" href="./logo.png?v=2" />
   <script>
-    // Make the favicon circular (falls back to the plain logo.png if this fails)
     (function () {
       var img = new Image();
       img.onload = function () {
@@ -44,34 +43,68 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            canvas: '#F8FAFC',
+            canvas: '#F3F6FA',
             card: '#FFFFFF',
             ink: '#0F172A',
-            muted: '#475569',
-            lime: '#0284C7',
-            'lime-dark': '#0369A1',
-            softpill: '#E0F2FE',
-            hairline: '#BAE6FD',
-            ambertag: '#0EA5E9',
+            muted: '#64748B',
+            lime: '#2B83F6',
+            'lime-dark': '#1D6CE0',
+            softpill: '#EAF3FF',
+            hairline: '#E2E8F0',
+            ambertag: '#F59E0B',
           }
         }
       }
     }
   </script>
   <style>
-    body { background-color: #F8FAFC; color: #0F172A; }
+    body {
+      background-color: #F3F6FA;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
-    .card-shadow { box-shadow: 0 2px 14px rgba(2, 132, 199, 0.06); }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
-    /* High-contrast text & hover overrides for Ocean Blue primary (#0284C7) */
+    .card-shadow { box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.02); }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(6px); }
+
+    /* Primary Azure Blue (#2B83F6) Contrast Overrides */
     .bg-lime { color: #FFFFFF !important; }
-    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #0369A1 !important; color: #FFFFFF !important; }
-    .text-lime { color: #38BDF8 !important; }
-    .bg-ink .text-lime, .bg-ink.text-lime { color: #7DD3FC !important; }
-    #edit-mode-btn.bg-ink:hover, #edit-mode-btn-mobile.bg-ink:hover,
-    #edit-mode-btn.bg-ink:hover .text-lime, #edit-mode-btn-mobile.bg-ink:hover .text-lime { color: #0F172A !important; }
+    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #1D6CE0 !important; color: #FFFFFF !important; }
+    .text-lime { color: #2B83F6 !important; }
+    .bg-ink .text-lime, .bg-ink.text-lime { color: #60A5FA !important; }
+
+    /* Left Rail Navigation Active Pill */
+    .rail-item.active {
+      background: #EAF3FF;
+      color: #2B83F6;
+      font-weight: 700;
+    }
+    .rail-item.active .rail-icon-box {
+      background: #2B83F6;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(43, 131, 246, 0.35);
+    }
+
+    /* Mobile Floating Dark Dock Active State */
+    .dock-item.active {
+      background: #2B83F6;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(43, 131, 246, 0.45);
+    }
+
+    /* Admin & Edit Mode Visibility */
     body.edit-mode .edit-only { display: flex !important; }
     body.edit-mode .edit-only-inline { display: inline-flex !important; }
     body.edit-mode .edit-only-block { display: block !important; }
@@ -84,299 +117,377 @@
     body:not(.admin-unlocked) .admin-only-inline { display: none !important; }
   </style>
 </head>
-<body class="antialiased selection:bg-lime selection:text-white">
-  <div class="min-h-screen w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
-    <!-- TOP NAVIGATION BAR (STICKY) -->
-    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-4 mb-6 sm:mb-8 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
-      <div class="flex items-center justify-between lg:justify-start gap-2 min-w-0">
-        <!-- Brand Logo & Name -->
-        <div class="flex items-center gap-2.5 pr-3.5 pl-1.5 py-1 rounded-full bg-card border border-hairline shrink-0 select-none">
-          <span id="brand-logo-slot" class="w-9 h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
-          <span id="brand-name-display" class="font-display font-extrabold text-sm text-ink tracking-tight">Pinvara</span>
-          <span id="role-badge-pill" class="px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-muted uppercase tracking-wider">User</span>
-        </div>
+<body class="antialiased selection:bg-lime selection:text-white pb-24 lg:pb-8">
 
-        <!-- Desktop Nav Pills -->
-        <nav id="main-nav" class="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button data-view="home" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-            <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Home</span>
-          </button>
-          <button data-view="itinerary" onclick="switchView('itinerary')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Itinerary</span>
-          </button>
-          <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Checklist</span>
-          </button>
-          <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Places &amp; Dining</span>
-          </button>
-          <button data-view="budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Budget</span>
-          </button>
-        </nav>
-
-        <!-- Mobile-only Admin / Edit & Settings Buttons beside Brand -->
-        <div class="flex sm:hidden items-center gap-2 shrink-0">
-          <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-            <span>Admin</span>
-          </button>
-          <button id="edit-mode-btn-mobile" onclick="toggleEditMode()" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            <span id="edit-mode-label-mobile">Edit</span>
-          </button>
-          <button onclick="openBackupModal()" title="Admin Sharing, Templates & Backup" class="admin-only w-9 h-9 rounded-full bg-softpill hover:bg-hairline items-center justify-center transition shrink-0">
-            <i data-lucide="settings" class="w-4 h-4 text-ink"></i>
-          </button>
+  <!-- FULL-SCREEN WELCOME SPLASH OVERLAY -->
+  <div id="welcome-splash" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/88 backdrop-blur-md">
+    <div class="relative w-full max-w-4xl rounded-[32px] overflow-hidden shadow-2xl border border-white/15 grid grid-cols-1 md:grid-cols-2 bg-slate-900 text-white">
+      <div class="relative min-h-[260px] md:min-h-[470px] flex flex-col justify-end p-7">
+        <img id="splash-bg-img" src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=85" alt="Scenic Adventure" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent"></div>
+        <div class="relative z-10 space-y-3">
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-1.5 rounded-full bg-lime"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+          </div>
+          <h2 class="font-display font-extrabold text-3xl leading-tight">
+            Let’s Enjoy<br>
+            the <span class="inline-block px-2.5 py-0.5 rounded-xl bg-lime text-white">Beautiful</span> World!
+          </h2>
+          <p class="text-xs text-white/80 leading-relaxed">Discover curated routes, real-time transit guides, halal dining &amp; family stays in one interactive travel studio.</p>
         </div>
       </div>
 
-      <!-- Mobile-only Single-Row Horizontal Scrollable Nav Pills -->
-      <nav id="main-nav-mobile" class="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
-        <button data-view="home" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-          <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Home</span>
-        </button>
-        <button type="button" onclick="openMobileFlightsDrawer()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-ink text-lime hover:opacity-90 transition">
-          <i data-lucide="plane" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Flights &amp; Stays</span>
-        </button>
-        <button data-view="itinerary" onclick="switchView('itinerary')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Itinerary</span>
-        </button>
-        <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Checklist</span>
-        </button>
-        <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Places &amp; Dining</span>
-        </button>
-        <button data-view="budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Budget</span>
-        </button>
-      </nav>
-
-      <!-- Global Search & Desktop Actions -->
-      <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
-        <div class="relative flex-1 lg:w-60">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="global-search" type="text" placeholder="Search station, food, day..." oninput="handleGlobalSearch(this.value)"
-            class="w-full pl-9 pr-4 py-2 rounded-full bg-softpill text-xs text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-ink/20" />
-        </div>
-        <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>Admin</span>
-        </button>
-        <button id="edit-mode-btn" onclick="toggleEditMode()" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0">
-          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-          <span id="edit-mode-label">Edit</span>
-        </button>
-        <button onclick="openBackupModal()" title="Admin Sharing, Templates & Backup" class="admin-only w-9 h-9 rounded-full bg-softpill hover:bg-hairline items-center justify-center transition shrink-0">
-          <i data-lucide="settings" class="w-4 h-4 text-ink"></i>
-        </button>
-      </div>
-    </header>
-
-    <!-- MAIN ASYMMETRIC TWO-COLUMN DASHBOARD -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LEFT SIDEBAR: FLIGHTS, PASSES & STAYS (Hidden inline on mobile; accessible via top pill / slide-over drawer) -->
-      <aside id="desktop-flights-sidebar" class="hidden lg:block lg:col-span-4 lg:order-1 space-y-5">
+      <div class="relative p-7 sm:p-9 flex flex-col justify-between bg-gradient-to-br from-[#1B1444] via-[#261B5E] to-[#111827]">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-lime flex items-center justify-center">
-              <i data-lucide="compass" class="w-4 h-4 text-white"></i>
-            </div>
-            <div>
-              <h2 class="font-display font-bold text-sm leading-tight">Flights &amp; Stays</h2>
-              <p class="text-[11px] text-muted">Tickets, intercity rail &amp; stays</p>
-            </div>
-          </div>
-          <span id="countdown-pill" class="px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold">60 Days Left</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">HEY, TRAVELER!</span>
+          <button onclick="dismissWelcomeSplash()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
 
-        <!-- Flight & Transit Passes -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
-            <div class="flex items-center gap-2">
-              <button onclick="openPassFormModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-ink font-display font-bold text-[10px] hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Pass
-              </button>
+        <div class="space-y-4 my-6">
+          <h3 id="splash-trip-title" class="font-display font-extrabold text-2xl sm:text-3xl leading-snug">Osaka &amp; Tokyo Family Adventure</h3>
+          <p id="splash-trip-sub" class="text-xs text-indigo-200/85 leading-relaxed">
+            Earth is more beautiful than you think — your complete day-by-day schedule, boarding passes, tap-to-show local cards, and group budget are ready.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <div class="rounded-2xl bg-white/10 border border-white/10 p-3">
+              <span class="text-[10px] uppercase text-indigo-200/70 block">Departure</span>
+              <span id="splash-date-val" class="font-display font-extrabold text-sm text-white mt-0.5 block">23 JAN – 5 FEB 2027</span>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/10 p-3">
+              <span class="text-[10px] uppercase text-indigo-200/70 block">Group Size</span>
+              <span id="splash-pax-val" class="font-display font-extrabold text-sm text-sky-300 mt-0.5 block">12 Pax</span>
             </div>
           </div>
-          <div id="passes-container" class="space-y-3"></div>
         </div>
 
-        <!-- Accommodations Card -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span id="stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
-            <div class="flex items-center gap-2">
-              <span id="stays-total-badge" class="text-[11px] font-bold text-ink"></span>
-              <button onclick="openStayModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-ink font-display font-bold text-[10px] hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Stay
-              </button>
+        <button onclick="dismissWelcomeSplash()" class="w-full py-3.5 px-5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-sm shadow-lg shadow-blue-500/30 flex items-center justify-between transition">
+          <span>Enter Trip Dashboard</span>
+          <span class="w-7 h-7 rounded-full bg-white text-lime flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN 3-COLUMN APP SHELL -->
+  <div class="min-h-screen w-full max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR RAIL (Desktop) -->
+      <aside class="hidden lg:flex lg:col-span-2 sticky top-5 h-[calc(100vh-2.5rem)] bg-card rounded-[30px] p-4 card-shadow border border-hairline/80 flex-col justify-between">
+        <div class="space-y-6">
+          <div class="flex items-center gap-2.5 px-2 pt-1 select-none">
+            <div class="relative flex items-center">
+              <span id="brand-logo-slot" class="w-9 h-9 rounded-full bg-lime text-white flex items-center justify-center overflow-hidden shadow-sm shrink-0"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-400 -ml-2 mt-4 ring-2 ring-white"></span>
+            </div>
+            <div class="min-w-0">
+              <span id="brand-name-display" class="font-display font-extrabold text-base text-ink tracking-tight block leading-none">Pinvara</span>
+              <span class="text-[10px] text-muted font-medium">Travel Studio</span>
             </div>
           </div>
-          <div id="stays-container" class="space-y-3"></div>
+
+          <div class="space-y-1.5">
+            <span class="px-3 text-[10px] font-bold uppercase tracking-widest text-muted/80 block mb-2">Menu</span>
+            <button data-view="home" onclick="switchView('home')" class="rail-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+              <span class="rail-icon-box w-7 h-7 rounded-xl bg-canvas flex items-center justify-center transition"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i></span>
+              <span>Dashboard</span>
+            </button>
+            <button data-view="itinerary" onclick="switchView('itinerary')" class="rail-item w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+              <span class="rail-icon-box w-7 h-7 rounded-xl bg-canvas flex items-center justify-center transition"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i></span>
+              <span>Itinerary</span>
+            </button>
+            <button data-view="places" onclick="switchView('places')" class="rail-item w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+              <span class="rail-icon-box w-7 h-7 rounded-xl bg-canvas flex items-center justify-center transition"><i data-lucide="compass" class="w-3.5 h-3.5"></i></span>
+              <span>Explore &amp; Food</span>
+            </button>
+            <button data-view="checklist" onclick="switchView('checklist')" class="rail-item w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+              <span class="rail-icon-box w-7 h-7 rounded-xl bg-canvas flex items-center justify-center transition"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i></span>
+              <span>Checklist</span>
+            </button>
+            <button data-view="budget" onclick="switchView('budget')" class="rail-item w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+              <span class="rail-icon-box w-7 h-7 rounded-xl bg-canvas flex items-center justify-center transition"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+              <span>Group Budget</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 p-3.5 text-white space-y-2 shadow-md shadow-blue-500/20">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[9px] font-bold uppercase tracking-wider">Welcome</span>
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-200"></i>
+            </div>
+            <p class="font-display font-bold text-xs leading-snug">Journey Cover &amp; Trip Intro</p>
+            <button onclick="openWelcomeSplash()" class="w-full py-1.5 rounded-xl bg-white text-lime font-display font-extrabold text-[11px] hover:bg-sky-50 transition">
+              Launch Intro Card
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-4 border-t border-hairline">
+          <span class="px-3 text-[10px] font-bold uppercase tracking-widest text-muted/80 block mb-1">Settings</span>
+          <button onclick="openBackupModal()" class="admin-only w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-canvas hover:text-ink transition">
+            <span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="settings" class="w-3.5 h-3.5"></i></span>
+            <span>Share &amp; Backup</span>
+          </button>
+          <button id="edit-mode-btn" onclick="toggleEditMode()" class="admin-only w-full items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold text-ink bg-softpill hover:bg-lime transition">
+            <span class="w-7 h-7 rounded-xl bg-white/80 flex items-center justify-center text-lime"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></span>
+            <span id="edit-mode-label">Edit Mode</span>
+          </button>
+          <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-medium text-muted hover:bg-red-50 hover:text-red-600 transition">
+            <span class="w-7 h-7 rounded-xl bg-canvas flex items-center justify-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
+            <span>Admin Access</span>
+          </button>
         </div>
       </aside>
 
-      <!-- RIGHT MAIN PANEL (Appears FIRST on mobile) -->
-      <main class="order-1 lg:order-2 lg:col-span-8 space-y-6">
+      <!-- COLUMN 2: CENTER MAIN STAGE -->
+      <div class="lg:col-span-7 space-y-5 min-w-0">
 
-        <!-- VIEW 0: HOMEPAGE OVERVIEW -->
+        <!-- TOP GREETING + DUAL-PILL SEARCH BAR -->
+        <header class="bg-card rounded-[28px] p-4 sm:p-5 card-shadow border border-hairline/80 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="brand-logo-slot-mobile" class="lg:hidden w-10 h-10 rounded-2xl bg-lime text-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h1 id="top-greeting-title" class="font-display font-extrabold text-lg sm:text-xl text-ink truncate">Good Morning, Travelers 👋</h1>
+                  <span id="role-badge-pill" class="px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-lime uppercase tracking-wider shrink-0">User</span>
+                </div>
+                <p id="top-greeting-sub" class="text-xs text-muted truncate">Where is your next adventure taking you today?</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openMobileFlightsDrawer()" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:opacity-90 transition">
+                <i data-lucide="plane" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span class="hidden sm:inline">Flights &amp; Stays</span>
+              </button>
+              <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="lg:hidden w-9 h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center text-ink transition" title="Admin Access">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </button>
+              <button id="edit-mode-btn-mobile" onclick="toggleEditMode()" class="admin-only lg:!hidden items-center gap-1 px-3 py-2 rounded-full bg-softpill text-xs font-bold text-ink transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span id="edit-mode-label-mobile">Edit</span>
+              </button>
+              <button onclick="openBackupModal()" class="admin-only lg:!hidden w-9 h-9 rounded-full bg-softpill items-center justify-center text-ink transition">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Thumbnail Category Chips -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
+            <button onclick="switchView('home')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-softpill hover:bg-lime hover:text-white text-ink text-xs font-semibold transition">
+              <img src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>Overview</span>
+            </button>
+            <button onclick="switchView('itinerary')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
+              <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>Day Schedule</span>
+            </button>
+            <button onclick="switchView('places'); selectedPlaceFilter='Dining'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
+              <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>Halal Dining</span>
+            </button>
+            <button onclick="switchView('places'); selectedPlaceFilter='Sightseeing'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
+              <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>Attractions</span>
+            </button>
+            <button onclick="switchView('budget')" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink text-xs font-semibold transition">
+              <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=100&q=60" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>Trip Budget</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- VIEW 0: HOMEPAGE DASHBOARD -->
         <section id="view-home" class="space-y-5">
 
-          <!-- Hero Scenic Picture Banner + Date & Countdown -->
-          <div class="relative rounded-[28px] overflow-hidden text-white p-6 sm:p-7 card-shadow min-h-[260px] flex flex-col justify-between bg-ink">
-            <img id="hero-banner-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80"
+          <!-- HERO FEATURED DESTINATION CARD WITH FLOATING GLASS OVERLAY -->
+          <div class="relative rounded-[30px] overflow-hidden card-shadow min-h-[295px] sm:min-h-[320px] flex flex-col justify-between p-5 sm:p-6 bg-slate-900">
+            <img id="hero-banner-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=85"
                  alt="Destination Hero Banner"
                  onerror="this.style.display='none'"
-                 class="absolute inset-0 w-full h-full object-cover object-center opacity-65" />
-            <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/55 to-ink/35"></div>
+                 class="absolute inset-0 w-full h-full object-cover object-center" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/65 via-slate-950/25 to-slate-950/45"></div>
 
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <span id="hero-date-badge" class="px-3.5 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs shadow-sm">23 JAN – 5 FEB 2027</span>
+              <span id="hero-date-badge" class="px-3.5 py-1.5 rounded-full bg-white/95 text-ink font-display font-extrabold text-xs shadow-sm">23 JAN – 5 FEB 2027</span>
               <div class="flex items-center gap-2">
-                <span id="home-countdown-big" class="px-3.5 py-1.5 rounded-full bg-ink/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">60 Days Until Departure</span>
+                <span id="home-countdown-big" class="px-3.5 py-1.5 rounded-full glass-dark border border-white/20 text-xs font-semibold text-white">60 Days Until Departure</span>
                 <button onclick="openHeroEditModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white text-ink font-display font-bold text-xs shadow hover:bg-lime transition">
-                  <i data-lucide="pencil" class="w-3 h-3"></i> Edit Banner
+                  <i data-lucide="pencil" class="w-3 h-3"></i> Edit
                 </button>
               </div>
             </div>
 
-            <div class="relative z-10 mt-6">
-              <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight drop-shadow-sm">Osaka &amp; Tokyo Family Adventure</h1>
-              <p id="hero-subtitle-text" class="text-white/85 text-xs sm:text-sm mt-1">Kuala Lumpur (KUL) → Osaka Kansai (KIX) → Tokyo → Haneda (HND) → KUL</p>
+            <div class="relative z-10 mt-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div class="md:col-span-6 text-white space-y-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/95 text-slate-950 font-display font-extrabold text-[10px] uppercase tracking-wider">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> Featured Journey
+                </span>
+                <h2 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight drop-shadow">Osaka &amp; Tokyo Family Adventure</h2>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div class="rounded-2xl glass-dark border border-white/15 px-3 py-2">
+                    <span id="hero-m1-label" class="text-[10px] uppercase text-white/70 block">Osaka Stay</span>
+                    <span id="hero-m1-val" class="font-display font-bold text-xs text-white">23–28 Jan (5N)</span>
+                  </div>
+                  <div class="rounded-2xl glass-dark border border-white/15 px-3 py-2">
+                    <span id="hero-m2-label" class="text-[10px] uppercase text-white/70 block">Tokyo Stay</span>
+                    <span id="hero-m2-val" class="font-display font-bold text-xs text-white">28 Jan–5 Feb (8N)</span>
+                  </div>
+                </div>
+              </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/20">
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block">Group Size</span>
-                  <span id="hero-pax-text" class="font-display font-extrabold text-base text-lime">12 Pax</span>
+              <div class="md:col-span-6 glass-card rounded-[24px] p-4 sm:p-5 shadow-xl border border-white space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 id="hero-duration-text" class="font-display font-extrabold text-base text-ink">14 Days • 13 Nights</h3>
+                    <p id="hero-subtitle-text" class="text-[11px] text-muted flex items-center gap-1 mt-0.5">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-lime shrink-0"></i>
+                      <span class="line-clamp-1">Kuala Lumpur → Osaka → Tokyo → KUL</span>
+                    </p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0">
+                    <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> 4.9
+                  </span>
                 </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m1-label">Osaka Stay</span>
-                  <span id="hero-m1-val" class="font-display font-bold text-sm">23–28 Jan (5N)</span>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m2-label">Tokyo Stay</span>
-                  <span id="hero-m2-val" class="font-display font-bold text-sm">28 Jan–5 Feb (8N)</span>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block">Trip Duration</span>
-                  <span id="hero-duration-text" class="font-display font-bold text-sm">14 Days • 13 Nights</span>
+
+                <div class="flex items-center justify-between pt-2 border-t border-hairline">
+                  <div>
+                    <span class="text-[10px] text-muted uppercase font-bold block">Est. Per Person</span>
+                    <div class="flex items-baseline gap-1">
+                      <span id="hero-per-pax-price" class="font-display font-extrabold text-lg text-ink">RM 6,258</span>
+                      <span id="hero-pax-text" class="text-[11px] text-muted">/ 12 Pax</span>
+                    </div>
+                  </div>
+                  <button onclick="switchView('itinerary')" class="px-4 py-2.5 rounded-2xl bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs shadow-md shadow-blue-500/25 transition flex items-center gap-1.5">
+                    <span>Explore Days</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Weather & Temperature Card -->
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+          <!-- PHOTO SPOTLIGHT CAROUSEL ("DESTINATION HIGHLIGHTS") -->
+          <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <button onclick="switchView('places')" class="font-display font-extrabold text-base text-ink border-b-2 border-lime pb-0.5">Destination Highlights</button>
+                <button onclick="switchView('places'); selectedPlaceFilter='Dining'; renderPlaces(); lucide.createIcons();" class="text-xs font-semibold text-muted hover:text-ink transition">Halal Spots</button>
+                <button onclick="switchView('itinerary')" class="text-xs font-semibold text-muted hover:text-ink transition">Daily Route</button>
+              </div>
+              <button onclick="switchView('places')" class="text-xs font-bold text-lime hover:underline flex items-center gap-1">
+                <span>See all</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="home-spotlight-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- SEASONAL WEATHER & PACKING FORECAST -->
+          <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="thermometer-snowflake" class="w-4 h-4 text-white"></i>
+                <div class="w-9 h-9 rounded-2xl bg-softpill text-lime flex items-center justify-center">
+                  <i data-lucide="thermometer-snowflake" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <h2 id="weather-section-title" class="font-display font-extrabold text-base sm:text-lg leading-tight">Weather &amp; Temperature</h2>
+                  <h2 id="weather-section-title" class="font-display font-extrabold text-base leading-tight">Winter Weather &amp; Temperature</h2>
                   <p id="weather-section-sub" class="text-xs text-muted">Seasonal forecast &amp; packing notes</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <span id="weather-badge-text" class="px-3 py-1 rounded-full bg-softpill text-ink text-xs font-semibold">Crisp &amp; Dry</span>
-                <button onclick="openWeatherModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+                <span id="weather-badge-text" class="px-3 py-1 rounded-full bg-softpill text-lime text-xs font-bold">Crisp &amp; Dry</span>
+                <button onclick="openWeatherModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-white font-display font-bold text-xs hover:bg-lime-dark transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add City
                 </button>
               </div>
             </div>
-
             <div id="weather-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
 
-          <!-- Tap-to-Show Local Phrase Cards -->
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+          <!-- TAP-TO-SHOW LOCAL PHRASE CARDS -->
+          <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/80 space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="message-square-quote" class="w-4 h-4 text-white"></i>
+                <div class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="message-square-quote" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <h2 id="phrases-section-title" class="font-display font-extrabold text-base sm:text-lg leading-tight">Tap-to-Show Local Cards</h2>
+                  <h2 id="phrases-section-title" class="font-display font-extrabold text-base leading-tight">Tap-to-Show Local Cards</h2>
                   <p id="phrases-section-sub" class="text-xs text-muted">Tap any card to show full-screen to local staff</p>
                 </div>
               </div>
-              <button onclick="openPhraseModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+              <button onclick="openPhraseModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-white font-display font-bold text-xs hover:bg-lime-dark transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Card
               </button>
             </div>
             <div id="japanese-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
-
         </section>
 
         <!-- VIEW 1: MULTI-DAY ITINERARY -->
         <section id="view-itinerary" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="itin-page-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Day-by-Day Itinerary</h2>
-                <p class="text-xs text-muted mt-0.5">Tap any day pill or use arrows to switch • Tap any train badge inside an activity to view train guides</p>
+                <h2 id="itin-page-title" class="font-display font-extrabold text-xl tracking-tight">Day-by-Day Itinerary</h2>
+                <p class="text-xs text-muted mt-0.5">Select any day pill • Tap train badges inside activities for route guides &amp; station maps</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openDayFormModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink text-lime font-display font-bold text-xs hover:opacity-90 transition">
+                <button onclick="openDayFormModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink text-white font-display font-bold text-xs hover:opacity-90 transition">
                   <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                   <span>Add Day</span>
                 </button>
-                <button onclick="openActivityModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
+                <button onclick="openActivityModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs shadow-sm transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Add Activity</span>
                 </button>
               </div>
             </div>
 
-            <!-- Day Selector Bar with Left/Right Scroll Arrows -->
             <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
+              <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-canvas hover:bg-lime hover:text-white border border-hairline text-ink flex items-center justify-center shrink-0 transition">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
               </button>
-              <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth pb-1"></div>
-              <button type="button" onclick="scrollDayPills(260)" aria-label="Scroll days right" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
+              <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5"></div>
+              <button type="button" onclick="scrollDayPills(260)" aria-label="Scroll days right" class="w-8 h-8 rounded-full bg-canvas hover:bg-lime hover:text-white border border-hairline text-ink flex items-center justify-center shrink-0 transition">
                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
 
-          <!-- Selected Day Banner + Schedule Cards -->
-          <div id="day-detail-container" class="space-y-3"></div>
+          <div id="day-detail-container" class="space-y-3.5"></div>
         </section>
 
         <!-- VIEW 2: CHECKLIST -->
         <section id="view-checklist" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70">
+          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/80">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Trip Checklist</h2>
-                <p class="text-xs text-muted mt-0.5">Tick things off as you get ready. Your ticks are saved on this device only.</p>
+                <h2 class="font-display font-extrabold text-xl tracking-tight">Smart Packing &amp; Trip Checklist</h2>
+                <p class="text-xs text-muted mt-0.5">Check items off as you pack. Progress is saved locally on your device.</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openChecklistModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">+ Add Item</button>
-                <button onclick="resetChecklistTicks()" class="px-3 py-1.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">Uncheck all</button>
+                <button onclick="openChecklistModal()" class="edit-only items-center gap-1 px-3.5 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">+ Add Item</button>
+                <button onclick="resetChecklistTicks()" class="px-3.5 py-2 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">Uncheck All</button>
               </div>
             </div>
-            <div class="mt-4">
-              <span id="checklist-progress-label" class="text-[11px] font-bold text-ink"></span>
-              <div class="h-2 rounded-full bg-softpill overflow-hidden mt-1"><div id="checklist-progress-bar" class="h-full bg-lime transition-all" style="width:0%"></div></div>
+            <div class="mt-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="checklist-progress-label" class="text-xs font-bold text-ink"></span>
+                <span id="checklist-progress-pct" class="text-xs font-display font-extrabold text-lime">0%</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-canvas overflow-hidden border border-hairline/60">
+                <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
             </div>
           </div>
           <div id="checklist-container" class="space-y-4"></div>
@@ -384,67 +495,136 @@
 
         <!-- VIEW 3: PLACES & DINING -->
         <section id="view-places" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+          <div class="bg-card rounded-[28px] p-5 card-shadow border border-hairline/80 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Places &amp; Dining</h2>
-                <p class="text-xs text-muted mt-0.5">Curated restaurants, cafes, attractions &amp; shopping spots</p>
+                <h2 class="font-display font-extrabold text-xl tracking-tight">Explore Places &amp; Halal Dining</h2>
+                <p class="text-xs text-muted mt-0.5">Photo guide to curated restaurants, landmarks, mosques &amp; shopping spots</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openPlaceModal()" class="admin-only-inline items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Place</span>
-                </button>
-                <div id="place-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
-              </div>
+              <button onclick="openPlaceModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs shadow-sm transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Place</span>
+              </button>
             </div>
+            <div id="place-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
 
-          <div id="places-grid-container" class="columns-1 md:columns-2 gap-4"></div>
+          <div id="places-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- VIEW 4: BUDGET & EXPENSE TRACKER -->
         <section id="view-budget" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Group Budget &amp; Expenses</h2>
+                <h2 class="font-display font-extrabold text-xl tracking-tight">Group Budget &amp; Expenses</h2>
                 <p id="budget-subtitle-text" class="text-xs text-muted mt-0.5">Overview of group flights, stays, rail passes, food &amp; tickets</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openBudgetSettingsModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
+                <button onclick="openBudgetSettingsModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-canvas hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">
                   <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
                   <span>Currency &amp; Pax</span>
                 </button>
-                <button onclick="openExpenseModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
+                <button onclick="openExpenseModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs shadow-sm transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Add Expense</span>
                 </button>
               </div>
             </div>
 
-            <!-- Summary KPI Row -->
             <div id="budget-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           </div>
 
           <div id="budget-list-container"></div>
         </section>
 
-      </main>
+      </div>
+
+      <!-- COLUMN 3: RIGHT CONTEXT RAIL -->
+      <aside id="desktop-flights-sidebar" class="hidden lg:block lg:col-span-3 sticky top-5 space-y-5">
+
+        <div class="bg-card rounded-[28px] p-4 card-shadow border border-hairline/80 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <button type="button" onclick="changeSidebarCalendarMonth(-1)" class="w-7 h-7 rounded-full bg-canvas hover:bg-softpill flex items-center justify-center text-ink transition">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+            <span id="side-cal-month-label" class="font-display font-extrabold text-xs text-ink">January 2027</span>
+            <button type="button" onclick="changeSidebarCalendarMonth(1)" class="w-7 h-7 rounded-full bg-canvas hover:bg-softpill flex items-center justify-center text-ink transition">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-muted uppercase">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div id="side-cal-grid" class="grid grid-cols-7 gap-1"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-hairline text-[10px] text-muted px-1">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-lime"></span> Trip Day (Click to jump)</span>
+            <span id="countdown-pill" class="font-display font-extrabold text-ink">60 Days Left</span>
+          </div>
+        </div>
+
+        <div class="bg-card rounded-[28px] p-4 card-shadow border border-hairline/80 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="font-display font-extrabold text-xs text-ink">Flights &amp; Rail Passes</span>
+            <button onclick="openPassFormModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
+              <i data-lucide="plus" class="w-3 h-3"></i> Add
+            </button>
+          </div>
+          <div id="passes-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-card rounded-[28px] p-4 card-shadow border border-hairline/80 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span id="stays-header-label" class="font-display font-extrabold text-xs text-ink">Accommodations</span>
+            <div class="flex items-center gap-1.5">
+              <span id="stays-total-badge" class="text-[11px] font-extrabold text-lime"></span>
+              <button onclick="openStayModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
+                <i data-lucide="plus" class="w-3 h-3"></i> Add
+              </button>
+            </div>
+          </div>
+          <div id="stays-container" class="space-y-2.5"></div>
+        </div>
+
+      </aside>
+
     </div>
   </div>
+
+  <!-- FLOATING DARK PILL BOTTOM DOCK FOR MOBILE / TABLET -->
+  <nav id="mobile-floating-dock" class="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-2.5 py-2 rounded-full bg-slate-950/95 backdrop-blur-md border border-white/15 shadow-2xl flex items-center gap-1.5">
+    <button data-view="home" onclick="switchView('home')" class="dock-item active w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition" title="Dashboard">
+      <i data-lucide="home" class="w-4 h-4"></i>
+    </button>
+    <button data-view="itinerary" onclick="switchView('itinerary')" class="dock-item w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition" title="Itinerary">
+      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+    </button>
+    <button data-view="places" onclick="switchView('places')" class="dock-item w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition" title="Explore & Food">
+      <i data-lucide="compass" class="w-4 h-4"></i>
+    </button>
+    <button data-view="checklist" onclick="switchView('checklist')" class="dock-item w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition" title="Checklist">
+      <i data-lucide="list-checks" class="w-4 h-4"></i>
+    </button>
+    <button data-view="budget" onclick="switchView('budget')" class="dock-item w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white transition" title="Budget">
+      <i data-lucide="wallet" class="w-4 h-4"></i>
+    </button>
+    <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+    <button type="button" onclick="openMobileFlightsDrawer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sky-400 transition" title="Flights & Stays">
+      <i data-lucide="plane" class="w-4 h-4"></i>
+    </button>
+  </nav>
 
   <!-- MOBILE SLIDE-OVER DRAWER FOR FLIGHTS & STAYS -->
   <div id="mobile-flights-drawer" class="fixed inset-0 z-50 hidden lg:hidden modal-backdrop" onclick="if(event.target===this) closeMobileFlightsDrawer()">
     <div class="ml-auto w-full max-w-md h-full bg-canvas shadow-2xl border-l border-hairline flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-card border-b border-hairline flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-lime flex items-center justify-center">
+          <div class="w-8 h-8 rounded-2xl bg-lime flex items-center justify-center">
             <i data-lucide="compass" class="w-4 h-4 text-white"></i>
           </div>
           <div>
             <h2 class="font-display font-extrabold text-sm text-ink leading-tight">Flights &amp; Stays</h2>
-            <p class="text-[11px] text-muted">Tickets, intercity rail &amp; stays</p>
+            <p class="text-[11px] text-muted">Tickets, intercity rail &amp; accommodations</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -455,30 +635,28 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-5">
-        <!-- Mobile Flights & Transit Passes -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/80 space-y-3">
           <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
+            <span class="font-display font-extrabold text-xs text-ink">Flights &amp; Transit Passes</span>
             <button onclick="openPassFormModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
               <i data-lucide="plus" class="w-3 h-3"></i> Add Pass
             </button>
           </div>
-          <div id="mobile-passes-container" class="space-y-3"></div>
+          <div id="mobile-passes-container" class="space-y-2.5"></div>
         </div>
 
-        <!-- Mobile Accommodations -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
+        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/80 space-y-3">
           <div class="flex items-center justify-between px-1">
-            <span id="mobile-stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
+            <span id="mobile-stays-header-label" class="font-display font-extrabold text-xs text-ink">Accommodations</span>
             <div class="flex items-center gap-2">
-              <span id="mobile-stays-total-badge" class="text-[11px] font-bold text-ink"></span>
+              <span id="mobile-stays-total-badge" class="text-[11px] font-bold text-lime"></span>
               <button onclick="openStayModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
                 <i data-lucide="plus" class="w-3 h-3"></i> Add Stay
               </button>
             </div>
           </div>
-          <div id="mobile-stays-container" class="space-y-3"></div>
+          <div id="mobile-stays-container" class="space-y-2.5"></div>
         </div>
       </div>
     </div>
@@ -486,28 +664,22 @@
 
   <!-- UNIVERSAL MODAL -->
   <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div id="modal-box" class="bg-card rounded-[28px] max-w-lg w-full p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto"></div>
+    <div id="modal-box" class="bg-card rounded-[30px] max-w-lg w-full p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto"></div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-semibold shadow-lg">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-lime"></i>
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-semibold shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
     <span id="toast-msg">Saved</span>
   </div>
 
   <script>
-    // =========================================================================
-    // 0. DEFAULT PIN DROP LOGO & APP BRANDING
-    // =========================================================================
     const DEFAULT_PIN_SVG = `<svg viewBox="0 0 36 36" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M18 5C12.2 5 7.5 9.6 7.5 15.3C7.5 22.1 18 31 18 31C18 31 28.5 22.1 28.5 15.3C28.5 9.6 23.8 5 18 5Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="18" cy="15" r="3.5" fill="currentColor"/>
     </svg>`;
 
-    // =========================================================================
-    // 1. DEFAULT TRIP DATA (100% EDITABLE FOR ANY COUNTRY)
-    // =========================================================================
-    const DEFAULT_JAPAN_DATA = {
+const DEFAULT_JAPAN_DATA = {
       meta: {
         brandName: 'Pinvara',
         heroTitle: 'Osaka & Tokyo Family Adventure',
@@ -1583,24 +1755,97 @@
       renderAll();
     }
 
+    
     // =========================================================================
-    // 2. NAVIGATION & SEARCH
+    // 2. NAVIGATION, WELCOME SPLASH, SIDEBAR CALENDAR & RICH IMAGE HELPERS
     // =========================================================================
+    const PLACE_PHOTO_BANK = {
+      'pl-1': 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+      'pl-2': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+      'pl-3': 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80',
+      'pl-4': 'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=900&q=80',
+      'pl-5': 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=900&q=80',
+      'pl-6': 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
+      'pl-7': 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=900&q=80',
+      'pl-8': 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80',
+      'pl-9': 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=80',
+      'pl-10': 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80'
+    };
+
+    const CATEGORY_PHOTO_BANK = {
+      Dining: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80',
+      Cafe: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80',
+      Shopping: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80',
+      Sightseeing: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+      Nature: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=900&q=80',
+      Entertainment: 'https://images.unsplash.com/photo-1513889961551-628c1e5e2ee9?auto=format&fit=crop&w=900&q=80',
+      Hotel: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+      Other: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=900&q=80'
+    };
+
+    const STAY_PHOTO_BANK = [
+      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=500&q=75',
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=500&q=75',
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=75'
+    ];
+
+    const DAY_BANNER_PHOTOS = [
+      'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1200&q=80'
+    ];
+
+    function getPlaceImage(pl) {
+      if (pl.imageUrl && pl.imageUrl.trim()) return pl.imageUrl.trim();
+      if (PLACE_PHOTO_BANK[pl.id]) return PLACE_PHOTO_BANK[pl.id];
+      return CATEGORY_PHOTO_BANK[pl.category] || CATEGORY_PHOTO_BANK.Sightseeing;
+    }
+
+    let _favoritePlaceIds = new Set(JSON.parse(localStorage.getItem('pinvara_fav_places') || '["pl-1","pl-5","pl-7"]'));
+    function toggleFavoritePlace(placeId, ev) {
+      if (ev) ev.stopPropagation();
+      if (_favoritePlaceIds.has(placeId)) _favoritePlaceIds.delete(placeId);
+      else _favoritePlaceIds.add(placeId);
+      try { localStorage.setItem('pinvara_fav_places', JSON.stringify([..._favoritePlaceIds])); } catch (e) {}
+      if (currentView === 'home') renderHome();
+      if (currentView === 'places') renderPlaces();
+      lucide.createIcons();
+    }
+
+    function openWelcomeSplash() {
+      const m = appState.meta;
+      document.getElementById('splash-trip-title').textContent = m.heroTitle || 'Pinvara Adventure';
+      document.getElementById('splash-trip-sub').textContent = m.heroSubtitle || 'Your complete travel itinerary in one place.';
+      document.getElementById('splash-date-val').textContent = m.heroDateBadge || '';
+      document.getElementById('splash-pax-val').textContent = `${m.paxCount || 1} Pax`;
+      if (m.heroBannerUrl) document.getElementById('splash-bg-img').src = m.heroBannerUrl;
+      const el = document.getElementById('welcome-splash');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function dismissWelcomeSplash() {
+      const el = document.getElementById('welcome-splash');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
     function switchView(view) {
       currentView = view;
       ['home', 'itinerary', 'checklist', 'places', 'budget'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        const active = btn.dataset.view === view;
-        btn.classList.toggle('bg-lime', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('hover:bg-lime-dark', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('bg-softpill', !active);
-        btn.classList.toggle('text-ink', !active);
-        btn.classList.toggle('hover:bg-hairline', !active);
-        btn.classList.toggle('font-medium', !active);
+      document.querySelectorAll('.rail-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.querySelectorAll('.dock-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
       });
       renderCurrentView();
       lucide.createIcons();
@@ -1630,20 +1875,85 @@
     }
 
     // =========================================================================
-    // 3. STATIC BRAND HEADER (DEVELOPER-OWNED)
+    // 3. BRAND HEADER & RIGHT-RAIL MINI INTERACTIVE CALENDAR
     // =========================================================================
     function renderBrand() {
-      const slot = document.getElementById('brand-logo-slot');
+      const slots = [document.getElementById('brand-logo-slot'), document.getElementById('brand-logo-slot-mobile')];
+      slots.forEach(slot => {
+        if (slot) {
+          slot.innerHTML = `<img src="./logo.png?v=2" alt="Pinvara Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=DEFAULT_PIN_SVG" />`;
+        }
+      });
       const nameEl = document.getElementById('brand-name-display');
-      if (slot) {
-        slot.innerHTML = `<img src="./logo.png?v=2" alt="Pinvara Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=DEFAULT_PIN_SVG" />`;
+      if (nameEl) nameEl.textContent = appState.meta.brandName || 'Pinvara';
+      const searchPax = document.getElementById('search-pax-sub');
+      if (searchPax) searchPax.textContent = `${appState.meta.paxCount || 1} Pax Group`;
+      const greetSub = document.getElementById('top-greeting-sub');
+      if (greetSub) greetSub.textContent = appState.meta.heroSubtitle || 'Where is your next adventure taking you today?';
+    }
+
+    let _sideCalYear = null;
+    let _sideCalMonth = null;
+
+    function changeSidebarCalendarMonth(delta) {
+      if (_sideCalYear === null) {
+        const base = (appState.meta.departureDate || '2027-01-23').split('-').map(Number);
+        _sideCalYear = base[0] || 2027;
+        _sideCalMonth = (base[1] || 1) - 1;
       }
-      if (nameEl) nameEl.textContent = 'Pinvara';
-      document.title = 'Pinvara';
+      _sideCalMonth += delta;
+      if (_sideCalMonth > 11) { _sideCalMonth = 0; _sideCalYear++; }
+      if (_sideCalMonth < 0) { _sideCalMonth = 11; _sideCalYear--; }
+      renderSidebarCalendar();
+    }
+
+    function jumpToTripDayFromCalendar(dayId) {
+      selectedDayId = dayId;
+      switchView('itinerary');
+    }
+
+    function renderSidebarCalendar() {
+      const gridEl = document.getElementById('side-cal-grid');
+      const lblEl = document.getElementById('side-cal-month-label');
+      if (!gridEl || !lblEl) return;
+
+      if (_sideCalYear === null) {
+        const base = (appState.meta.departureDate || '2027-01-23').split('-').map(Number);
+        _sideCalYear = base[0] || 2027;
+        _sideCalMonth = (base[1] || 1) - 1;
+      }
+
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      lblEl.textContent = `${monthNames[_sideCalMonth]} ${_sideCalYear}`;
+
+      const isoMap = new Map();
+      appState.days.forEach((d, idx) => isoMap.set(getIsoForDay(d, idx), d));
+
+      const firstDow = new Date(_sideCalYear, _sideCalMonth, 1).getDay();
+      const daysInMonth = new Date(_sideCalYear, _sideCalMonth + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) cells.push(`<div class="h-8"></div>`);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${_sideCalYear}-${String(_sideCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const tripDay = isoMap.get(iso);
+        const isActiveSelected = tripDay && tripDay.id === selectedDayId && currentView === 'itinerary';
+        if (tripDay) {
+          cells.push(`
+            <button type="button" onclick="jumpToTripDayFromCalendar('${tripDay.id}')" title="Day ${tripDay.dayNum}: ${esc(tripDay.title)}"
+              class="h-8 rounded-full flex items-center justify-center text-[11px] font-display font-extrabold transition ${isActiveSelected ? 'bg-ink text-white ring-2 ring-lime' : 'bg-lime text-white hover:bg-lime-dark shadow-sm'}">
+              ${d}
+            </button>
+          `);
+        } else {
+          cells.push(`<div class="h-8 flex items-center justify-center text-[11px] text-muted/70 font-medium">${d}</div>`);
+        }
+      }
+      gridEl.innerHTML = cells.join('');
     }
 
     // =========================================================================
-    // 4. LEFT SIDEBAR & MOBILE DRAWER: FLIGHTS, PASSES & STAYS
+    // 4. RIGHT RAIL & MOBILE DRAWER: FLIGHTS, PASSES & STAYS
     // =========================================================================
     function openMobileFlightsDrawer() {
       const drawer = document.getElementById('mobile-flights-drawer');
@@ -1682,41 +1992,41 @@
         const isRail = p.icon ? p.icon === 'train-front' : (p.badge.toUpperCase().includes('NOZOMI') || p.badge.toUpperCase().includes('RAIL') || p.badge.toUpperCase().includes('TRAIN'));
         const iconName = isRail ? 'train-front' : 'plane';
         return `
-        <div onclick="openPassModal('${p.id}')" class="cursor-pointer group flex items-stretch rounded-[22px] bg-canvas hover:bg-softpill/80 border border-hairline overflow-hidden transition">
-          <div class="${p.badgeStyle} w-9 flex items-center justify-center shrink-0 py-3">
-            <span class="writing-vertical font-display font-extrabold text-[10px] tracking-widest uppercase">${esc(p.badge)}</span>
+        <div onclick="openPassModal('${p.id}')" class="cursor-pointer group flex items-stretch rounded-2xl bg-canvas hover:bg-softpill/80 border border-hairline overflow-hidden transition">
+          <div class="${p.badgeStyle} w-7 flex items-center justify-center shrink-0 py-2.5">
+            <span class="writing-vertical font-display font-extrabold text-[9px] tracking-widest uppercase">${esc(p.badge)}</span>
           </div>
-          <div class="flex-1 p-3.5 min-w-0">
+          <div class="flex-1 p-3 min-w-0">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="flex items-center gap-1.5 font-display font-extrabold text-base text-ink">
+                <div class="flex items-center gap-1 font-display font-extrabold text-sm text-ink">
                   <span>${esc(p.fromCode)}</span>
-                  <i data-lucide="${iconName}" class="w-3.5 h-3.5 text-muted"></i>
+                  <i data-lucide="${iconName}" class="w-3 h-3 text-lime"></i>
                 </div>
-                <p class="text-[11px] text-muted">${esc(p.depTime)}</p>
+                <p class="text-[10px] text-muted">${esc(p.depTime)}</p>
               </div>
               <div class="text-right">
-                <div class="flex items-center justify-end gap-1.5">
-                  <span class="font-display font-extrabold text-base text-ink">${esc(p.toCode)}</span>
-                  <button onclick="event.stopPropagation(); openPassFormModal('${p.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Pass">
-                    <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
+                <div class="flex items-center justify-end gap-1">
+                  <span class="font-display font-extrabold text-sm text-ink">${esc(p.toCode)}</span>
+                  <button onclick="event.stopPropagation(); openPassFormModal('${p.id}')" class="edit-only w-5 h-5 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Pass">
+                    <i data-lucide="pencil" class="w-2.5 h-2.5 text-ink"></i>
                   </button>
                 </div>
-                <p class="text-[11px] text-muted">${esc(p.arrTime)}</p>
+                <p class="text-[10px] text-muted">${esc(p.arrTime)}</p>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-dashed border-hairline text-[11px]">
+            <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2 border-t border-dashed border-hairline text-[10px]">
               <div class="min-w-0">
-                <span class="text-muted block text-[10px] truncate">${esc(p.col1Label)}</span>
-                <span class="font-semibold text-ink truncate block">${esc(p.col1Val)}</span>
+                <span class="text-muted block text-[9px] truncate">${esc(p.col1Label)}</span>
+                <span class="font-bold text-ink truncate block">${esc(p.col1Val)}</span>
               </div>
               <div class="min-w-0">
-                <span class="text-muted block text-[10px] truncate">${esc(p.col2Label)}</span>
-                <span class="font-semibold text-ink truncate block">${esc(p.col2Val)}</span>
+                <span class="text-muted block text-[9px] truncate">${esc(p.col2Label)}</span>
+                <span class="font-bold text-ink truncate block">${esc(p.col2Val)}</span>
               </div>
               <div class="text-right min-w-0">
-                <span class="text-muted block text-[10px] truncate">${esc(p.col3Label)}</span>
-                <span class="font-semibold text-ink truncate block">${esc(p.col3Val)}</span>
+                <span class="text-muted block text-[9px] truncate">${esc(p.col3Label)}</span>
+                <span class="font-bold text-ink truncate block">${esc(p.col3Val)}</span>
               </div>
             </div>
           </div>
@@ -1740,74 +2050,39 @@
       if (mHeaderLbl) mHeaderLbl.textContent = staysLabelText;
       if (mTotalBadge) mTotalBadge.textContent = staysCostText;
 
-      const stayThemes = [
-        { bar: 'bg-sky-600', iconBg: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'bg-sky-100 text-sky-800 border border-sky-200', icon: 'home' },
-        { bar: 'bg-blue-700', iconBg: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'bg-blue-100 text-blue-800 border border-blue-200', icon: 'home' },
-        { bar: 'bg-indigo-600', iconBg: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'bg-indigo-100 text-indigo-800 border border-indigo-200', icon: 'bed-double' }
-      ];
-
       const staysHtml = appState.stays.map((s, idx) => {
         const { checkIn, checkOut } = getStayCheckInOut(s);
         const mapsHref = getStayMapsHref(s);
         const locationLabel = s.location || s.city || 'View on Google Maps';
-        const th = stayThemes[idx % stayThemes.length];
+        const thumbUrl = STAY_PHOTO_BANK[idx % STAY_PHOTO_BANK.length];
 
         return `
-          <div onclick="openStayDetailModal('${s.id}')" class="cursor-pointer group rounded-[22px] bg-canvas hover:bg-softpill/70 border border-hairline overflow-hidden transition">
-            <!-- Top Color Accent Bar -->
-            <div class="h-1.5 w-full ${th.bar}"></div>
-
-            <div class="p-3.5 space-y-2.5">
-              <!-- Top Row: Icon + Stay Name + City/Nights + Cost -->
-              <div class="flex items-start justify-between gap-2.5">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-2xl ${th.iconBg} border flex items-center justify-center shrink-0 mt-0.5">
-                    <i data-lucide="${th.icon}" class="w-4 h-4"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="inline-block px-2 py-0.5 rounded-full ${th.badge} text-[10px] font-bold mb-1">${esc(s.city)}</span>
-                    <h4 class="font-display font-extrabold text-sm text-ink leading-snug">${esc(s.name)}</h4>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2.5 py-1 rounded-full bg-white border border-hairline font-display font-extrabold text-[11px] text-ink">${money(s.cost)}</span>
-                  <button onclick="event.stopPropagation(); openStayModal('${s.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Stay">
-                    <i data-lucide="pencil" class="w-3 h-3"></i>
+          <div onclick="openStayDetailModal('${s.id}')" class="cursor-pointer group rounded-2xl bg-canvas hover:bg-softpill/70 border border-hairline p-3 space-y-2.5 transition">
+            <div class="flex items-center gap-3">
+              <img src="${thumbUrl}" alt="${esc(s.name)}" class="w-14 h-14 rounded-2xl object-cover shrink-0 shadow-sm" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-lime uppercase tracking-wide truncate">${esc(s.city)}</span>
+                  <button onclick="event.stopPropagation(); openStayModal('${s.id}')" class="edit-only w-5 h-5 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Stay">
+                    <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
                   </button>
                 </div>
-              </div>
-
-              <!-- Check-In & Check-Out Strip with Calendar Icons -->
-              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-dashed border-hairline text-[11px]">
-                <div class="flex items-center gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-hairline/70">
-                  <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
-                  <div class="min-w-0">
-                    <span class="text-[9px] uppercase font-bold text-muted tracking-wider block leading-none">Check-In</span>
-                    <span class="font-display font-bold text-ink mt-0.5 block truncate">${esc(checkIn)}</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-hairline/70">
-                  <i data-lucide="calendar-arrow-up" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i>
-                  <div class="min-w-0">
-                    <span class="text-[9px] uppercase font-bold text-muted tracking-wider block leading-none">Check-Out</span>
-                    <span class="font-display font-bold text-ink mt-0.5 block truncate">${esc(checkOut)}</span>
-                  </div>
+                <h4 class="font-display font-extrabold text-xs text-ink leading-snug truncate mt-0.5">${esc(s.name)}</h4>
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <span class="text-[10px] text-muted truncate">${esc(checkIn)} – ${esc(checkOut)}</span>
+                  <span class="font-display font-extrabold text-[11px] text-ink shrink-0">${money(s.cost)}</span>
                 </div>
               </div>
-
-              <!-- Google Maps Location Pill -->
-              <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-                 class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white hover:bg-lime border border-hairline text-[11px] font-semibold text-ink transition group/map">
-                <span class="flex items-center gap-1.5 min-w-0">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600 group-hover/map:text-white shrink-0"></i>
-                  <span class="truncate">${esc(locationLabel)}</span>
-                </span>
-                <span class="inline-flex items-center gap-0.5 text-[10px] font-display font-extrabold uppercase tracking-wider text-sky-700 group-hover/map:text-white shrink-0">
-                  Google Maps <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-                </span>
-              </a>
             </div>
+
+            <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+               class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white hover:bg-lime border border-hairline text-[10px] font-semibold text-ink transition group/map">
+              <span class="flex items-center gap-1 min-w-0">
+                <i data-lucide="map-pin" class="w-3 h-3 text-lime group-hover/map:text-white shrink-0"></i>
+                <span class="truncate">${esc(locationLabel)}</span>
+              </span>
+              <span class="font-display font-extrabold text-lime group-hover/map:text-white shrink-0">Map ↗</span>
+            </a>
           </div>
         `;
       }).join('');
@@ -1832,52 +2107,58 @@
           </button>
         </div>
 
-        <div class="rounded-[24px] bg-canvas border border-hairline p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(s.city)}</span>
-            <span class="font-display font-extrabold text-base text-ink">${money(s.cost)}</span>
-          </div>
-
-          <div>
-            <h3 class="font-display font-extrabold text-xl text-ink leading-snug">${esc(s.name)}</h3>
-            <p class="text-xs text-muted mt-1 flex items-center gap-1">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-ink"></i>
-              <span>${esc(s.location || s.city)}</span>
-            </p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-dashed border-hairline">
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Check-In</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkIn)}</span>
-            </div>
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Check-Out</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkOut)}</span>
-            </div>
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Group</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(s.guests || `${appState.meta.paxCount} Pax`)}</span>
+        <div class="rounded-[24px] bg-canvas border border-hairline overflow-hidden">
+          <div class="relative h-36 bg-slate-900">
+            <img src="${STAY_PHOTO_BANK[0]}" alt="${esc(s.name)}" class="w-full h-full object-cover opacity-85" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
+              <span class="px-3 py-1 rounded-full bg-lime text-white font-display font-extrabold text-[10px] uppercase">${esc(s.city)}</span>
+              <span class="font-display font-extrabold text-base">${money(s.cost)}</span>
             </div>
           </div>
 
-          ${s.notes ? `
-            <div class="rounded-2xl bg-card border border-hairline p-3.5 flex items-start gap-2.5 text-xs text-ink">
-              <span class="w-5 h-5 rounded-full bg-lime text-ink flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="key-round" class="w-3 h-3"></i>
-              </span>
-              <span class="leading-relaxed">${esc(s.notes)}</span>
+          <div class="p-5 space-y-4">
+            <div>
+              <h3 class="font-display font-extrabold text-xl text-ink leading-snug">${esc(s.name)}</h3>
+              <p class="text-xs text-muted mt-1 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-lime"></i>
+                <span>${esc(s.location || s.city)}</span>
+              </p>
             </div>
-          ` : ''}
+
+            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-dashed border-hairline">
+              <div class="rounded-2xl bg-card p-3 border border-hairline">
+                <span class="text-[10px] uppercase font-bold text-muted block">Check-In</span>
+                <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkIn)}</span>
+              </div>
+              <div class="rounded-2xl bg-card p-3 border border-hairline">
+                <span class="text-[10px] uppercase font-bold text-muted block">Check-Out</span>
+                <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkOut)}</span>
+              </div>
+              <div class="rounded-2xl bg-card p-3 border border-hairline">
+                <span class="text-[10px] uppercase font-bold text-muted block">Group</span>
+                <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(s.guests || `${appState.meta.paxCount} Pax`)}</span>
+              </div>
+            </div>
+
+            ${s.notes ? `
+              <div class="rounded-2xl bg-card border border-hairline p-3.5 flex items-start gap-2.5 text-xs text-ink">
+                <span class="w-5 h-5 rounded-full bg-lime text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="key-round" class="w-3 h-3"></i>
+                </span>
+                <span class="leading-relaxed">${esc(s.notes)}</span>
+              </div>
+            ` : ''}
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink hover:opacity-90 text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink hover:opacity-90 text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-400"></i>
             <span>Open Google Maps</span>
           </a>
           ${isAdmin ? `
-            <button onclick="openStayModal('${s.id}')" class="py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+            <button onclick="openStayModal('${s.id}')" class="py-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               <span>Edit Stay</span>
             </button>
@@ -1886,9 +2167,6 @@
       `);
     }
 
-    // =========================================================================
-    // DIGITAL BOARDING PASS MODAL
-    // =========================================================================
     function openPassModal(passId) {
       const p = appState.passes.find(x => x.id === passId);
       if (!p) return;
@@ -1905,7 +2183,6 @@
         </div>
 
         <div class="rounded-[24px] bg-canvas border border-hairline overflow-hidden shadow-sm">
-          <!-- Dark Boarding Pass Header -->
           <div class="bg-ink text-white p-5">
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="px-3 py-1 rounded-full ${p.badgeStyle} font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(p.badge)}</span>
@@ -1922,7 +2199,7 @@
                 <div class="w-full flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full border-2 border-lime"></span>
                   <div class="flex-1 border-t border-dashed border-white/35"></div>
-                  <i data-lucide="${isRail ? 'train-front' : 'plane'}" class="w-4 h-4 text-lime"></i>
+                  <i data-lucide="${isRail ? 'train-front' : 'plane'}" class="w-4 h-4 text-sky-400"></i>
                   <div class="flex-1 border-t border-dashed border-white/35"></div>
                   <span class="w-2 h-2 rounded-full bg-lime"></span>
                 </div>
@@ -1936,14 +2213,12 @@
             </div>
           </div>
 
-          <!-- Perforated Tear-Off Divider -->
           <div class="relative flex items-center justify-between px-4 py-1 bg-card">
             <span class="w-4 h-4 rounded-full bg-canvas border border-hairline -ml-6"></span>
             <div class="flex-1 border-t-2 border-dashed border-hairline mx-2"></div>
             <span class="w-4 h-4 rounded-full bg-canvas border border-hairline -mr-6"></span>
           </div>
 
-          <!-- Boarding Pass Metadata & Timeline -->
           <div class="bg-card px-5 pt-2 pb-5 space-y-4">
             <div class="grid grid-cols-3 gap-2.5">
               <div class="rounded-2xl bg-canvas p-3 border border-hairline/80">
@@ -1971,7 +2246,7 @@
                     return `
                       <div class="relative rounded-2xl bg-canvas p-3 border border-hairline">
                         <span class="w-2.5 h-2.5 rounded-full bg-ink ring-4 ring-card absolute -left-[22px] top-4"></span>
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] mb-1">${esc(legTag)}</span>
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-lime text-white font-display font-extrabold text-[10px] mb-1">${esc(legTag)}</span>
                         <p class="text-xs text-ink font-medium leading-relaxed">${esc(legBody)}</p>
                       </div>
                     `;
@@ -1984,7 +2259,7 @@
               <div class="space-y-2">
                 ${notes.map(n => `
                   <div class="rounded-2xl bg-softpill border border-hairline p-3 flex items-start gap-2.5 text-xs text-ink">
-                    <span class="w-5 h-5 rounded-full bg-ink text-lime flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="w-5 h-5 rounded-full bg-ink text-white flex items-center justify-center shrink-0 mt-0.5">
                       <i data-lucide="info" class="w-3 h-3"></i>
                     </span>
                     <span class="leading-relaxed font-medium">${esc(n)}</span>
@@ -1993,7 +2268,6 @@
               </div>
             ` : ''}
 
-            <!-- Decorative Boarding Pass Barcode Strip -->
             <div class="pt-3 border-t border-dashed border-hairline flex items-center justify-between gap-3">
               <div class="flex items-center gap-[2px] h-6 opacity-75">
                 ${[2,1,3,1,2,2,1,3,1,1,2,3,1,2,1,3,2,1,1,2,3,1,2,1,3].map(w => `<span class="bg-ink h-full inline-block" style="width:${w}px"></span>`).join('')}
@@ -2005,7 +2279,7 @@
 
         ${isAdmin ? `
           <div class="mt-4">
-            <button onclick="openPassFormModal('${p.id}')" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+            <button onclick="openPassFormModal('${p.id}')" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               <span>Edit Pass</span>
             </button>
@@ -2013,7 +2287,6 @@
         ` : ''}
       `);
     }
-
     function openPassFormModal(passId = '') {
       if (!requireAdmin()) return;
       const existing = passId ? appState.passes.find(p => p.id === passId) : null;
@@ -2237,8 +2510,9 @@
       showToast('Stay removed');
     }
 
+
     // =========================================================================
-    // 5. HOME VIEW: HERO BANNER, WEATHER & TAP-TO-SHOW PHRASES
+    // 5. HOME VIEW: HERO BANNER, SPOTLIGHT PHOTO CARDS, WEATHER & PHRASE CARDS
     // =========================================================================
     function renderHome() {
       const m = appState.meta;
@@ -2247,7 +2521,7 @@
       document.getElementById('hero-date-badge').textContent = m.heroDateBadge;
       document.getElementById('hero-title-text').textContent = m.heroTitle;
       document.getElementById('hero-subtitle-text').textContent = m.heroSubtitle;
-      document.getElementById('hero-pax-text').textContent = `${m.paxCount} Pax`;
+      document.getElementById('hero-pax-text').textContent = `/ ${m.paxCount} Pax`;
       document.getElementById('hero-m1-label').textContent = m.metric1Label;
       document.getElementById('hero-m1-val').textContent = m.metric1Value;
       document.getElementById('hero-m2-label').textContent = m.metric2Label;
@@ -2258,15 +2532,57 @@
       document.getElementById('weather-badge-text').textContent = m.weatherBadge;
       document.getElementById('phrases-section-title').textContent = m.phrasesTitle;
       document.getElementById('phrases-section-sub').textContent = m.phrasesSub;
+
+      const totalEst = appState.budget.reduce((acc, b) => acc + Number(b.amount || 0), 0);
+      const perPaxEst = Math.round(totalEst / Math.max(1, Number(m.paxCount || 1)));
+      const priceEl = document.getElementById('hero-per-pax-price');
+      if (priceEl) priceEl.textContent = money(perPaxEst);
+
       updateCountdown();
 
+      // Photo Spotlight Cards (Inspired by Trevilo "Most Popular" & Mobile "Popular for me")
+      const spotlightGrid = document.getElementById('home-spotlight-grid');
+      if (spotlightGrid) {
+        const topPlaces = appState.places.slice(0, 3);
+        spotlightGrid.innerHTML = topPlaces.map(pl => {
+          const br = getPlaceBranches(pl)[0] || {};
+          const isFav = _favoritePlaceIds.has(pl.id);
+          return `
+            <div onclick="openPlaceQuickSheet('${pl.id}')" class="cursor-pointer group rounded-[22px] bg-canvas hover:bg-white border border-hairline overflow-hidden transition hover:shadow-lg">
+              <div class="relative h-32 overflow-hidden bg-slate-900">
+                <img src="${esc(getPlaceImage(pl))}" alt="${esc(pl.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-ink font-display font-bold text-[10px] shadow-sm">${esc(pl.category)}</span>
+                <button type="button" onclick="toggleFavoritePlace('${pl.id}', event)" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center shadow-sm hover:scale-110 transition" title="Save Favorite">
+                  <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}"></i>
+                </button>
+              </div>
+              <div class="p-3 space-y-1.5">
+                <h4 class="font-display font-extrabold text-sm text-ink truncate">${esc(pl.name)}</h4>
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-muted flex items-center gap-1 truncate">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-lime shrink-0"></i>
+                    <span class="truncate">${esc(br.city || pl.city || '')}</span>
+                  </span>
+                  <span class="font-display font-extrabold text-ink flex items-center gap-0.5 shrink-0">
+                    <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> ${esc(br.rating || '4.8')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       const wGrid = document.getElementById('weather-cards-grid');
-      wGrid.innerHTML = appState.weatherCards.map(w => `
-        <div class="rounded-[22px] bg-canvas p-4 border border-hairline space-y-2 relative">
+      wGrid.innerHTML = appState.weatherCards.map((w, i) => `
+        <div class="rounded-[22px] bg-gradient-to-br ${i % 2 === 0 ? 'from-sky-50 to-blue-50/60 border-sky-200/80' : 'from-amber-50/70 to-orange-50/40 border-amber-200/70'} p-4 border space-y-2 relative">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-ink">${esc(w.region)}</span>
+            <span class="text-xs font-extrabold text-ink">${esc(w.region)}</span>
             <div class="flex items-center gap-1.5">
-              <i data-lucide="${esc(w.icon || 'sun')}" class="w-4 h-4 ${esc(w.iconColor || 'text-ambertag')}"></i>
+              <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs">
+                <i data-lucide="${esc(w.icon || 'sun')}" class="w-4 h-4 ${i % 2 === 0 ? 'text-sky-600' : 'text-amber-500'}"></i>
+              </span>
               <button onclick="openWeatherModal('${w.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Weather">
                 <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
               </button>
@@ -2274,7 +2590,7 @@
           </div>
           <div class="flex items-baseline gap-2">
             <span class="font-display font-extrabold text-2xl text-ink">${esc(w.temp)}</span>
-            <span class="text-xs text-muted">${esc(w.feels)}</span>
+            <span class="text-xs font-medium text-muted">${esc(w.feels)}</span>
           </div>
           <p class="text-xs text-muted leading-relaxed">${esc(w.notes)}</p>
         </div>
@@ -2284,12 +2600,12 @@
       pGrid.innerHTML = appState.phrases.map(ph => `
         <div onclick="openPhraseZoomModal('${ph.id}')" class="cursor-pointer text-left rounded-[22px] bg-canvas hover:bg-softpill/80 border border-hairline p-4 transition group">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[11px] font-bold text-ink">${esc(ph.tag)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[11px] font-bold text-lime">${esc(ph.tag)}</span>
             <div class="flex items-center gap-1.5">
               <button onclick="event.stopPropagation(); openPhraseModal('${ph.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Card">
                 <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
               </button>
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-muted group-hover:text-ink transition"></i>
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-muted group-hover:text-lime transition"></i>
             </div>
           </div>
           <p class="font-bold text-sm text-ink leading-snug line-clamp-2">${esc(ph.jp)}</p>
@@ -2297,7 +2613,6 @@
         </div>
       `).join('');
     }
-
     function openPhraseZoomModal(phraseId) {
       const ph = appState.phrases.find(x => x.id === phraseId);
       if (!ph) return;
@@ -2535,9 +2850,6 @@
       showToast('Phrase card removed');
     }
 
-    // =========================================================================
-    // 6. ITINERARY VIEW + INTERACTIVE CALENDAR + LINKED TRAINS
-    // =========================================================================
     function getIsoForDay(day, idx = 0) {
       if (day?.isoDate) return day.isoDate;
       const baseStr = appState.meta.departureDate || '2027-01-23';
@@ -2580,13 +2892,17 @@
       if (bar) bar.scrollBy({ left: offset, behavior: 'smooth' });
     }
 
+
+    // =========================================================================
+    // 6. MULTI-DAY ITINERARY VIEW (SCENIC DAY BANNER + COLOR-CODED TIMELINE)
+    // =========================================================================
     function renderItinerary(searchFilter = '') {
       const pillsBar = document.getElementById('day-pills-bar');
       pillsBar.innerHTML = appState.days.map(d => {
         const active = d.id === selectedDayId;
         return `
-          <button data-day-pill="${d.id}" onclick="selectedDayId='${d.id}'; renderItinerary(); lucide.createIcons();"
-            class="shrink-0 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${active ? 'bg-ink text-lime shadow-sm' : 'bg-canvas hover:bg-softpill text-ink border border-hairline'}">
+          <button data-day-pill="${d.id}" onclick="selectedDayId='${d.id}'; renderItinerary(); renderSidebarCalendar(); lucide.createIcons();"
+            class="shrink-0 px-4 py-2 rounded-full text-xs font-display font-bold transition ${active ? 'bg-lime text-white shadow-md shadow-blue-500/25' : 'bg-canvas hover:bg-softpill text-ink border border-hairline'}">
             Day ${d.dayNum} • ${esc(d.date)}
           </button>
         `;
@@ -2597,7 +2913,8 @@
         if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }, 10);
 
-      const day = appState.days.find(d => d.id === selectedDayId) || appState.days[0];
+      const dayIdx = appState.days.findIndex(d => d.id === selectedDayId);
+      const day = dayIdx > -1 ? appState.days[dayIdx] : appState.days[0];
       const container = document.getElementById('day-detail-container');
       if (!day) {
         container.innerHTML = `<div class="bg-card rounded-[28px] p-8 text-center text-xs text-muted">No days yet. Click + Add Activity to pick any date!</div>`;
@@ -2609,29 +2926,38 @@
         : day.activities;
 
       const fareHtml = dayFareHtml(day);
+      const bannerPhoto = DAY_BANNER_PHOTOS[(Math.max(0, dayIdx)) % DAY_BANNER_PHOTOS.length];
+
       container.innerHTML = `
-        <div class="relative overflow-hidden rounded-[28px] p-5 sm:p-6 card-shadow flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 100%)">
-          <span class="absolute right-5 -top-3 font-display font-extrabold text-[96px] leading-none text-white/10 select-none pointer-events-none">${day.dayNum}</span>
-          <div class="relative min-w-0 max-w-full">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
-              <span class="shrink-0 whitespace-nowrap px-3 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[11px]">DAY ${day.dayNum} • ${esc(day.date)}</span>
-              <span class="max-w-full px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold">${esc(day.city)}</span>
+        <!-- Scenic Photo Day Header (Inspired by Screenshot 2 Right Panel) -->
+        <div class="relative overflow-hidden rounded-[30px] p-5 sm:p-7 card-shadow min-h-[190px] flex flex-col justify-between text-white bg-slate-900">
+          <img src="${bannerPhoto}" alt="${esc(day.city)}" class="absolute inset-0 w-full h-full object-cover opacity-70" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/45 to-slate-950/30"></div>
+          <span class="absolute right-6 top-2 font-display font-extrabold text-[88px] leading-none text-white/15 select-none pointer-events-none">${day.dayNum}</span>
+
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3.5 py-1 rounded-full bg-lime text-white font-display font-extrabold text-[11px] shadow-sm">DAY ${day.dayNum} • ${esc(day.date)}</span>
+              <span class="px-3 py-1 rounded-full glass-dark border border-white/15 text-white text-[11px] font-semibold flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3 h-3 text-sky-400"></i> ${esc(day.city)}
+              </span>
             </div>
-            <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">${esc(day.title)}</h3>
-            ${fareHtml}
-          </div>
-          <div class="relative flex items-center gap-2">
-            <button onclick="openDayFormModal('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white/15 hover:bg-lime text-white font-display font-bold text-xs transition">
+            <button onclick="openDayFormModal('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white text-ink font-display font-bold text-xs shadow transition">
               <i data-lucide="pencil" class="w-3 h-3"></i> Edit Day
             </button>
+          </div>
+
+          <div class="relative z-10 mt-6">
+            <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white drop-shadow-sm">${esc(day.title)}</h3>
+            ${fareHtml}
           </div>
         </div>
 
         ${filteredActs.length === 0 ? `
-          <div class="bg-card rounded-[24px] p-8 card-shadow border border-hairline/70 text-center space-y-2">
+          <div class="bg-card rounded-[26px] p-8 card-shadow border border-hairline/80 text-center space-y-2.5">
             <p class="font-display font-bold text-sm text-ink">No activities planned for ${esc(day.date)} yet</p>
             ${isAdmin ? `
-              <button onclick="openActivityModal('${day.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
+              <button onclick="openActivityModal('${day.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Activity to Day ${day.dayNum}
               </button>
             ` : ''}
@@ -2641,21 +2967,23 @@
           const hasMapLink = act.mapUrl && act.mapUrl.trim();
           const th = activityTheme(act.category);
           return `
-            <div class="relative overflow-hidden bg-card rounded-[24px] p-4 sm:p-5 pl-6 sm:pl-7 card-shadow border border-hairline/70 space-y-3">
+            <div class="relative overflow-hidden bg-card rounded-[26px] p-4 sm:p-5 pl-6 sm:pl-7 card-shadow border border-hairline/80 space-y-3 hover:border-sky-200 transition">
               <span class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${th.bar}"></span>
               <div class="flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3 min-w-0">
-                  <span class="px-3 py-1.5 rounded-2xl font-display font-extrabold text-xs shrink-0" style="background:${th.bar}1a;color:${th.bar}">${esc(act.time)}</span>
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <div class="flex flex-col items-center shrink-0">
+                    <span class="px-3 py-1.5 rounded-2xl font-display font-extrabold text-xs" style="background:${th.bar}1a;color:${th.bar}">${esc(act.time)}</span>
+                  </div>
                   <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold"><i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(act.category)}</span>
                       ${hasMapLink ? `
-                        <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition">
-                          <i data-lucide="map-pin" class="w-3 h-3"></i> Open Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
+                        <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-sky-200 text-[10px] font-bold text-lime hover:text-white transition">
+                          <i data-lucide="map-pin" class="w-3 h-3"></i> Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
                       ` : ''}
                       ${(act.links || []).map(l => `
-                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition">
+                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-sky-200 text-[10px] font-bold text-lime hover:text-white transition">
                           <i data-lucide="link" class="w-3 h-3"></i> ${esc(linkLabel(l))} <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
                       `).join('')}
@@ -2666,25 +2994,24 @@
                 </div>
 
                 <div class="edit-only items-center gap-1 shrink-0">
-                  <button onclick="moveActivity('${day.id}', ${idx}, -1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
-                  <button onclick="moveActivity('${day.id}', ${idx}, 1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
-                  <button onclick="openActivityModal('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Edit Activity"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button onclick="moveActivity('${day.id}', ${idx}, -1)" class="w-7 h-7 rounded-full bg-canvas hover:bg-lime hover:text-white border border-hairline flex items-center justify-center" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="moveActivity('${day.id}', ${idx}, 1)" class="w-7 h-7 rounded-full bg-canvas hover:bg-lime hover:text-white border border-hairline flex items-center justify-center" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="openActivityModal('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-canvas hover:bg-lime hover:text-white border border-hairline flex items-center justify-center" title="Edit Activity"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                   <button onclick="deleteActivity('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Delete"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                 </div>
               </div>
 
-              <!-- Linked Train Guides + Train Map Buttons -->
               ${(linkedTrains.length || isAdmin) ? `
                 <div class="pt-2.5 border-t border-dashed border-hairline flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
                     ${linkedTrains.map(tr => `
-                      <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px]">
+                      <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px] shadow-xs">
                         <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/10 transition font-semibold">
-                          <i data-lucide="train-front" class="w-3.5 h-3.5 text-lime"></i>
+                          <i data-lucide="train-front" class="w-3.5 h-3.5 text-sky-400"></i>
                           <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
                         </button>
                         ${(tr.mapFile || isAdmin) ? `
-                          <button onclick="openTrainMapModal('${tr.id}')" class="px-2.5 py-1.5 bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
+                          <button onclick="openTrainMapModal('${tr.id}')" class="px-2.5 py-1.5 bg-lime text-white font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
                             <i data-lucide="map" class="w-3 h-3"></i> Map
                           </button>
                         ` : ''}
@@ -2693,7 +3020,7 @@
                   </div>
 
                   ${isAdmin ? `
-                    <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+                    <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-lime hover:text-white font-display font-bold text-[11px] transition">
                       <i data-lucide="train-front" class="w-3 h-3"></i>
                       <span>${linkedTrains.length ? 'Edit Train' : '+ Add Train'}</span>
                     </button>
@@ -2705,7 +3032,6 @@
         }).join('')}
       `;
     }
-
     function isDirectTransfer(txt) {
       return /^\s*0\b|direct|no transfer/i.test(String(txt || ''));
     }
@@ -3422,55 +3748,6 @@
       showToast('Day removed');
     }
 
-    // =========================================================================
-    // 7. TRAIN GUIDE VIEW
-    // =========================================================================
-    function renderTrains() {
-      if (!document.getElementById('trains-list-container')) return; // Train Guide page was removed
-      const cities = ['All', ...new Set(appState.trains.map(t => t.city))];
-      document.getElementById('train-city-filters').innerHTML = cities.map(c => `
-        <button onclick="selectedTrainCity='${esc(c)}'; renderTrains(); lucide.createIcons();"
-          class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${selectedTrainCity === c ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(c)}</button>
-      `).join('');
-
-      const q = (document.getElementById('train-search-input')?.value || '').trim().toLowerCase();
-      const filtered = appState.trains.filter(t => {
-        const cityOk = selectedTrainCity === 'All' || t.city === selectedTrainCity;
-        const textOk = !q || `${t.from} ${t.to} ${t.line} ${t.city} ${(t.transferSteps || []).map(normalizeXferStep).map(x => x.line + ' ' + x.from + ' ' + x.to).join(' ')}`.toLowerCase().includes(q);
-        return cityOk && textOk;
-      });
-
-      document.getElementById('trains-list-container').innerHTML = filtered.map(tr => `
-        <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink">${esc(tr.city)}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">${esc(tr.stops)}</span>
-                <button onclick="openTrainModal('${tr.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-              </div>
-            </div>
-            <h4 class="font-display font-extrabold text-base text-ink">${esc(tr.from)} → ${esc(tr.to)}</h4>
-            <p class="text-xs font-semibold text-ink/80 mt-0.5">${esc(tr.line)}</p>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-dashed border-hairline text-[11px]">
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Duration</span><span class="font-bold text-ink">${esc(tr.duration)}</span></div>
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-sky-700">${esc(tr.fare)}</span></div>
-              <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
-            </div>
-            ${renderTransferSteps(tr, false)}
-            ${(tr.mapFile || isAdmin) ? `
-              <button onclick="openTrainMapModal('${tr.id}')" class="w-full py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Attached Train Map' : 'Upload / View Train Map'}
-              </button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
     let _pendingTrainModalMap = undefined;
     let _trainModalEditingId = '';
 
@@ -3916,10 +4193,6 @@
       showToast('Route deleted');
     }
 
-    // =========================================================================
-    // 8. PLACES & DINING VIEW
-    // =========================================================================
-    // Older places used free-text categories; fold them into the basic one-word list.
     function migratePlaceCategories(state) {
       if (state && !Array.isArray(state.checklist)) state.checklist = defaultChecklist();
       (state && state.checklist || []).forEach(it => {
@@ -3988,7 +4261,10 @@
       const groups = [...new Set(items.map(i => i.group || 'Other'))];
       const doneCount = items.filter(i => done[i.id]).length;
       document.getElementById('checklist-progress-label').textContent = items.length ? `${doneCount} of ${items.length} done` : 'No items yet';
-      document.getElementById('checklist-progress-bar').style.width = items.length ? `${Math.round(doneCount / items.length * 100)}%` : '0%';
+      const pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+      const pctEl = document.getElementById('checklist-progress-pct');
+      if (pctEl) pctEl.textContent = `${pct}%`;
       box.innerHTML = groups.map(g => {
         const gi = items.filter(i => (i.group || 'Other') === g);
         return `
@@ -4195,13 +4471,110 @@
 
     const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
 
+
+    // =========================================================================
+    // 8. PLACES & DINING VIEW (PHOTO CARDS + DETAIL MODAL SHEET - Screenshot 3 Panel 3)
+    // =========================================================================
+    function openPlaceQuickSheet(placeId) {
+      const pl = appState.places.find(p => p.id === placeId);
+      if (!pl) return;
+      const branches = getPlaceBranches(pl);
+      const br = branches[0] || {};
+      const isFav = _favoritePlaceIds.has(pl.id);
+      const siteHref = safeWebUrl(pl.website);
+
+      openModal(`
+        <div class="-m-6">
+          <div class="relative h-56 bg-slate-900 overflow-hidden rounded-t-[30px]">
+            <img src="${esc(getPlaceImage(pl))}" alt="${esc(pl.name)}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/30"></div>
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/90 hover:bg-white text-ink flex items-center justify-center shadow">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <button onclick="toggleFavoritePlace('${pl.id}'); openPlaceQuickSheet('${pl.id}');" class="w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-ink'}"></i>
+              </button>
+            </div>
+            <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between text-white">
+              <span class="px-3 py-1 rounded-full bg-lime text-white font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(pl.category)}</span>
+              ${br.rating ? `<span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-xs font-bold flex items-center gap-1"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> ${esc(br.rating)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="p-6 space-y-4 bg-card rounded-b-[30px]">
+            <div>
+              <h3 class="font-display font-extrabold text-2xl text-ink">${esc(pl.name)}</h3>
+              <p class="text-xs text-muted mt-1 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-lime"></i>
+                <span>${esc([br.area, br.city].filter(Boolean).join(', ') || pl.city || '')}</span>
+              </p>
+            </div>
+
+            ${pl.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(pl.notes)}</p>` : ''}
+
+            <!-- Tag Pills (Inspired by Screenshot 3 Right Phone Sheet) -->
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-canvas border border-hairline text-[11px] font-semibold text-muted">${esc(pl.category.toLowerCase())}</span>
+              ${br.city ? `<span class="px-3 py-1 rounded-full bg-canvas border border-hairline text-[11px] font-semibold text-muted">${esc(br.city.toLowerCase())}</span>` : ''}
+              ${pl.price ? `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">${esc(pl.price)}</span>` : ''}
+            </div>
+
+            ${(pl.details && pl.details.length) ? `
+              <dl class="rounded-2xl bg-canvas border border-hairline px-3.5 divide-y divide-hairline">
+                ${pl.details.map(d => `
+                  <div class="py-2.5">
+                    <dt class="text-[10px] uppercase font-bold text-muted tracking-wide">${esc(d.label)}</dt>
+                    <dd class="text-xs text-ink mt-0.5 leading-relaxed whitespace-pre-line">${esc(d.text)}</dd>
+                  </div>
+                `).join('')}
+              </dl>
+            ` : ''}
+
+            ${branches.length > 1 ? `
+              <div class="space-y-2">
+                <span class="text-[10px] uppercase font-bold text-muted tracking-wider block">All Branches (${branches.length})</span>
+                ${branches.map(b => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-canvas border border-hairline text-xs">
+                    <div>
+                      <span class="font-bold text-ink">${esc(b.city)}</span>
+                      ${b.area ? `<span class="text-muted"> • ${esc(b.area)}</span>` : ''}
+                    </div>
+                    <a href="${esc(branchMapHref(pl, b))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-softpill text-lime font-bold text-[10px]">Map ↗</a>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer" class="${siteHref || isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/25 transition">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>Open in Maps</span>
+              </a>
+              ${siteHref ? `
+                <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer" class="py-3 rounded-full bg-ink text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i>
+                  <span>Website</span>
+                </a>
+              ` : (isAdmin ? `
+                <button onclick="openPlaceModal('${pl.id}')" class="py-3 rounded-full bg-ink text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-400"></i>
+                  <span>Edit Place</span>
+                </button>
+              ` : '')}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
     function renderPlaces(searchQuery = '') {
       const cats = ['All', ...new Set(appState.places.map(p => p.category))];
       if (!cats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
       document.getElementById('place-filter-pills').innerHTML = cats.map(c => `
         <button onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();"
-          class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${selectedPlaceFilter === c ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(c)}</button>
+          class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold transition ${selectedPlaceFilter === c ? 'bg-lime text-white shadow-sm' : 'bg-canvas hover:bg-softpill text-ink border border-hairline'}">${esc(c)}</button>
       `).join('');
 
       const filtered = appState.places.filter(p => {
@@ -4219,68 +4592,63 @@
         const where = multi
           ? `${cities.join(', ')} • ${branches.length} branches`
           : [branches[0].city, branches[0].area].filter(Boolean).join(' • ');
-        const siteHref = safeWebUrl(pl.website);
-        const siteChip = siteHref ? `
-          <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
-            <i data-lucide="globe" class="w-3 h-3"></i><span>Website</span>
-          </a>` : '';
+        const isFav = _favoritePlaceIds.has(pl.id);
         const hasDetails = !!(pl.details && pl.details.length);
-        const detailsOpen = hasDetails && openPlaceDetailIds.has(pl.id);
-        const detailsBtn = hasDetails ? `
-          <button type="button" onclick="togglePlaceDetails(this, '${pl.id}')" class="${PLACE_CHIP_CLASS}">
-            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform ${detailsOpen ? 'rotate-180' : ''}"></i><span>${detailsOpen ? 'Hide details' : 'Details'}</span>
-          </button>` : '';
-        const singleMapChip = !multi ? `
-          <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
-            <i data-lucide="map-pin" class="w-3 h-3"></i><span>Map</span>
-          </a>` : '';
-        const branchList = multi ? `
-          <ul class="mt-3 space-y-2 border-t border-hairline/70 pt-3">
-            ${branches.map(br => `
-              <li class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-                <i data-lucide="map-pin" class="w-3 h-3 text-muted shrink-0"></i>
-                <span class="font-bold text-ink">${esc(br.city)}</span>
-                ${br.area ? `<span class="text-muted">${esc(br.area)}</span>` : ''}
-                ${br.rating ? `<span class="px-2 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">★ ${esc(br.rating)}</span>` : ''}
-                <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">Map</a>
-                ${br.note ? `<span class="text-muted w-full pl-5">${esc(br.note)}</span>` : ''}
-              </li>
-            `).join('')}
-          </ul>` : '';
+
         return `
-        <div data-place-card class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
+        <div onclick="openPlaceQuickSheet('${pl.id}')" class="cursor-pointer group bg-card rounded-[26px] card-shadow border border-hairline/80 overflow-hidden flex flex-col justify-between transition hover:shadow-xl">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink">${esc(pl.category)}</span>
-                <span class="text-[11px] text-muted">${esc(where)}</span>
+            <!-- Rich Cover Photo Header -->
+            <div class="relative h-44 bg-slate-900 overflow-hidden">
+              <img src="${esc(getPlaceImage(pl))}" alt="${esc(pl.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent"></div>
+
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/95 text-ink font-display font-extrabold text-[10px] shadow-sm">${esc(pl.category)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleFavoritePlace('${pl.id}', event)" class="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow-sm hover:scale-110 transition">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}"></i>
+                  </button>
+                  <button onclick="event.stopPropagation(); openPlaceModal('${pl.id}')" class="edit-only w-8 h-8 rounded-full bg-white/95 items-center justify-center shadow-sm hover:bg-lime transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                ${(!multi && branches[0].rating) ? `<span class="px-2 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[10px]">★ ${esc(branches[0].rating)}</span>` : ''}
-                <button onclick="openPlaceModal('${pl.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+
+              <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                <span class="text-[11px] font-semibold flex items-center gap-1 drop-shadow">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-400"></i> ${esc(where)}
+                </span>
+                ${branches[0].rating ? `
+                  <span class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md font-display font-extrabold text-[11px] flex items-center gap-1">
+                    <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> ${esc(branches[0].rating)}
+                  </span>
+                ` : ''}
               </div>
             </div>
-            <h4 class="font-display font-extrabold text-base text-ink">${esc(pl.name)}</h4>
-            <p class="text-xs text-muted mt-1 leading-relaxed">${esc(pl.notes)}</p>
-            ${pl.price ? `
-              <p class="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700"><i data-lucide="banknote" class="w-3.5 h-3.5"></i>${esc(pl.price)}</p>` : ''}
-            ${(detailsBtn || siteChip || singleMapChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${detailsBtn}${siteChip}${singleMapChip}</div>` : ''}
-            ${hasDetails ? `
-              <dl class="pl-details-panel ${detailsOpen ? '' : 'hidden'} mt-3 rounded-2xl bg-canvas border border-hairline/70 px-3 divide-y divide-hairline/70">
-                ${pl.details.map(d => `
-                  <div class="py-2">
-                    <dt class="text-[10px] uppercase font-bold text-muted tracking-wide">${esc(d.label)}</dt>
-                    <dd class="text-xs text-ink mt-0.5 leading-relaxed whitespace-pre-line">${esc(d.text)}</dd>
-                  </div>
-                `).join('')}
-              </dl>` : ''}
-            ${branchList}
+
+            <!-- Card Body -->
+            <div class="p-4 space-y-2">
+              <h4 class="font-display font-extrabold text-base text-ink group-hover:text-lime transition">${esc(pl.name)}</h4>
+              <p class="text-xs text-muted leading-relaxed line-clamp-2">${esc(pl.notes)}</p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-4 pt-2 border-t border-hairline/70 flex items-center justify-between gap-2">
+            <div>
+              ${pl.price ? `<span class="text-xs font-display font-extrabold text-emerald-700">${esc(pl.price)}</span>` : `<span class="text-[11px] text-muted font-medium">${hasDetails ? `${pl.details.length} info notes` : 'Tap for details'}</span>`}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-lime hover:text-white font-display font-bold text-[11px] transition flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3 h-3"></i> Map
+              </a>
+              <span class="px-3 py-1.5 rounded-full bg-canvas text-ink font-display font-bold text-[11px]">Details</span>
+            </div>
           </div>
         </div>
       `;
       }).join('');
     }
-
     function placeBranchRowHtml(br = {}) {
       return `
         <div class="pl-branch p-3 rounded-2xl border border-hairline space-y-2">
@@ -4463,21 +4831,21 @@
       const perPax = Math.round(total / Math.max(1, Number(appState.meta.paxCount || 1)));
 
       document.getElementById('budget-summary-cards').innerHTML = `
-        <div class="rounded-[22px] bg-ink text-white p-4">
-          <span class="text-[10px] uppercase text-white/65 font-bold block">Total Estimate</span>
-          <span class="font-display font-extrabold text-lg text-lime mt-0.5 block">${money(total)}</span>
+        <div class="rounded-[22px] bg-gradient-to-br from-sky-500 to-blue-600 text-white p-4 shadow-md shadow-blue-500/20">
+          <span class="text-[10px] uppercase text-white/80 font-bold block">Total Estimate</span>
+          <span class="font-display font-extrabold text-lg text-white mt-0.5 block">${money(total)}</span>
         </div>
-        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
-          <span class="text-[10px] uppercase text-muted font-bold block">Paid / Booked</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(paid)}</span>
+        <div class="rounded-[22px] bg-emerald-50/80 border border-emerald-200 p-4">
+          <span class="text-[10px] uppercase text-emerald-700 font-bold block">Paid / Booked</span>
+          <span class="font-display font-extrabold text-lg text-emerald-900 mt-0.5 block">${money(paid)}</span>
         </div>
-        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
-          <span class="text-[10px] uppercase text-muted font-bold block">Remaining</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(remaining)}</span>
+        <div class="rounded-[22px] bg-amber-50/80 border border-amber-200 p-4">
+          <span class="text-[10px] uppercase text-amber-700 font-bold block">Remaining</span>
+          <span class="font-display font-extrabold text-lg text-amber-900 mt-0.5 block">${money(remaining)}</span>
         </div>
         <div class="rounded-[22px] bg-canvas border border-hairline p-4">
           <span class="text-[10px] uppercase text-muted font-bold block">Per Person (${appState.meta.paxCount} Pax)</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(perPax)}</span>
+          <span class="font-display font-extrabold text-lg text-lime mt-0.5 block">${money(perPax)}</span>
         </div>
       `;
 
@@ -4774,6 +5142,7 @@
     function renderAll() {
       syncRoleUI();
       renderBrand();
+      renderSidebarCalendar();
       renderSidebar();
       renderCurrentView();
       lucide.createIcons();
@@ -4975,6 +5344,9 @@
       initCloud();
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();
+      } else if (!sessionStorage.getItem('pinvara_splash_seen')) {
+        sessionStorage.setItem('pinvara_splash_seen', '1');
+        openWelcomeSplash();
       }
     });
   </script>

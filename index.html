@@ -58,12 +58,24 @@
       }
     }
   </script>
+  <script>try{if(localStorage.getItem('trip_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
   <style>
     body { background-color: #F8FAFC; color: #0F172A; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
-    .card-shadow { box-shadow: 0 2px 14px rgba(2, 132, 199, 0.06); }
+    .card-shadow { box-shadow: 0 8px 28px rgba(2, 132, 199, 0.10); }
+    body { background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 70%, #FFF7ED 100%) fixed; }
+    html.dark body { background: linear-gradient(180deg, #0B1220 0%, #0F172A 100%) fixed; color: #E2E8F0; }
+    html.dark [class*="bg-card"] { background-color: #1E293B !important; }
+    html.dark [class*="bg-canvas"] { background-color: #0F172A !important; }
+    html.dark .bg-softpill { background-color: #1E3A5F !important; }
+    html.dark .text-ink { color: #F1F5F9 !important; }
+    html.dark .text-muted { color: #94A3B8 !important; }
+    html.dark [class*="border-hairline"] { border-color: #334155 !important; }
+    html.dark .bg-ink { background-color: #020617 !important; }
+    html.dark input, html.dark select, html.dark textarea { color: #F1F5F9; }
+    @media (max-width: 639px) { #main-nav-mobile { display: none !important; } body { padding-bottom: 6.5rem; } }
     .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
     /* High-contrast text & hover overrides for Ocean Blue primary (#0284C7) */
     .bg-lime { color: #FFFFFF !important; }
@@ -395,7 +407,7 @@
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Add Place</span>
                 </button>
-                <div id="place-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="place-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
               </div>
             </div>
           </div>
@@ -1604,6 +1616,16 @@
       });
       renderCurrentView();
       lucide.createIcons();
+      syncBottomNav();
+    }
+
+    function syncBottomNav() {
+      document.querySelectorAll('#bottom-nav [data-bnav]').forEach(b => {
+        const on = b.dataset.bnav === currentView;
+        b.classList.toggle('bg-lime', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('text-white/70', !on);
+      });
     }
 
     function renderCurrentView() {
@@ -2240,8 +2262,134 @@
     // =========================================================================
     // 5. HOME VIEW: HERO BANNER, WEATHER & TAP-TO-SHOW PHRASES
     // =========================================================================
+    function renderHomeGlance() {
+      const hero = document.getElementById('hero-banner-img')?.parentElement;
+      if (!hero) return;
+      let box = document.getElementById('home-glance');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'home-glance';
+        box.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
+        hero.insertAdjacentElement('afterend', box);
+      }
+      const acts = appState.days.reduce((n, d) => n + (d.activities || []).length, 0);
+      const total = (appState.budget || []).reduce((n, b) => n + Number(b.amount || 0), 0);
+      const tiles = [
+        ['calendar-days', 'Days', appState.days.length, '#0284c7,#38bdf8'],
+        ['map-pinned', 'Activities', acts, '#7c3aed,#a78bfa'],
+        ['utensils', 'Places', (appState.places || []).length, '#ea580c,#fb923c'],
+        ['wallet', 'Budget', money(total), '#059669,#34d399']
+      ];
+      box.innerHTML = tiles.map(([ic, label, val, g]) => `
+        <div class="rounded-[22px] p-4 text-white card-shadow" style="background:linear-gradient(135deg,${g})">
+          <i data-lucide="${ic}" class="w-5 h-5 opacity-90"></i>
+          <div class="font-display font-extrabold text-xl mt-2 leading-tight">${esc(val)}</div>
+          <div class="text-[11px] font-semibold opacity-90">${label}</div>
+        </div>`).join('');
+      renderTripCalendar();
+      lucide.createIcons();
+    }
+
+    function parsePhotoLines(text) {
+      return String(text || '').split(/\n+/).map(l => safeWebUrl(l)).filter(Boolean).slice(0, 8);
+    }
+    function photosOf(obj) {
+      if (Array.isArray(obj.photos) && obj.photos.length) return obj.photos;
+      const one = obj.photo || obj.cover;
+      return one ? [one] : [];
+    }
+    function photoStripHtml(urls) {
+      if (!urls.length) return '';
+      return `<div class="flex gap-2 overflow-x-auto no-scrollbar">${urls.map(u => `<button type="button" onclick="openPhotoLightbox(this.dataset.u)" data-u="${esc(u)}" class="shrink-0 w-[72px] h-[72px] rounded-xl overflow-hidden bg-softpill"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentElement.remove()" class="w-full h-full object-cover" /></button>`).join('')}</div>`;
+    }
+    function openPhotoLightbox(url) {
+      openModal(`<div class="flex justify-end mb-2"><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div><img src="${esc(url)}" alt="" class="w-full max-h-[70vh] object-contain rounded-2xl" />`);
+    }
+
+    function renderTripCalendar() {
+      const glance = document.getElementById('home-glance');
+      if (!glance) return;
+      let box = document.getElementById('home-calendar');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'home-calendar';
+        box.className = 'bg-card rounded-[26px] p-5 card-shadow border border-hairline/70';
+        glance.insertAdjacentElement('afterend', box);
+      }
+      const days = appState.days.filter(d => d.isoDate);
+      if (!window._tripCal) {
+        const f = (days[0]?.isoDate || new Date().toISOString().slice(0, 10)).split('-').map(Number);
+        window._tripCal = { y: f[0], m: f[1] - 1 };
+      }
+      const { y, m } = window._tripCal;
+      const byIso = {};
+      days.forEach(d => { byIso[d.isoDate] = d; });
+      const first = new Date(y, m, 1);
+      const cells = [];
+      for (let i = 0; i < first.getDay(); i++) cells.push('<span></span>');
+      for (let d = 1, dim = new Date(y, m + 1, 0).getDate(); d <= dim; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const day = byIso[iso];
+        cells.push(day
+          ? `<button onclick="openDayFromCalendar('${day.id}')" class="h-9 rounded-full bg-lime text-white font-display font-bold text-xs">${d}</button>`
+          : `<span class="h-9 flex items-center justify-center text-xs text-muted">${d}</span>`);
+      }
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="shiftTripCalendar(-1)" class="w-8 h-8 rounded-full bg-softpill text-ink font-bold">‹</button>
+          <h4 class="font-display font-extrabold text-sm text-ink">${esc(first.toLocaleString(undefined, { month: 'long', year: 'numeric' }))}</h4>
+          <button onclick="shiftTripCalendar(1)" class="w-8 h-8 rounded-full bg-softpill text-ink font-bold">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-muted mb-1">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="grid grid-cols-7 gap-1 text-center">${cells.join('')}</div>
+        <p class="text-[11px] text-muted mt-2">Tap a highlighted date to open that day.</p>`;
+    }
+    function shiftTripCalendar(n) {
+      const d = new Date(window._tripCal.y, window._tripCal.m + n, 1);
+      window._tripCal = { y: d.getFullYear(), m: d.getMonth() };
+      renderTripCalendar();
+    }
+    function openDayFromCalendar(id) { selectedDayId = id; switchView('itinerary'); }
+
+    function showIntro() {
+      const key = 'trip_intro_seen_' + STORAGE_KEY;
+      try { if (localStorage.getItem(key)) return; } catch (e) {}
+      const m = appState.meta;
+      const img = safeImgUrl(m.heroBannerUrl || '');
+      const el = document.createElement('div');
+      el.id = 'intro-screen';
+      el.className = 'fixed inset-0 z-[80] flex flex-col justify-end p-7 pb-14 text-white';
+      el.style.background = `linear-gradient(180deg,rgba(15,23,42,.25) 0%,rgba(15,23,42,.92) 100%)${img ? `,url('${img}') center/cover` : ',#0f172a'}`;
+      el.innerHTML = `<div class="max-w-md w-full mx-auto">
+        <p class="text-xs font-bold tracking-[0.2em] opacity-80">HEY, TRAVELER!</p>
+        <h1 class="font-display font-extrabold text-4xl leading-tight mt-2">${esc(m.heroTitle || 'Your trip')}</h1>
+        <p class="text-sm opacity-90 mt-3">${esc(m.heroSubtitle || '')}</p>
+        <button onclick="closeIntro()" class="mt-7 inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-lime text-white font-display font-extrabold text-sm">Get Started <span class="w-9 h-9 rounded-full bg-white text-lime flex items-center justify-center">→</span></button>
+      </div>`;
+      document.body.appendChild(el);
+    }
+    function closeIntro() {
+      try { localStorage.setItem('trip_intro_seen_' + STORAGE_KEY, '1'); } catch (e) {}
+      document.getElementById('intro-screen')?.remove();
+    }
+
+    function toggleDarkMode() {
+      const on = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('trip_theme', on ? 'dark' : 'light'); } catch (e) {}
+      syncThemeButton();
+    }
+    function syncThemeButton() {
+      const b = document.getElementById('theme-toggle');
+      if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
+    function safeImgUrl(raw) {
+      return safeWebUrl(raw).replace(/'/g, '%27').replace(/"/g, '%22');
+    }
+
     function renderHome() {
       const m = appState.meta;
+      renderHomeGlance();
       document.getElementById('hero-banner-img').src = m.heroBannerUrl || '';
       document.getElementById('hero-banner-img').style.display = m.heroBannerUrl ? 'block' : 'none';
       document.getElementById('hero-date-badge').textContent = m.heroDateBadge;
@@ -2609,8 +2757,12 @@
         : day.activities;
 
       const fareHtml = dayFareHtml(day);
+      const coverUrl = safeImgUrl(photosOf(day)[0] || '');
+      const headerBg = coverUrl
+        ? `background:linear-gradient(135deg,rgba(15,23,42,.88),rgba(12,74,110,.5)),url('${coverUrl}') center/cover`
+        : 'background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 100%)';
       container.innerHTML = `
-        <div class="relative overflow-hidden rounded-[28px] p-5 sm:p-6 card-shadow flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 100%)">
+        <div class="relative overflow-hidden rounded-[28px] p-5 sm:p-6 card-shadow flex flex-wrap items-center justify-between gap-3 text-white" style="${headerBg}">
           <span class="absolute right-5 -top-3 font-display font-extrabold text-[96px] leading-none text-white/10 select-none pointer-events-none">${day.dayNum}</span>
           <div class="relative min-w-0 max-w-full">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
@@ -2626,6 +2778,8 @@
             </button>
           </div>
         </div>
+
+        ${photosOf(day).length > 1 ? photoStripHtml(photosOf(day).slice(1)) : ''}
 
         ${filteredActs.length === 0 ? `
           <div class="bg-card rounded-[24px] p-8 card-shadow border border-hairline/70 text-center space-y-2">
@@ -2662,6 +2816,7 @@
                     </div>
                     <h4 class="font-display font-extrabold text-sm sm:text-base text-ink">${esc(act.title)}</h4>
                     ${act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
+                    ${(act.photos || []).length ? `<div class="mt-2">${photoStripHtml(act.photos)}</div>` : ''}
                   </div>
                 </div>
 
@@ -3183,6 +3338,10 @@
             <label class="font-bold text-muted uppercase text-[10px]">Notes &amp; Tips</label>
             <textarea id="f-act-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
           </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Photos (one image link per line)</label>
+            <textarea id="f-act-photos" rows="2" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc((existing.photos || []).join('\n')) : ''}</textarea>
+          </div>
 
           <!-- Optional Train Guide Attachment -->
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2.5">
@@ -3304,6 +3463,7 @@
         mapUrl: document.getElementById('f-act-mapurl').value.trim(),
         links: readActivityLinks(),
         notes: document.getElementById('f-act-notes').value.trim(),
+        photos: parsePhotoLines(document.getElementById('f-act-photos').value),
         trainIds
       };
 
@@ -3369,6 +3529,10 @@
             <label class="font-bold text-muted uppercase text-[10px]">Day Headline</label>
             <input id="f-day-title" required value="${existing ? esc(existing.title) : ''}" placeholder="City Highlights & Food Tour" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Photos (one image link per line, first is the cover)</label>
+            <textarea id="f-day-photos" rows="2" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(photosOf(existing).join('\n')) : ''}</textarea>
+          </div>
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Day' : 'Add Day'}</button>
             ${existing && appState.days.length > 1 ? `<button type="button" onclick="deleteDay('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Delete</button>` : ''}
@@ -3388,6 +3552,8 @@
           d.date = formattedDate || d.date;
           d.city = document.getElementById('f-day-city').value.trim();
           d.title = document.getElementById('f-day-title').value.trim();
+          d.photos = parsePhotoLines(document.getElementById('f-day-photos').value);
+          d.cover = '';
         }
       } else {
         const newDay = {
@@ -3397,6 +3563,7 @@
           isoDate: isoVal,
           city: document.getElementById('f-day-city').value.trim(),
           title: document.getElementById('f-day-title').value.trim(),
+          photos: parsePhotoLines(document.getElementById('f-day-photos').value),
           activities: []
         };
         appState.days.push(newDay);
@@ -4199,10 +4366,12 @@
       const cats = ['All', ...new Set(appState.places.map(p => p.category))];
       if (!cats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
-      document.getElementById('place-filter-pills').innerHTML = cats.map(c => `
-        <button onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();"
-          class="px-3 py-1.5 rounded-full text-[11px] font-bold transition ${selectedPlaceFilter === c ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(c)}</button>
-      `).join('');
+      document.getElementById('place-filter-pills').innerHTML = cats.map(c => {
+        const th = c === 'All' ? { icon: 'layout-grid', bar: '#0f172a' } : activityTheme(c);
+        const on = selectedPlaceFilter === c;
+        const n = c === 'All' ? appState.places.length : appState.places.filter(p => p.category === c).length;
+        return `<button onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-2xl border transition ${on ? 'bg-ink text-white border-ink' : 'bg-card text-ink border-hairline hover:border-ink'}"><span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${th.bar}"><i data-lucide="${th.icon}" class="w-4 h-4"></i></span><span class="text-left leading-tight"><span class="block text-[11px] font-bold">${esc(c)}</span><span class="block text-[10px] opacity-70">${n} place${n === 1 ? '' : 's'}</span></span></button>`;
+      }).join('');
 
       const filtered = appState.places.filter(p => {
         const catOk = selectedPlaceFilter === 'All' || p.category === selectedPlaceFilter;
@@ -4224,6 +4393,13 @@
           <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
             <i data-lucide="globe" class="w-3 h-3"></i><span>Website</span>
           </a>` : '';
+        const th = activityTheme(pl.category);
+        const photoHref = safeImgUrl(photosOf(pl)[0] || '');
+        const banner = `
+          <div class="relative -mx-5 -mt-5 h-36 overflow-hidden" style="background:linear-gradient(135deg,${th.bar},${th.bar}88)">
+            <i data-lucide="${th.icon}" class="absolute right-4 bottom-2 w-16 h-16 text-white/30"></i>
+            ${photoHref ? `<img src="${esc(photoHref)}" alt="" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+          </div>`;
         const hasDetails = !!(pl.details && pl.details.length);
         const detailsOpen = hasDetails && openPlaceDetailIds.has(pl.id);
         const detailsBtn = hasDetails ? `
@@ -4248,7 +4424,9 @@
             `).join('')}
           </ul>` : '';
         return `
-        <div data-place-card class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4">
+        <div data-place-card class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70 space-y-3 break-inside-avoid mb-4 overflow-hidden">
+          ${banner}
+          ${photosOf(pl).length > 1 ? photoStripHtml(photosOf(pl).slice(1)) : ''}
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -4351,6 +4529,10 @@
             </div>
           </div>
           <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Photos (one image link per line, first is the banner)</label>
+            <textarea id="f-pl-photos" rows="2" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(photosOf(existing).join('\n')) : ''}</textarea>
+          </div>
+          <div>
             <label class="font-bold text-muted uppercase text-[10px]">Price range (optional)</label>
             <input id="f-pl-price" placeholder="e.g. ¥2,000 – 6,000 per person" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
@@ -4426,6 +4608,7 @@
         city: branches[0].city,
         area: branches[0].area,
         website,
+        photos: parsePhotoLines(document.getElementById('f-pl-photos').value),
         price: document.getElementById('f-pl-price').value.trim(),
         branches,
         details,
@@ -4973,10 +5156,22 @@
       }
       renderAll();
       initCloud();
+      syncBottomNav();
+      syncThemeButton();
+      showIntro();
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();
       }
     });
   </script>
+  <nav id="bottom-nav" class="sm:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 px-2 py-2 rounded-full bg-ink/95 backdrop-blur-md shadow-2xl border border-white/10">
+    <button data-bnav="home" onclick="switchView('home')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Home</span></button>
+    <button onclick="openMobileFlightsDrawer()" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="plane" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Stays</span></button>
+    <button data-bnav="itinerary" onclick="switchView('itinerary')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Plan</span></button>
+    <button data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Checklist</span></button>
+    <button data-bnav="places" onclick="switchView('places')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="utensils" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Places</span></button>
+    <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
+  </nav>
+  <button id="theme-toggle" onclick="toggleDarkMode()" title="Light / dark mode" class="fixed right-4 bottom-24 sm:bottom-6 z-40 w-11 h-11 rounded-full bg-ink text-white text-lg shadow-xl flex items-center justify-center">🌙</button>
 </body>
 </html>

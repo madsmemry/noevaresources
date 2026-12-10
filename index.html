@@ -2742,7 +2742,11 @@
 
       setTimeout(() => {
         const activeBtn = pillsBar.querySelector(`[data-day-pill="${selectedDayId}"]`);
-        if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        if (activeBtn) {
+          // Slide only the day-pill row sideways; scrollIntoView would also scroll the whole page back up.
+          const delta = activeBtn.getBoundingClientRect().left - pillsBar.getBoundingClientRect().left - (pillsBar.clientWidth - activeBtn.offsetWidth) / 2;
+          pillsBar.scrollBy({ left: delta, behavior: 'smooth' });
+        }
       }, 10);
 
       const day = appState.days.find(d => d.id === selectedDayId) || appState.days[0];

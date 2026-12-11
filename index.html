@@ -75,6 +75,29 @@
     html.dark [class*="border-hairline"] { border-color: #334155 !important; }
     html.dark .bg-ink { background-color: #020617 !important; }
     html.dark input, html.dark select, html.dark textarea { color: #F1F5F9; }
+    #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a; }
+    #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #0284c7; font-weight: 700; }
+    #print-root h1 { font-size: 26pt; line-height: 1.15; margin: 4pt 0; font-weight: 800; }
+    #print-root .pp-sub { font-size: 10.5pt; color: #475569; }
+    #print-root .pp-range { margin-top: 10pt; padding-top: 10pt; border-top: 2pt solid #0284c7; font-size: 10pt; color: #334155; font-weight: 600; }
+    #print-root .pp-day { margin-top: 22pt; }
+    #print-root .pp-dayhead { break-after: avoid; border-bottom: .6pt solid #cbd5e1; padding-bottom: 6pt; margin-bottom: 4pt; }
+    #print-root .pp-daylabel { font-size: 8.5pt; letter-spacing: .14em; font-weight: 700; color: #0284c7; text-transform: uppercase; }
+    #print-root .pp-daytitle { font-size: 15pt; font-weight: 800; margin-top: 2pt; }
+    #print-root .pp-fare { font-size: 8.5pt; color: #059669; font-weight: 600; margin-top: 3pt; }
+    #print-root .pp-act { display: flex; gap: 12pt; padding: 7pt 0; break-inside: avoid; border-bottom: .4pt solid #e2e8f0; }
+    #print-root .pp-time { width: 38pt; flex: none; font-weight: 800; font-size: 10pt; }
+    #print-root .pp-title { font-weight: 700; font-size: 10.5pt; }
+    #print-root .pp-cat { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-top: 1pt; }
+    #print-root .pp-notes { font-size: 9pt; color: #475569; margin-top: 2pt; line-height: 1.45; white-space: pre-line; }
+    #print-root .pp-train { font-size: 8.5pt; margin-top: 3pt; padding-left: 8pt; border-left: 1.5pt solid #0284c7; }
+    @media print {
+      @page { margin: 16mm 14mm; }
+      body > *:not(#print-root) { display: none !important; }
+      html body, html.dark body { background: #fff !important; padding: 0 !important; }
+      #print-root { display: block !important; }
+    }
     @media (max-width: 639px) { #main-nav-mobile { display: none !important; } body { padding-bottom: 6.5rem; } }
     .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
     /* High-contrast text & hover overrides for Ocean Blue primary (#0284C7) */
@@ -346,6 +369,10 @@
                 <p class="text-xs text-muted mt-0.5">Tap any day pill or use arrows to switch • Tap any train badge inside an activity to view train guides</p>
               </div>
               <div class="flex items-center gap-2">
+                <button onclick="downloadItineraryPdf()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>Download PDF</span>
+                </button>
                 <button onclick="openDayFormModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink text-lime font-display font-bold text-xs hover:opacity-90 transition">
                   <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                   <span>Add Day</span>
@@ -2381,6 +2408,57 @@
     function syncThemeButton() {
       const b = document.getElementById('theme-toggle');
       if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
+    // Builds a clean, minimal copy of the itinerary and opens the print dialog (choose "Save as PDF").
+    function downloadItineraryPdf() {
+      const days = appState.days || [];
+      if (!days.length) { showToast('Add a day first'); return; }
+      const m = appState.meta;
+      const trainLine = tr => [
+        (tr.from && tr.to) ? `${tr.from} → ${tr.to}` : '', tr.line, tr.stops, tr.duration ? `(${tr.duration})` : '', tr.fare
+      ].filter(Boolean).join(' · ');
+      const body = days.map(d => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = dayFareHtml(d);
+        const fare = tmp.textContent.replace(/\s+/g, ' ').trim();
+        const acts = (d.activities || []).map(a => {
+          const th = activityTheme(a.category);
+          const trains = (a.trainIds || []).map(id => (appState.trains || []).find(t => t.id === id)).filter(Boolean);
+          return `<div class="pp-act">
+            <div class="pp-time" style="color:${th.bar}">${esc(a.time)}</div>
+            <div>
+              <div class="pp-title">${esc(a.title)}</div>
+              <div class="pp-cat" style="color:${th.bar}">${esc(a.category)}</div>
+              ${a.notes ? `<div class="pp-notes">${esc(a.notes)}</div>` : ''}
+              ${trains.map(t => `<div class="pp-train">${esc(trainLine(t))}</div>`).join('')}
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="pp-day">
+          <div class="pp-dayhead">
+            <div class="pp-daylabel">Day ${esc(d.dayNum)} · ${esc(d.date)}${d.city ? ' · ' + esc(d.city) : ''}</div>
+            <div class="pp-daytitle">${esc(d.title)}</div>
+            ${fare ? `<div class="pp-fare">${esc(fare)}</div>` : ''}
+          </div>
+          ${acts || '<div class="pp-notes">Nothing planned yet.</div>'}
+        </div>`;
+      }).join('');
+      const pax = Number(m.paxCount || 0);
+      const root = document.getElementById('print-root');
+      root.innerHTML = `
+        <div>
+          <div class="pp-kicker">ITINERARY</div>
+          <h1>${esc(m.heroTitle || 'Trip Itinerary')}</h1>
+          ${m.heroSubtitle ? `<div class="pp-sub">${esc(m.heroSubtitle)}</div>` : ''}
+          <div class="pp-range">${esc(days[0].date)} – ${esc(days[days.length - 1].date)} · ${days.length} day${days.length > 1 ? 's' : ''}${pax ? ` · ${pax} traveler${pax > 1 ? 's' : ''}` : ''}</div>
+        </div>
+        ${body}`;
+      const prevTitle = document.title;
+      document.title = (m.heroTitle || 'Itinerary').replace(/[\\/:*?"<>|]/g, '');
+      const done = () => { root.innerHTML = ''; document.title = prevTitle; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => window.print(), 150);
     }
 
     function safeImgUrl(raw) {
@@ -5177,5 +5255,6 @@
     <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
   </nav>
   <button id="theme-toggle" onclick="toggleDarkMode()" title="Light / dark mode" class="fixed right-4 bottom-24 sm:bottom-6 z-40 w-11 h-11 rounded-full bg-ink text-white text-lg shadow-xl flex items-center justify-center">🌙</button>
+  <div id="print-root"></div>
 </body>
 </html>

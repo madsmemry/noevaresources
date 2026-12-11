@@ -2429,7 +2429,7 @@
             <div class="pp-time" style="color:${th.bar}">${esc(a.time)}</div>
             <div>
               <div class="pp-title">${esc(a.title)}</div>
-              <div class="pp-cat" style="color:${th.bar}">${esc(a.category)}</div>
+              <div class="pp-cat" style="color:${th.bar}">${esc(a.category)}${a.tax ? " · " + (a.tax === "free" ? "Tax-free" : "Not tax-free") : ""}</div>
               ${a.notes ? `<div class="pp-notes">${esc(a.notes)}</div>` : ''}
               ${trains.map(t => `<div class="pp-train">${esc(trainLine(t))}</div>`).join('')}
             </div>
@@ -2581,6 +2581,19 @@
       if (!confirm('Remove this map from the library? Routes that already use it keep their copy.')) return;
       setMapLibrary(getMapLibrary().filter(m => m.id !== id));
       renderMapLibraryModal();
+    }
+
+    function actTaxBtnClass(which, cur) {
+      const on = which === cur;
+      return 'act-tax-btn flex-1 py-2 rounded-xl border text-xs font-display font-bold transition ' + (on ? (which === 'free' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-700 border-slate-700 text-white') : 'bg-canvas border-hairline text-ink');
+    }
+    function setActTax(v) {
+      const inp = document.getElementById('f-act-tax');
+      inp.value = inp.value === v ? '' : v;
+      document.querySelectorAll('.act-tax-btn').forEach(b => { b.className = actTaxBtnClass(b.dataset.tax, inp.value); });
+    }
+    function onActCategoryChange(sel) {
+      document.getElementById('f-act-tax-wrap').classList.toggle('hidden', sel.value !== 'Shopping');
     }
 
     function safeImgUrl(raw) {
@@ -3007,6 +3020,7 @@
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold"><i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(act.category)}</span>
+                      ${act.tax ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${act.tax === 'free' ? 'Tax-free' : 'Not tax-free'}</span>` : ''}
                       ${hasMapLink ? `
                         <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition">
                           <i data-lucide="map-pin" class="w-3 h-3"></i> Open Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
@@ -3521,10 +3535,18 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Category</label>
-              <select id="f-act-cat" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+              <select id="f-act-cat" onchange="onActCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
                 ${['Sightseeing', 'Food', 'Transport', 'Shopping', 'Hotel', 'Prayer'].map(c => `<option value="${c}" ${existing?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
+          </div>
+          <div id="f-act-tax-wrap" class="${existing?.category === 'Shopping' ? '' : 'hidden'}">
+            <label class="font-bold text-muted uppercase text-[10px]">Tax</label>
+            <div class="flex gap-2 mt-1">
+              <button type="button" data-tax="free" onclick="setActTax('free')" class="${actTaxBtnClass('free', existing?.tax)}">Tax-free</button>
+              <button type="button" data-tax="not" onclick="setActTax('not')" class="${actTaxBtnClass('not', existing?.tax)}">Not tax-free</button>
+            </div>
+            <input type="hidden" id="f-act-tax" value="${esc(existing?.tax || '')}" />
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Activity Title</label>
@@ -3664,6 +3686,7 @@
         id: actId || ('act-' + Date.now()),
         time: document.getElementById('f-act-time').value.trim(),
         category: document.getElementById('f-act-cat').value,
+        tax: document.getElementById('f-act-cat').value === 'Shopping' ? document.getElementById('f-act-tax').value : '',
         title: document.getElementById('f-act-title').value.trim(),
         mapUrl: document.getElementById('f-act-mapurl').value.trim(),
         links: readActivityLinks(),

@@ -2461,6 +2461,107 @@
       setTimeout(() => window.print(), 150);
     }
 
+    // ---- Map library (kept on this device; admin uploads here, routes just pick from it) ----
+    function mapLibKey() { return 'trip_map_library_' + STORAGE_KEY; }
+    function getMapLibrary() {
+      try { return JSON.parse(localStorage.getItem(mapLibKey()) || '[]') || []; } catch (e) { return []; }
+    }
+    function setMapLibrary(list) {
+      try { localStorage.setItem(mapLibKey(), JSON.stringify(list)); return true; } catch (e) { return false; }
+    }
+
+    function mapPickerHtml(handler) {
+      const items = getMapLibrary();
+      if (!items.length) return '<span class="text-[11px] text-muted">Add maps first: Settings → Map Library</span>';
+      return `<select onchange="${handler}" class="shrink-0 max-w-[55%] px-3 py-1.5 rounded-full bg-softpill text-[11px] font-bold text-ink"><option value="">Choose from library…</option>${items.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select>`;
+    }
+    function libraryFileById(id) {
+      const m = getMapLibrary().find(x => x.id === id);
+      return m ? { name: m.name, type: m.type, dataUrl: m.dataUrl } : null;
+    }
+
+    function chooseTrainModalMap(sel) {
+      const f = libraryFileById(sel.value);
+      sel.value = '';
+      if (!f) return;
+      _pendingTrainModalMap = f;
+      const saved = autoSaveTrainModalMap(f);
+      const st = document.getElementById('f-tr-map-status');
+      if (st) {
+        st.textContent = saved ? `Saved: ${f.name}` : `Attached: ${f.name} (saved with the route)`;
+        st.classList.remove('text-muted');
+        st.classList.add('text-sky-700', 'font-bold');
+      }
+    }
+    function chooseTransferRowMap(sel) {
+      const f = libraryFileById(sel.value);
+      const row = sel.closest('[data-xfer-row]');
+      sel.value = '';
+      if (!f || !row) return;
+      row._mapFile = f;
+      setTransferRowMapUI(row);
+    }
+
+    function openMapLibraryModal() {
+      if (!requireAdmin()) return;
+      renderMapLibraryModal();
+    }
+    function renderMapLibraryModal() {
+      const items = getMapLibrary();
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-muted">Settings</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Map Library</h3>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-muted mb-3">Upload your station and route maps once (any file type). When you edit a train route, just choose one from here. The library is saved on this device.</p>
+        <div class="max-h-64 overflow-y-auto space-y-2 pr-1 mb-3">
+          ${items.length ? items.map(m => `
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-canvas border border-hairline">
+              <div class="w-12 h-12 rounded-lg overflow-hidden bg-softpill flex items-center justify-center shrink-0">
+                ${/^image\//.test(m.type) ? `<img src="${esc(m.dataUrl)}" alt="" class="w-full h-full object-cover" />` : '<i data-lucide="file" class="w-5 h-5 text-muted"></i>'}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-display font-bold text-sm text-ink truncate">${esc(m.name)}</div>
+                <div class="text-[10px] text-muted">${Math.round(m.dataUrl.length * 0.75 / 1024)} KB</div>
+              </div>
+              <button onclick="deleteLibraryMap('${m.id}')" title="Delete" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            </div>`).join('') : '<div class="text-center text-xs text-muted py-6">No maps yet. Upload your first one below.</div>'}
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="openBackupModal()" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">Back</button>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload Maps</span>
+            <input type="file" multiple class="hidden" onchange="addMapsToLibrary(this)" />
+          </label>
+        </div>
+      `);
+    }
+    async function addMapsToLibrary(input) {
+      const files = Array.from(input.files || []);
+      const items = getMapLibrary();
+      for (const f of files) {
+        let url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+        let type = f.type || 'application/octet-stream';
+        if (url.length > 900000 && /^image\//.test(type)) {
+          const small = await cloudShrinkImage(url, { type });
+          if (small) { url = small; type = 'image/jpeg'; }
+        }
+        if (url.length > 2500000) { showToast(`"${f.name}" is too large to store (about 1.8 MB max)`); continue; }
+        items.push({ id: 'ml-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: f.name, type, dataUrl: url });
+      }
+      input.value = '';
+      if (!setMapLibrary(items)) showToast('Storage is full — delete some maps first');
+      renderMapLibraryModal();
+    }
+    function deleteLibraryMap(id) {
+      if (!confirm('Remove this map from the library? Routes that already use it keep their copy.')) return;
+      setMapLibrary(getMapLibrary().filter(m => m.id !== id));
+      renderMapLibraryModal();
+    }
+
     function safeImgUrl(raw) {
       return safeWebUrl(raw).replace(/'/g, '%27').replace(/"/g, '%22');
     }
@@ -3879,18 +3980,14 @@
 
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-muted uppercase text-[10px]">Train / Station Map (PNG, JPG, PDF)</span>
+              <span class="font-bold text-muted uppercase text-[10px]">Train / Station Map</span>
               ${existing?.mapFile ? `<button type="button" onclick="clearTrainModalMap()" class="text-[10px] font-bold text-red-600 hover:underline">Remove</button>` : ''}
             </div>
             <div class="flex items-center justify-between gap-2">
               <span id="f-tr-map-status" class="text-[11px] ${existing?.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">
                 ${existing?.mapFile ? `Attached: ${esc(existing.mapFile.name)}` : 'No map file attached'}
               </span>
-              <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
-                <i data-lucide="upload" class="w-3 h-3"></i>
-                <span>${existing?.mapFile ? 'Change File' : 'Upload Map'}</span>
-                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainModalMapSelect(event)" />
-              </label>
+              ${mapPickerHtml('chooseTrainModalMap(this)')}
             </div>
           </div>
           <div class="flex items-center gap-2 pt-2">
@@ -3968,11 +4065,7 @@
           </div>
           <div class="flex items-center justify-between gap-2">
             <span data-xmap-status class="text-[11px] ${v.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">${v.mapFile ? 'Attached: ' + esc(v.mapFile.name) : 'No map file attached'}</span>
-            <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
-              <i data-lucide="upload" class="w-3 h-3"></i>
-              <span data-xmap-label>${v.mapFile ? 'Change File' : 'Upload Map'}</span>
-              <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTransferRowMapSelect(event, this)" />
-            </label>
+            ${mapPickerHtml('chooseTransferRowMap(this)')}
           </div>
         </div>
       `;
@@ -4972,6 +5065,12 @@
             <p id="cloud-status" class="text-muted text-[11px]">${cloudStatusText()}</p>
             <p class="text-muted text-[11px]">Edits sync automatically. Ticket files and map images stay on this device only.</p>
             <button onclick="cloudPushNow()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Push to Cloud now</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
+            <h4 class="font-display font-extrabold text-sm text-ink">Map Library</h4>
+            <p class="text-muted text-[11px]">Upload station and route maps once, then pick them when editing a train route.</p>
+            <button onclick="openMapLibraryModal()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Manage Maps</button>
           </div>
 
           <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">

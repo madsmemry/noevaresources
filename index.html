@@ -3168,7 +3168,9 @@
       const day = appState.days.find(d => d.id === dayId);
       const act = day?.activities.find(a => a.id === actId);
       if (!act) return;
-      const linked = new Set(act.trainIds || []);
+      _linkPickerCtx = { dayId, actId };
+      const linked = new Set(_pickerPendingLinks || act.trainIds || []);
+      _pickerPendingLinks = null;
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
@@ -3183,16 +3185,20 @@
             ${appState.trains.map(tr => `
               <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline cursor-pointer hover:border-ink">
                 <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="font-display font-bold text-ink">${esc(tr.from)} → ${esc(tr.to)}</div>
                   <div class="text-[11px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
                   ${tr.mapFile ? '<div class="text-[10px] font-bold text-emerald-700 mt-0.5">Map attached</div>' : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="event.preventDefault(); openTrainModalFromPicker('${tr.id}')" title="Edit route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button type="button" onclick="event.preventDefault(); deleteTrainFromPicker('${tr.id}')" title="Delete route" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                 </div>
               </label>
             `).join('')}
           </div>
           <div class="flex items-center justify-between gap-2 pt-2">
-            <button type="button" onclick="openTrainModal()" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">+ New Train Route</button>
+            <button type="button" onclick="openTrainModalFromPicker('')" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">+ New Train Route</button>
             <button type="submit" class="px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs">Save Linked Trains</button>
           </div>
         </form>
@@ -3716,6 +3722,23 @@
 
     let _pendingTrainModalMap = undefined;
     let _trainModalEditingId = '';
+    let _linkPickerCtx = null;
+    let _returnToPicker = null;
+    let _pickerPendingLinks = null;
+
+    function pickerSelection() {
+      return Array.from(document.querySelectorAll('input[name="tr-link"]:checked')).map(cb => cb.value);
+    }
+    function openTrainModalFromPicker(trainId) {
+      _pickerPendingLinks = pickerSelection();
+      _returnToPicker = _linkPickerCtx;
+      openTrainModal(trainId);
+    }
+    function deleteTrainFromPicker(trainId) {
+      _pickerPendingLinks = pickerSelection();
+      _returnToPicker = _linkPickerCtx;
+      deleteTrain(trainId);
+    }
 
     // Saves a map straight onto an existing route so it is there whenever the route is reused.
     function autoSaveTrainModalMap(file) {
@@ -4142,21 +4165,30 @@
       } else {
         appState.trains.push(obj);
       }
+      const back = _returnToPicker;
+      if (back && !trainId) _pickerPendingLinks = (_pickerPendingLinks || []).concat(obj.id);
       persist();
       renderTrains();
       if (currentView === 'itinerary') renderItinerary();
       lucide.createIcons();
       closeModal();
       showToast('Train route saved!');
+      if (back) openLinkTrainModal(back.dayId, back.actId);
     }
 
     function deleteTrain(trainId) {
+      if (!confirm('Delete this route? It will also be removed from every activity that uses it.')) return;
+      const back = _returnToPicker;
       appState.trains = appState.trains.filter(t => t.id !== trainId);
+      appState.days.forEach(d => (d.activities || []).forEach(a => { a.trainIds = (a.trainIds || []).filter(id => id !== trainId); }));
+      if (_pickerPendingLinks) _pickerPendingLinks = _pickerPendingLinks.filter(id => id !== trainId);
       persist();
       renderTrains();
+      if (currentView === 'itinerary') renderItinerary();
       lucide.createIcons();
       closeModal();
       showToast('Route deleted');
+      if (back) openLinkTrainModal(back.dayId, back.actId);
     }
 
     // =========================================================================
@@ -5025,6 +5057,7 @@
     }
 
     function closeModal() {
+      _returnToPicker = null;
       const root = document.getElementById('modal-root');
       root.classList.add('hidden');
       root.classList.remove('flex');

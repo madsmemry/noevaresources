@@ -2898,7 +2898,6 @@
                     </div>
                     <h4 class="font-display font-extrabold text-sm sm:text-base text-ink">${esc(act.title)}</h4>
                     ${act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
-                    ${(act.photos || []).length ? `<div class="mt-2">${photoStripHtml(act.photos)}</div>` : ''}
                   </div>
                 </div>
 
@@ -3420,10 +3419,6 @@
             <label class="font-bold text-muted uppercase text-[10px]">Notes &amp; Tips</label>
             <textarea id="f-act-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
           </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Photos (one image link per line)</label>
-            <textarea id="f-act-photos" rows="2" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc((existing.photos || []).join('\n')) : ''}</textarea>
-          </div>
 
           <!-- Optional Train Guide Attachment -->
           <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2.5">
@@ -3545,7 +3540,6 @@
         mapUrl: document.getElementById('f-act-mapurl').value.trim(),
         links: readActivityLinks(),
         notes: document.getElementById('f-act-notes').value.trim(),
-        photos: parsePhotoLines(document.getElementById('f-act-photos').value),
         trainIds
       };
 

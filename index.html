@@ -146,6 +146,10 @@
             <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Checklist</span>
           </button>
+          <button data-view="bookearly" onclick="switchView('bookearly')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
+            <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Book Early</span>
+          </button>
           <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
             <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Places &amp; Dining</span>
@@ -189,6 +193,10 @@
         <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
           <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Checklist</span>
+        </button>
+        <button data-view="bookearly" onclick="switchView('bookearly')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
+          <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Book Early</span>
         </button>
         <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
           <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
@@ -419,6 +427,30 @@
             </div>
           </div>
           <div id="checklist-container" class="space-y-4"></div>
+        </section>
+
+        <!-- VIEW 2B: BOOK EARLY -->
+        <section id="view-bookearly" class="hidden space-y-5">
+          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Book Early</h2>
+                <p class="text-xs text-muted mt-0.5">Time-sensitive tickets, rail reservations, car rentals &amp; attractions to secure in advance</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openBookEarlyModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Add Booking Item</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary KPIs + Filter Pills -->
+            <div id="bookearly-summary-row" class="grid grid-cols-3 gap-2.5"></div>
+            <div id="bookearly-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <div id="bookearly-container" class="space-y-3"></div>
         </section>
 
         <!-- VIEW 3: PLACES & DINING -->
@@ -1627,7 +1659,7 @@
     // =========================================================================
     function switchView(view) {
       currentView = view;
-      ['home', 'itinerary', 'checklist', 'places', 'budget'].forEach(v => {
+      ['home', 'itinerary', 'checklist', 'bookearly', 'places', 'budget'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-pill').forEach(btn => {
@@ -1659,6 +1691,7 @@
       if (currentView === 'home') renderHome();
       if (currentView === 'itinerary') renderItinerary();
       if (currentView === 'checklist') renderChecklist();
+      if (currentView === 'bookearly') renderBookEarly();
       if (currentView === 'places') renderPlaces();
       if (currentView === 'budget') renderBudget();
     }
@@ -4557,6 +4590,7 @@
     // Older places used free-text categories; fold them into the basic one-word list.
     function migratePlaceCategories(state) {
       if (state && !Array.isArray(state.checklist)) state.checklist = defaultChecklist();
+      if (state && !Array.isArray(state.bookEarly)) state.bookEarly = defaultBookEarly();
       (state && state.checklist || []).forEach(it => {
         if (it.group) return;
         const t = String(it.text || '').toLowerCase();
@@ -4711,6 +4745,295 @@
       persist();
       renderChecklist();
       closeModal();
+    }
+
+    // =========================================================================
+    // 8B. BOOK EARLY VIEW (ADVANCE TICKETS, RENTALS & RESERVATIONS)
+    // =========================================================================
+    let selectedBookEarlyFilter = 'All';
+
+    function defaultBookEarly() {
+      return [
+        {
+          id: 'be-1',
+          title: 'Tokaido Shinkansen Nozomi Tickets (Shin-Osaka → Tokyo)',
+          category: 'Train / Rail',
+          bookBy: '28 Dec 2026 (1 month ahead)',
+          forDate: 'Thu, 28 Jan 2027',
+          status: 'Pending',
+          bookingUrl: 'https://smart-ex.jp/en/',
+          notes: 'Book Car 11 wheelchair space (13B/E) + adjacent seats & Oversized Baggage Area (161–250cm) on SmartEX.'
+        },
+        {
+          id: 'be-2',
+          title: 'Tokyo Disneyland / DisneySea Park Tickets',
+          category: 'Theme Park',
+          bookBy: '1 Dec 2026 (2 months ahead)',
+          forDate: 'Mon, 1 Feb 2027',
+          status: 'Pending',
+          bookingUrl: 'https://www.tokyodisneyresort.jp/en/ticket/',
+          notes: '1-Day Passport for group; register Disability Access Service (DAS) on the official app upon entry.'
+        },
+        {
+          id: 'be-3',
+          title: 'Mount Fuji Rental Car / Group Van Reservation',
+          category: 'Car Rental',
+          bookBy: '15 Dec 2026',
+          forDate: 'Sat, 30 Jan 2027',
+          status: 'Pending',
+          bookingUrl: '',
+          notes: 'Reserve vehicles/van with ETC card & winter snow tires (studless) for Lake Kawaguchiko & Mt. Fuji scenic spots.'
+        },
+        {
+          id: 'be-4',
+          title: 'Shibuya Sky Sunset Time-Slot Tickets',
+          category: 'Attraction',
+          bookBy: '1 Jan 2027 (4 weeks ahead)',
+          forDate: 'Fri, 29 Jan 2027',
+          status: 'Pending',
+          bookingUrl: 'https://www.shibuya-scramble-square.com/sky/ticket/',
+          notes: '16:00–17:00 sunset slots sell out within minutes when released 4 weeks prior.'
+        },
+        {
+          id: 'be-5',
+          title: 'teamLab Planets TOKYO Morning Tickets',
+          category: 'Attraction',
+          bookBy: '15 Dec 2026',
+          forDate: 'Tue, 2 Feb 2027',
+          status: 'Pending',
+          bookingUrl: 'https://teamlabplanets.dmm.com/en',
+          notes: 'Book 10:00 morning entry slot for smaller crowds.'
+        },
+        {
+          id: 'be-6',
+          title: 'Nankai Rapi:t Limited Express (KIX → Namba) Car 3',
+          category: 'Train / Rail',
+          bookBy: '24 Dec 2026 (1 month ahead)',
+          forDate: 'Sun, 24 Jan 2027',
+          status: 'Pending',
+          bookingUrl: 'https://www.howto-osaka.com/en/access-timetable/',
+          notes: 'Reserve Regular Seat Car 3 (wheelchair bay) or pick up at Rinku / KIX Nankai ticket counter.'
+        }
+      ];
+    }
+
+    function bookEarlyTheme(cat) {
+      const c = String(cat || '').toLowerCase();
+      if (/train|rail|shinkansen/.test(c)) return { icon: 'train-front', bar: '#0284c7', pill: 'bg-sky-100 text-sky-800' };
+      if (/car|van|rental|drive/.test(c)) return { icon: 'car', bar: '#059669', pill: 'bg-emerald-100 text-emerald-800' };
+      if (/theme|disney|park/.test(c)) return { icon: 'sparkles', bar: '#ec4899', pill: 'bg-pink-100 text-pink-800' };
+      if (/attract|museum|sky|ticket/.test(c)) return { icon: 'ticket', bar: '#8b5cf6', pill: 'bg-violet-100 text-violet-800' };
+      if (/food|dining|restaurant/.test(c)) return { icon: 'utensils', bar: '#f97316', pill: 'bg-orange-100 text-orange-800' };
+      return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
+    }
+
+    function renderBookEarly() {
+      const box = document.getElementById('bookearly-container');
+      if (!box) return;
+      const items = appState.bookEarly || [];
+      const bookedCount = items.filter(i => i.status === 'Booked').length;
+      const pendingCount = items.length - bookedCount;
+
+      const sumRow = document.getElementById('bookearly-summary-row');
+      if (sumRow) {
+        sumRow.innerHTML = `
+          <div class="rounded-2xl bg-canvas border border-hairline p-3">
+            <span class="text-[10px] uppercase font-bold text-muted block">Total Items</span>
+            <span class="font-display font-extrabold text-lg text-ink">${items.length}</span>
+          </div>
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-3">
+            <span class="text-[10px] uppercase font-bold text-amber-800 block">To Book</span>
+            <span class="font-display font-extrabold text-lg text-amber-700">${pendingCount}</span>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3">
+            <span class="text-[10px] uppercase font-bold text-emerald-800 block">Booked</span>
+            <span class="font-display font-extrabold text-lg text-emerald-700">${bookedCount}</span>
+          </div>
+        `;
+      }
+
+      const filters = ['All', 'To Book', 'Booked', ...new Set(items.map(i => i.category).filter(Boolean))];
+      if (!filters.includes(selectedBookEarlyFilter)) selectedBookEarlyFilter = 'All';
+      const filterBar = document.getElementById('bookearly-filter-pills');
+      if (filterBar) {
+        filterBar.innerHTML = filters.map(f => {
+          const active = selectedBookEarlyFilter === f;
+          return `<button onclick="selectedBookEarlyFilter='${esc(f)}'; renderBookEarly(); lucide.createIcons();"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-display font-bold transition ${active ? 'bg-ink text-lime' : 'bg-softpill text-ink hover:bg-hairline'}">${esc(f)}</button>`;
+        }).join('');
+      }
+
+      const filtered = items.filter(it => {
+        if (selectedBookEarlyFilter === 'All') return true;
+        if (selectedBookEarlyFilter === 'To Book') return it.status !== 'Booked';
+        if (selectedBookEarlyFilter === 'Booked') return it.status === 'Booked';
+        return it.category === selectedBookEarlyFilter;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="bg-card rounded-[26px] p-8 card-shadow border border-hairline/70 text-center space-y-2">
+            <p class="font-display font-bold text-sm text-ink">No items in "${esc(selectedBookEarlyFilter)}"</p>
+            ${isAdmin ? `<button onclick="openBookEarlyModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime text-white font-display font-bold text-xs">+ Add Booking Item</button>` : ''}
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      box.innerHTML = filtered.map(it => {
+        const isBooked = it.status === 'Booked';
+        const th = bookEarlyTheme(it.category);
+        const linkHref = safeWebUrl(it.bookingUrl);
+        return `
+          <div class="relative overflow-hidden bg-card rounded-[24px] p-4 sm:p-5 pl-6 sm:pl-7 card-shadow border border-hairline/70 space-y-2.5">
+            <span class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${isBooked ? '#10b981' : th.bar}"></span>
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold">
+                    <i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(it.category || 'Booking')}
+                  </span>
+                  ${it.bookBy ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${isBooked ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'} text-[10px] font-bold">
+                      <i data-lucide="alarm-clock" class="w-3 h-3"></i> Book by: ${esc(it.bookBy)}
+                    </span>
+                  ` : ''}
+                  ${it.forDate ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill text-ink text-[10px] font-semibold">
+                      <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(it.forDate)}
+                    </span>
+                  ` : ''}
+                </div>
+                <h4 class="font-display font-extrabold text-sm sm:text-base ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h4>
+                ${it.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(it.notes)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isAdmin ? `
+                  <button onclick="toggleBookEarlyStatus('${it.id}')" class="px-3 py-1.5 rounded-full text-[11px] font-display font-extrabold transition ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
+                    ${isBooked ? '✓ Booked' : 'Pending'}
+                  </button>
+                ` : `
+                  <span class="px-3 py-1.5 rounded-full text-[11px] font-display font-extrabold ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'}">
+                    ${isBooked ? '✓ Booked' : 'Pending'}
+                  </span>
+                `}
+                <button onclick="openBookEarlyModal('${it.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center" title="Edit">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            ${linkHref ? `
+              <div class="pt-2 border-t border-dashed border-hairline flex items-center justify-between">
+                <a href="${esc(linkHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[11px] font-display font-bold text-sky-700 hover:text-white transition">
+                  <i data-lucide="external-link" class="w-3 h-3"></i> Open Booking Site
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleBookEarlyStatus(id) {
+      if (!requireAdmin()) return;
+      const item = (appState.bookEarly || []).find(i => i.id === id);
+      if (!item) return;
+      item.status = item.status === 'Booked' ? 'Pending' : 'Booked';
+      persist();
+      renderBookEarly();
+      showToast(item.status === 'Booked' ? 'Marked as Booked!' : 'Marked as Pending');
+    }
+
+    function openBookEarlyModal(id = '') {
+      if (!requireAdmin()) return;
+      const existing = id ? (appState.bookEarly || []).find(i => i.id === id) : null;
+      const cats = ['Train / Rail', 'Car Rental', 'Theme Park', 'Attraction', 'Dining', 'Flight / Airport', 'Other'];
+      const curCat = existing?.category || 'Train / Rail';
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Book Early Item' : 'Add Book Early Item'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveBookEarlyForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Ticket / Reservation Name</label>
+            <input id="f-be-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Shinkansen Tickets / Mt. Fuji Car Rental" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
+              <select id="f-be-cat" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+                ${cats.map(c => `<option value="${esc(c)}" ${c === curCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Status</label>
+              <select id="f-be-status" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+                <option value="Pending" ${existing?.status !== 'Booked' ? 'selected' : ''}>Pending</option>
+                <option value="Booked" ${existing?.status === 'Booked' ? 'selected' : ''}>Booked</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Book By (Deadline / Window)</label>
+              <input id="f-be-by" value="${existing ? esc(existing.bookBy || '') : ''}" placeholder="e.g. 1 month ahead / 28 Dec" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Activity Date</label>
+              <input id="f-be-date" value="${existing ? esc(existing.forDate || '') : ''}" placeholder="e.g. Thu, 28 Jan" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Booking Link (Optional)</label>
+            <input id="f-be-url" type="url" value="${existing ? esc(existing.bookingUrl || '') : ''}" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Notes (Seats, Car Type, Reminders)</label>
+            <textarea id="f-be-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes || '') : ''}</textarea>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs transition">${existing ? 'Save Changes' : 'Add Booking Item'}</button>
+            ${existing ? `<button type="button" onclick="deleteBookEarly('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Delete</button>` : ''}
+          </div>
+        </form>
+      `);
+    }
+
+    function saveBookEarlyForm(e, id) {
+      e.preventDefault();
+      if (!Array.isArray(appState.bookEarly)) appState.bookEarly = [];
+      const obj = {
+        id: id || ('be-' + Date.now()),
+        title: document.getElementById('f-be-title').value.trim(),
+        category: document.getElementById('f-be-cat').value,
+        status: document.getElementById('f-be-status').value,
+        bookBy: document.getElementById('f-be-by').value.trim(),
+        forDate: document.getElementById('f-be-date').value.trim(),
+        bookingUrl: document.getElementById('f-be-url').value.trim(),
+        notes: document.getElementById('f-be-notes').value.trim()
+      };
+      if (id) {
+        const idx = appState.bookEarly.findIndex(i => i.id === id);
+        if (idx > -1) appState.bookEarly[idx] = obj;
+      } else {
+        appState.bookEarly.push(obj);
+      }
+      persist();
+      renderBookEarly();
+      closeModal();
+      showToast('Book Early item saved!');
+    }
+
+    function deleteBookEarly(id) {
+      appState.bookEarly = (appState.bookEarly || []).filter(i => i.id !== id);
+      persist();
+      renderBookEarly();
+      closeModal();
+      showToast('Item deleted');
     }
 
     // Colour + icon for each kind of activity, used to make the itinerary easier to scan.
@@ -5643,7 +5966,8 @@
     <button data-bnav="home" onclick="switchView('home')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Home</span></button>
     <button onclick="openMobileFlightsDrawer()" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="plane" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Stays</span></button>
     <button data-bnav="itinerary" onclick="switchView('itinerary')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Plan</span></button>
-    <button data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Checklist</span></button>
+    <button data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[48px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">List</span></button>
+    <button data-bnav="bookearly" onclick="switchView('bookearly')" class="flex flex-col items-center justify-center w-[52px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="ticket" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Book</span></button>
     <button data-bnav="places" onclick="switchView('places')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="utensils" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Places</span></button>
     <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
   </nav>

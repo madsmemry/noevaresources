@@ -4200,7 +4200,7 @@
             <div id="f-tr-xfer-list" class="space-y-2"></div>
           </div>
 
-          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+          <div id="f-tr-map-wrap" class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-muted uppercase text-[10px]">Train / Station Map</span>
               ${existing?.mapFile ? `<button type="button" onclick="clearTrainModalMap()" class="text-[10px] font-bold text-red-600 hover:underline">Remove</button>` : ''}
@@ -4435,6 +4435,7 @@
       document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-stations-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-direct-fields')?.classList.toggle('hidden', !!yes);
+      document.getElementById('f-tr-map-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-city-wrap')?.classList.toggle('col-span-2', !!yes);
       ['f-tr-line', 'f-tr-from', 'f-tr-to', 'f-tr-stops', 'f-tr-dur'].forEach(id => {
         const el = document.getElementById(id);

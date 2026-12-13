@@ -3049,19 +3049,24 @@
               ${(linkedTrains.length || isAdmin) ? `
                 <div class="pt-2.5 border-t border-dashed border-hairline flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    ${linkedTrains.map(tr => `
+                    ${linkedTrains.map(tr => {
+                      const hasTransfers = ((tr.transferSteps || []).some(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile)) || !isDirectTransfer(tr.transfers);
+                      const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
+                      const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
+                      const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
+                      return `
                       <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px]">
                         <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/10 transition font-semibold">
                           <i data-lucide="train-front" class="w-3.5 h-3.5 text-lime"></i>
                           <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
                         </button>
-                        ${(tr.mapFile || isAdmin) ? `
-                          <button onclick="openTrainMapModal('${tr.id}')" class="px-2.5 py-1.5 bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
+                        ${showMapBtn ? `
+                          <button onclick="${mapClickFn}" class="px-2.5 py-1.5 bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
                             <i data-lucide="map" class="w-3 h-3"></i> Map
                           </button>
                         ` : ''}
                       </div>
-                    `).join('')}
+                    `; }).join('')}
                   </div>
 
                   ${isAdmin ? `
@@ -3307,20 +3312,25 @@
           ` : ''}
         </div>
 
-        ${(tr.mapFile || isAdmin) ? `
-          <div class="grid grid-cols-2 gap-2.5 mt-4">
-            ${(tr.mapFile || isAdmin) ? `
-              <button onclick="openTrainMapModal('${tr.id}')" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:opacity-95 transition">
-                <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Train Map' : 'Upload Train Map'}
-              </button>
-            ` : ''}
-            ${isAdmin ? `
-              <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-lime-dark transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Route
-              </button>
-            ` : ''}
-          </div>
-        ` : ''}
+        ${(() => {
+          const hasAnyMap = !!tr.mapFile || rawSteps.some(s => !!s.mapFile);
+          const showUploadBtn = !hasAnyMap && isAdmin;
+          if (!showUploadBtn && !isAdmin) return '';
+          return `
+            <div class="grid ${showUploadBtn && isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 mt-4">
+              ${showUploadBtn ? `
+                <button onclick="openTrainMapModal('${tr.id}')" class="py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:opacity-95 transition">
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Upload Train Map
+                </button>
+              ` : ''}
+              ${isAdmin ? `
+                <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-lime-dark transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Route
+                </button>
+              ` : ''}
+            </div>
+          `;
+        })()}
       `);
     }
 

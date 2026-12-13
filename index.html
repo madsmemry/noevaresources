@@ -3150,21 +3150,24 @@
       if (rawSteps.length > 0) {
         const firstLine = (tr.line || '').split('→')[0].trim() || tr.line;
         const firstTo = rawSteps[0].from || tr.to;
-        const sumNumStops = rawSteps.reduce((acc, s) => acc + (parseInt(String(s.stops).match(/\d+/)?.[0], 10) || 0), 0);
-        const totalStopsNum = parseInt(String(tr.stops).match(/\d+/)?.[0], 10);
-        const firstStops = (!isNaN(totalStopsNum) && totalStopsNum > sumNumStops)
-          ? `${totalStopsNum - sumNumStops} stop${totalStopsNum - sumNumStops === 1 ? '' : 's'}`
-          : '';
-        legs.push({
-          from: tr.from,
-          to: firstTo,
-          line: firstLine,
-          stops: firstStops,
-          duration: '',
-          fare: '',
-          mapIdx: -1,
-          hasMap: false
-        });
+        const hasSeparateInitialLeg = tr.from && firstTo && tr.from.toLowerCase() !== firstTo.toLowerCase();
+        if (hasSeparateInitialLeg) {
+          const sumNumStops = rawSteps.reduce((acc, s) => acc + (parseInt(String(s.stops).match(/\d+/)?.[0], 10) || 0), 0);
+          const totalStopsNum = parseInt(String(tr.stops).match(/\d+/)?.[0], 10);
+          const firstStops = (!isNaN(totalStopsNum) && totalStopsNum > sumNumStops)
+            ? `${totalStopsNum - sumNumStops} stop${totalStopsNum - sumNumStops === 1 ? '' : 's'}`
+            : '';
+          legs.push({
+            from: tr.from,
+            to: firstTo,
+            line: firstLine,
+            stops: firstStops,
+            duration: '',
+            fare: '',
+            mapIdx: -1,
+            hasMap: false
+          });
+        }
         rawSteps.forEach((st, i) => {
           legs.push({
             from: st.from || firstTo,
@@ -4149,7 +4152,7 @@
               <input id="f-tr-line" required value="${existing ? esc(existing.line) : ''}" placeholder="Nankai Airport Express" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div id="f-tr-stations-wrap" class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">From Station</label>
               <input id="f-tr-from" required value="${existing ? esc(existing.from) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
@@ -4428,11 +4431,12 @@
       if (yesBtn) yesBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? on : off}`;
       if (noBtn) noBtn.className = `py-2 rounded-full font-display font-bold text-[11px] transition ${yes ? off : on}`;
       document.getElementById('f-tr-xfer-section')?.classList.toggle('hidden', !yes);
-      // With transfers, only city / from / to are asked up top — the rest lives in each transfer
+      // With transfers, only city is asked up top — stations, lines, stops, duration & fare live in each transfer
       document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
+      document.getElementById('f-tr-stations-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-direct-fields')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-city-wrap')?.classList.toggle('col-span-2', !!yes);
-      ['f-tr-line', 'f-tr-stops', 'f-tr-dur'].forEach(id => {
+      ['f-tr-line', 'f-tr-from', 'f-tr-to', 'f-tr-stops', 'f-tr-dur'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.required = !yes;
       });
@@ -4456,13 +4460,19 @@
       const lineName = yes
         ? steps.map(x => x.line).filter(Boolean).join(' → ')
         : document.getElementById('f-tr-line').value.trim();
+      const fromStation = yes
+        ? (steps[0]?.from || '')
+        : document.getElementById('f-tr-from').value.trim();
+      const toStation = yes
+        ? (steps[steps.length - 1]?.to || '')
+        : document.getElementById('f-tr-to').value.trim();
 
       const obj = {
         id: trainId || ('tr-' + Date.now()),
         city: document.getElementById('f-tr-city').value.trim(),
         line: lineName,
-        from: document.getElementById('f-tr-from').value.trim(),
-        to: document.getElementById('f-tr-to').value.trim(),
+        from: fromStation,
+        to: toStation,
         stops: yes ? sumTransferStops(steps) : document.getElementById('f-tr-stops').value.trim(),
         duration: yes ? sumTransferDuration(steps) : document.getElementById('f-tr-dur').value.trim(),
         fare: yes ? sumTransferFare(steps) : formattedFare,

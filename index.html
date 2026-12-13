@@ -3108,36 +3108,211 @@
         </div>`;
     }
 
+    function getTransitLineVisual(lineName) {
+      const s = String(lineName || '').toLowerCase();
+      if (s.includes('yotsubashi')) return { code: 'Y', bg: '#0078BE', line: '#0078BE' };
+      if (s.includes('midosuji')) return { code: 'M', bg: '#E5171F', line: '#E5171F' };
+      if (s.includes('chuo')) return { code: 'C', bg: '#019A66', line: '#019A66' };
+      if (s.includes('tanimachi')) return { code: 'T', bg: '#522886', line: '#522886' };
+      if (s.includes('sennichimae')) return { code: 'S', bg: '#E44D93', line: '#E44D93' };
+      if (s.includes('sakaisuji')) return { code: 'K', bg: '#814721', line: '#814721' };
+      if (s.includes('nagahori')) return { code: 'N', bg: '#A9CC51', line: '#A9CC51' };
+      if (s.includes('imazatosuji')) return { code: 'I', bg: '#EE7B1A', line: '#EE7B1A' };
+      if (s.includes('nankai') || s.includes('rapi:t')) return { code: 'NK', bg: '#005BAC', line: '#005BAC' };
+      if (s.includes('kintetsu')) return { code: 'A', bg: '#D11A2A', line: '#D11A2A' };
+      if (s.includes('hankyu')) return { code: 'HK', bg: '#7A1C24', line: '#7A1C24' };
+      if (s.includes('shinkansen') || s.includes('nozomi')) return { code: 'JR', bg: '#0068B7', line: '#0068B7' };
+      if (s.includes('yamanote')) return { code: 'JY', bg: '#80C241', line: '#80C241' };
+      if (s.includes('keiyo')) return { code: 'JE', bg: '#C9242F', line: '#C9242F' };
+      if (s.includes('ginza')) return { code: 'G', bg: '#FF9500', line: '#FF9500' };
+      if (s.includes('hibiya')) return { code: 'H', bg: '#89A1AD', line: '#89A1AD' };
+      if (s.includes('chiyoda')) return { code: 'C', bg: '#00BB85', line: '#00BB85' };
+      if (s.includes('yurakucho')) return { code: 'Y', bg: '#C1A470', line: '#C1A470' };
+      if (s.includes('yurikamome')) return { code: 'U', bg: '#004F8B', line: '#004F8B' };
+      if (s.includes('monorail')) return { code: 'MO', bg: '#00A0E9', line: '#00A0E9' };
+      if (s.includes('disney')) return { code: 'DR', bg: '#00A7E1', line: '#00A7E1' };
+      if (s.includes('seibu')) return { code: 'SS', bg: '#00A0E9', line: '#00A0E9' };
+      if (s.includes('fuji')) return { code: 'FJ', bg: '#0068B7', line: '#0068B7' };
+      const letters = String(lineName || 'TR').replace(/[^A-Za-z]/g, '').toUpperCase();
+      const code = (letters.slice(0, 2) || 'TR');
+      return { code, bg: '#0284C7', line: '#0284C7' };
+    }
+
     function openTrainDetailPopup(trainId) {
       const tr = appState.trains.find(t => t.id === trainId);
       if (!tr) return;
+
+      const rawSteps = (tr.transferSteps || []).map((x, idx) => ({ ...normalizeXferStep(x), _idx: idx }))
+        .filter(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile);
+
+      // Build sequential route legs from tr + transferSteps
+      const legs = [];
+      if (rawSteps.length > 0) {
+        const firstLine = (tr.line || '').split('→')[0].trim() || tr.line;
+        const firstTo = rawSteps[0].from || tr.to;
+        const sumNumStops = rawSteps.reduce((acc, s) => acc + (parseInt(String(s.stops).match(/\d+/)?.[0], 10) || 0), 0);
+        const totalStopsNum = parseInt(String(tr.stops).match(/\d+/)?.[0], 10);
+        const firstStops = (!isNaN(totalStopsNum) && totalStopsNum > sumNumStops)
+          ? `${totalStopsNum - sumNumStops} stop${totalStopsNum - sumNumStops === 1 ? '' : 's'}`
+          : '';
+        legs.push({
+          from: tr.from,
+          to: firstTo,
+          line: firstLine,
+          stops: firstStops,
+          duration: '',
+          fare: '',
+          mapIdx: -1,
+          hasMap: false
+        });
+        rawSteps.forEach((st, i) => {
+          legs.push({
+            from: st.from || firstTo,
+            to: st.to || (rawSteps[i + 1]?.from || tr.to),
+            line: st.line || tr.line,
+            stops: st.stops,
+            duration: st.duration,
+            fare: st.fare,
+            mapIdx: st._idx,
+            hasMap: !!(st.mapFile || isAdmin),
+            hasUploadedMap: !!st.mapFile
+          });
+        });
+      } else {
+        legs.push({
+          from: tr.from,
+          to: tr.to,
+          line: tr.line,
+          stops: tr.stops,
+          duration: tr.duration,
+          fare: tr.fare,
+          mapIdx: -1,
+          hasMap: false
+        });
+      }
+
+      const timelineHtml = legs.map((leg, i) => {
+        const vis = getTransitLineVisual(leg.line);
+        const isLast = i === legs.length - 1;
+        const subMeta = [
+          leg.to ? `for ${esc(leg.to)}` : '',
+          leg.duration ? esc(leg.duration) : '',
+          leg.stops ? `(${esc(leg.stops)})` : '',
+          leg.fare ? esc(leg.fare) : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <!-- Departure / Transfer Station Node -->
+          <div class="grid grid-cols-[24px_1fr] gap-3 items-center">
+            <div class="flex justify-center">
+              <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.from)}</div>
+              ${i > 0 ? `<div class="text-[11px] text-[#64748B] font-medium mt-0.5">Transfer to ${esc(leg.line)}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- Transit Segment Track + Colored Line Pill -->
+          <div class="grid grid-cols-[24px_1fr] gap-3 items-stretch">
+            <div class="flex justify-center">
+              <div class="w-[3.5px] rounded-full my-0.5 min-h-[54px]" style="background:${vis.line}"></div>
+            </div>
+            <div class="py-2.5 pr-1 flex flex-col justify-center gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="w-6 h-6 rounded-md bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0 text-[#334155]">
+                  <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-white font-display font-extrabold text-[11px] shadow-xs" style="background:${vis.bg}">
+                  <span class="px-1.5 py-0.5 rounded-full bg-white text-[#0F172A] font-display font-extrabold text-[9px] leading-none">${esc(vis.code)}</span>
+                  <span>${esc(leg.line)}</span>
+                </span>
+                ${leg.hasMap ? `
+                  <button type="button" onclick="openTrainMapModal('${tr.id}', ${leg.mapIdx})"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#0F172A] font-display font-bold text-[10px] transition">
+                    <i data-lucide="map" class="w-3 h-3 text-[#0284C7]"></i> ${leg.hasUploadedMap ? 'Map' : '+ Map'}
+                  </button>
+                ` : ''}
+              </div>
+              ${subMeta ? `<div class="text-[11.5px] text-[#64748B] pl-8 leading-snug">${subMeta}</div>` : ''}
+            </div>
+          </div>
+
+          ${isLast ? `
+            <!-- Final Destination Station Node -->
+            <div class="grid grid-cols-[24px_1fr] gap-3 items-center">
+              <div class="flex justify-center">
+                <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.to)}</div>
+                <div class="text-[11px] text-[#64748B] font-medium mt-0.5">Destination</div>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }).join('');
+
+      const summaryParts = [
+        tr.stops ? esc(tr.stops) : '',
+        tr.duration ? esc(tr.duration) : '',
+        tr.fare ? esc(tr.fare) : '',
+        tr.transfers ? esc(tr.transfers) : ''
+      ].filter(Boolean);
+
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] uppercase">${esc(tr.city)} Transit Guide</span>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <span class="px-3 py-1 rounded-full bg-softpill text-[#0369A1] font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(tr.city)} • Transportation Guide</span>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4 text-ink"></i>
+          </button>
         </div>
-        <div class="rounded-[24px] bg-ink text-white p-5 space-y-3">
-          <div class="text-xs text-lime font-bold">${esc(tr.line)}</div>
-          <div class="font-display font-extrabold text-xl">${esc(tr.from)} → ${esc(tr.to)}</div>
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-xs">
-            <div><span class="text-white/60 text-[10px] block">STOPS</span><span class="font-bold">${esc(tr.stops)}</span></div>
-            <div><span class="text-white/60 text-[10px] block">DURATION</span><span class="font-bold text-lime">${esc(tr.duration)}</span></div>
-            <div><span class="text-white/60 text-[10px] block">FARE</span><span class="font-bold">${esc(tr.fare)}</span></div>
+
+        <!-- Clean Light Transportation Guide Card -->
+        <div class="rounded-[22px] bg-[#FAF9F6] border border-[#E5E2DC] p-5 sm:p-6 text-[#0F172A] shadow-xs">
+          <!-- Summary & Fare Header at Top -->
+          <div class="pb-3.5 mb-4 border-b border-[#E5E2DC]">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Stops</span>
+                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.stops || '—')}</span>
+              </div>
+              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Duration</span>
+                <span class="font-display font-extrabold text-[#0369A1]">${esc(tr.duration || '—')}</span>
+              </div>
+              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Fare</span>
+                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.fare || '—')}</span>
+              </div>
+              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Transfers</span>
+                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.transfers || '0 transfers')}</span>
+              </div>
+            </div>
           </div>
-          <div class="text-xs text-white/80 pt-2 border-t border-white/15">
-            <span class="font-bold text-white">Transfers:</span> ${esc(tr.transfers)}
+
+          <!-- Vertical Route Timeline -->
+          <div class="px-1">
+            ${timelineHtml}
           </div>
-          ${renderTransferSteps(tr, true)}
+
+          ${tr.tip ? `
+            <div class="mt-4 pt-3 border-t border-[#E5E2DC] text-[11px] text-[#64748B]">
+              <p class="leading-relaxed">${esc(tr.tip)}</p>
+            </div>
+          ` : ''}
         </div>
+
         ${(tr.mapFile || isAdmin) ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
             ${(tr.mapFile || isAdmin) ? `
-              <button onclick="openTrainMapModal('${tr.id}')" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5">
+              <button onclick="openTrainMapModal('${tr.id}')" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:opacity-95 transition">
                 <i data-lucide="map" class="w-3.5 h-3.5"></i> ${tr.mapFile ? 'View Train Map' : 'Upload Train Map'}
               </button>
             ` : ''}
             ${isAdmin ? `
-              <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5">
+              <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-lime-dark transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Route
               </button>
             ` : ''}

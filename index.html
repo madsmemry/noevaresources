@@ -3350,7 +3350,7 @@
             <div class="grid ${showUploadBtn && isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 mt-4">
               ${showUploadBtn ? `
                 <button onclick="openTrainMapModal('${tr.id}')" class="py-3 rounded-full bg-ink text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:opacity-95 transition">
-                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Upload Train Map
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Choose Train Map
                 </button>
               ` : ''}
               ${isAdmin ? `
@@ -3394,8 +3394,8 @@
       let viewerHtml = `
         <div class="p-8 rounded-2xl bg-canvas border border-dashed border-hairline text-center space-y-2">
           <i data-lucide="map" class="w-8 h-8 text-muted mx-auto"></i>
-          <p class="font-display font-bold text-sm text-ink">No train map uploaded for this route yet</p>
-          <p class="text-[11px] text-muted">${isAdmin ? 'Upload a train or station map (.png, .jpg, or .pdf)' : 'No map file attached by the organizer.'}</p>
+          <p class="font-display font-bold text-sm text-ink">No train map chosen for this route yet</p>
+          <p class="text-[11px] text-muted">${isAdmin ? 'Choose a train or station map from the library' : 'No map file attached by the organizer.'}</p>
         </div>
       `;
       if (f && f.dataUrl) {
@@ -3432,6 +3432,7 @@
         }
       }
       window._trMapZoom = 1;
+      _trMapCtx = { trainId, idx };
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <div>
@@ -3443,13 +3444,7 @@
         <div class="space-y-4">
           ${viewerHtml}
           <div class="flex flex-wrap items-center justify-between gap-2">
-            ${isAdmin ? `
-              <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>${f ? 'Replace Train Map' : 'Upload Train Map (PNG, JPG, PDF)'}</span>
-                <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" class="hidden" onchange="handleTrainMapUpload(event, '${tr.id}', ${idx})" />
-              </label>
-            ` : '<span></span>'}
+            ${isAdmin ? mapPickerHtml('chooseViewerMap') : '<span></span>'}
             ${f ? `
               <div class="flex items-center gap-2">
                 <a href="${f.dataUrl}" download="${esc(f.name)}" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-ink text-white font-display font-bold text-xs">Download</a>
@@ -3485,6 +3480,22 @@
         img.classList.toggle('cursor-zoom-out', scale > 1);
       }
       if (lbl) lbl.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    let _trMapCtx = null;
+    function chooseViewerMap(id) {
+      if (!requireAdmin() || !_trMapCtx) return;
+      const f = libraryFileById(id);
+      if (!f) return;
+      const { trainId, idx } = _trMapCtx;
+      const tr = getTrainMapOwner(trainId, idx);
+      if (!tr) return;
+      tr.mapFile = f;
+      persist();
+      if (currentView === 'trains') renderTrains();
+      if (currentView === 'itinerary') renderItinerary();
+      openTrainMapModal(trainId, idx);
+      showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
     }
 
     function handleTrainMapUpload(e, trainId, idx = -1) {

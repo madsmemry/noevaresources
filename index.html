@@ -2333,7 +2333,7 @@
         hero.insertAdjacentElement('afterend', box);
       }
       const acts = appState.days.reduce((n, d) => n + (d.activities || []).length, 0);
-      const total = (appState.budget || []).reduce((n, b) => n + Number(b.amount || 0), 0);
+      const total = (appState.budget || []).reduce((n, b) => n + budgetTotalOf(b), 0);
       const tiles = [
         ['calendar-days', 'Days', appState.days.length, '#0284c7,#38bdf8'],
         ['map-pinned', 'Activities', acts, '#7c3aed,#a78bfa'],
@@ -5431,9 +5431,19 @@
     // =========================================================================
     // 9. BUDGET VIEW
     // =========================================================================
+    // An expense entered "per pax" keeps the per-pax price in `amount`; its total is that price x group size.
+    function budgetTotalOf(b) {
+      const amt = Number(b.amount || 0);
+      return b.perPax ? Math.round(amt * Math.max(1, Number(appState.meta.paxCount || 1)) * 100) / 100 : amt;
+    }
+    function budgetPerPaxOf(b) {
+      const amt = Number(b.amount || 0);
+      return b.perPax ? amt : amt / Math.max(1, Number(appState.meta.paxCount || 1));
+    }
+
     function renderBudget() {
-      const total = appState.budget.reduce((acc, b) => acc + Number(b.amount || 0), 0);
-      const paid = appState.budget.filter(b => b.paid).reduce((acc, b) => acc + Number(b.amount || 0), 0);
+      const total = appState.budget.reduce((acc, b) => acc + budgetTotalOf(b), 0);
+      const paid = appState.budget.filter(b => b.paid).reduce((acc, b) => acc + budgetTotalOf(b), 0);
       const remaining = total - paid;
       const perPax = Math.round(total / Math.max(1, Number(appState.meta.paxCount || 1)));
 
@@ -5457,10 +5467,9 @@
       `;
 
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
-      const perPaxOf = amt => Number(amt || 0) / pax;
       const fmtPax = amt => {
         const cur = appState.meta.currency || 'RM';
-        return `${cur} ${perPaxOf(amt).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+        return `${cur} ${Number(amt || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
       };
 
       const rows = appState.budget.map(b => `
@@ -5469,8 +5478,8 @@
             <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink whitespace-nowrap">${esc(b.category)}</span>
             <h4 class="font-display font-bold text-sm text-ink mt-1 min-w-[160px]">${esc(b.title)}</h4>
           </td>
-          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-bold text-sm text-ink">${fmtPax(b.amount)}</td>
-          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(b.amount)}</td>
+          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-bold text-sm text-ink">${fmtPax(budgetPerPaxOf(b))}</td>
+          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(budgetTotalOf(b))}</td>
           <td class="py-3 pl-3 align-middle text-right whitespace-nowrap">
             <div class="flex items-center justify-end gap-2">
               ${isAdmin ? `
@@ -5503,7 +5512,7 @@
             <tfoot>
               <tr class="border-t-2 border-ink/80">
                 <td class="py-3 pr-3 font-display font-extrabold text-sm text-ink">Total (${pax} Pax)</td>
-                <td class="py-3 px-3 text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${fmtPax(total)}</td>
+                <td class="py-3 px-3 text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${fmtPax(total / pax)}</td>
                 <td class="py-3 px-3 text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(total)}</td>
                 <td></td>
               </tr>
@@ -5551,8 +5560,8 @@
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Amount entered is</label>
             <select id="f-bg-mode" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
-              <option value="total">Total for the whole group</option>
-              <option value="pax">Price per pax (× ${Number(appState.meta.paxCount || 1)} pax)</option>
+              <option value="total" ${existing && !existing.perPax ? 'selected' : ''}>Total for the whole group</option>
+              <option value="pax" ${!existing || existing.perPax ? 'selected' : ''}>Price per pax (× ${Number(appState.meta.paxCount || 1)} pax in the Total column)</option>
             </select>
           </div>
           <label class="flex items-center gap-2 pt-1 cursor-pointer">
@@ -5573,7 +5582,8 @@
         id: expId || ('bg-' + Date.now()),
         title: document.getElementById('f-bg-title').value.trim(),
         category: document.getElementById('f-bg-cat').value,
-        amount: Math.round(Number(document.getElementById('f-bg-amt').value || 0) * (document.getElementById('f-bg-mode').value === 'pax' ? Math.max(1, Number(appState.meta.paxCount || 1)) : 1) * 100) / 100,
+        amount: Math.round(Number(document.getElementById('f-bg-amt').value || 0) * 100) / 100,
+        perPax: document.getElementById('f-bg-mode').value === 'pax',
         paid: document.getElementById('f-bg-paid').checked
       };
       if (expId) {

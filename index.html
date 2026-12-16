@@ -150,10 +150,6 @@
             <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Book Early</span>
           </button>
-          <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Places &amp; Dining</span>
-          </button>
           <button data-view="budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
             <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Budget</span>
@@ -197,10 +193,6 @@
         <button data-view="bookearly" onclick="switchView('bookearly')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
           <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Book Early</span>
-        </button>
-        <button data-view="places" onclick="switchView('places')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Places &amp; Dining</span>
         </button>
         <button data-view="budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
           <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
@@ -324,27 +316,25 @@
             </div>
           </div>
 
-          <!-- Weather & Temperature Card -->
+          <!-- Pin Board -->
           <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="thermometer-snowflake" class="w-4 h-4 text-white"></i>
+                  <i data-lucide="pin" class="w-4 h-4 text-white"></i>
                 </div>
                 <div>
-                  <h2 id="weather-section-title" class="font-display font-extrabold text-base sm:text-lg leading-tight">Weather &amp; Temperature</h2>
-                  <p id="weather-section-sub" class="text-xs text-muted">Seasonal forecast &amp; packing notes</p>
+                  <h2 class="font-display font-extrabold text-base sm:text-lg leading-tight">Pin Board</h2>
+                  <p class="text-xs text-muted">Reminders &amp; notes for the whole group</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span id="weather-badge-text" class="px-3 py-1 rounded-full bg-softpill text-ink text-xs font-semibold">Crisp &amp; Dry</span>
-                <button onclick="openWeatherModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add City
-                </button>
-              </div>
+              <button onclick="openNoteModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
+              </button>
             </div>
-
-            <div id="weather-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            <div class="rounded-[22px] p-4 sm:p-6" style="background-color:#c99a62;background-image:radial-gradient(rgba(110,66,28,.38) 1px,transparent 1.6px),radial-gradient(rgba(255,226,180,.42) 1px,transparent 1.6px),radial-gradient(rgba(84,48,18,.28) 2px,transparent 2.8px),radial-gradient(rgba(255,240,210,.22) 3px,transparent 3.6px);background-size:13px 13px,17px 17px,29px 29px,41px 41px;background-position:0 0,6px 8px,3px 14px,18px 5px;border:10px solid #8a5a2c;box-shadow:inset 0 3px 12px rgba(60,32,10,.45),0 4px 14px rgba(60,32,10,.25)">
+              <div id="pinboard-grid" class="pinboard grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-8 pt-3 pb-2"></div>
+            </div>
           </div>
 
           <!-- Tap-to-Show Local Phrase Cards -->
@@ -397,7 +387,7 @@
               <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
               </button>
-              <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth pb-1"></div>
+              <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth pt-1.5 pb-2.5 px-0.5"></div>
               <button type="button" onclick="scrollDayPills(260)" aria-label="Scroll days right" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
@@ -426,7 +416,7 @@
               <div class="h-2 rounded-full bg-softpill overflow-hidden mt-1"><div id="checklist-progress-bar" class="h-full bg-lime transition-all" style="width:0%"></div></div>
             </div>
           </div>
-          <div id="checklist-container" class="space-y-4"></div>
+          <div id="checklist-container" class="columns-1 sm:columns-2 lg:columns-3 gap-4"></div>
         </section>
 
         <!-- VIEW 2B: BOOK EARLY -->
@@ -446,32 +436,11 @@
             </div>
 
             <!-- Summary KPIs + Filter Pills -->
-            <div id="bookearly-summary-row" class="grid grid-cols-3 gap-2.5"></div>
+            <div id="bookearly-summary-row" class="space-y-3"></div>
             <div id="bookearly-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
 
-          <div id="bookearly-container" class="space-y-3"></div>
-        </section>
-
-        <!-- VIEW 3: PLACES & DINING -->
-        <section id="view-places" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Places &amp; Dining</h2>
-                <p class="text-xs text-muted mt-0.5">Curated restaurants, cafes, attractions &amp; shopping spots</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openPlaceModal()" class="admin-only-inline items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Place</span>
-                </button>
-                <div id="place-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="places-grid-container" class="columns-1 md:columns-2 gap-4"></div>
+          <div id="bookearly-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
         </section>
 
         <!-- VIEW 4: BUDGET & EXPENSE TRACKER -->
@@ -495,10 +464,10 @@
             </div>
 
             <!-- Summary KPI Row -->
-            <div id="budget-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <div id="budget-summary-cards" class="space-y-3"></div>
           </div>
 
-          <div id="budget-list-container"></div>
+          <div id="budget-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
         </section>
 
       </main>
@@ -599,6 +568,11 @@
         phrasesTitle: 'Tap-to-Show Japanese Cards',
         phrasesSub: 'Tap any card to show full-screen to restaurant or station staff'
       },
+      notes: [
+        { id: 'note-1', title: 'Passports & Cash', text: 'Keep passports, yen and a spare card in a zipped pocket. Many small shops are cash only.', color: 'orange' },
+        { id: 'note-2', title: 'Dress in Layers', text: 'Thermal innerwear, windproof jacket and gloves. Trains and malls are well heated indoors.', color: 'blue' },
+        { id: 'note-3', title: 'Stay Together', text: 'Share live location in the group chat and agree on a meeting point at big stations.', color: 'purple' }
+      ],
       weatherCards: [
         {
           id: 'w-1',
@@ -1261,6 +1235,7 @@
         phrasesTitle: 'Tap-to-Show Local Cards',
         phrasesSub: 'Tap any card to show full-screen to local staff'
       },
+      notes: [],
       weatherCards: [
         {
           id: 'w-new-1',
@@ -1388,6 +1363,7 @@
           parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
           parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
           parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
+          parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
           return parsed;
         }
       } catch (e) {}
@@ -1422,6 +1398,7 @@
             parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
             parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
             parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
+          parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
             return parsed;
           }
         }
@@ -1659,7 +1636,7 @@
     // =========================================================================
     function switchView(view) {
       currentView = view;
-      ['home', 'itinerary', 'checklist', 'bookearly', 'places', 'budget'].forEach(v => {
+      ['home', 'itinerary', 'checklist', 'bookearly', 'budget'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-pill').forEach(btn => {
@@ -1692,7 +1669,6 @@
       if (currentView === 'itinerary') renderItinerary();
       if (currentView === 'checklist') renderChecklist();
       if (currentView === 'bookearly') renderBookEarly();
-      if (currentView === 'places') renderPlaces();
       if (currentView === 'budget') renderBudget();
     }
 
@@ -1700,11 +1676,6 @@
       const query = q.trim().toLowerCase();
       if (!query) {
         renderCurrentView();
-        return;
-      }
-      if (query.includes('halal') || query.includes('food') || query.includes('wagyu') || query.includes('ramen') || query.includes('restaurant')) {
-        switchView('places');
-        renderPlaces(query);
         return;
       }
       switchView('itinerary');
@@ -2249,8 +2220,8 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">City &amp; Nights Tag</label>
-              <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Osaka • 5 Nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">No. of Days &amp; Nights</label>
+              <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="5 days, 4 nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Total Cost (${esc(appState.meta.currency)})</label>
@@ -2266,7 +2237,7 @@
             <input id="f-stay-mapurl" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Check-In &amp; Access Notes</label>
+            <label class="font-bold text-muted uppercase text-[10px]">Address</label>
             <textarea id="f-stay-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
           </div>
           <div class="flex items-center gap-2 pt-2">
@@ -2635,7 +2606,6 @@
 
     function renderHome() {
       const m = appState.meta;
-      renderHomeGlance();
       document.getElementById('hero-banner-img').src = m.heroBannerUrl || '';
       document.getElementById('hero-banner-img').style.display = m.heroBannerUrl ? 'block' : 'none';
       document.getElementById('hero-date-badge').textContent = m.heroDateBadge;
@@ -2647,32 +2617,11 @@
       document.getElementById('hero-m2-label').textContent = m.metric2Label;
       document.getElementById('hero-m2-val').textContent = m.metric2Value;
       document.getElementById('hero-duration-text').textContent = m.durationText;
-      document.getElementById('weather-section-title').textContent = m.weatherTitle;
-      document.getElementById('weather-section-sub').textContent = m.weatherSub;
-      document.getElementById('weather-badge-text').textContent = m.weatherBadge;
       document.getElementById('phrases-section-title').textContent = m.phrasesTitle;
       document.getElementById('phrases-section-sub').textContent = m.phrasesSub;
       updateCountdown();
 
-      const wGrid = document.getElementById('weather-cards-grid');
-      wGrid.innerHTML = appState.weatherCards.map(w => `
-        <div class="rounded-[22px] bg-canvas p-4 border border-hairline space-y-2 relative">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-ink">${esc(w.region)}</span>
-            <div class="flex items-center gap-1.5">
-              <i data-lucide="${esc(w.icon || 'sun')}" class="w-4 h-4 ${esc(w.iconColor || 'text-ambertag')}"></i>
-              <button onclick="openWeatherModal('${w.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Weather">
-                <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
-              </button>
-            </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="font-display font-extrabold text-2xl text-ink">${esc(w.temp)}</span>
-            <span class="text-xs text-muted">${esc(w.feels)}</span>
-          </div>
-          <p class="text-xs text-muted leading-relaxed">${esc(w.notes)}</p>
-        </div>
-      `).join('');
+      renderPinBoard();
 
       const pGrid = document.getElementById('japanese-cards-grid');
       pGrid.innerHTML = appState.phrases.map(ph => `
@@ -2690,6 +2639,116 @@
           <p class="text-[11px] text-muted mt-1">${esc(ph.en)}</p>
         </div>
       `).join('');
+    }
+
+    // ---------- Pin Board (post-it notes on the home page) ----------
+    const NOTE_COLORS = {
+      orange: { bg: 'linear-gradient(160deg,#fff1e6,#ffe3d1)', ink: '#c2410c', pin: 'radial-gradient(circle at 35% 30%,#ffb08a,#ef5a2a 60%,#b93d12)', glow: 'rgba(239,90,42,.35)' },
+      blue:   { bg: 'linear-gradient(160deg,#e8eeff,#d9e3ff)', ink: '#1d4ed8', pin: 'radial-gradient(circle at 35% 30%,#9db4ff,#3b63f0 60%,#2243b8)', glow: 'rgba(59,99,240,.35)' },
+      purple: { bg: 'linear-gradient(160deg,#f3e8ff,#e6d4ff)', ink: '#7e22ce', pin: 'radial-gradient(circle at 35% 30%,#c4a6ff,#7c4dff 60%,#5a2fd1)', glow: 'rgba(124,77,255,.35)' },
+      green:  { bg: 'linear-gradient(160deg,#e6f9ee,#d2f3df)', ink: '#15803d', pin: 'radial-gradient(circle at 35% 30%,#8ee6b0,#22b45e 60%,#13803f)', glow: 'rgba(34,180,94,.35)' },
+      yellow: { bg: 'linear-gradient(160deg,#fff9d9,#fff0b0)', ink: '#a16207', pin: 'radial-gradient(circle at 35% 30%,#ffe27a,#f5b800 60%,#b98600)', glow: 'rgba(245,184,0,.35)' },
+      pink:   { bg: 'linear-gradient(160deg,#ffe8f1,#ffd5e6)', ink: '#be185d', pin: 'radial-gradient(circle at 35% 30%,#ff9fc4,#ec4899 60%,#b61f6d)', glow: 'rgba(236,72,153,.35)' }
+    };
+    const NOTE_TILTS = [-2.2, 1.6, -1.2, 2.2, -1.8, 1.2];
+
+    function renderPinBoard() {
+      const grid = document.getElementById('pinboard-grid');
+      if (!grid) return;
+      const notes = appState.notes || [];
+      if (!notes.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-amber-50 py-8">No notes pinned yet. Tap “Add Note” to pin the first one.</div>';
+        return;
+      }
+      grid.innerHTML = notes.map((n, i) => {
+        const c = NOTE_COLORS[n.color] || NOTE_COLORS.orange;
+        const tilt = NOTE_TILTS[i % NOTE_TILTS.length];
+        const lift = (i % 3 === 1) ? 'sm:mt-5' : '';
+        return `
+          <div class="relative ${lift}" style="transform:rotate(${tilt}deg)">
+            <span class="absolute left-1/2 -top-3 -translate-x-1/2 z-10 w-6 h-6 rounded-full" style="background:${c.pin};box-shadow:0 6px 12px ${c.glow}, inset 0 -2px 3px rgba(0,0,0,.25)"></span>
+            <div class="rounded-[26px] bg-white p-3 pt-5 border border-slate-200" style="box-shadow:0 16px 28px rgba(15,23,42,.18)">
+              <div class="rounded-[18px] p-4 min-h-[140px] relative" style="background:${c.bg};border:1px solid rgba(255,255,255,.8)">
+                <button onclick="openNoteModal('${n.id}')" class="edit-only absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-white/80 hover:bg-white items-center justify-center" title="Edit note">
+                  <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
+                </button>
+                <span class="font-display font-extrabold text-lg" style="color:${c.ink}">${String(i + 1).padStart(2, '0')}</span>
+                <h3 class="font-display font-extrabold text-base text-ink leading-snug mt-1">${esc(n.title)}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed mt-1.5 whitespace-pre-line">${esc(n.text)}</p>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openNoteModal(noteId = '') {
+      if (!requireAdmin()) return;
+      const existing = noteId ? (appState.notes || []).find(n => n.id === noteId) : null;
+      const cur = existing?.color || 'orange';
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Note' : 'Add Note'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveNoteForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Title</label>
+            <input id="f-note-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Bring cash" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Note</label>
+            <textarea id="f-note-text" rows="4" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.text) : ''}</textarea>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Colour</label>
+            <input type="hidden" id="f-note-color" value="${cur}" />
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${Object.keys(NOTE_COLORS).map(k => `<button type="button" data-note-color="${k}" onclick="pickNoteColor('${k}')" class="w-8 h-8 rounded-full border-2 ${k === cur ? 'border-ink' : 'border-transparent'}" style="background:${NOTE_COLORS[k].pin}" title="${k}"></button>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Note' : 'Pin Note'}</button>
+            ${existing ? `<button type="button" onclick="deleteNote('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">Delete</button>` : ''}
+          </div>
+        </form>
+      `);
+    }
+
+    function pickNoteColor(k) {
+      document.getElementById('f-note-color').value = k;
+      document.querySelectorAll('[data-note-color]').forEach(b => {
+        b.classList.toggle('border-ink', b.dataset.noteColor === k);
+        b.classList.toggle('border-transparent', b.dataset.noteColor !== k);
+      });
+    }
+
+    function saveNoteForm(e, noteId) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      if (!appState.notes) appState.notes = [];
+      const obj = {
+        id: noteId || ('note-' + Date.now()),
+        title: document.getElementById('f-note-title').value.trim(),
+        text: document.getElementById('f-note-text').value.trim(),
+        color: document.getElementById('f-note-color').value || 'orange'
+      };
+      const idx = noteId ? appState.notes.findIndex(n => n.id === noteId) : -1;
+      if (idx > -1) appState.notes[idx] = obj; else appState.notes.push(obj);
+      persist();
+      renderPinBoard();
+      closeModal();
+      showToast('Note pinned!');
+    }
+
+    function deleteNote(noteId) {
+      if (!requireAdmin()) return;
+      if (!confirm('Remove this note from the pin board?')) return;
+      appState.notes = (appState.notes || []).filter(n => n.id !== noteId);
+      persist();
+      renderPinBoard();
+      closeModal();
+      showToast('Note removed');
     }
 
     function openPhraseZoomModal(phraseId) {
@@ -2978,10 +3037,18 @@
       const pillsBar = document.getElementById('day-pills-bar');
       pillsBar.innerHTML = appState.days.map(d => {
         const active = d.id === selectedDayId;
+        const [yy, mm, dd] = getIsoForDay(d, 0).split('-').map(Number);
+        const dt = new Date(yy, (mm || 1) - 1, dd || 1);
+        const wk = dt.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
+        const mon = dt.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase();
+        const count = (d.activities || []).length;
         return `
           <button data-day-pill="${d.id}" onclick="selectedDayId='${d.id}'; renderItinerary(); lucide.createIcons();"
-            class="shrink-0 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${active ? 'bg-ink text-lime shadow-sm' : 'bg-canvas hover:bg-softpill text-ink border border-hairline'}">
-            Day ${d.dayNum} • ${esc(d.date)}
+            class="shrink-0 w-[74px] rounded-[20px] pt-2 pb-2.5 px-1 flex flex-col items-center transition border ${active ? 'bg-ink text-white border-ink shadow-lg -translate-y-0.5' : 'bg-white text-ink border-hairline hover:border-ink/40 hover:-translate-y-0.5'}">
+            <span class="text-[9px] font-display font-extrabold tracking-wider px-2 py-0.5 rounded-full ${active ? 'bg-lime text-ink' : 'bg-softpill text-muted'}">DAY ${d.dayNum}</span>
+            <span class="font-display font-extrabold text-[22px] leading-none mt-1.5 ${active ? 'text-lime' : 'text-ink'}">${dd}</span>
+            <span class="text-[10px] font-bold tracking-wide mt-0.5 ${active ? 'text-white/80' : 'text-muted'}">${wk} · ${mon}</span>
+            <span class="mt-1.5 flex items-center gap-0.5">${Array.from({ length: Math.min(count, 5) }).map(() => `<span class="block w-1 h-1 rounded-full ${active ? 'bg-lime' : 'bg-sky-400'}"></span>`).join('')}</span>
           </button>
         `;
       }).join('');
@@ -3006,30 +3073,15 @@
         ? day.activities.filter(a => `${a.title} ${a.mapUrl || ''} ${(a.links || []).map(l => l.label + ' ' + l.url).join(' ')} ${a.notes} ${a.category}`.toLowerCase().includes(searchFilter))
         : day.activities;
 
-      const fareHtml = dayFareHtml(day);
-      const coverUrl = safeImgUrl(photosOf(day)[0] || '');
-      const headerBg = coverUrl
-        ? `background:linear-gradient(135deg,rgba(15,23,42,.88),rgba(12,74,110,.5)),url('${coverUrl}') center/cover`
-        : 'background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 100%)';
+      const dayActions = `
+        ${appState.days.length > 1 ? `<button onclick="confirmDeleteDay('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
+          <i data-lucide="trash-2" class="w-3 h-3"></i> Delete Day
+        </button>` : ''}`;
+      const fareTicket = dayFareTicketHtml(day, dayActions);
       container.innerHTML = `
-        <div class="relative overflow-hidden rounded-[28px] p-5 sm:p-6 card-shadow flex flex-wrap items-center justify-between gap-3 text-white" style="${headerBg}">
-          <span class="absolute right-5 -top-3 font-display font-extrabold text-[96px] leading-none text-white/10 select-none pointer-events-none">${day.dayNum}</span>
-          <div class="relative min-w-0 max-w-full">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
-              <span class="shrink-0 whitespace-nowrap px-3 py-0.5 rounded-full bg-lime text-ink font-display font-extrabold text-[11px]">DAY ${day.dayNum} • ${esc(day.date)}</span>
-              <span class="max-w-full px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold">${esc(day.city)}</span>
-            </div>
-            <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">${esc(day.title)}</h3>
-            ${fareHtml}
-          </div>
-          <div class="relative flex items-center gap-2">
-            <button onclick="openDayFormModal('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white/15 hover:bg-lime text-white font-display font-bold text-xs transition">
-              <i data-lucide="pencil" class="w-3 h-3"></i> Edit Day
-            </button>
-          </div>
-        </div>
+        ${fareTicket || (isAdmin && appState.days.length > 1 ? `<div class="flex items-center justify-end gap-2">${dayActions}</div>` : '')}
 
-        ${photosOf(day).length > 1 ? photoStripHtml(photosOf(day).slice(1)) : ''}
+        ${photosOf(day).length ? photoStripHtml(photosOf(day)) : ''}
 
         ${filteredActs.length === 0 ? `
           <div class="bg-card rounded-[24px] p-8 card-shadow border border-hairline/70 text-center space-y-2">
@@ -3114,6 +3166,15 @@
           `;
         }).join('')}
       `;
+    }
+
+    function confirmDeleteDay(dayId) {
+      if (!requireAdmin()) return;
+      const d = appState.days.find(x => x.id === dayId);
+      if (!d) return;
+      const n = (d.activities || []).length;
+      if (!confirm(`Delete Day ${d.dayNum} (${d.date})${n ? ` and its ${n} activit${n > 1 ? 'ies' : 'y'}` : ''}? This cannot be undone.`)) return;
+      deleteDay(dayId);
     }
 
     function isDirectTransfer(txt) {
@@ -3719,8 +3780,6 @@
       const targetDayIdx = appState.days.findIndex(d => d.id === dayId);
       const day = targetDayIdx > -1 ? appState.days[targetDayIdx] : appState.days[0];
       const existing = actId ? day?.activities.find(a => a.id === actId) : null;
-      const linkedSet = new Set(existing?.trainIds || []);
-      const hasTrains = linkedSet.size > 0;
       const timeInputVal = existing ? normalizeTimeForInput(existing.time) : '10:00';
 
       _calSelectedIso = day ? getIsoForDay(day, Math.max(0, targetDayIdx)) : (appState.meta.departureDate || '2027-01-23');
@@ -3801,47 +3860,6 @@
             <textarea id="f-act-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
           </div>
 
-          <!-- Optional Train Guide Attachment -->
-          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2.5">
-            <label class="flex items-center justify-between cursor-pointer">
-              <span class="flex items-center gap-2 font-display font-bold text-xs text-ink">
-                <i data-lucide="train-front" class="w-4 h-4 text-sky-600"></i>
-                <span>Requires Train / Transit Guide?</span>
-              </span>
-              <input id="f-act-has-train" type="checkbox" ${hasTrains ? 'checked' : ''} onchange="toggleActivityTrainPanel(this.checked)" class="w-4 h-4 accent-ink" />
-            </label>
-
-            <div id="f-act-train-panel" class="${hasTrains ? '' : 'hidden'} space-y-2.5 pt-2 border-t border-dashed border-hairline">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-muted block mb-1.5">Select Saved Train Route(s)</span>
-                <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
-                  ${appState.trains.map(tr => `
-                    <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-hairline cursor-pointer hover:border-ink">
-                      <input type="checkbox" name="act-tr-pick" value="${tr.id}" ${linkedSet.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
-                      <div class="min-w-0">
-                        <div class="font-display font-bold text-[11px] text-ink">${esc(tr.from)} → ${esc(tr.to)}</div>
-                        <div class="text-[10px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
-                      </div>
-                    </label>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="p-2.5 rounded-xl bg-white border border-hairline space-y-2">
-                <span class="text-[10px] font-bold uppercase text-sky-700 block">+ Or Create New Train Guide for This Activity</span>
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="f-act-tr-from" placeholder="From Station (e.g. Ueno)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                  <input id="f-act-tr-to" placeholder="To Station (e.g. Shibuya)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <input id="f-act-tr-line" placeholder="Line Name" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                  <input id="f-act-tr-stops" placeholder="Stops (e.g. 5 stops)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                  <input id="f-act-tr-dur" placeholder="Duration (e.g. 15m)" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-[11px]" />
-                </div>
-              </div>
-            </div>
-          </div>
-
           <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Activity Changes' : 'Save Activity to Selected Date'}</button>
         </form>
       `);
@@ -3886,32 +3904,8 @@
       if (!targetDay) return;
 
       const origDay = origDayId ? appState.days.find(d => d.id === origDayId) : null;
-      const requiresTrain = document.getElementById('f-act-has-train')?.checked;
-      let trainIds = [];
-
-      if (requiresTrain) {
-        trainIds = Array.from(e.target.querySelectorAll('input[name="act-tr-pick"]:checked')).map(cb => cb.value);
-
-        const newFrom = document.getElementById('f-act-tr-from').value.trim();
-        const newTo = document.getElementById('f-act-tr-to').value.trim();
-        const newLine = document.getElementById('f-act-tr-line').value.trim();
-        if (newFrom && newTo) {
-          const newTrain = {
-            id: 'tr-' + Date.now(),
-            city: targetDay.city || 'Transit',
-            from: newFrom,
-            to: newTo,
-            line: newLine || 'Local / Express Line',
-            stops: document.getElementById('f-act-tr-stops').value.trim() || 'Direct',
-            duration: document.getElementById('f-act-tr-dur').value.trim() || '—',
-            fare: 'IC Tap',
-            transfers: '0 transfers',
-            mapFile: null
-          };
-          appState.trains.push(newTrain);
-          trainIds.push(newTrain.id);
-        }
-      }
+      // Train routes are attached separately with the '+ Add Train' button, so keep whatever is already linked.
+      const trainIds = (origDay?.activities || []).find(a => a.id === actId)?.trainIds || [];
 
       const obj = {
         id: actId || ('act-' + Date.now()),
@@ -4708,18 +4702,27 @@
       const doneCount = items.filter(i => done[i.id]).length;
       document.getElementById('checklist-progress-label').textContent = items.length ? `${doneCount} of ${items.length} done` : 'No items yet';
       document.getElementById('checklist-progress-bar').style.width = items.length ? `${Math.round(doneCount / items.length * 100)}%` : '0%';
-      box.innerHTML = groups.map(g => {
+      const HEADS = [
+        { bg: '#c9f2d7', ink: '#166534', ring: '#22c55e' },
+        { bg: '#d3e2fb', ink: '#1e3a8a', ring: '#3b82f6' },
+        { bg: '#e4dcfb', ink: '#5b21b6', ring: '#8b5cf6' }
+      ];
+      box.innerHTML = groups.map((g, gIdx) => {
         const gi = items.filter(i => (i.group || 'Other') === g);
+        const h = HEADS[gIdx % HEADS.length];
+        const gDone = gi.filter(i => done[i.id]).length;
         return `
-          <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline/70">
-            <div class="flex items-center justify-between mb-1">
-              <h4 class="font-display font-extrabold text-base text-ink">${esc(g)}</h4>
-              <span class="text-[11px] font-bold text-muted">${gi.filter(i => done[i.id]).length}/${gi.length}</span>
+          <div class="break-inside-avoid mb-4 rounded-[24px] overflow-hidden bg-card card-shadow border border-hairline/70">
+            <div class="flex items-center justify-between px-5 py-3.5" style="background:${h.bg};color:${h.ink}">
+              <h4 class="font-display font-extrabold text-sm">${esc(g)}</h4>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/60">${gDone}/${gi.length}</span>
             </div>
-            <ul class="md:columns-2 md:gap-x-10">
+            <ul class="px-4 py-2">
               ${gi.map(i => `
-                <li class="break-inside-avoid flex items-start gap-2.5 py-2 border-t border-hairline/70">
-                  <button type="button" onclick="toggleChecklistItem('${i.id}')" class="mt-0.5 w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center ${done[i.id] ? 'bg-lime border-lime text-white' : 'border-hairline bg-canvas'}">${done[i.id] ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</button>
+                <li class="flex items-start gap-2.5 py-2 border-b border-hairline/60 last:border-b-0">
+                  <button type="button" onclick="toggleChecklistItem('${i.id}')" aria-label="Toggle ${esc(i.text)}" class="mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition" style="${done[i.id] ? `background:${h.ring};border-color:${h.ring};color:#fff` : 'border-color:#cbd5e1;color:transparent'}">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </button>
                   <span class="flex-1 text-sm leading-snug ${done[i.id] ? 'line-through text-muted' : 'text-ink'}">${esc(i.text)}</span>
                   <button onclick="openChecklistModal('${i.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                 </li>`).join('')}
@@ -4886,18 +4889,28 @@
 
       const sumRow = document.getElementById('bookearly-summary-row');
       if (sumRow) {
+        const pct = items.length ? Math.round(bookedCount / items.length * 100) : 0;
         sumRow.innerHTML = `
-          <div class="rounded-2xl bg-canvas border border-hairline p-3">
-            <span class="text-[10px] uppercase font-bold text-muted block">Total Items</span>
-            <span class="font-display font-extrabold text-lg text-ink">${items.length}</span>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-[20px] p-3.5 text-white" style="background:linear-gradient(135deg,#0f172a,#334155)">
+              <i data-lucide="ticket" class="w-4 h-4 opacity-80"></i>
+              <div class="font-display font-extrabold text-2xl leading-none mt-2">${items.length}</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider opacity-80 mt-1">Total Items</div>
+            </div>
+            <div class="rounded-[20px] p-3.5 text-white" style="background:linear-gradient(135deg,#f59e0b,#fb923c)">
+              <i data-lucide="alarm-clock" class="w-4 h-4 opacity-90"></i>
+              <div class="font-display font-extrabold text-2xl leading-none mt-2">${pendingCount}</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider opacity-90 mt-1">To Book</div>
+            </div>
+            <div class="rounded-[20px] p-3.5 text-white" style="background:linear-gradient(135deg,#059669,#34d399)">
+              <i data-lucide="circle-check-big" class="w-4 h-4 opacity-90"></i>
+              <div class="font-display font-extrabold text-2xl leading-none mt-2">${bookedCount}</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider opacity-90 mt-1">Booked</div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-3">
-            <span class="text-[10px] uppercase font-bold text-amber-800 block">To Book</span>
-            <span class="font-display font-extrabold text-lg text-amber-700">${pendingCount}</span>
-          </div>
-          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3">
-            <span class="text-[10px] uppercase font-bold text-emerald-800 block">Booked</span>
-            <span class="font-display font-extrabold text-lg text-emerald-700">${bookedCount}</span>
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-ink mb-1"><span>Booking progress</span><span>${pct}%</span></div>
+            <div class="h-2.5 rounded-full bg-softpill overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#34d399);transition:width .4s"></div></div>
           </div>
         `;
       }
@@ -4933,54 +4946,53 @@
       box.innerHTML = filtered.map(it => {
         const isBooked = it.status === 'Booked';
         const th = bookEarlyTheme(it.category);
+        const accent = isBooked ? '#10b981' : th.bar;
         const linkHref = safeWebUrl(it.bookingUrl);
         return `
-          <div class="relative overflow-hidden bg-card rounded-[24px] p-4 sm:p-5 pl-6 sm:pl-7 card-shadow border border-hairline/70 space-y-2.5">
-            <span class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${isBooked ? '#10b981' : th.bar}"></span>
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold">
-                    <i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(it.category || 'Booking')}
-                  </span>
-                  ${it.bookBy ? `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${isBooked ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'} text-[10px] font-bold">
-                      <i data-lucide="alarm-clock" class="w-3 h-3"></i> Book by: ${esc(it.bookBy)}
-                    </span>
-                  ` : ''}
-                  ${it.forDate ? `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill text-ink text-[10px] font-semibold">
-                      <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(it.forDate)}
-                    </span>
-                  ` : ''}
+          <div class="relative bg-card rounded-[26px] card-shadow border border-hairline/70 overflow-hidden ${isBooked ? 'opacity-90' : ''}">
+            <div class="h-1.5" style="background:linear-gradient(90deg,${accent},${accent}66)"></div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <span class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center" style="background:${accent}1f;color:${accent}">
+                  <i data-lucide="${isBooked ? 'circle-check-big' : th.icon}" class="w-5 h-5"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${accent}">${esc(it.category || 'Booking')}</span>
+                  <h4 class="font-display font-extrabold text-sm sm:text-base leading-snug ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h4>
                 </div>
-                <h4 class="font-display font-extrabold text-sm sm:text-base ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h4>
-                ${it.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(it.notes)}</p>` : ''}
-              </div>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${isAdmin ? `
-                  <button onclick="toggleBookEarlyStatus('${it.id}')" class="px-3 py-1.5 rounded-full text-[11px] font-display font-extrabold transition ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
-                    ${isBooked ? '✓ Booked' : 'Pending'}
-                  </button>
-                ` : `
-                  <span class="px-3 py-1.5 rounded-full text-[11px] font-display font-extrabold ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'}">
-                    ${isBooked ? '✓ Booked' : 'Pending'}
-                  </span>
-                `}
-                <button onclick="openBookEarlyModal('${it.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center" title="Edit">
+                <button onclick="openBookEarlyModal('${it.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0" title="Edit">
                   <i data-lucide="pencil" class="w-3 h-3"></i>
                 </button>
               </div>
-            </div>
 
-            ${linkHref ? `
-              <div class="pt-2 border-t border-dashed border-hairline flex items-center justify-between">
-                <a href="${esc(linkHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[11px] font-display font-bold text-sky-700 hover:text-white transition">
-                  <i data-lucide="external-link" class="w-3 h-3"></i> Open Booking Site
-                </a>
+              ${it.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(it.notes)}</p>` : ''}
+
+              ${(it.bookBy || it.forDate) ? `
+                <div class="grid grid-cols-2 gap-2">
+                  ${it.bookBy ? `<div class="rounded-2xl px-3 py-2 ${isBooked ? 'bg-slate-50' : 'bg-amber-50'}">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider ${isBooked ? 'text-slate-500' : 'text-amber-700'}">Book by</div>
+                    <div class="text-xs font-bold text-ink mt-0.5">${esc(it.bookBy)}</div>
+                  </div>` : '<span></span>'}
+                  ${it.forDate ? `<div class="rounded-2xl px-3 py-2 bg-sky-50">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-700">For date</div>
+                    <div class="text-xs font-bold text-ink mt-0.5">${esc(it.forDate)}</div>
+                  </div>` : '<span></span>'}
+                </div>` : ''}
+
+              <div class="pt-3 border-t border-dashed border-hairline flex flex-wrap items-center justify-between gap-2">
+                ${linkHref ? `
+                  <a href="${esc(linkHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[11px] font-display font-bold text-sky-700 hover:text-ink transition">
+                    <i data-lucide="external-link" class="w-3 h-3"></i> Open Booking Site
+                  </a>` : '<span></span>'}
+                ${isAdmin ? `
+                  <button onclick="toggleBookEarlyStatus('${it.id}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-display font-extrabold transition ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
+                    ${isBooked ? '✓ Booked' : 'Mark as booked'}
+                  </button>` : `
+                  <span class="px-3.5 py-1.5 rounded-full text-[11px] font-display font-extrabold ${isBooked ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'}">
+                    ${isBooked ? '✓ Booked' : 'Pending'}
+                  </span>`}
               </div>
-            ` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -5100,6 +5112,42 @@
     }
 
     // Estimated transit fare for one day: every linked train ride, per person and for the whole group.
+    function dayFareTicketHtml(day, actionsHtml = '') {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = dayFareHtml(day);
+      const spans = tmp.querySelectorAll('span');
+      if (spans.length < 2) return '';
+      const left = spans[0].textContent.trim();          // "Est. transit fare ¥580 / pax"
+      const right = spans[1].textContent.trim();         // "¥7,540 for 13 pax • 2 rides"
+      const m = left.match(/^Est\. transit fare\s+(.*?)\s*\/\s*pax$/);
+      const perPax = m ? m[1] : left;
+      const rm = right.match(/^(.*?)\s+for\s+(\d+)\s+pax\s*•\s*(\d+)\s+rides?$/);
+      const group = rm ? rm[1] : right;
+      const paxN = rm ? rm[2] : '';
+      const rides = rm ? rm[3] : '';
+      return `
+        <div class="rounded-[20px] bg-emerald-100 border border-emerald-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i data-lucide="train-front" class="w-3.5 h-3.5"></i></span>
+              <div class="leading-tight">
+                <div class="text-[10px] font-semibold text-emerald-800">Est. transit fare</div>
+                <div class="font-display font-bold text-sm text-emerald-950">${esc(perPax)} <span class="text-[11px] font-semibold text-emerald-800">/ pax</span></div>
+              </div>
+            </div>
+            <div class="leading-tight">
+              <div class="text-[10px] font-semibold text-emerald-800">Group${paxN ? ` · ${esc(paxN)} pax` : ''}</div>
+              <div class="font-display font-bold text-sm text-emerald-950">${esc(group)}</div>
+            </div>
+            ${rides ? `<div class="leading-tight">
+              <div class="text-[10px] font-semibold text-emerald-800">Rides</div>
+              <div class="font-display font-bold text-sm text-emerald-950">${esc(rides)}</div>
+            </div>` : ''}
+          </div>
+          ${actionsHtml ? `<div class="flex items-center gap-2">${actionsHtml}</div>` : ''}
+        </div>`;
+    }
+
     function dayFareHtml(day) {
       const totals = {};
       let rides = 0;
@@ -5204,6 +5252,7 @@
     const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
 
     function renderPlaces(searchQuery = '') {
+      if (!document.getElementById('view-places')) return; // Places & Dining page was removed
       const cats = ['All', ...new Set(appState.places.map(p => p.category))];
       if (!cats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
@@ -5496,79 +5545,111 @@
       const remaining = total - paid;
       const perPax = Math.round(total / Math.max(1, Number(appState.meta.paxCount || 1)));
 
-      document.getElementById('budget-summary-cards').innerHTML = `
-        <div class="rounded-[22px] bg-ink text-white p-4">
-          <span class="text-[10px] uppercase text-white/65 font-bold block">Total Estimate</span>
-          <span class="font-display font-extrabold text-lg text-lime mt-0.5 block">${money(total)}</span>
-        </div>
-        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
-          <span class="text-[10px] uppercase text-muted font-bold block">Paid / Booked</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(paid)}</span>
-        </div>
-        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
-          <span class="text-[10px] uppercase text-muted font-bold block">Remaining</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(remaining)}</span>
-        </div>
-        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
-          <span class="text-[10px] uppercase text-muted font-bold block">Per Person (${appState.meta.paxCount} Pax)</span>
-          <span class="font-display font-extrabold text-lg text-ink mt-0.5 block">${money(perPax)}</span>
-        </div>
-      `;
-
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
-      const fmtPax = amt => {
-        const cur = appState.meta.currency || 'RM';
-        return `${cur} ${Number(amt || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const cur = appState.meta.currency || 'RM';
+      const fmtPax = amt => `${cur} ${Number(amt || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const paidPct = total ? Math.round(paid / total * 100) : 0;
+
+      const CAT = {
+        Flights:       { c: '#0284c7', icon: 'plane' },
+        Accommodation: { c: '#7c3aed', icon: 'bed-double' },
+        Trains:        { c: '#059669', icon: 'train-front' },
+        Food:          { c: '#ea580c', icon: 'utensils' },
+        Tickets:       { c: '#db2777', icon: 'ticket' },
+        Shopping:      { c: '#d97706', icon: 'shopping-bag' },
+        Other:         { c: '#64748b', icon: 'wallet' }
       };
+      const catOf = name => CAT[name] || CAT.Other;
+      const groups = {};
+      appState.budget.forEach(b => { (groups[b.category || 'Other'] = groups[b.category || 'Other'] || []).push(b); });
+      const groupList = Object.entries(groups)
+        .map(([name, list]) => ({ name, list, sum: list.reduce((n, b) => n + budgetTotalOf(b), 0) }))
+        .sort((a, b) => b.sum - a.sum);
 
-      const rows = appState.budget.map(b => `
-        <tr class="border-t border-hairline/70">
-          <td class="py-3 pr-3 align-middle">
-            <span class="px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-ink whitespace-nowrap">${esc(b.category)}</span>
-            <h4 class="font-display font-bold text-sm text-ink mt-1 min-w-[160px]">${esc(b.title)}</h4>
-          </td>
-          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-bold text-sm text-ink">${fmtPax(budgetPerPaxOf(b))}</td>
-          <td class="py-3 px-3 align-middle text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(budgetTotalOf(b))}</td>
-          <td class="py-3 pl-3 align-middle text-right whitespace-nowrap">
-            <div class="flex items-center justify-end gap-2">
-              ${isAdmin ? `
-                <button onclick="toggleBudgetPaid('${b.id}')" class="px-3 py-1 rounded-full text-[11px] font-display font-extrabold transition ${b.paid ? 'bg-lime text-ink' : 'bg-softpill text-muted hover:bg-hairline'}">
-                  ${b.paid ? 'Paid' : 'Pending'}
-                </button>
-              ` : `
-                <span class="px-3 py-1 rounded-full text-[11px] font-display font-extrabold ${b.paid ? 'bg-lime text-ink' : 'bg-softpill text-muted'}">
-                  ${b.paid ? 'Paid' : 'Pending'}
-                </span>
-              `}
-              <button onclick="openExpenseModal('${b.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+      document.getElementById('budget-summary-cards').innerHTML = `
+        <div class="rounded-[26px] p-5 sm:p-6 text-white relative overflow-hidden" style="background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 100%)">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-white/65 font-bold block">Total estimate</span>
+              <span class="font-display font-extrabold text-3xl sm:text-4xl text-lime leading-tight block">${money(total)}</span>
             </div>
-          </td>
-        </tr>
-      `).join('');
-
-      document.getElementById('budget-list-container').innerHTML = `
-        <div class="bg-card rounded-[22px] px-4 sm:px-5 py-2 card-shadow border border-hairline/70 overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="text-[10px] uppercase text-muted font-bold tracking-wide">
-                <th class="py-3 pr-3 font-bold">Expense</th>
-                <th class="py-3 px-3 font-bold text-right whitespace-nowrap">Price / Pax</th>
-                <th class="py-3 px-3 font-bold text-right">Total</th>
-                <th class="py-3 pl-3 font-bold text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-            <tfoot>
-              <tr class="border-t-2 border-ink/80">
-                <td class="py-3 pr-3 font-display font-extrabold text-sm text-ink">Total (${pax} Pax)</td>
-                <td class="py-3 px-3 text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${fmtPax(total / pax)}</td>
-                <td class="py-3 px-3 text-right whitespace-nowrap font-display font-extrabold text-sm text-ink">${money(total)}</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
+            <div class="text-right">
+              <span class="text-[10px] uppercase tracking-wider text-white/65 font-bold block">Per person · ${pax} pax</span>
+              <span class="font-display font-extrabold text-xl block">${money(perPax)}</span>
+            </div>
+          </div>
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span class="text-white/80">${paidPct}% paid / booked</span>
+              <span class="text-white/60">${money(remaining)} to go</span>
+            </div>
+            <div class="h-3 rounded-full bg-white/15 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${paidPct}%;background:linear-gradient(90deg,#a3e635,#34d399);transition:width .4s"></div>
+            </div>
+          </div>
         </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-[22px] bg-emerald-50 border border-emerald-200 p-4 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0"><i data-lucide="circle-check-big" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <span class="text-[10px] uppercase text-emerald-700 font-bold block">Paid / Booked</span>
+              <span class="font-display font-extrabold text-lg text-emerald-900 block truncate">${money(paid)}</span>
+            </div>
+          </div>
+          <div class="rounded-[22px] bg-amber-50 border border-amber-200 p-4 flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i data-lucide="hourglass" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <span class="text-[10px] uppercase text-amber-700 font-bold block">Remaining</span>
+              <span class="font-display font-extrabold text-lg text-amber-900 block truncate">${money(remaining)}</span>
+            </div>
+          </div>
+        </div>
+
+        ${total ? `
+        <div class="rounded-[22px] bg-canvas border border-hairline p-4">
+          <span class="text-[10px] uppercase text-muted font-bold block mb-2">Where the money goes</span>
+          <div class="flex h-3 rounded-full overflow-hidden bg-softpill">
+            ${groupList.map(g => `<span title="${esc(g.name)}" style="width:${g.sum / total * 100}%;background:${catOf(g.name).c}"></span>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3">
+            ${groupList.map(g => `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink"><i class="block w-2.5 h-2.5 rounded-full" style="background:${catOf(g.name).c}"></i>${esc(g.name)} <span class="text-muted font-bold">${Math.round(g.sum / total * 100)}%</span></span>`).join('')}
+          </div>
+        </div>` : ''}
       `;
+
+      document.getElementById('budget-list-container').innerHTML = groupList.map(g => {
+        const k = catOf(g.name);
+        return `
+          <div class="bg-card rounded-[26px] card-shadow border border-hairline/70 overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3.5" style="background:${k.c}14">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${k.c}"><i data-lucide="${k.icon}" class="w-4 h-4"></i></span>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-display font-extrabold text-sm text-ink">${esc(g.name)}</h4>
+                <span class="text-[10px] font-bold text-muted">${g.list.length} item${g.list.length > 1 ? 's' : ''} · ${Math.round(g.sum / (total || 1) * 100)}% of budget</span>
+              </div>
+              <span class="font-display font-extrabold text-sm" style="color:${k.c}">${money(g.sum)}</span>
+            </div>
+            <ul class="px-4 py-1">
+              ${g.list.map(b => `
+                <li class="py-3 border-b border-hairline/60 last:border-b-0 flex items-center gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h5 class="font-display font-bold text-[13px] text-ink leading-snug">${esc(b.title)}</h5>
+                    <span class="text-[11px] text-muted">${fmtPax(budgetPerPaxOf(b))} × ${pax} pax</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-display font-extrabold text-sm text-ink">${money(budgetTotalOf(b))}</div>
+                    ${isAdmin ? `
+                      <button onclick="toggleBudgetPaid('${b.id}')" class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold transition ${b.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">${b.paid ? '✓ Paid' : 'Pending'}</button>
+                    ` : `
+                      <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold ${b.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${b.paid ? '✓ Paid' : 'Pending'}</span>
+                    `}
+                  </div>
+                  <button onclick="openExpenseModal('${b.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                </li>`).join('')}
+            </ul>
+          </div>`;
+      }).join('') || '<div class="col-span-full bg-card rounded-[26px] p-8 text-center text-xs text-muted card-shadow border border-hairline/70">No expenses yet.</div>';
     }
 
     function toggleBudgetPaid(id) {
@@ -5959,6 +6040,7 @@
       parsed.meta = Object.assign(cloneObj(DEFAULT_JAPAN_DATA.meta), parsed.meta || {});
       parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
       parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
+          parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
       appState = migratePlaceCategories(parsed);
       if (!appState.days.some(d => d.id === selectedDayId)) selectedDayId = appState.days[0]?.id || '';
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
@@ -6018,7 +6100,6 @@
     <button data-bnav="itinerary" onclick="switchView('itinerary')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Plan</span></button>
     <button data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[48px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">List</span></button>
     <button data-bnav="bookearly" onclick="switchView('bookearly')" class="flex flex-col items-center justify-center w-[52px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="ticket" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Book</span></button>
-    <button data-bnav="places" onclick="switchView('places')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="utensils" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Places</span></button>
     <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
   </nav>
   <button id="theme-toggle" onclick="toggleDarkMode()" title="Light / dark mode" class="fixed right-4 bottom-24 sm:bottom-6 z-40 w-11 h-11 rounded-full bg-ink text-white text-lg shadow-xl flex items-center justify-center">🌙</button>

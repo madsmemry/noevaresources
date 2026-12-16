@@ -1364,6 +1364,7 @@
           parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
           parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
           parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
+          stripDayHeaders(parsed);
           return parsed;
         }
       } catch (e) {}
@@ -1399,6 +1400,7 @@
             parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
             parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
           parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
+          stripDayHeaders(parsed);
             return parsed;
           }
         }
@@ -2441,8 +2443,7 @@
         }).join('');
         return `<div class="pp-day">
           <div class="pp-dayhead">
-            <div class="pp-daylabel">Day ${esc(d.dayNum)} · ${esc(d.date)}${d.city ? ' · ' + esc(d.city) : ''}</div>
-            <div class="pp-daytitle">${esc(d.title)}</div>
+            <div class="pp-daylabel">Day ${esc(d.dayNum)} · ${esc(d.date)}</div>
             ${fare ? `<div class="pp-fare">${esc(fare)}</div>` : ''}
           </div>
           ${acts || '<div class="pp-notes">Nothing planned yet.</div>'}
@@ -3016,9 +3017,6 @@
         dayNum: appState.days.length + 1,
         date: formatDisplayDateFromIso(isoStr),
         isoDate: isoStr,
-        city: appState.days[0]?.city || 'Destination',
-        title: `Activities for ${formatDisplayDateFromIso(isoStr)}`,
-        badge: 'Trip Day',
         activities: []
       };
       appState.days.push(newDay);
@@ -3962,7 +3960,7 @@
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveDayForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <label class="font-bold text-muted uppercase text-[10px]">Select Date</label>
@@ -3972,14 +3970,6 @@
                 oninput="document.getElementById('f-day-date-preview').textContent = this.value ? formatDisplayDateFromIso(this.value) : ''"
                 class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink" />
             </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">City / Base</label>
-              <input id="f-day-city" required value="${existing ? esc(existing.city) : ''}" placeholder="Tokyo" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-          </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Day Headline</label>
-            <input id="f-day-title" required value="${existing ? esc(existing.title) : ''}" placeholder="City Highlights & Food Tour" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Photos (one image link per line, first is the cover)</label>
@@ -4002,8 +3992,6 @@
         if (d) {
           if (isoVal) d.isoDate = isoVal;
           d.date = formattedDate || d.date;
-          d.city = document.getElementById('f-day-city').value.trim();
-          d.title = document.getElementById('f-day-title').value.trim();
           d.photos = parsePhotoLines(document.getElementById('f-day-photos').value);
           d.cover = '';
         }
@@ -4013,8 +4001,6 @@
           dayNum: appState.days.length + 1,
           date: formattedDate,
           isoDate: isoVal,
-          city: document.getElementById('f-day-city').value.trim(),
-          title: document.getElementById('f-day-title').value.trim(),
           photos: parsePhotoLines(document.getElementById('f-day-photos').value),
           activities: []
         };
@@ -4632,7 +4618,14 @@
     // 8. PLACES & DINING VIEW
     // =========================================================================
     // Older places used free-text categories; fold them into the basic one-word list.
+    // Day headings (city / headline / badge) were retired; drop them from saved data so they stay out of the PDF and the database.
+    function stripDayHeaders(state) {
+      (state && Array.isArray(state.days) ? state.days : []).forEach(d => { delete d.city; delete d.title; delete d.badge; });
+      return state;
+    }
+
     function migratePlaceCategories(state) {
+      stripDayHeaders(state);
       if (state && !Array.isArray(state.checklist)) state.checklist = defaultChecklist();
       if (state && !Array.isArray(state.bookEarly)) state.bookEarly = defaultBookEarly();
       (state && state.checklist || []).forEach(it => {
@@ -6041,6 +6034,7 @@
       parsed.weatherCards = parsed.weatherCards || cloneObj(DEFAULT_JAPAN_DATA.weatherCards);
       parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
           parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
+          stripDayHeaders(parsed);
       appState = migratePlaceCategories(parsed);
       if (!appState.days.some(d => d.id === selectedDayId)) selectedDayId = appState.days[0]?.id || '';
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}

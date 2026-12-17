@@ -1701,6 +1701,7 @@
     }
 
     function showAppShell() {
+      document.getElementById('intro-screen')?.remove();
       const landingEl = document.getElementById('landing-page');
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
@@ -2669,13 +2670,15 @@
     }
     function openDayFromCalendar(id) { selectedDayId = id; switchView('itinerary'); }
 
-    function showIntro() {
-      const key = 'trip_intro_seen_' + STORAGE_KEY;
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('trip')) {
-        try { if (localStorage.getItem(key)) return; } catch (e) {}
-      } else {
-        try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    function showIntro(forceShow = false) {
+      if (!forceShow) {
+        const key = 'trip_intro_seen_' + STORAGE_KEY;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('trip')) {
+          try { if (localStorage.getItem(key)) return; } catch (e) {}
+        } else {
+          try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+        }
       }
       const el = document.createElement('div');
       el.id = 'intro-screen';
@@ -2844,7 +2847,13 @@
     function closeIntro() {
       const key = 'trip_intro_seen_' + STORAGE_KEY;
       try { localStorage.setItem(key, '1'); sessionStorage.setItem(key, '1'); } catch (e) {}
-      document.getElementById('intro-screen')?.remove();
+      // Keep the postcard background visible behind the Sign In / Sign Up modal
+      if (currentUser) {
+        document.getElementById('intro-screen')?.remove();
+        routeUserAfterAuth(currentUser, false);
+      } else {
+        openAdminAuthModal();
+      }
     }
 
     function toggleDarkMode() {
@@ -6667,21 +6676,21 @@
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
 
-      // Show the public Welcome & Tutorial Landing Page when no ?trip=<id> link is opened
-      if (!hasTripParam && landingEl && appShellEl) {
-        landingEl.classList.remove('hidden');
-        appShellEl.classList.add('hidden');
-        if (bottomNavEl) bottomNavEl.classList.add('hidden');
-      } else if (landingEl && appShellEl) {
-        landingEl.classList.add('hidden');
-        appShellEl.classList.remove('hidden');
-      }
+      if (landingEl) landingEl.classList.add('hidden');
 
-      renderAll();
-      initCloud();
-      syncBottomNav();
-      if (hasTripParam) {
-        showIntro();
+      if (!hasTripParam) {
+        // Show the full-screen Postcard Welcome Page (hide app shell behind it until signed in)
+        if (appShellEl) appShellEl.classList.add('hidden');
+        if (bottomNavEl) bottomNavEl.classList.add('hidden');
+        renderAll();
+        initCloud();
+        syncBottomNav();
+        showIntro(true);
+      } else {
+        if (appShellEl) appShellEl.classList.remove('hidden');
+        renderAll();
+        initCloud();
+        syncBottomNav();
       }
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();

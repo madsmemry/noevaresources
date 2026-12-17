@@ -1786,7 +1786,13 @@
         await firebase.auth().signOut();
       } catch (e) {}
       closeModal();
-      showToast('Signed out');
+      // Reset role state and go back to the public Welcome / Landing page
+      currentUser = null;
+      isAdmin = false;
+      editMode = false;
+      document.body.classList.remove('edit-mode', 'admin-unlocked');
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      window.location.href = baseUrl;
     }
 
     function submitAdminUnlock(e) {

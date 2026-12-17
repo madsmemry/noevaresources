@@ -5000,6 +5000,8 @@
 
               ${it.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(it.notes)}</p>` : ''}
 
+              ${bePriceHtml(it)}
+
               ${(it.bookBy || it.forDate) ? `
                 <div class="grid grid-cols-2 gap-2">
                   ${it.bookBy ? `<div class="rounded-2xl px-3 py-2 ${isBooked ? 'bg-slate-50' : 'bg-amber-50'}">
@@ -5082,6 +5084,38 @@
               <input id="f-be-date" value="${existing ? esc(existing.forDate || '') : ''}" placeholder="e.g. Thu, 28 Jan" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Price</label>
+                <select id="f-be-basis" onchange="toggleBePriceFields()" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline">
+                  <option value="" ${!existing?.price ? 'selected' : ''}>No price yet</option>
+                  <option value="pax" ${existing?.price?.basis === 'pax' ? 'selected' : ''}>Per pax (adult / child)</option>
+                  <option value="group" ${existing?.price?.basis === 'group' ? 'selected' : ''}>Per group</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Currency</label>
+                <select id="f-be-cur" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline">
+                  ${['¥', 'RM', 'US$'].map(c => `<option value="${c}" ${(existing?.price?.currency || '¥') === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div id="f-be-paxrow" class="grid grid-cols-2 gap-3 ${existing?.price?.basis === 'pax' ? '' : 'hidden'}">
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Adult</label>
+                <input id="f-be-adult" type="number" min="0" step="any" value="${existing?.price?.adult ?? ''}" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
+              </div>
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Child</label>
+                <input id="f-be-child" type="number" min="0" step="any" value="${existing?.price?.child ?? ''}" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
+              </div>
+            </div>
+            <div id="f-be-grouprow" class="${existing?.price?.basis === 'group' ? '' : 'hidden'}">
+              <label class="font-bold text-muted uppercase text-[10px]">Price for the whole group</label>
+              <input id="f-be-group" type="number" min="0" step="any" value="${existing?.price?.group ?? ''}" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
+            </div>
+          </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Booking Link (Optional)</label>
             <input id="f-be-url" type="url" value="${existing ? esc(existing.bookingUrl || '') : ''}" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
@@ -5098,10 +5132,49 @@
       `);
     }
 
+    function bePriceHtml(it) {
+      const p = it.price;
+      if (!p || !p.basis) return '';
+      const fmt = n => `${p.currency || '¥'}${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const pax = Math.max(1, Number(appState.meta.paxCount || 1));
+      if (p.basis === 'group') {
+        if (p.group == null) return '';
+        return `<div class="rounded-2xl bg-violet-50 px-3 py-2.5 flex items-center justify-between gap-3">
+          <div><div class="text-[9px] font-extrabold uppercase tracking-wider text-violet-700">Per group</div>
+            <div class="font-display font-extrabold text-base text-ink leading-tight">${fmt(p.group)}</div></div>
+          <div class="text-[11px] font-semibold text-violet-800 text-right">≈ ${fmt(Math.round(p.group / pax * 100) / 100)} / pax<br><span class="text-[10px] text-violet-600">${pax} pax</span></div>
+        </div>`;
+      }
+      const cells = [['Adult', p.adult], ['Child', p.child]].filter(c => c[1] != null);
+      if (!cells.length) return '';
+      return `<div class="rounded-2xl bg-violet-50 px-3 py-2.5">
+        <div class="text-[9px] font-extrabold uppercase tracking-wider text-violet-700 mb-1">Per pax</div>
+        <div class="flex items-center gap-5">
+          ${cells.map(c => `<div><div class="text-[10px] font-semibold text-violet-700">${c[0]}</div><div class="font-display font-extrabold text-base text-ink leading-tight">${fmt(c[1])}</div></div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    function toggleBePriceFields() {
+      const b = document.getElementById('f-be-basis').value;
+      document.getElementById('f-be-paxrow').classList.toggle('hidden', b !== 'pax');
+      document.getElementById('f-be-grouprow').classList.toggle('hidden', b !== 'group');
+    }
+
     function saveBookEarlyForm(e, id) {
       e.preventDefault();
       if (!Array.isArray(appState.bookEarly)) appState.bookEarly = [];
+      const basis = document.getElementById('f-be-basis').value;
+      const num = elId => { const v = document.getElementById(elId).value; return v === '' ? null : Number(v); };
+      const price = basis ? {
+        basis,
+        currency: document.getElementById('f-be-cur').value,
+        adult: basis === 'pax' ? num('f-be-adult') : null,
+        child: basis === 'pax' ? num('f-be-child') : null,
+        group: basis === 'group' ? num('f-be-group') : null
+      } : null;
       const obj = {
+        price,
         id: id || ('be-' + Date.now()),
         title: document.getElementById('f-be-title').value.trim(),
         category: document.getElementById('f-be-cat').value,

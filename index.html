@@ -684,667 +684,277 @@
     const DEFAULT_JAPAN_DATA = {
       meta: {
         brandName: 'Pinvara',
-        heroTitle: 'Osaka & Tokyo Family Adventure',
-        heroSubtitle: 'Kuala Lumpur (KUL) → Osaka Kansai (KIX) → Tokyo → Haneda (HND) → KUL',
-        heroDateBadge: '23 JAN – 5 FEB 2027',
-        departureDate: '2027-01-23',
-        heroBannerUrl: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80',
-        paxCount: 12,
-        currency: 'RM',
-        metric1Label: 'Osaka Stay',
-        metric1Value: '23–28 Jan (5N)',
-        metric2Label: 'Tokyo Stay',
-        metric2Value: '28 Jan–5 Feb (8N)',
-        durationText: '14 Days • 13 Nights',
-        weatherTitle: 'Winter Weather & Temperature',
-        weatherSub: 'Late January – Early February Seasonal Forecast',
-        weatherBadge: 'Crisp & Dry',
-        phrasesTitle: 'Tap-to-Show Japanese Cards',
-        phrasesSub: 'Tap any card to show full-screen to restaurant or station staff'
+        heroTitle: 'London 7-Day City Explorer',
+        heroSubtitle: 'London Heathrow (LHR) → Central London → Return',
+        heroDateBadge: '12 MAY – 18 MAY 2027',
+        departureDate: '2027-05-12',
+        heroBannerUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1400&q=80',
+        paxCount: 4,
+        currency: '£',
+        metric1Label: 'Stay',
+        metric1Value: 'South Kensington (6N)',
+        metric2Label: 'Transport',
+        metric2Value: 'Oyster / Contactless',
+        durationText: '7 Days • 6 Nights',
+        weatherTitle: 'Spring Weather & Temperature',
+        weatherSub: 'Mid-May Seasonal Forecast',
+        weatherBadge: 'Mild & Breezy',
+        phrasesTitle: 'Tap-to-Show Handy Cards',
+        phrasesSub: 'Quick info cards to show or reference on the go'
       },
       notes: [
-        { id: 'note-1', title: 'Passports & Cash', text: 'Keep passports, yen and a spare card in a zipped pocket. Many small shops are cash only.', color: 'orange' },
-        { id: 'note-2', title: 'Dress in Layers', text: 'Thermal innerwear, windproof jacket and gloves. Trains and malls are well heated indoors.', color: 'blue' },
-        { id: 'note-3', title: 'Stay Together', text: 'Share live location in the group chat and agree on a meeting point at big stations.', color: 'purple' }
+        { id: 'note-ldn-1', title: 'Contactless Payments', text: 'London is mostly cashless. Tap your contactless card or Apple/Google Pay directly on the Tube, buses, and in cafes.', color: 'blue' },
+        { id: 'note-ldn-2', title: 'Pack a Light Jacket', text: 'May weather is mild (10°C–18°C) but rain showers can pop up anytime. Bring a compact umbrella and comfortable walking shoes.', color: 'orange' },
+        { id: 'note-ldn-3', title: 'Book Free Museums', text: 'The British Museum, Natural History Museum, and Sky Garden are free, but reserving a timed entry slot online saves long queues.', color: 'purple' }
       ],
       weatherCards: [
         {
-          id: 'w-1',
-          region: 'Osaka & Nara (24–28 Jan)',
-          temp: '2°C – 9°C',
-          feels: 'Feels like 1°C',
-          icon: 'sun',
-          iconColor: 'text-ambertag',
-          notes: 'Mostly sunny & crisp; sunset ~17:20. Pack thermal innerwear, windproof jackets & warm gloves for Nara Park.'
-        },
-        {
-          id: 'w-2',
-          region: 'Tokyo (28 Jan–5 Feb)',
-          temp: '1°C – 10°C',
-          feels: 'Dry winter air',
+          id: 'w-ldn-1',
+          region: 'Central London (12–18 May)',
+          temp: '10°C – 18°C',
+          feels: 'Mild spring breeze',
           icon: 'cloud-sun',
           iconColor: 'text-sky-600',
-          notes: 'Clear skies with chilly evening breeze; sunset ~17:06. Great visibility for Mt. Fuji & Shibuya Sky.'
+          notes: 'Mix of sunshine and light showers; sunset ~20:45. Great long daylight hours for sightseeing.'
         }
       ],
       phrases: [
         {
-          id: 'ph-1',
-          tag: 'Halal / No Pork & Alcohol',
-          jp: '私たちはムスリムです。豚肉・ラード・アルコールは食べられません。',
-          en: 'We are Muslim. We cannot eat pork, lard, or alcohol.'
+          id: 'ph-ldn-1',
+          tag: 'Emergency / Help',
+          jp: 'Emergency: Call 999  |  Non-Emergency Police: 101',
+          en: 'Save local emergency numbers offline before heading out.'
         },
         {
-          id: 'ph-2',
-          tag: 'Table for 12 Pax + Wheelchair',
-          jp: '大人12名です。車椅子が1台あります。席はありますか？',
-          en: 'We are a group of 12 with 1 wheelchair. Do you have seating available?'
+          id: 'ph-ldn-2',
+          tag: 'Dietary Request',
+          jp: 'Do you have vegetarian or halal-friendly options without alcohol in the sauce?',
+          en: 'Handy to ask at restaurants, pubs, and street food markets.'
         },
         {
-          id: 'ph-3',
-          tag: 'Nearest Elevator (Station)',
-          jp: 'すみません、一番近いエレベーターはどこですか？',
-          en: 'Excuse me, where is the nearest elevator?'
-        },
-        {
-          id: 'ph-4',
-          tag: 'Tax-Free Counter',
-          jp: '免税手続き（タックスフリー）はどこでできますか？',
-          en: 'Where can we process Tax-Free shopping?'
+          id: 'ph-ldn-3',
+          tag: 'Step-Free Tube Access',
+          jp: 'Excuse me, could you point me to the nearest step-free lift to the platform?',
+          en: 'Use TfL Go app to filter step-free London Underground stations.'
         }
       ],
       passes: [
         {
-          id: 'pass-out',
+          id: 'pass-ldn-out',
           badge: 'OUTBOUND',
           badgeStyle: 'bg-lime text-ink',
-          fromCode: 'KUL',
-          toCode: 'KIX',
-          depTime: '19:50 (23 Jan)',
-          arrTime: '07:00 (24 Jan)',
-          col1Label: 'Flights',
-          col1Val: 'VN678/320',
-          col2Label: 'SGN Transit',
-          col2Val: '3h 05m',
-          col3Label: 'Arrive KLIA',
-          col3Val: '15:00',
-          routeTitle: 'KUL → SGN → KIX',
+          fromCode: 'HOME',
+          toCode: 'LHR',
+          depTime: '09:30 (12 May)',
+          arrTime: '15:45 (12 May)',
+          col1Label: 'Flight',
+          col1Val: 'BA12',
+          col2Label: 'Transit',
+          col2Val: 'Direct',
+          col3Label: 'Terminal',
+          col3Val: 'T5',
+          routeTitle: 'Outbound Flight → London Heathrow (LHR)',
           details: [
-            'Leg 1: Sat, 23 Jan • Vietnam Airlines VN678 (KUL 19:50 → SGN 21:00, 3h 05m layover).',
-            'Leg 2: Sun, 24 Jan • Vietnam Airlines VN320 (SGN 00:05 → KIX T1 07:00).',
-            'Arrive at KLIA T1 by 15:00 to dine first with Ayah’s electric wheelchair, then wrap wheelchair & check in by 16:45.'
+            'Leg 1: Wed, 12 May • Direct flight arriving at Heathrow Terminal 5.',
+            'Follow signs to the Elizabeth Line or Heathrow Express for Central London.'
           ]
         },
         {
-          id: 'pass-shinkansen',
-          badge: 'NOZOMI',
-          badgeStyle: 'bg-ink text-white',
-          fromCode: 'OSA',
-          toCode: 'TYO',
-          depTime: 'Shin-Osaka',
-          arrTime: 'Tokyo • 28 Jan',
-          col1Label: 'Coach',
-          col1Val: 'Car 11',
-          col2Label: 'Seats',
-          col2Val: 'B/E + A',
-          col3Label: 'Mt. Fuji',
-          col3Val: 'Left D & E',
-          routeTitle: 'Tokaido Shinkansen Nozomi (~2h 30m)',
-          details: [
-            'Ayah: Car 11, Seat 13B / 13E (wheelchair-accessible space).',
-            'Mommy: Car 11, Seat 12A • Rest of family: Car 11 standard seats.',
-            'Book 30 days ahead on SmartEX with Oversized Baggage Area (161–250cm).'
-          ]
-        },
-        {
-          id: 'pass-ret',
+          id: 'pass-ldn-ret',
           badge: 'RETURN',
           badgeStyle: 'bg-ambertag text-white',
-          fromCode: 'HND',
-          toCode: 'KUL',
-          depTime: '10:35 (5 Feb)',
-          arrTime: '22:10 (5 Feb)',
-          col1Label: 'Flights',
-          col1Val: 'TG683/419',
-          col2Label: 'BKK Transit',
-          col2Val: '3h 20m',
+          fromCode: 'LHR',
+          toCode: 'HOME',
+          depTime: '19:15 (18 May)',
+          arrTime: '15:20 (19 May)',
+          col1Label: 'Flight',
+          col1Val: 'BA11',
+          col2Label: 'Transit',
+          col2Val: 'Direct',
           col3Label: 'Terminal',
-          col3Val: 'HND T3',
-          routeTitle: 'HND → BKK → KUL',
+          col3Val: 'T5',
+          routeTitle: 'London Heathrow (LHR) → Return Home',
           details: [
-            'Leg 1: Fri, 5 Feb • Thai Airways TG683 (HND T3 10:35 → BKK 15:40, 3h 20m layover).',
-            'Leg 2: Fri, 5 Feb • Thai Airways TG419 (BKK 19:00 → KUL 22:10).'
+            'Arrive at Heathrow Terminal 5 at least 3 hours before departure.',
+            'Allow time for check-in, security, and any last-minute shopping at T5.'
           ]
         }
       ],
       stays: [
         {
-          id: 'stay-osaka',
-          city: 'Osaka • 5 Nights',
-          checkIn: '23 Jan 2027',
-          checkOut: '28 Jan 2027',
-          dates: '23–28 Jan 2027',
-          name: 'Dotonbori / Namba Family Stay',
-          location: 'Dotonbori, Chuo Ward, Osaka',
-          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Dotonbori+Namba+Osaka',
-          guests: '12 Pax',
-          cost: 3737,
-          notes: 'Booked from 23 Jan so family can drop bags & rest immediately after 07:00 KIX landing on 24 Jan. Elevator access.'
-        },
-        {
-          id: 'stay-tokyo',
-          city: 'Tokyo • 8 Nights',
-          checkIn: '28 Jan 2027',
-          checkOut: '05 Feb 2027',
-          dates: '28 Jan – 5 Feb 2027',
-          name: 'Ueno / Asakusa Family Stay',
-          location: 'Ueno / Asakusa, Taito City, Tokyo',
-          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ueno+Asakusa+Taito+City+Tokyo',
-          guests: '12 Pax',
-          cost: 6580,
-          notes: 'Step-free access near Ueno / Asakusa station for Ginza Line, Yamanote Line & Keisei Skyliner / Haneda Airport connection.'
+          id: 'stay-ldn-1',
+          city: 'London • 6 Nights',
+          checkIn: '12 May 2027',
+          checkOut: '18 May 2027',
+          dates: '12–18 May 2027',
+          name: 'South Kensington Townhouse',
+          location: 'South Kensington, London SW7',
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=South+Kensington+London+SW7',
+          guests: '4 Pax',
+          cost: 1680,
+          notes: 'Steps away from South Kensington Tube (Piccadilly, Circle & District Lines) and Hyde Park.'
         }
       ],
       days: [
         {
           id: 'day-1',
           dayNum: 1,
-          date: 'Sat, 23 Jan',
-          city: 'KL → Transit',
-          title: 'Departure from Kuala Lumpur (KLIA T1)',
-          badge: 'Flight Day',
+          date: 'Wed, 12 May',
+          isoDate: '2027-05-12',
           activities: [
-            { id: 'd1-a1', time: '13:45', title: 'Head to KLIA Terminal 1', category: 'Transport', location: 'Home → KLIA Terminal 1, Sepang', notes: 'Aim to reach KLIA T1 by 15:00 for 12 pax + luggage convoy; bring winter jackets in carry-on and keep power banks & spare wheelchair batteries out of checked bags.', trainIds: [] },
-            { id: 'd1-a2', time: '15:00', title: 'Arrive KLIA T1, Walk Around & Early Halal Dinner', category: 'Food', location: 'KLIA Terminal 1 (Main Terminal Bldg)', notes: 'Use Ayah’s electric wheelchair freely while walking around and having an unhurried early meal before check-in counters open at 16:50.', trainIds: [] },
-            { id: 'd1-a3', time: '16:45', title: 'Transfer to Airline Wheelchair, Wrap Electric Wheelchair & Check-In', category: 'Transport', location: 'KLIA Terminal 1 (Departure Hall & Baggage Wrap)', notes: 'Request Vietnam Airlines wheelchair escort, transfer Ayah to the airline wheelchair, wrap Ayah’s electric wheelchair in plastic at the wrapping counter, register battery specs, and tag all bags straight through to KIX.', trainIds: [] },
-            { id: 'd1-a4', time: '17:45', title: 'Maghrib/Isya Jama’ Prayer & Clear Immigration to Gate', category: 'Prayer', location: 'KLIA Terminal 1 (Surau & Satellite Pier)', notes: 'Perform Maghrib/Isya Jama’ prayer at the surau and clear immigration/security early with wheelchair escort. Boarding Gate: [Update on day]', trainIds: [] },
-            { id: 'd1-a5', time: '19:50', title: 'Fly to Ho Chi Minh City (Flight VN678)', category: 'Transport', location: 'KLIA Terminal 1 → Tan Son Nhat Airport (SGN)', notes: 'Vietnam Airlines VN678 departs 19:50 and lands in Ho Chi Minh City at 21:00 local time (2h 10m flight).', trainIds: [] },
-            { id: 'd1-a6', time: '21:00', title: 'Layover at Tan Son Nhat Airport (SGN)', category: 'Transport', location: 'Tan Son Nhat International Airport, Terminal 2', notes: '3h 05m transit in SGN. Follow International Transfer signs with wheelchair escort, stretch legs, and wait near departure gate for midnight flight VN320 (00:05) to Osaka (KIX).', trainIds: [] }
+            { id: 'ld1-a1', time: '15:45', title: 'Arrive at London Heathrow Airport (LHR)', category: 'Transport', location: 'Heathrow Terminal 5', notes: 'Clear immigration and take the Elizabeth Line or Piccadilly Line to Central London.', trainIds: ['tr-lhr-sk'] },
+            { id: 'ld1-a2', time: '17:30', title: 'Check-In & Freshen Up at Townhouse', category: 'Hotel', location: 'South Kensington, SW7', notes: 'Drop luggage and grab a quick coffee at a nearby cafe.', trainIds: [] },
+            { id: 'ld1-a3', time: '19:00', title: 'Evening Stroll & Dinner in Covent Garden', category: 'Food', location: 'Covent Garden Piazza', notes: 'Enjoy street performers, boutique shops, and an easy first dinner in the West End.', trainIds: ['tr-sk-cg'] }
           ]
         },
         {
           id: 'day-2',
           dayNum: 2,
-          date: 'Sun, 24 Jan',
-          city: 'Osaka',
-          title: 'Arrive KIX, Drop Bags, Kuromon & Dotonbori',
-          badge: 'Osaka Base',
+          date: 'Thu, 13 May',
+          isoDate: '2027-05-13',
           activities: [
-            { id: 'd2-a1', time: '07:00', title: 'Land at Kansai International Airport (KIX T1)', category: 'Transport', location: 'KIX Terminal 1', notes: 'Clear immigration & customs, pick up ICOCA / Suica cards & pocket Wi-Fi.', trainIds: [] },
-            { id: 'd2-a2', time: '08:45', title: 'Nankai Rapi:t Limited Express → Namba Station', category: 'Transport', location: 'Kansai Airport → Nankai Namba', notes: 'Book Regular Seat Car 3 at Rinku Nankai Counter (wheelchair bay). Drop luggage at Airbnb.', trainIds: ['tr-kix-namba'] },
-            { id: 'd2-a3', time: '12:00', title: 'Halal Lunch at Matsuri or Naritaya Osaka', category: 'Food', location: 'Namba / Fukushima', notes: 'Split into two tables of 6 or reserve in advance for 12 pax.', trainIds: [] },
-            { id: 'd2-a4', time: '14:30', title: 'Kuromon Ichiba Market & Dotonbori Glico Sign', category: 'Sightseeing', location: 'Chuo Ward, Osaka', notes: 'Flat stroller/wheelchair-friendly covered arcade; try grilled scallops & fresh strawberries.', trainIds: [] },
-            { id: 'd2-a5', time: '19:00', title: 'Halal Wagyu Yakiniku Dinner (Zerohachi / Panga)', category: 'Food', location: 'Namba, Osaka', notes: 'Pre-book 12 seats at least 2 weeks ahead.', trainIds: [] }
+            { id: 'ld2-a1', time: '09:30', title: 'Westminster Abbey, Big Ben & Parliament Square', category: 'Sightseeing', location: 'Westminster, SW1A', notes: 'Classic London postcard views right outside Westminster Station.', trainIds: ['tr-sk-wm'] },
+            { id: 'ld2-a2', time: '11:00', title: 'Buckingham Palace & St. James’s Park', category: 'Sightseeing', location: 'The Mall, London', notes: 'Walk through St. James’s Park to watch the Changing of the Guard (check schedule).', trainIds: [] },
+            { id: 'ld2-a3', time: '13:30', title: 'Lunch & Afternoon at the British Museum', category: 'Sightseeing', location: 'Great Russell St, Bloomsbury', notes: 'Free entry (reserve timed slot online). Highlights: Rosetta Stone & Egyptian galleries.', trainIds: [] },
+            { id: 'ld2-a4', time: '18:30', title: 'Dinner in Soho & Piccadilly Circus Lights', category: 'Food', location: 'Soho / Chinatown', notes: 'Dozens of casual dining spots, bakeries, and dessert cafes.', trainIds: [] }
           ]
         },
         {
           id: 'day-3',
           dayNum: 3,
-          date: 'Mon, 25 Jan',
-          city: 'Nara Day Trip',
-          title: 'Nara Deer Park, Todai-ji & Nakatanidou Mochi',
-          badge: 'Day Trip',
+          date: 'Fri, 14 May',
+          isoDate: '2027-05-14',
           activities: [
-            { id: 'd3-a1', time: '09:00', title: 'Kintetsu Rapid Express: Osaka-Namba → Kintetsu-Nara', category: 'Transport', location: 'Osaka-Namba → Kintetsu-Nara', notes: 'Direct train, zero transfers. Exit via station elevator to street level.', trainIds: ['tr-namba-nara'] },
-            { id: 'd3-a2', time: '10:00', title: 'Nara Park Deer Feeding & Todai-ji Great Buddha', category: 'Sightseeing', location: 'Nara Park', notes: 'Todai-ji has a step-free wooden ramp entrance on the left side for wheelchairs.', trainIds: [] },
-            { id: 'd3-a3', time: '13:00', title: 'Lunch & Nakatanidou Fresh Yomogi Mochi', category: 'Food', location: 'Sanjo-dori, Nara', notes: 'Watch high-speed mochi pounding near Kintetsu-Nara Station.', trainIds: [] },
-            { id: 'd3-a4', time: '16:30', title: 'Return Train to Namba & Shinsaibashi Shopping', category: 'Shopping', location: 'Shinsaibashi-suji, Osaka', notes: 'PARCO, Daimaru Tax-Free counter & Uniqlo flagship.', trainIds: ['tr-nara-namba'] }
+            { id: 'ld3-a1', time: '09:30', title: 'Tower of London & Crown Jewels', category: 'Sightseeing', location: 'Tower Hill, EC3N', notes: 'Arrive at opening to see the Crown Jewels before the queues build up.', trainIds: ['tr-sk-th'] },
+            { id: 'ld3-a2', time: '12:00', title: 'Walk Across Tower Bridge', category: 'Sightseeing', location: 'Tower Bridge Rd', notes: 'Optional: book Tower Bridge glass-floor walkway tickets.', trainIds: [] },
+            { id: 'ld3-a3', time: '13:15', title: 'Lunch at Borough Market', category: 'Food', location: 'Southwark, SE1', notes: 'Iconic food market for artisan sandwiches, fresh pastries, and street food.', trainIds: [] },
+            { id: 'ld3-a4', time: '16:30', title: 'Sky Garden Sunset Views', category: 'Sightseeing', location: '20 Fenchurch St, EC3M', notes: 'Free 360° rooftop garden overlooking the Thames and The Shard (book free tickets 3 weeks ahead).', trainIds: [] }
           ]
         },
         {
           id: 'day-4',
           dayNum: 4,
-          date: 'Tue, 26 Jan',
-          city: 'Osaka',
-          title: 'Osaka Castle Park, Kaiyukan Aquarium & Tempozan',
-          badge: 'Family Fun',
+          date: 'Sat, 15 May',
+          isoDate: '2027-05-15',
           activities: [
-            { id: 'd4-a1', time: '09:30', title: 'Osaka Castle Grounds & Main Keep Elevator', category: 'Sightseeing', location: 'Chuo Ward, Osaka', notes: 'Use elevator inside main keep up to 8F observation deck; smooth paved paths.', trainIds: ['tr-namba-osakacastle'] },
-            { id: 'd4-a2', time: '13:30', title: 'Osaka Aquarium Kaiyukan & Tempozan Harbor', category: 'Sightseeing', location: 'Minato Ward, Osaka', notes: '100% ramp-based spiral layout from 8F down to 4F—ideal for wheelchairs & kids.', trainIds: ['tr-castle-kaiyukan'] },
-            { id: 'd4-a3', time: '18:30', title: 'Halal Ramen Honolu / Ali’s Kitchen Dinner', category: 'Food', location: 'Namba / Shinsaibashi', notes: 'Warm rich chicken paitan ramen for chilly January evening.', trainIds: ['tr-kaiyukan-namba'] }
+            { id: 'ld4-a1', time: '09:30', title: 'Notting Hill & Portobello Road Market', category: 'Shopping', location: 'Notting Hill, W11', notes: 'Saturday is the main market day! Snap photos of the colourful pastel houses on Lancaster Road.', trainIds: [] },
+            { id: 'ld4-a2', time: '13:00', title: 'Hyde Park & Kensington Gardens Walk', category: 'Sightseeing', location: 'Hyde Park, W2', notes: 'Relax by the Serpentine Lake and visit Kensington Palace gardens.', trainIds: [] },
+            { id: 'ld4-a3', time: '15:30', title: 'Natural History Museum & V&A', category: 'Sightseeing', location: 'Exhibition Rd, South Kensington', notes: 'Right next to your stay; admire Hintze Hall and the blue whale skeleton.', trainIds: [] },
+            { id: 'ld4-a4', time: '18:30', title: 'Harrods Food Hall & Knightsbridge Evening', category: 'Shopping', location: 'Brompton Rd, SW1X', notes: 'Browse the famous luxury department store and pick up souvenir tins.', trainIds: [] }
           ]
         },
         {
           id: 'day-5',
           dayNum: 5,
-          date: 'Wed, 27 Jan',
-          city: 'Kyoto / Osaka',
-          title: 'Arashiyama Bamboo Grove or USJ / Umeda Sky',
-          badge: 'Flexible Day',
+          date: 'Sun, 16 May',
+          isoDate: '2027-05-16',
           activities: [
-            { id: 'd5-a1', time: '09:00', title: 'Morning Excursion: Kyoto Arashiyama OR Osaka Free & Easy', category: 'Sightseeing', location: 'Arashiyama / Umeda', notes: 'Option A: Kyoto Togetsukyo Bridge & Halal Ramen Naritaya Kyoto. Option B: Umeda Sky & Kizu Market.', trainIds: ['tr-osaka-kyoto'] },
-            { id: 'd5-a2', time: '18:00', title: 'Pack Luggage & Prep for Shinkansen Transfer', category: 'Hotel', location: 'Osaka Airbnb', notes: 'Keep oversized bags (161–250cm) tagged for Car 11 baggage deck.', trainIds: [] }
+            { id: 'ld5-a1', time: '09:30', title: 'Day Trip: Warner Bros. Studio Tour (Harry Potter) OR Windsor Castle', category: 'Sightseeing', location: 'Leavesden / Windsor', notes: 'Option A: Magical film sets at Watford Junction. Option B: Historic Windsor Castle & town stroll.', trainIds: [] },
+            { id: 'ld5-a2', time: '18:00', title: 'Return to Central London & Relaxed Dinner', category: 'Food', location: 'Marylebone / Oxford Circus', notes: 'Cozy neighborhood dinner after a full day trip.', trainIds: [] }
           ]
         },
         {
           id: 'day-6',
           dayNum: 6,
-          date: 'Thu, 28 Jan',
-          city: 'Osaka → Tokyo',
-          title: 'Shinkansen Nozomi to Tokyo + Asakusa Senso-ji',
-          badge: 'Bullet Train',
+          date: 'Mon, 17 May',
+          isoDate: '2027-05-17',
           activities: [
-            { id: 'd6-a1', time: '09:00', title: 'Osaka Metro Midosuji Line → Shin-Osaka Station', category: 'Transport', location: 'Namba → Shin-Osaka', notes: 'Use central elevator at Shin-Osaka to Shinkansen South Concourse.', trainIds: ['tr-namba-shinosaka'] },
-            { id: 'd6-a2', time: '10:30', title: 'Tokaido Shinkansen Nozomi (Car 11) → Tokyo Station', category: 'Transport', location: 'Shin-Osaka → Tokyo', notes: 'Ayah 13B/E, Mommy 12A. Watch Mt. Fuji on left (Seats D/E) ~45 min before Tokyo.', trainIds: ['tr-shinkansen-tokyo'] },
-            { id: 'd6-a3', time: '14:30', title: 'Check-In Tokyo Airbnb & Rest', category: 'Hotel', location: 'Ueno / Asakusa, Tokyo', notes: 'Drop suitcases and freshen up.', trainIds: ['tr-tokyo-ueno'] },
-            { id: 'd6-a4', time: '16:30', title: 'Asakusa Senso-ji Temple, Kaminarimon & Nakamise Street', category: 'Sightseeing', location: 'Taito City, Tokyo', notes: 'Side ramp near Hozomon Gate leads straight to main hall; Halal Ramen Naritaya Asakusa nearby.', trainIds: ['tr-ueno-asakusa'] }
+            { id: 'ld6-a1', time: '10:00', title: 'Oxford Street & Regent Street Shopping', category: 'Shopping', location: 'West End, W1', notes: 'Flagship stores, Liberty London, and Carnaby Street.', trainIds: [] },
+            { id: 'ld6-a2', time: '13:30', title: 'Camden Market Lunch & Regent’s Canal Walk', category: 'Food', location: 'Camden Town, NW1', notes: 'Vibrant canalside street food stalls and vintage shops.', trainIds: [] },
+            { id: 'ld6-a3', time: '19:00', title: 'West End Theatre Show (Optional)', category: 'Sightseeing', location: 'Leicester Square / Shaftesbury Ave', notes: 'Catch a classic London musical like The Lion King, Wicked, or Les Misérables.', trainIds: [] }
           ]
         },
         {
           id: 'day-7',
           dayNum: 7,
-          date: 'Fri, 29 Jan',
-          city: 'Tokyo',
-          title: 'Tokyo Camii Friday Prayer, Harajuku & Shibuya Sky',
-          badge: 'Iconic Tokyo',
+          date: 'Tue, 18 May',
+          isoDate: '2027-05-18',
           activities: [
-            { id: 'd7-a1', time: '11:30', title: 'Jumu’ah Prayer at Tokyo Camii & Turkish Culture Center', category: 'Sightseeing', location: 'Yoyogi-Uehara, Shibuya', notes: 'Japan’s largest mosque with full elevator access and halal market on 1F.', trainIds: ['tr-ueno-camii'] },
-            { id: 'd7-a2', time: '14:30', title: 'Harajuku Takeshita Street & Omotesando', category: 'Shopping', location: 'Jingumae, Shibuya', notes: 'Wide tree-lined Omotesando sidewalks are great for group walking.', trainIds: ['tr-camii-harajuku'] },
-            { id: 'd7-a3', time: '17:00', title: 'Shibuya Scramble Crossing & Shibuya Sky Sunset', category: 'Sightseeing', location: 'Shibuya Scramble Square', notes: 'Book sunset slot 4 weeks in advance; rooftop deck is wheelchair-friendly.', trainIds: ['tr-harajuku-shibuya'] }
-          ]
-        },
-        {
-          id: 'day-8',
-          dayNum: 8,
-          date: 'Sat, 30 Jan',
-          city: 'Mt. Fuji Day Trip',
-          title: 'Lake Kawaguchiko, Oishi Park & Mt. Fuji Views',
-          badge: 'Day Trip',
-          activities: [
-            { id: 'd8-a1', time: '08:00', title: 'Private Van Charter or Fuji Excursion Train → Kawaguchiko', category: 'Transport', location: 'Tokyo → Lake Kawaguchiko', notes: 'For 12 pax + wheelchair, a chartered HiAce/Coaster van is easiest & warmest.', trainIds: ['tr-shinjuku-fuji'] },
-            { id: 'd8-a2', time: '10:30', title: 'Oishi Park & Kawaguchiko Lakeside Promenade', category: 'Sightseeing', location: 'Fujikawaguchiko', notes: 'Flat lakeside boardwalk with unobstructed Mt. Fuji backdrop & soft-serve ice cream.', trainIds: [] },
-            { id: 'd8-a3', time: '13:00', title: 'Halal Houtou Noodle Lunch (Alladin Indo / Fujiyama)', category: 'Food', location: 'Kawaguchiko', notes: 'Warm pumpkin miso noodle soup specialty of Yamanashi.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-9',
-          dayNum: 9,
-          date: 'Sun, 31 Jan',
-          city: 'Tokyo',
-          title: 'Tsukiji Outer Market, Ginza Flagships & Tokyo Tower',
-          badge: 'Food & City',
-          activities: [
-            { id: 'd9-a1', time: '09:00', title: 'Tsukiji Outer Market Fresh Seafood & Tamagoyaki', category: 'Food', location: 'Tsukiji, Chuo City', notes: 'Arrive early before peak crowds; grab grilled crab, tuna & matcha.', trainIds: ['tr-ueno-tsukiji'] },
-            { id: 'd9-a2', time: '13:00', title: 'Ginza Pedestrian Paradise (Chuo-dori Sunday Closure)', category: 'Shopping', location: 'Ginza, Chuo City', notes: 'Main avenue closes to cars on Sunday afternoons—super spacious for 12 pax!', trainIds: ['tr-tsukiji-ginza'] },
-            { id: 'd9-a3', time: '18:00', title: 'Halal Tendon Itsuki Ginza & Tokyo Tower Night View', category: 'Food', location: 'Ginza / Minato City', notes: 'Famous crispy halal tempura bowl right in Ginza.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-10',
-          dayNum: 10,
-          date: 'Mon, 1 Feb',
-          city: 'Tokyo',
-          title: 'Tokyo DisneySea or Disneyland Full-Day Adventure',
-          badge: 'Theme Park',
-          activities: [
-            { id: 'd10-a1', time: '08:15', title: 'JR Keiyo Line → Maihama Station (Tokyo Disney Resort)', category: 'Transport', location: 'Tokyo → Maihama', notes: 'Request Disney Disability Access Service (DAS) at Guest Relations upon entry.', trainIds: ['tr-ueno-maihama'] },
-            { id: 'd10-a2', time: '10:00', title: 'Fantasy Springs, Mediterranean Harbor & Evening Parade', category: 'Sightseeing', location: 'Urayasu, Chiba', notes: 'Bring halal snacks/onigiri inside (permitted for dietary needs).', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-11',
-          dayNum: 11,
-          date: 'Tue, 2 Feb',
-          city: 'Tokyo',
-          title: 'teamLab Planets Toyosu & Odaiba Waterfront',
-          badge: 'Digital Art',
-          activities: [
-            { id: 'd11-a1', time: '10:00', title: 'teamLab Planets TOKYO (Toyosu)', category: 'Sightseeing', location: 'Toyosu, Koto City', notes: 'Wear shorts/rollable pants for knee-deep water rooms; staff assist wheelchair guests.', trainIds: ['tr-ueno-toyosu'] },
-            { id: 'd11-a2', time: '14:00', title: 'Odaiba DiverCity Gundam Statue & Aqua City', category: 'Shopping', location: 'Odaiba, Minato City', notes: 'Wide waterfront decks with Rainbow Bridge views.', trainIds: ['tr-toyosu-odaiba'] }
-          ]
-        },
-        {
-          id: 'day-12',
-          dayNum: 12,
-          date: 'Wed, 3 Feb',
-          city: 'Tokyo',
-          title: 'Ueno Park, Ameyoko Market & Akihabara Electric Town',
-          badge: 'Local Culture',
-          activities: [
-            { id: 'd12-a1', time: '09:30', title: 'Ueno Park Stroll & Tokyo National Museum', category: 'Sightseeing', location: 'Ueno Park, Taito', notes: 'Easy morning right next to home base.', trainIds: [] },
-            { id: 'd12-a2', time: '12:30', title: 'Ameyoko Shopping Street & Halal Kebab / Ramen', category: 'Shopping', location: 'Ueno, Taito', notes: 'Great bargains on snacks, dried fruits, sneakers & souvenirs.', trainIds: [] },
-            { id: 'd12-a3', time: '15:30', title: 'Akihabara Anime, Electronics & Gachapon Hall', category: 'Shopping', location: 'Akihabara, Chiyoda', notes: 'Yodobashi Akiba has full elevator access & huge tax-free floors.', trainIds: ['tr-ueno-akiba'] }
-          ]
-        },
-        {
-          id: 'day-13',
-          dayNum: 13,
-          date: 'Thu, 4 Feb',
-          city: 'Tokyo',
-          title: 'Final Souvenir Run, Don Quijote & Farewell Dinner',
-          badge: 'Last Full Day',
-          activities: [
-            { id: 'd13-a1', time: '10:30', title: 'Don Quijote Asakusa / Ueno Tax-Free Souvenir Haul', category: 'Shopping', location: 'Asakusa / Ueno', notes: 'Bring physical passports for tax-free seal; keep liquids in check-in bags.', trainIds: [] },
-            { id: 'd13-a2', time: '18:30', title: 'Farewell Halal Wagyu Feast (Yakiniku Panga Ueno)', category: 'Food', location: 'Taito, Tokyo', notes: 'Walking distance from Ueno base—book 12 seats early!', trainIds: [] },
-            { id: 'd13-a3', time: '21:00', title: 'Final Luggage Weigh-In & Airport Van / Train Check', category: 'Hotel', location: 'Tokyo Airbnb', notes: 'Verify all 12 passports, IC cards & power banks in carry-on.', trainIds: [] }
-          ]
-        },
-        {
-          id: 'day-14',
-          dayNum: 14,
-          date: 'Fri, 5 Feb',
-          city: 'Tokyo → KL',
-          title: 'Transfer to Haneda Airport (HND T3) & Fly Home',
-          badge: 'Departure',
-          activities: [
-            { id: 'd14-a1', time: '07:00', title: 'Transfer to Tokyo Haneda Airport Terminal 3', category: 'Transport', location: 'Ueno → Haneda T3', notes: 'Aim to reach HND T3 by 07:45 for group check-in & wheelchair assistance.', trainIds: ['tr-ueno-haneda'] },
-            { id: 'd14-a2', time: '10:35', title: 'Thai Airways TG683 (HND → BKK) & TG419 (BKK → KUL)', category: 'Transport', location: 'Haneda T3 → KLIA T1', notes: 'Lands KLIA at 22:10. Welcome home!', trainIds: [] }
+            { id: 'ld7-a1', time: '09:30', title: 'Final Morning Coffee, Pastries & Packing', category: 'Hotel', location: 'South Kensington', notes: 'Check out by 11:00 and do a final room & passport check.', trainIds: [] },
+            { id: 'ld7-a2', time: '15:30', title: 'Transfer to Heathrow Airport (Terminal 5)', category: 'Transport', location: 'South Kensington → LHR T5', notes: 'Direct Piccadilly Line (~45 min) or Elizabeth Line via Paddington.', trainIds: ['tr-sk-lhr'] },
+            { id: 'ld7-a3', time: '19:15', title: 'Return Flight Home (BA11)', category: 'Transport', location: 'Heathrow Terminal 5', notes: 'Safe travels home!', trainIds: [] }
           ]
         }
       ],
       trains: [
         {
-          id: 'tr-kix-namba',
-          city: 'Osaka',
-          from: 'Kansai Airport (KIX)',
-          to: 'Nankai Namba',
-          line: 'Nankai Rapi:t Limited Express',
+          id: 'tr-lhr-sk',
+          city: 'London',
+          from: 'Heathrow Terminal 5',
+          to: 'South Kensington',
+          line: 'Piccadilly Line (Dark Blue)',
+          stops: '14 stops',
+          duration: '45 min',
+          fare: '£5.60 (Contactless)',
+          transfers: '0 transfers (Direct)',
+          tip: 'Direct, budget-friendly ride straight to South Kensington with no line changes.',
+          mapFile: null
+        },
+        {
+          id: 'tr-sk-cg',
+          city: 'London',
+          from: 'South Kensington',
+          to: 'Covent Garden',
+          line: 'Piccadilly Line (Dark Blue)',
           stops: '6 stops',
-          duration: '34–38 min',
-          fare: '¥1,490 (Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Book Regular Seat Car 3 at Rinku Nankai Counter for wheelchair space (Super Seat has no bay).',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-nara',
-          city: 'Nara',
-          from: 'Osaka-Namba',
-          to: 'Kintetsu-Nara',
-          line: 'Kintetsu Nara Line Rapid Express (A)',
-          stops: '8–10 stops',
-          duration: '35–38 min',
-          fare: '¥680 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Board front or middle cars; Kintetsu-Nara has a large elevator straight to street level.',
-          mapFile: null
-        },
-        {
-          id: 'tr-nara-namba',
-          city: 'Nara',
-          from: 'Kintetsu-Nara',
-          to: 'Osaka-Namba',
-          line: 'Kintetsu Nara Line Rapid Express',
-          stops: '8–10 stops',
-          duration: '36 min',
-          fare: '¥680 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Trains run every 15–20 minutes.',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-osakacastle',
-          city: 'Osaka',
-          from: 'Namba',
-          to: 'Tanimachi 4-chome',
-          line: 'Sennichimae → Tanimachi Line',
-          stops: '4 stops total',
           duration: '14 min',
-          fare: '¥240 (IC Tap)',
-          transfers: '1 transfer at Tanimachi 9-chome',
-          transferSteps: [{ station: 'Tanimachi 9-chome', toLine: 'Tanimachi Line', getOff: 'Tanimachi 4-chome', note: '' }],
-          tip: 'Use Exit 1-B elevator at Tanimachi 4-chome for closest step-free entry to Osaka Castle Park.',
-          mapFile: null
-        },
-        {
-          id: 'tr-castle-kaiyukan',
-          city: 'Osaka',
-          from: 'Tanimachi 4-chome',
-          to: 'Osakako (Kaiyukan)',
-          line: 'Osaka Metro Chuo Line (C)',
-          stops: '7 stops',
-          duration: '15 min',
-          fare: '¥290 (IC Tap)',
+          fare: '£2.80 (Contactless)',
           transfers: '0 transfers (Direct)',
-          tip: 'Direct green Chuo Line straight to Tempozan / Kaiyukan Aquarium.',
+          tip: 'Exit via the lifts at Covent Garden (avoid the 193-step spiral staircase!).',
           mapFile: null
         },
         {
-          id: 'tr-kaiyukan-namba',
-          city: 'Osaka',
-          from: 'Osakako',
-          to: 'Namba',
-          line: 'Chuo Line → Midosuji Line',
-          stops: '7 stops total',
-          duration: '20 min',
-          fare: '¥290 (IC Tap)',
-          transfers: '1 transfer at Hommachi',
-          transferSteps: [{ station: 'Hommachi', toLine: 'Midosuji Line', getOff: 'Namba', note: 'Follow red Midosuji Line signs.' }],
-          tip: 'Follow red Midosuji Line signs at Hommachi.',
-          mapFile: null
-        },
-        {
-          id: 'tr-osaka-kyoto',
-          city: 'Kyoto',
-          from: 'Osaka-Umeda',
-          to: 'Arashiyama (Hankyu)',
-          line: 'Hankyu Kyoto Line → Arashiyama Line',
-          stops: '11 stops total',
-          duration: '48 min',
-          fare: '¥410 (IC Tap)',
-          transfers: '1 cross-platform transfer at Katsura',
-          transferSteps: [{ station: 'Katsura', toLine: 'Arashiyama Line', getOff: 'Arashiyama', note: 'Cross-platform, flat.' }],
-          tip: 'Katsura transfer is flat across the platform.',
-          mapFile: null
-        },
-        {
-          id: 'tr-namba-shinosaka',
-          city: 'Osaka',
-          from: 'Namba (M20)',
-          to: 'Shin-Osaka (M13)',
-          line: 'Osaka Metro Midosuji Line (Red)',
-          stops: '7 stops',
-          duration: '15 min',
-          fare: '¥290 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Avoid 07:30–09:00 weekday rush hour with 12 pax + suitcases.',
-          mapFile: null
-        },
-        {
-          id: 'tr-shinkansen-tokyo',
-          city: 'Shinkansen',
-          from: 'Shin-Osaka',
-          to: 'Tokyo Station',
-          line: 'Tokaido Shinkansen Nozomi',
-          stops: '4 stops (Kyoto, Nagoya, Shin-Yokohama, Shinagawa)',
-          duration: '2h 27m',
-          fare: '¥14,720 (Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Car 11 wheelchair space + oversized baggage area. Mt. Fuji appears on left (Seats D/E) ~45 min before Tokyo.',
-          mapFile: null
-        },
-        {
-          id: 'tr-tokyo-ueno',
-          city: 'Tokyo',
-          from: 'Tokyo Station',
-          to: 'Ueno Station',
-          line: 'JR Yamanote Line (Outer Loop) / Keihin-Tohoku',
+          id: 'tr-sk-wm',
+          city: 'London',
+          from: 'South Kensington',
+          to: 'Westminster',
+          line: 'Circle / District Line',
           stops: '4 stops',
-          duration: '8 min',
-          fare: '¥170 (IC Tap)',
+          duration: '10 min',
+          fare: '£2.80 (Contactless)',
           transfers: '0 transfers (Direct)',
-          tip: 'Use Ueno Park Exit or Iriya Exit elevators.',
+          tip: 'Direct eastbound ride; Big Ben greets you right at the station exit.',
           mapFile: null
         },
         {
-          id: 'tr-ueno-asakusa',
-          city: 'Tokyo',
-          from: 'Ueno (G16)',
-          to: 'Asakusa (G19)',
-          line: 'Tokyo Metro Ginza Line (Orange)',
-          stops: '3 stops',
-          duration: '5 min',
-          fare: '¥180 (IC Tap)',
+          id: 'tr-sk-th',
+          city: 'London',
+          from: 'South Kensington',
+          to: 'Tower Hill',
+          line: 'Circle / District Line',
+          stops: '10 stops',
+          duration: '24 min',
+          fare: '£2.80 (Contactless)',
           transfers: '0 transfers (Direct)',
-          tip: 'Exit 1 at Asakusa has a street-level elevator right near Kaminarimon Gate.',
+          tip: 'Tower of London is a 2-minute walk from Tower Hill exit.',
           mapFile: null
         },
         {
-          id: 'tr-ueno-camii',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Yoyogi-Uehara',
-          line: 'JR Yamanote → Chiyoda Line',
-          stops: '11 stops total',
-          duration: '32 min',
-          fare: '¥330 (IC Tap)',
-          transfers: '1 transfer at Nishi-Nippori',
-          transferSteps: [{ station: 'Nishi-Nippori', toLine: 'Chiyoda Line', getOff: 'Yoyogi-Uehara', note: '' }],
-          tip: 'Tokyo Camii is a 5-min flat walk from Yoyogi-Uehara South Exit.',
-          mapFile: null
-        },
-        {
-          id: 'tr-camii-harajuku',
-          city: 'Tokyo',
-          from: 'Yoyogi-Uehara',
-          to: 'Meiji-Jingumae (Harajuku)',
-          line: 'Tokyo Metro Chiyoda Line (Green)',
-          stops: '2 stops',
-          duration: '4 min',
-          fare: '¥180 (IC Tap)',
+          id: 'tr-sk-lhr',
+          city: 'London',
+          from: 'South Kensington',
+          to: 'Heathrow Terminal 5',
+          line: 'Piccadilly Line (Dark Blue)',
+          stops: '14 stops',
+          duration: '45 min',
+          fare: '£5.60 (Contactless)',
           transfers: '0 transfers (Direct)',
-          tip: 'Elevator exit opens right onto Omotesando boulevard.',
-          mapFile: null
-        },
-        {
-          id: 'tr-harajuku-shibuya',
-          city: 'Tokyo',
-          from: 'Harajuku',
-          to: 'Shibuya',
-          line: 'JR Yamanote Line',
-          stops: '1 stop',
-          duration: '2 min',
-          fare: '¥150 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Or walk 15 min down wide Omotesando / Cat Street.',
-          mapFile: null
-        },
-        {
-          id: 'tr-shinjuku-fuji',
-          city: 'Mt. Fuji',
-          from: 'Shinjuku',
-          to: 'Kawaguchiko',
-          line: 'JR Limited Express Fuji Excursion',
-          stops: '7 stops',
-          duration: '1h 53m',
-          fare: '¥4,130 (All Reserved)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Must reserve seats 1 month ahead; private van is easier for 12 pax + wheelchair.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-tsukiji',
-          city: 'Tokyo',
-          from: 'Ueno (H18)',
-          to: 'Tsukiji (H11)',
-          line: 'Tokyo Metro Hibiya Line (Silver)',
-          stops: '7 stops',
-          duration: '14 min',
-          fare: '¥210 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Direct ride straight to Tsukiji Outer Market.',
-          mapFile: null
-        },
-        {
-          id: 'tr-tsukiji-ginza',
-          city: 'Tokyo',
-          from: 'Tsukiji (H11)',
-          to: 'Ginza (H09)',
-          line: 'Tokyo Metro Hibiya Line',
-          stops: '2 stops',
-          duration: '3 min',
-          fare: '¥180 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: '10-minute flat walk if weather is sunny.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-maihama',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Maihama (Tokyo Disney)',
-          line: 'JR Yamanote → JR Keiyo Line',
-          stops: '10 stops total',
-          duration: '34 min',
-          fare: '¥410 (IC Tap)',
-          transfers: '1 transfer at Tokyo Station',
-          tip: 'Follow red Keiyo Line moving walkways at Tokyo Station (allow 10 min transfer).',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-toyosu',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Shin-Toyosu (teamLab Planets)',
-          line: 'Ginza Line → Yurakucho → Yurikamome',
-          stops: '11 stops total',
-          duration: '32 min',
-          fare: '¥520 (IC Tap)',
-          transfers: '2 transfers (Ginza-itchome & Toyosu)',
-          tip: 'Shin-Toyosu station exit is 1 min from teamLab Planets.',
-          mapFile: null
-        },
-        {
-          id: 'tr-toyosu-odaiba',
-          city: 'Tokyo',
-          from: 'Shin-Toyosu',
-          to: 'Daiba (Odaiba)',
-          line: 'Yurikamome Automated Waterfront Line',
-          stops: '6 stops',
-          duration: '13 min',
-          fare: '¥330 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Sit at the very front for panoramic Tokyo Bay views!',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-akiba',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Akihabara',
-          line: 'JR Yamanote Line / Tokyo Metro Hibiya Line',
-          stops: '2 stops',
-          duration: '3 min',
-          fare: '¥150 (IC Tap)',
-          transfers: '0 transfers (Direct)',
-          tip: 'Electric Town Exit has wide step-free access.',
-          mapFile: null
-        },
-        {
-          id: 'tr-ueno-haneda',
-          city: 'Tokyo',
-          from: 'Ueno',
-          to: 'Haneda Airport Terminal 3',
-          line: 'JR Yamanote → Tokyo Monorail (Hamamatsucho)',
-          stops: '7 stops total',
-          duration: '33 min',
-          fare: '¥690 (IC Tap)',
-          transfers: '1 transfer at Hamamatsucho',
-          tip: 'Hamamatsucho has a dedicated step-free elevator transfer directly to Tokyo Monorail.',
+          tip: 'Make sure the front of the train says Heathrow Terminal 5 (not Terminal 4).',
           mapFile: null
         }
       ],
       places: [
-        { id: 'pl-1', name: 'Yakiniku Panga (Ueno)', category: 'Halal Food', city: 'Tokyo', area: 'Taito, Ueno', rating: '4.8', notes: 'Legendary Halal A5 Wagyu BBQ near Ueno Station. Reserve early for 12 pax.' },
-        { id: 'pl-2', name: 'Halal Ramen Honolu', category: 'Halal Food', city: 'Osaka', area: 'Namba, Osaka', rating: '4.7', notes: 'Rich creamy halal chicken ramen & gyoza. Great for chilly winter days.' },
-        { id: 'pl-3', name: 'Tendon Itsuki Ginza', category: 'Halal Food', city: 'Tokyo', area: 'Ginza INZ 1', rating: '4.8', notes: 'Muslim-friendly crispy prawn & vegetable tempura rice bowls.' },
-        { id: 'pl-4', name: 'Naritaya Halal Ramen', category: 'Halal Food', city: 'Tokyo', area: 'Asakusa', rating: '4.6', notes: 'Right behind Senso-ji Temple with prayer room upstairs.' },
-        { id: 'pl-5', name: 'Nara Park & Todai-ji', category: 'Attraction', city: 'Nara', area: 'Nara City', rating: '4.9', notes: 'Friendly bowing deer & Great Buddha Hall (wheelchair ramp on left side).' },
-        { id: 'pl-6', name: 'Osaka Aquarium Kaiyukan', category: 'Attraction', city: 'Osaka', area: 'Tempozan', rating: '4.8', notes: 'Whale sharks & fully sloped spiral walkway ideal for strollers/wheelchairs.' },
-        { id: 'pl-7', name: 'Shibuya Sky Observation Deck', category: 'Attraction', city: 'Tokyo', area: 'Shibuya', rating: '4.9', notes: '360° open-air rooftop views of Tokyo & Mt. Fuji at sunset.' },
-        { id: 'pl-8', name: 'teamLab Planets TOKYO', category: 'Attraction', city: 'Tokyo', area: 'Toyosu', rating: '4.8', notes: 'Immersive barefoot digital art museum; book morning time slot.' },
-        { id: 'pl-9', name: 'Tokyo Camii Mosque', category: 'Prayer / Culture', city: 'Tokyo', area: 'Yoyogi-Uehara', rating: '4.9', notes: 'Stunning Ottoman architecture, clean wudu facilities & halal shop.' },
-        { id: 'pl-10', name: 'Don Quijote Mega Store', category: 'Shopping', city: 'Tokyo', area: 'Asakusa / Shibuya', rating: '4.6', notes: 'Tax-free KitKats, skincare, winter heat packs (kairo) & souvenirs.' }
+        { id: 'pl-ldn-1', name: 'Borough Market', category: 'Food', city: 'London', area: 'Southwark', rating: '4.8', notes: 'Historic food market with artisan bread, cheeses, pastries, and street food.' },
+        { id: 'pl-ldn-2', name: 'Sky Garden', category: 'Attraction', city: 'London', area: 'City of London', rating: '4.7', notes: 'Free rooftop garden overlooking the Thames; book timed slots 3 weeks ahead.' },
+        { id: 'pl-ldn-3', name: 'Natural History Museum', category: 'Attraction', city: 'London', area: 'South Kensington', rating: '4.8', notes: 'Free entry; stunning architecture and dinosaur exhibits.' },
+        { id: 'pl-ldn-4', name: 'Portobello Road Market', category: 'Shopping', city: 'London', area: 'Notting Hill', rating: '4.7', notes: 'Best on Saturdays for antiques, vintage clothes, and colourful streets.' }
       ],
       budget: [
-        { id: 'bg-1', title: 'Vietnam Airlines Flights (KUL → KIX) • 12 Pax', category: 'Flights', amount: 18600, paid: true },
-        { id: 'bg-2', title: 'Thai Airways Return Flights (HND → KUL) • 12 Pax', category: 'Flights', amount: 17400, paid: true },
-        { id: 'bg-3', title: 'Osaka Airbnb Stay (23–28 Jan • 5 Nights)', category: 'Accommodation', amount: 3737, paid: true },
-        { id: 'bg-4', title: 'Tokyo Airbnb Stay (28 Jan – 5 Feb • 8 Nights)', category: 'Accommodation', amount: 6580, paid: true },
-        { id: 'bg-5', title: 'Tokaido Shinkansen Nozomi Car 11 (12 Pax)', category: 'Trains', amount: 5280, paid: false },
-        { id: 'bg-6', title: 'ICOCA / Suica Top-ups & Nankai Rapi:t (12 Pax)', category: 'Trains', amount: 3100, paid: false },
-        { id: 'bg-7', title: 'Halal Meals & Family Dinners (13 Days • 12 Pax)', category: 'Food', amount: 11500, paid: false },
-        { id: 'bg-8', title: 'Attraction Tickets (Disney, Shibuya Sky, teamLab, Kaiyukan)', category: 'Tickets', amount: 8900, paid: false }
+        { id: 'bg-ldn-1', title: 'Return Flights (4 Pax)', category: 'Flights', amount: 2400, paid: true },
+        { id: 'bg-ldn-2', title: 'South Kensington Townhouse (6 Nights)', category: 'Accommodation', amount: 1680, paid: true },
+        { id: 'bg-ldn-3', title: 'Tube / Bus Contactless Capping (7 Days • 4 Pax)', category: 'Trains', amount: 240, paid: false },
+        { id: 'bg-ldn-4', title: 'Dining, Markets & Afternoon Tea', category: 'Food', amount: 850, paid: false },
+        { id: 'bg-ldn-5', title: 'Attraction Tickets (Tower of London, Studio Tour, Theatre)', category: 'Tickets', amount: 620, paid: false }
       ]
     };
 
@@ -6362,10 +5972,10 @@
 
           <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
             <h4 class="font-display font-extrabold text-sm text-ink">Switch Trip Template</h4>
-            <p class="text-muted text-[11px]">Start fresh for any destination or load the 14-day Japan family sample.</p>
+            <p class="text-muted text-[11px]">Start fresh for any destination or load the 7-day London sample.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button onclick="loadTemplate('blank')" class="py-2.5 px-3 rounded-full bg-ink text-lime font-display font-bold text-[11px] hover:opacity-90 transition">Blank Trip (Any Country)</button>
-              <button onclick="loadTemplate('japan')" class="py-2.5 px-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">Japan 2027 Sample</button>
+              <button onclick="loadTemplate('japan')" class="py-2.5 px-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">London 7-Day Sample</button>
             </div>
           </div>
 
@@ -6392,7 +6002,7 @@
       persist();
       renderAll();
       closeModal();
-      showToast(kind === 'blank' ? 'Blank trip template loaded!' : 'Japan 2027 sample loaded!');
+      showToast(kind === 'blank' ? 'Blank trip template loaded!' : 'London 7-Day sample loaded!');
     }
 
     function exportTripJson() {

@@ -59,23 +59,22 @@
       }
     }
   </script>
-  <script>try{if(localStorage.getItem('trip_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
   <style>
+    html { scroll-behavior: smooth; }
     body { background-color: #F8FAFC; color: #0F172A; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
     .card-shadow { box-shadow: 0 8px 28px rgba(2, 132, 199, 0.10); }
     body { background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 70%, #FFF7ED 100%) fixed; }
-    html.dark body { background: linear-gradient(180deg, #0B1220 0%, #0F172A 100%) fixed; color: #E2E8F0; }
-    html.dark [class*="bg-card"] { background-color: #1E293B !important; }
-    html.dark [class*="bg-canvas"] { background-color: #0F172A !important; }
-    html.dark .bg-softpill { background-color: #1E3A5F !important; }
-    html.dark .text-ink { color: #F1F5F9 !important; }
-    html.dark .text-muted { color: #94A3B8 !important; }
-    html.dark [class*="border-hairline"] { border-color: #334155 !important; }
-    html.dark .bg-ink { background-color: #020617 !important; }
-    html.dark input, html.dark select, html.dark textarea { color: #F1F5F9; }
+
+
+
+
+
+
+
+
     #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a; }
     #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #0284c7; font-weight: 700; }
@@ -96,7 +95,7 @@
     @media print {
       @page { margin: 16mm 14mm; }
       body > *:not(#print-root) { display: none !important; }
-      html body, html.dark body { background: #fff !important; padding: 0 !important; }
+      html body,
       #print-root { display: block !important; }
     }
     @media (max-width: 639px) { #main-nav-mobile { display: none !important; } body { padding-bottom: 6.5rem; } }
@@ -164,7 +163,7 @@
                 <span>Get Started Free</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
-              <a href="#how-it-works" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-softpill text-ink border border-slate-200 font-display font-bold text-sm transition">
+              <a href="#features-section" onclick="event.preventDefault(); document.getElementById('features-section').scrollIntoView({ behavior: 'smooth', block: 'start' });" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-softpill text-ink border border-slate-200 font-display font-bold text-sm transition">
                 <i data-lucide="play-circle" class="w-4 h-4 text-sky-600"></i>
                 <span>How It Works</span>
               </a>
@@ -185,7 +184,7 @@
       </section>
 
       <!-- FEATURES GRID -->
-      <section class="space-y-6">
+      <section id="features-section" class="space-y-6 scroll-mt-24">
         <div class="text-center max-w-2xl mx-auto">
           <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Everything You Need</span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">Built for smooth group &amp; family trips</h2>
@@ -2737,7 +2736,6 @@
     function toggleDarkMode() {
       const on = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('trip_theme', on ? 'dark' : 'light'); } catch (e) {}
-      syncThemeButton();
     }
     function syncThemeButton() {
       const b = document.getElementById('theme-toggle');
@@ -6568,7 +6566,6 @@
       renderAll();
       initCloud();
       syncBottomNav();
-      syncThemeButton();
       if (hasTripParam) {
         showIntro();
       }
@@ -6585,7 +6582,6 @@
     <button data-bnav="bookearly" onclick="switchView('bookearly')" class="flex flex-col items-center justify-center w-[52px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="ticket" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Book</span></button>
     <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
   </nav>
-  <button id="theme-toggle" onclick="toggleDarkMode()" title="Light / dark mode" class="fixed right-4 bottom-24 sm:bottom-6 z-40 w-11 h-11 rounded-full bg-ink text-white text-lg shadow-xl flex items-center justify-center">🌙</button>
   <div id="print-root"></div>
 </body>
 </html>

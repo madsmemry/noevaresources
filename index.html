@@ -1647,24 +1647,132 @@
       const email = document.getElementById('f-auth-email').value.trim();
       const pass = document.getElementById('f-auth-pass').value;
       try {
+        let user;
         if (window._authMode === 'signup') {
           const cred = await firebase.auth().createUserWithEmailAndPassword(email, pass);
-          const newTripRef = getUserPlannerPath(cred.user.uid);
-          const blankJson = cloudSerialize(BLANK_COUNTRY_TEMPLATE);
-          await newTripRef.set({
-            json: blankJson,
-            ownerEmail: email,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          showToast('Account created! You are now the Organizer.');
+          user = cred.user;
+          showToast('Account created! Choose how to start.');
         } else {
-          await firebase.auth().signInWithEmailAndPassword(email, pass);
+          const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+          user = cred.user;
           showToast('Welcome back!');
         }
         closeModal();
+        await routeUserAfterAuth(user, window._authMode === 'signup');
       } catch (err) {
         showToast(err.message || 'Authentication failed');
       }
+    }
+
+    async function routeUserAfterAuth(user, isNewSignup = false) {
+      if (!user) return;
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const userTripRef = getUserPlannerPath(user.uid);
+      try {
+        const snap = await userTripRef.get();
+        if (snap.exists && !isNewSignup) {
+          // Existing user with a saved planner -> automatically display their planner
+          const currentTripParam = new URLSearchParams(window.location.search).get('trip');
+          if (currentTripParam !== user.uid) {
+            window.location.href = `${baseUrl}?trip=${encodeURIComponent(user.uid)}`;
+          } else {
+            showAppShell();
+            isAdmin = true;
+            syncRoleUI();
+            renderAll();
+          }
+        } else {
+          // New user or existing user with no planner yet -> show sample/template & offer choice
+          showAppShell();
+          appState = migratePlaceCategories(cloneObj(DEFAULT_JAPAN_DATA));
+          selectedDayId = appState.days[0]?.id || '';
+          isAdmin = true;
+          activeTripId = user.uid;
+          cloudRef = userTripRef;
+          syncRoleUI();
+          renderAll();
+          openTemplateChoiceModal(user);
+        }
+      } catch (err) {
+        console.error('Error checking user planner:', err);
+        showAppShell();
+        openTemplateChoiceModal(user);
+      }
+    }
+
+    function showAppShell() {
+      const landingEl = document.getElementById('landing-page');
+      const appShellEl = document.getElementById('app-shell');
+      const bottomNavEl = document.getElementById('bottom-nav');
+      if (landingEl) landingEl.classList.add('hidden');
+      if (appShellEl) appShellEl.classList.remove('hidden');
+      if (bottomNavEl) bottomNavEl.classList.remove('hidden');
+    }
+
+    function openTemplateChoiceModal(user) {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-sky-700">Welcome, Organizer!</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Start Your Travel Planner</h3>
+          </div>
+        </div>
+        <p class="text-xs text-muted mb-4 leading-relaxed">
+          You're currently previewing the <b>Sample Planner</b>. Choose how you'd like to start your own private planner:
+        </p>
+        <div class="space-y-3 text-xs">
+          <button onclick="initializeUserPlanner('sample')" class="w-full text-left p-4 rounded-2xl bg-softpill/70 hover:bg-softpill border border-hairline transition flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-lime text-white flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="font-display font-extrabold text-sm text-ink">Use Sample Template</div>
+              <div class="text-muted text-[11px] mt-0.5">Keep this full sample itinerary as your starting point and customize it.</div>
+            </div>
+          </button>
+
+          <button onclick="initializeUserPlanner('blank')" class="w-full text-left p-4 rounded-2xl bg-canvas hover:bg-softpill/50 border border-hairline transition flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-ink text-lime flex items-center justify-center shrink-0">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="font-display font-extrabold text-sm text-ink">Create Blank Planner</div>
+              <div class="text-muted text-[11px] mt-0.5">Start fresh with a clean blank template for any destination.</div>
+            </div>
+          </button>
+        </div>
+      `);
+    }
+
+    async function initializeUserPlanner(choice) {
+      if (!currentUser) return;
+      const chosenData = choice === 'sample' ? DEFAULT_JAPAN_DATA : BLANK_COUNTRY_TEMPLATE;
+      appState = migratePlaceCategories(cloneObj(chosenData));
+      selectedDayId = appState.days[0]?.id || '';
+      activeTripId = currentUser.uid;
+      cloudRef = getUserPlannerPath(currentUser.uid);
+      isAdmin = true;
+
+      try {
+        const json = cloudSerialize(appState);
+        await cloudRef.set({
+          json,
+          ownerEmail: currentUser.email || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        cloudLastJson = json;
+        cloudHasData = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Failed to save initial planner:', err);
+      }
+
+      closeModal();
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      window.history.replaceState({}, '', `${baseUrl}?trip=${encodeURIComponent(currentUser.uid)}`);
+      syncRoleUI();
+      renderAll();
+      showToast(choice === 'sample' ? 'Sample template saved to your planner!' : 'Blank planner created!');
     }
 
     function switchToMyPlanner() {

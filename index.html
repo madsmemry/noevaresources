@@ -118,6 +118,12 @@
     body:not(.admin-unlocked) .admin-only,
     body:not(.admin-unlocked) .admin-only-inline { display: none !important; }
   </style>
+<style>
+#bookearly-container,#budget-list-container{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#bookearly-summary-row>.grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+#budget-summary-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#bookearly-container>*,#budget-list-container>*{min-width:0;overflow-wrap:anywhere}
+</style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -334,13 +340,8 @@
         </button>
       </nav>
 
-      <!-- Global Search & Desktop Actions -->
+      <!-- Desktop Actions -->
       <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
-        <div class="relative flex-1 lg:w-60">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="global-search" type="text" placeholder="Search station, food, day..." oninput="handleGlobalSearch(this.value)"
-            class="w-full pl-9 pr-4 py-2 rounded-full bg-softpill text-xs text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-ink/20" />
-        </div>
         <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>Admin</span>
@@ -1071,7 +1072,9 @@
       ]
     };
 
-    const STORAGE_KEY = 'pinvara_universal_trip_v1';
+    const TRIP_PARAM = new URLSearchParams(location.search).get('trip') || '';
+    const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM.includes('_') ? '_' + TRIP_PARAM : '');
+    let hadCache = !!localStorage.getItem(STORAGE_KEY);
     const ADMIN_PIN_KEY = 'pinvara_admin_pin_v1';
     const ADMIN_SESSION_KEY = 'pinvara_admin_session_v1';
     const DEFAULT_ADMIN_PIN = '2027';
@@ -1212,21 +1215,13 @@
           <div class="space-y-3 text-xs">
             <div class="p-3.5 rounded-2xl bg-canvas border border-hairline">
               <div class="text-[10px] font-bold uppercase text-muted">Signed in as</div>
-              <div class="font-display font-bold text-ink mt-0.5">${esc(currentUser.email)}</div>
+              <div class="font-display font-bold text-ink mt-0.5">${esc(currentUser.displayName || currentUser.email)}</div>${currentUser.displayName ? `<div class="text-muted">${esc(currentUser.email)}</div>` : ''}
               <div class="text-[10px] text-muted mt-1">Planner ID: <span class="font-mono select-all">${esc(currentUser.uid)}</span></div>
             </div>
 
-            <button onclick="switchToMyPlanner()" class="w-full py-2.5 px-4 rounded-full bg-ink text-lime font-display font-extrabold text-xs hover:opacity-90 transition">
-              Open My Planner
-            </button>
-
-            <button onclick="copyViewerShareLink()" class="w-full py-2.5 px-4 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy Family Share Link
-            </button>
-
-            <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
-              Sign Out
-            </button>
+            <button onclick="openEditProfileModal()" class="w-full py-2.5 rounded-full bg-softpill text-ink font-bold">Edit my information</button>
+            <button onclick="openPlannersModal()" class="w-full py-2.5 rounded-full bg-ink text-white font-bold">My planners</button>
+            <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="w-full py-2.5 rounded-full font-bold">Sign Out</button>
           </div>
         `);
         return;
@@ -1370,7 +1365,7 @@
           json,
           ownerEmail: currentUser.email || '',
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        }, { merge: true });
         cloudLastJson = json;
         cloudHasData = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1386,10 +1381,72 @@
       showToast(choice === 'sample' ? 'Sample template saved to your planner!' : 'Blank planner created!');
     }
 
-    function switchToMyPlanner() {
-      if (!currentUser) return;
-      const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      window.location.href = `${baseUrl}?trip=${encodeURIComponent(currentUser.uid)}`;
+    const X_BTN = `<button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>`;
+    const FIELD = 'w-full px-3 py-2 rounded-xl bg-canvas border border-hairline';
+    const head = t => `<div class="flex items-center justify-between mb-4"><h3 class="font-display font-extrabold text-xl text-ink">${t}</h3>${X_BTN}</div>`;
+
+    async function openPlannersModal() {
+      if (!currentUser) { openAdminAuthModal(); return; }
+      let data = {};
+      try { data = (await getUserPlannerPath(currentUser.uid).get()).data() || {}; }
+      catch (e) { showToast('Could not load your planners'); return; }
+      const list = [{ id: currentUser.uid, name: 'My first planner' }, ...(data.planners || [])];
+      openModal(`${head('My planners')}<div class="space-y-2 text-xs">${list.map(p => `
+        <a href="?trip=${encodeURIComponent(p.id)}" class="flex justify-between gap-2 p-3.5 rounded-2xl border border-hairline font-bold ${p.id === activeTripId ? 'bg-ink text-white' : 'bg-canvas text-ink'}"><span>${esc(p.name)}</span><span>${p.id === activeTripId ? 'Open now' : 'Open'}</span></a>`).join('')}
+        <form onsubmit="createPlanner(event)" class="pt-3 space-y-2 border-t border-hairline">
+          <input id="f-plan-name" required placeholder="Next trip name, e.g. Seoul 2028" class="${FIELD}" />
+          <select id="f-plan-kind" class="${FIELD}"><option value="blank">Start blank</option><option value="copy">Copy the trip open now</option></select>
+          <button class="w-full py-3 rounded-full bg-ink text-white font-bold">Create planner</button>
+        </form></div>`);
+    }
+
+    async function createPlanner(e) {
+      e.preventDefault();
+      const name = document.getElementById('f-plan-name').value.trim();
+      const source = document.getElementById('f-plan-kind').value === 'copy' ? appState : BLANK_COUNTRY_TEMPLATE;
+      const id = `${currentUser.uid}_${Date.now().toString(36)}`;
+      const json = cloudSerialize(source);
+      const stamp = firebase.firestore.FieldValue.serverTimestamp();
+      try {
+        await getUserPlannerPath(id).set({ json, ownerEmail: currentUser.email || '', updatedAt: stamp });
+        await getUserPlannerPath(currentUser.uid).set({ planners: firebase.firestore.FieldValue.arrayUnion({ id, name }) }, { merge: true });
+        localStorage.setItem('pinvara_universal_trip_v1_' + id, json);
+        location.href = `?trip=${encodeURIComponent(id)}`;
+      } catch (err) {
+        console.error(err);
+        showToast('Could not create planner. Check your Firestore rules.');
+      }
+    }
+
+    function openEditProfileModal() {
+      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
+      openModal(`${head('Edit your information')}<form onsubmit="saveProfile(event)" class="space-y-2 text-xs">
+        <label class="block font-bold">Name<input id="f-me-name" value="${esc(currentUser.displayName || '')}" class="${FIELD} mt-1" /></label>
+        ${byPassword ? `<label class="block font-bold">Email<input id="f-me-email" type="email" required value="${esc(currentUser.email)}" class="${FIELD} mt-1" /></label>
+        <label class="block font-bold">New password (optional)<input id="f-me-new" type="password" minlength="6" class="${FIELD} mt-1" /></label>
+        <label class="block font-bold">Current password (needed for email or password)<input id="f-me-old" type="password" class="${FIELD} mt-1" /></label>` : ''}
+        <button class="w-full py-3 rounded-full bg-ink text-white font-bold">Save changes</button></form>`);
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const val = id => document.getElementById(id)?.value || '';
+      const email = val('f-me-email').trim(), pass = val('f-me-new'), old = val('f-me-old');
+      const emailChanged = email && email !== currentUser.email;
+      try {
+        if (emailChanged || pass) {
+          if (!old) { showToast('Enter your current password'); return; }
+          await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, old));
+        }
+        await currentUser.updateProfile({ displayName: val('f-me-name').trim() });
+        if (pass) await currentUser.updatePassword(pass);
+        if (emailChanged) await currentUser.verifyBeforeUpdateEmail(email);
+        closeModal();
+        showToast(emailChanged ? 'Saved. Confirm the link sent to your new email.' : 'Profile updated');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not save. Check your current password.');
+      }
     }
 
     async function signOutUser() {
@@ -1444,7 +1501,7 @@
 
     function copyViewerShareLink() {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      const tripIdToShare = currentUser ? currentUser.uid : activeTripId;
+      const tripIdToShare = activeTripId !== 'main' ? activeTripId : (currentUser ? currentUser.uid : activeTripId);
       const shareUrl = `${baseUrl}?trip=${encodeURIComponent(tripIdToShare)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
@@ -1488,6 +1545,10 @@
     function money(val) {
       const cur = appState.meta.currency || 'RM';
       return `${cur} ${Number(val || 0).toLocaleString()}`;
+    }
+
+    function stayMoney(s) {
+      return `${esc(s.currency || appState.meta.currency || 'RM')} ${Number(s.cost || 0).toLocaleString()}`;
     }
 
     function getStayCheckInOut(s) {
@@ -1568,16 +1629,6 @@
       if (currentView === 'checklist') renderChecklist();
       if (currentView === 'bookearly') renderBookEarly();
       if (currentView === 'budget') renderBudget();
-    }
-
-    function handleGlobalSearch(q) {
-      const query = q.trim().toLowerCase();
-      if (!query) {
-        renderCurrentView();
-        return;
-      }
-      switchView('itinerary');
-      renderItinerary(query);
     }
 
     // =========================================================================
@@ -1680,9 +1731,10 @@
       if (passesBox) passesBox.innerHTML = passesHtml;
       if (mobilePassesBox) mobilePassesBox.innerHTML = passesHtml;
 
-      const totalStayCost = appState.stays.reduce((acc, s) => acc + Number(s.cost || 0), 0);
-      const staysLabelText = `Accommodations (${appState.stays.length})`;
-      const staysCostText = money(totalStayCost);
+            const staysLabelText = `Accommodations (${appState.stays.length})`;
+      const byCur = {};
+      appState.stays.forEach(s => { const c = s.currency || appState.meta.currency; byCur[c] = (byCur[c] || 0) + Number(s.cost || 0); });
+      const staysCostText = Object.entries(byCur).map(([currency, cost]) => stayMoney({ currency, cost })).join(' + ') || money(0);
 
       document.getElementById('stays-header-label').textContent = staysLabelText;
       document.getElementById('stays-total-badge').textContent = staysCostText;
@@ -1722,7 +1774,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2.5 py-1 rounded-full bg-white border border-hairline font-display font-extrabold text-[11px] text-ink">${money(s.cost)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white border border-hairline font-display font-extrabold text-[11px] text-ink">${stayMoney(s)}</span>
                   <button onclick="event.stopPropagation(); openStayModal('${s.id}')" class="edit-only w-6 h-6 rounded-full bg-white border border-hairline items-center justify-center hover:bg-lime transition" title="Edit Stay">
                     <i data-lucide="pencil" class="w-3 h-3"></i>
                   </button>
@@ -1786,7 +1838,7 @@
         <div class="rounded-[24px] bg-canvas border border-hairline p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(s.city)}</span>
-            <span class="font-display font-extrabold text-base text-ink">${money(s.cost)}</span>
+            <span class="font-display font-extrabold text-base text-ink">${stayMoney(s)}</span>
           </div>
 
           <div>
@@ -1982,7 +2034,7 @@
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Pass Icon</label>
-              <select id="f-pass-icon" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+              <select id="f-pass-icon" onchange="syncPassLabels()" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
                 <option value="plane" ${!isRailDefault ? 'selected' : ''}>✈ Plane</option>
                 <option value="train-front" ${isRailDefault ? 'selected' : ''}>🚆 Train</option>
               </select>
@@ -2016,23 +2068,10 @@
               <input id="f-pass-arr" required value="${existing ? esc(existing.arrTime) : ''}" placeholder="07:00 (24 Jan)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Col 1 Label / Val</label>
-              <input id="f-pass-c1l" value="${existing ? esc(existing.col1Label) : 'Flight'}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-pass-c1v" value="${existing ? esc(existing.col1Val) : ''}" placeholder="VN678" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Col 2 Label / Val</label>
-              <input id="f-pass-c2l" value="${existing ? esc(existing.col2Label) : 'Transit'}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-pass-c2v" value="${existing ? esc(existing.col2Val) : ''}" placeholder="Direct" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Col 3 Label / Val</label>
-              <input id="f-pass-c3l" value="${existing ? esc(existing.col3Label) : 'Terminal'}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-pass-c3v" value="${existing ? esc(existing.col3Val) : ''}" placeholder="T1" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-            </div>
-          </div>
+          <div class="grid grid-cols-3 gap-2"><div class="flex flex-col justify-between"><label id="f-pass-c1l" class="font-bold text-muted uppercase text-[10px]"></label>
+<input id="f-pass-c1v" value="${existing ? esc(existing.col1Val) : ''}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" /></div><div class="flex flex-col justify-between"><label id="f-pass-c2l" class="font-bold text-muted uppercase text-[10px]"></label>
+<input id="f-pass-c2v" value="${existing ? esc(existing.col2Val) : ''}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" /></div><div class="flex flex-col justify-between"><label id="f-pass-c3l" class="font-bold text-muted uppercase text-[10px]"></label>
+<input id="f-pass-c3v" value="${existing ? esc(existing.col3Val) : ''}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" /></div></div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Full Route Summary</label>
             <input id="f-pass-route" required value="${existing ? esc(existing.routeTitle) : ''}" placeholder="KUL → SGN → KIX" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
@@ -2047,6 +2086,18 @@
           </div>
         </form>
       `);
+      syncPassLabels();
+    }
+
+    const PASS_COLS = {
+      plane: [['Flight No.','VN678'],['Transit Hours (Optional)','3h 20m'],['Terminal','T1']],
+      'train-front': [['Train No.','Nozomi 215'],['Coach / Seat','Car 7, 12A'],['Platform','14']]
+    };
+    function syncPassLabels() {
+      PASS_COLS[document.getElementById('f-pass-icon').value].forEach(([label, hint], i) => {
+        document.getElementById(`f-pass-c${i+1}l`).textContent = label;
+        document.getElementById(`f-pass-c${i+1}v`).placeholder = hint;
+      });
     }
 
     function savePassForm(e, passId) {
@@ -2060,11 +2111,11 @@
         toCode: document.getElementById('f-pass-to').value.trim().toUpperCase(),
         depTime: document.getElementById('f-pass-dep').value.trim(),
         arrTime: document.getElementById('f-pass-arr').value.trim(),
-        col1Label: document.getElementById('f-pass-c1l').value.trim(),
+        col1Label: PASS_COLS[document.getElementById('f-pass-icon').value][0][0].replace(' (Optional)', ''),
         col1Val: document.getElementById('f-pass-c1v').value.trim(),
-        col2Label: document.getElementById('f-pass-c2l').value.trim(),
+        col2Label: PASS_COLS[document.getElementById('f-pass-icon').value][1][0].replace(' (Optional)', ''),
         col2Val: document.getElementById('f-pass-c2v').value.trim(),
-        col3Label: document.getElementById('f-pass-c3l').value.trim(),
+        col3Label: PASS_COLS[document.getElementById('f-pass-icon').value][2][0].replace(' (Optional)', ''),
         col3Val: document.getElementById('f-pass-c3v').value.trim(),
         routeTitle: document.getElementById('f-pass-route').value.trim(),
         details: document.getElementById('f-pass-details').value.split('\n').map(s => s.trim()).filter(Boolean)
@@ -2122,8 +2173,9 @@
               <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="5 days, 4 nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Total Cost (${esc(appState.meta.currency)})</label>
-              <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" placeholder="3737" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">Total Cost</label>
+              <div class="flex gap-1.5"><select id="f-stay-cur" aria-label="Currency" class="mt-1 px-2 py-2 rounded-xl bg-canvas border border-hairline">${[...new Set([appState.meta.currency,'RM','JPY','USD','SGD','EUR','GBP','IDR','THB','AUD','CNY','KRW'])].map(c => `<option ${c === (existing?.currency || appState.meta.currency) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+              <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" step="any" placeholder="3737" class="w-full min-w-0 mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" /></div>
             </div>
           </div>
           <div>
@@ -2163,6 +2215,7 @@
         location: loc,
         mapUrl: rawMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}`,
         cost: Number(document.getElementById('f-stay-cost').value || 0),
+        currency: document.getElementById('f-stay-cur').value,
         guests: `${appState.meta.paxCount} Pax`,
         notes: document.getElementById('f-stay-notes').value.trim()
       };
@@ -5942,56 +5995,26 @@
     // =========================================================================
     function openBackupModal() {
       if (!requireAdmin()) return;
+      const row = (icon, color, title, note, action) => `
+        <button onclick="${action}" class="w-full flex items-center gap-3 p-3.5 text-left hover:bg-softpill transition">
+          <span class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-white" style="background:${color}"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+          <span class="flex-1 min-w-0"><span class="block font-display font-extrabold text-sm text-ink">${title}</span><span class="block text-[11px] text-muted">${note}</span></span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+        </button>`;
+      const group = rows => `<div class="rounded-3xl border border-hairline bg-canvas overflow-hidden divide-y divide-hairline">${rows}</div>`;
       openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <span class="text-[10px] font-bold uppercase text-muted">Admin Sharing &amp; Backups</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">Share &amp; Manage Trip</h3>
-          </div>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <div class="rounded-3xl p-5 mb-4 flex items-start justify-between gap-3 text-white" style="background:linear-gradient(135deg,#0f172a,#0369a1)">
+          <div><h3 class="font-display font-extrabold text-2xl">Settings</h3><p class="text-xs mt-1" style="color:#bae6fd">Changes save automatically.</p></div>
+          <span class="text-ink">${X_BTN}</span>
         </div>
-        <div class="space-y-3 text-xs">
-          <div class="p-4 rounded-2xl bg-softpill/50 border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Share Read-Only Link with Family</h4>
-            <p class="text-muted text-[11px]">Generates a link with your updated schedule. When family members open it, they see your exact itinerary in View-Only mode.</p>
-            <button onclick="copyViewerShareLink()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-[11px] transition">Copy Family View-Only Link</button>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Cloud Sync</h4>
-            <p id="cloud-status" class="text-muted text-[11px]">${cloudStatusText()}</p>
-            <p class="text-muted text-[11px]">Edits sync automatically. Ticket files and map images stay on this device only.</p>
-            <button onclick="cloudPushNow()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Push to Cloud now</button>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Map Library</h4>
-            <p class="text-muted text-[11px]">Upload station and route maps once, then pick them when editing a train route.</p>
-            <button onclick="openMapLibraryModal()" class="w-full py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Manage Maps</button>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Switch Trip Template</h4>
-            <p class="text-muted text-[11px]">Start fresh for any destination or load the 7-day London sample.</p>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="loadTemplate('blank')" class="py-2.5 px-3 rounded-full bg-ink text-lime font-display font-bold text-[11px] hover:opacity-90 transition">Blank Trip (Any Country)</button>
-              <button onclick="loadTemplate('japan')" class="py-2.5 px-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">London 7-Day Sample</button>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-canvas border border-hairline space-y-2">
-            <h4 class="font-display font-extrabold text-sm text-ink">Export / Import JSON Backup</h4>
-            <p class="text-muted text-[11px]">Save your entire trip (including attached maps) as a portable JSON file.</p>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="exportTripJson()" class="py-2.5 px-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-[11px] transition">Export Trip JSON</button>
-              <label class="cursor-pointer py-2.5 px-3 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-[11px] text-center transition">
-                Import JSON
-                <input type="file" accept=".json" class="hidden" onchange="importTripJson(event)" />
-              </label>
-            </div>
-          </div>
-        </div>
-      `);
+        <div class="space-y-3">
+          ${group(row('share-2', '#0284c7', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
+            + row('luggage', '#7c3aed', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
+            + row('map', '#059669', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
+          <p class="text-xs font-bold text-muted px-1 pt-1">Replace this trip with a template</p>
+          ${group(row('file-plus-2', '#475569', 'Blank trip', 'Any country', "loadTemplate('blank')")
+            + row('sparkles', '#d97706', 'London 7-day sample', 'A filled example', "loadTemplate('japan')"))}
+        </div>`);
     }
 
     function loadTemplate(kind) {
@@ -6003,41 +6026,6 @@
       renderAll();
       closeModal();
       showToast(kind === 'blank' ? 'Blank trip template loaded!' : 'London 7-Day sample loaded!');
-    }
-
-    function exportTripJson() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pinvara-trip-backup.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Trip backup exported!');
-    }
-
-    function importTripJson(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.days && parsed.passes) {
-            appState = migratePlaceCategories(parsed);
-            selectedDayId = appState.days[0]?.id || '';
-            persist();
-            renderAll();
-            closeModal();
-            showToast('Trip backup imported!');
-          } else {
-            showToast('Invalid trip backup file');
-          }
-        } catch (err) {
-          showToast('Could not read JSON file');
-        }
-      };
-      reader.readAsText(file);
     }
 
     // =========================================================================
@@ -6192,7 +6180,7 @@
         if (json === cloudLastJson && cloudHasData) { setCloudStatus('synced'); return; }
         setCloudStatus('saving');
         try {
-          await cloudRef.set({ json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          await cloudRef.set({ json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
           cloudLastJson = json;
           cloudHasData = true;
           setCloudStatus('synced');
@@ -6237,7 +6225,8 @@
       cloudLastJson = data.json;
       setCloudStatus('synced');
       // The admin's device is the source of truth, so only viewers take over what's in the cloud.
-      if (isAdmin) return;
+      if (isAdmin && hadCache) return;
+      hadCache = true;
       try { applyRemoteState(JSON.parse(data.json)); } catch (e) { console.error('Bad cloud data', e); }
     }
 
@@ -6263,7 +6252,7 @@
         if (firebase.auth) {
           firebase.auth().onAuthStateChanged(user => {
             currentUser = user || null;
-            isAdmin = !!(currentUser && currentUser.uid === activeTripId);
+            isAdmin = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
             syncRoleUI();
             renderAll();
           });

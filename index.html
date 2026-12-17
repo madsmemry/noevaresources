@@ -2440,7 +2440,7 @@
       const el = document.createElement('div');
       el.id = 'intro-screen';
       el.className = 'fixed inset-0 z-[80] overflow-y-auto';
-      const photo = 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1600&q=75';
+      const photo = './674925.jpg';
       el.style.background = `linear-gradient(rgba(31,47,87,.6),rgba(31,47,87,.6)), url('${photo}') center/cover #0F172A`;
       const pin = (pos, icon, title, note, delay) => `<button type="button" class="pv-pin ${pos}" style="animation-delay:${delay}ms" onclick="this.classList.toggle('open')">
         <span class="pv-dot"><i data-lucide="${icon}" class="w-4 h-4"></i></span><span class="text-left"><b class="block text-xs">${title}</b><span class="pv-note text-[11px]">${note}</span></span></button>`;

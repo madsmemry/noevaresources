@@ -121,7 +121,141 @@
   </style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
-  <div class="min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
+    <!-- ========================================================================= -->
+  <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
+  <!-- ========================================================================= -->
+  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 45%, #FEF3C7 100%);">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0">
+          <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+        </span>
+        <span class="font-display font-extrabold text-base text-ink tracking-tight">Pinvara</span>
+        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-sky-700 uppercase tracking-wider">Travel Planner</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition">
+          Sign In
+        </button>
+        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white text-xs font-display font-bold shadow-sm transition">
+          Create My Planner
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-16">
+      <!-- HERO SECTION (Postcard-Inspired) -->
+      <section class="relative rounded-[28px] sm:rounded-[34px] bg-[#FAF6EE] text-[#1E293B] shadow-[0_24px_70px_rgba(15,23,42,0.16)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
+        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+        <div class="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-sky-700 shadow-sm">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i> Free Group Travel Planner
+            </div>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-ink tracking-tight leading-tight">
+              Plan every trip together, all in <span class="text-sky-600">one place.</span>
+            </h1>
+            <p class="text-sm sm:text-base text-muted leading-relaxed max-w-xl">
+              Organize day-by-day itineraries, flights, accommodations, train guides, checklists, and shared budgets. Sign up free to become an <b>Organizer</b> and share a clean read-only link with family &amp; friends.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-sm shadow-lg transition">
+                <span>Get Started Free</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <a href="#how-it-works" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-softpill text-ink border border-slate-200 font-display font-bold text-sm transition">
+                <i data-lucide="play-circle" class="w-4 h-4 text-sky-600"></i>
+                <span>How It Works</span>
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden border-4 border-white shadow-xl rotate-[-1.5deg]">
+              <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80" alt="Travel planning" class="w-full h-64 sm:h-72 object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
+                <span class="font-serif italic text-lg drop-shadow">Greetings from Pinvara</span>
+                <span class="text-[10px] font-bold uppercase tracking-widest bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/30">Ready to share</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+      </section>
+
+      <!-- FEATURES GRID -->
+      <section class="space-y-6">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Everything You Need</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">Built for smooth group &amp; family trips</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+            <h3 class="font-display font-extrabold text-sm text-ink">Day-by-Day Itinerary</h3>
+            <p class="text-xs text-muted leading-relaxed">Add times, notes, Google Maps links, and train route guides for every day of your trip.</p>
+          </div>
+          <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-lucide="plane" class="w-5 h-5"></i></div>
+            <h3 class="font-display font-extrabold text-sm text-ink">Flights &amp; Stays</h3>
+            <p class="text-xs text-muted leading-relaxed">Keep boarding passes, transit tickets, check-in/out dates, and stay locations in one sidebar.</p>
+          </div>
+          <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="list-checks" class="w-5 h-5"></i></div>
+            <h3 class="font-display font-extrabold text-sm text-ink">Checklists &amp; Book Early</h3>
+            <p class="text-xs text-muted leading-relaxed">Track packing items and time-sensitive bookings like bullet trains, car rentals, and tickets.</p>
+          </div>
+          <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            <h3 class="font-display font-extrabold text-sm text-ink">Shared Budget</h3>
+            <p class="text-xs text-muted leading-relaxed">Calculate per-person and total group expenses automatically with paid/pending status tracking.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS (TUTORIAL) -->
+      <section id="how-it-works" class="bg-card rounded-[32px] p-6 sm:p-10 border border-hairline/70 card-shadow space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Quick Tutorial</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">How to use Pinvara in 3 steps</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="rounded-[24px] bg-canvas border border-hairline p-6 space-y-3">
+            <span class="w-9 h-9 rounded-full bg-ink text-lime font-display font-extrabold text-sm flex items-center justify-center">1</span>
+            <h3 class="font-display font-extrabold text-base text-ink">Create your free account</h3>
+            <p class="text-xs text-muted leading-relaxed">Click <b>Sign Up</b> with your email. You automatically become the <b>Organizer</b> with your own private planner ID.</p>
+          </div>
+          <div class="rounded-[24px] bg-canvas border border-hairline p-6 space-y-3">
+            <span class="w-9 h-9 rounded-full bg-ink text-lime font-display font-extrabold text-sm flex items-center justify-center">2</span>
+            <h3 class="font-display font-extrabold text-base text-ink">Build your trip plan</h3>
+            <p class="text-xs text-muted leading-relaxed">Turn on <b>Edit</b> mode to add days, activities, flights, stays, local phrase cards, and budget items — everything saves to the cloud automatically.</p>
+          </div>
+          <div class="rounded-[24px] bg-canvas border border-hairline p-6 space-y-3">
+            <span class="w-9 h-9 rounded-full bg-ink text-lime font-display font-extrabold text-sm flex items-center justify-center">3</span>
+            <h3 class="font-display font-extrabold text-base text-ink">Share with your group</h3>
+            <p class="text-xs text-muted leading-relaxed">Open <b>Account → Copy Family Share Link</b>. Anyone with your link can view your live itinerary in read-only mode on their phone.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM CTA -->
+      <section class="text-center py-6 space-y-4">
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">Ready to plan your next adventure?</h2>
+        <p class="text-sm text-muted">Start fresh for any destination — no credit card needed.</p>
+        <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-ink hover:opacity-90 text-lime font-display font-extrabold text-sm shadow-lg transition">
+          <span>Create My Travel Planner</span>
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </button>
+      </section>
+    </main>
+
+    <footer class="border-t border-hairline/70 py-6 text-center text-xs text-muted">
+      © 2026 Pinvara • Universal Group Travel Planner
+    </footer>
+  </div>
+
+  <div id="app-shell" class="min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
     <!-- TOP NAVIGATION BAR (STICKY) -->
     <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-4 mb-6 sm:mb-8 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
@@ -2430,19 +2564,169 @@
       } else {
         try { if (sessionStorage.getItem(key)) return; } catch (e) {}
       }
-      const m = appState.meta;
-      const img = safeImgUrl(m.heroBannerUrl || '');
       const el = document.createElement('div');
       el.id = 'intro-screen';
-      el.className = 'fixed inset-0 z-[80] flex flex-col justify-end p-7 pb-14 text-white';
-      el.style.background = `linear-gradient(180deg,rgba(15,23,42,.25) 0%,rgba(15,23,42,.92) 100%)${img ? `,url('${img}') center/cover` : ',#0f172a'}`;
-      el.innerHTML = `<div class="max-w-md w-full mx-auto">
-        <p class="text-xs font-bold tracking-[0.2em] opacity-80">HEY, TRAVELER!</p>
-        <h1 class="font-display font-extrabold text-4xl leading-tight mt-2">${esc(m.heroTitle || 'Your trip')}</h1>
-        <p class="text-sm opacity-90 mt-3">${esc(m.heroSubtitle || '')}</p>
-        <button onclick="closeIntro()" class="mt-7 inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-lime text-white font-display font-extrabold text-sm">Get Started <span class="w-9 h-9 rounded-full bg-white text-lime flex items-center justify-center">→</span></button>
-      </div>`;
+      el.className = 'fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 overflow-hidden';
+      el.style.background = 'linear-gradient(135deg, #4F46E5 0%, #0EA5E9 50%, #6366F1 100%)';
+      el.innerHTML = `
+        <!-- Decorative Full-Bleed Background Collage of Tilted Postcards -->
+        <div class="pointer-events-none select-none absolute inset-0 overflow-hidden opacity-90">
+          <!-- Top-left card -->
+          <div class="hidden sm:block absolute -top-8 -left-10 w-72 h-48 rounded-xl bg-[#FFFDF7] border-4 border-white shadow-2xl p-2 rotate-[-14deg]">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=75" alt="" class="w-full h-32 object-cover rounded-lg" />
+            <div class="flex items-center justify-between pt-2 px-1">
+              <span class="font-serif italic text-xs text-slate-600">Sunny Coastlines</span>
+              <span class="text-[9px] font-bold tracking-widest text-sky-600 uppercase">AIR MAIL</span>
+            </div>
+          </div>
+
+          <!-- Top-right card -->
+          <div class="hidden sm:block absolute -top-10 -right-8 w-80 h-52 rounded-xl bg-[#FFFDF7] border-4 border-white shadow-2xl p-2 rotate-[12deg]">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=75" alt="" class="w-full h-36 object-cover rounded-lg" />
+            <div class="flex items-center justify-between pt-2 px-1">
+              <span class="font-serif italic text-xs text-slate-600">City Escapes</span>
+              <span class="text-[9px] font-bold tracking-widest text-rose-500 uppercase">PAR AVION</span>
+            </div>
+          </div>
+
+          <!-- Bottom-left card -->
+          <div class="hidden sm:block absolute -bottom-12 -left-6 w-80 h-52 rounded-xl bg-[#FFFDF7] border-4 border-white shadow-2xl p-2 rotate-[9deg]">
+            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=75" alt="" class="w-full h-36 object-cover rounded-lg" />
+            <div class="flex items-center justify-between pt-2 px-1">
+              <span class="font-serif italic text-xs text-slate-600">Open Roads</span>
+              <span class="text-[9px] font-bold tracking-widest text-amber-600 uppercase">EXPLORE</span>
+            </div>
+          </div>
+
+          <!-- Bottom-right card -->
+          <div class="hidden sm:block absolute -bottom-10 -right-10 w-72 h-48 rounded-xl bg-[#FFFDF7] border-4 border-white shadow-2xl p-2 rotate-[-11deg]">
+            <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=600&q=75" alt="" class="w-full h-32 object-cover rounded-lg" />
+            <div class="flex items-center justify-between pt-2 px-1">
+              <span class="font-serif italic text-xs text-slate-600">Mountain Lakes</span>
+              <span class="text-[9px] font-bold tracking-widest text-emerald-600 uppercase">ADVENTURE</span>
+            </div>
+          </div>
+
+          <!-- Soft gradient scrim so foreground postcard pops cleanly -->
+          <div class="absolute inset-0 bg-slate-900/20 backdrop-blur-[1.5px]"></div>
+        </div>
+
+        <!-- MAIN CENTERPIECE POSTCARD (Larger & Fuller) -->
+        <div class="relative z-10 w-full max-w-5xl rounded-2xl sm:rounded-[26px] bg-[#FAF6EE] text-[#1E293B] shadow-[0_32px_90px_rgba(15,23,42,0.42)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
+          <!-- Airmail top border stripe -->
+          <div class="h-2.5 sm:h-3 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+
+          <div class="p-5 sm:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <!-- Left side: Postcard Title, Stacked Photo Frame & Feature Pills -->
+            <div class="md:col-span-7 flex flex-col justify-between md:border-r-2 md:border-dashed md:border-[#CBD5E1] md:pr-8">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-serif text-4xl sm:text-5xl font-bold tracking-wider text-[#0F172A] leading-none">POSTCARD</div>
+                  <p class="font-serif text-xs sm:text-sm uppercase tracking-[0.26em] text-[#475569] mt-1.5">From Around The World</p>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold uppercase tracking-widest text-[#0284C7] shadow-sm">
+                  <i data-lucide="compass" class="w-3.5 h-3.5"></i> Pinvara
+                </span>
+              </div>
+
+              <!-- Stacked two-photo postcard frame -->
+              <div class="relative mt-5 mb-4">
+                <div class="hidden sm:block absolute -top-2 -right-2 w-full h-full rounded-2xl bg-[#FEF3C7] border-4 border-white shadow-md rotate-[1.8deg]"></div>
+                <div class="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg rotate-[-1deg]">
+                  <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80"
+                       alt="Travel map, camera, and notebooks"
+                       class="w-full h-52 sm:h-64 lg:h-72 object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                    <span class="font-serif italic text-lg sm:text-xl drop-shadow">Greetings from Pinvara</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/30">All-in-One Planner</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Feature Strip -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                <div class="rounded-xl bg-white/90 border border-[#E2E8F0] px-2.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#0F172A]">
+                  <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#0284C7] shrink-0"></i><span>Itineraries</span>
+                </div>
+                <div class="rounded-xl bg-white/90 border border-[#E2E8F0] px-2.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#0F172A]">
+                  <i data-lucide="plane" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i><span>Flights</span>
+                </div>
+                <div class="rounded-xl bg-white/90 border border-[#E2E8F0] px-2.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#0F172A]">
+                  <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span>Checklists</span>
+                </div>
+                <div class="rounded-xl bg-white/90 border border-[#E2E8F0] px-2.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#0F172A]">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i><span>Budgets</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right side: Dual Postage Stamps, Postmark, Address Lines & CTA -->
+            <div class="md:col-span-5 flex flex-col justify-between space-y-6">
+              <!-- Stamps & wavy postmark -->
+              <div class="flex items-start justify-end gap-2">
+                <div class="mt-3 hidden sm:flex flex-col items-end opacity-60 select-none">
+                  <svg width="70" height="28" viewBox="0 0 70 28" fill="none" stroke="#334155" stroke-width="1.4">
+                    <path d="M2 6 C14 1, 24 11, 35 6 S56 1, 68 6" />
+                    <path d="M2 14 C14 9, 24 19, 35 14 S56 9, 68 14" />
+                    <path d="M2 22 C14 17, 24 27, 35 22 S56 17, 68 22" />
+                  </svg>
+                </div>
+                <div class="w-16 h-16 rounded-full border-2 border-[#334155]/60 flex flex-col items-center justify-center text-[8px] font-bold uppercase tracking-wider text-[#334155] rotate-[-10deg] opacity-75 shrink-0 bg-[#FAF6EE]/60">
+                  <span>PINVARA</span>
+                  <span class="text-[7px] border-t border-b border-[#334155]/50 my-0.5 px-1">AIR MAIL</span>
+                  <span>WORLD</span>
+                </div>
+                <div class="w-14 h-[74px] bg-white border-2 border-dashed border-[#94A3B8] p-1 shadow-sm shrink-0 rotate-[-3deg]">
+                  <div class="w-full h-full bg-gradient-to-br from-rose-500 to-amber-400 flex flex-col items-center justify-center text-white rounded-sm">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    <span class="text-[6px] font-bold tracking-widest mt-1 uppercase">PLAN</span>
+                  </div>
+                </div>
+                <div class="w-14 h-[74px] bg-white border-2 border-dashed border-[#94A3B8] p-1 shadow-sm shrink-0 rotate-[3deg]">
+                  <div class="w-full h-full bg-gradient-to-br from-[#0284C7] to-[#38BDF8] flex flex-col items-center justify-center text-white rounded-sm">
+                    <i data-lucide="plane" class="w-4 h-4"></i>
+                    <span class="text-[6px] font-bold tracking-widest mt-1 uppercase">TRIP</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Address lines -->
+              <div class="space-y-4 text-xs text-[#334155]">
+                <div class="border-b-2 border-[#CBD5E1] pb-1.5 flex items-baseline gap-2">
+                  <span class="font-bold text-[10px] uppercase tracking-widest text-[#64748B] w-16 shrink-0">To:</span>
+                  <span class="font-serif italic text-base text-[#0F172A]">Every Traveler</span>
+                </div>
+                <div class="border-b-2 border-[#CBD5E1] pb-1.5 flex items-baseline gap-2">
+                  <span class="font-bold text-[10px] uppercase tracking-widest text-[#64748B] w-16 shrink-0">From:</span>
+                  <span class="font-serif italic text-base text-[#0F172A]">Pinvara Travel Planner</span>
+                </div>
+                <div class="border-b-2 border-[#CBD5E1] pb-1.5 flex items-baseline gap-2">
+                  <span class="font-bold text-[10px] uppercase tracking-widest text-[#64748B] w-16 shrink-0">Dest:</span>
+                  <span class="font-serif italic text-base text-[#0F172A]">Anywhere you dream of</span>
+                </div>
+                <p class="text-[11px] text-[#64748B] leading-relaxed pt-1">
+                  Share one simple read-only link with family &amp; friends, and keep every detail synced in one place.
+                </p>
+              </div>
+
+              <!-- Action button -->
+              <div class="pt-1 flex flex-col gap-2">
+                <button onclick="closeIntro()" class="w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-display font-extrabold text-sm sm:text-base shadow-lg transition hover:scale-[1.01]">
+                  <span>Start Exploring</span>
+                  <span class="w-7 h-7 rounded-full bg-white text-[#0284C7] flex items-center justify-center text-sm font-bold">→</span>
+                </button>
+                <p class="text-[10px] text-center text-[#64748B]">Browse freely • Sign up anytime to become an Organizer</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Airmail bottom border stripe -->
+          <div class="h-2.5 sm:h-3 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+        </div>
+      `;
       document.body.appendChild(el);
+      if (window.lucide) lucide.createIcons();
     }
     function closeIntro() {
       const key = 'trip_intro_seen_' + STORAGE_KEY;
@@ -6266,12 +6550,28 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
-      // Editing is controlled by Firebase Auth ownership
+      const hasTripParam = !!params.get('trip');
+      const landingEl = document.getElementById('landing-page');
+      const appShellEl = document.getElementById('app-shell');
+      const bottomNavEl = document.getElementById('bottom-nav');
+
+      // Show the public Welcome & Tutorial Landing Page when no ?trip=<id> link is opened
+      if (!hasTripParam && landingEl && appShellEl) {
+        landingEl.classList.remove('hidden');
+        appShellEl.classList.add('hidden');
+        if (bottomNavEl) bottomNavEl.classList.add('hidden');
+      } else if (landingEl && appShellEl) {
+        landingEl.classList.add('hidden');
+        appShellEl.classList.remove('hidden');
+      }
+
       renderAll();
       initCloud();
       syncBottomNav();
       syncThemeButton();
-      showIntro();
+      if (hasTripParam) {
+        showIntro();
+      }
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();
       }

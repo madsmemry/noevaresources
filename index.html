@@ -5243,7 +5243,7 @@
                 <label class="font-bold text-muted uppercase text-[10px]">Price</label>
                 <select id="f-be-basis" onchange="toggleBePriceFields()" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline">
                   <option value="" ${!existing?.price ? 'selected' : ''}>No price yet</option>
-                  <option value="pax" ${existing?.price?.basis === 'pax' ? 'selected' : ''}>Per pax (adult / child)</option>
+                  <option value="pax" ${existing?.price?.basis === 'pax' ? 'selected' : ''}>Per pax (by age)</option>
                   <option value="group" ${existing?.price?.basis === 'group' ? 'selected' : ''}>Per group</option>
                 </select>
               </div>
@@ -5254,15 +5254,9 @@
                 </select>
               </div>
             </div>
-            <div id="f-be-paxrow" class="grid grid-cols-2 gap-3 ${existing?.price?.basis === 'pax' ? '' : 'hidden'}">
-              <div>
-                <label class="font-bold text-muted uppercase text-[10px]">Adult</label>
-                <input id="f-be-adult" type="number" min="0" step="any" value="${existing?.price?.adult ?? ''}" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
-              </div>
-              <div>
-                <label class="font-bold text-muted uppercase text-[10px]">Child</label>
-                <input id="f-be-child" type="number" min="0" step="any" value="${existing?.price?.child ?? ''}" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
-              </div>
+            <div id="f-be-paxrow" class="space-y-2 ${existing?.price?.basis === 'pax' ? '' : 'hidden'}">
+              <div id="f-be-rows" class="space-y-2"></div>
+              <button type="button" onclick="addBeRow()" class="w-full py-2 rounded-xl border border-dashed border-hairline bg-white font-bold text-ink">+ Add price row</button>
             </div>
             <div id="f-be-grouprow" class="${existing?.price?.basis === 'group' ? '' : 'hidden'}">
               <label class="font-bold text-muted uppercase text-[10px]">Price for the whole group</label>
@@ -5283,6 +5277,47 @@
           </div>
         </form>
       `);
+      const old = existing?.price || {};
+      const pax = Number(appState.meta.paxCount || 1);
+      const rows = old.rows || [
+        ...(old.adult != null ? [{ type: 'Adult', from: 18, to: '', amount: old.adult, count: pax }] : []),
+        ...(old.child != null ? [{ type: 'Child', from: 4, to: 11, amount: old.child, count: 0 }] : [])
+      ];
+      (rows.length ? rows : [{ type: 'Adult', from: 18, to: '', amount: '', count: pax }]).forEach(addBeRow);
+    }
+
+    const BE_AGES = { Adult: [18, ''], Junior: [12, 17], Child: [4, 11], Infant: [0, 3], Senior: [65, ''], Student: ['', ''], Custom: ['', ''] };
+
+    function addBeRow(r) {
+      const row = r && r.type ? r : { type: 'Child', from: 4, to: 11, amount: '', count: 1 };
+      const type = BE_AGES[row.type] ? row.type : 'Custom';
+      const box = 'w-full min-w-0 mt-1 px-2 py-1.5 rounded-lg bg-canvas border border-hairline';
+      const num = (key, label, value) => `<label class="font-bold text-muted text-[10px]">${label}<input data-be="${key}" type="number" min="0" step="any" value="${esc(String(value ?? ''))}" class="${box}" /></label>`;
+      const el = document.createElement('div');
+      el.className = 'be-row rounded-xl bg-white border border-hairline p-2.5 space-y-2';
+      el.innerHTML = `
+        <div class="flex gap-2 items-end">
+          <select data-be="type" aria-label="Ticket type" onchange="onBeType(this)" class="${box}">${Object.keys(BE_AGES).map(t => `<option ${t === type ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          <input data-be="name" aria-label="Ticket name" placeholder="Name it" value="${type === 'Custom' && row.type !== 'Custom' ? esc(row.type) : ''}" class="${box} ${type === 'Custom' ? '' : 'hidden'}" />
+          <button type="button" onclick="this.closest('.be-row').remove()" class="shrink-0 px-2 py-1.5 font-bold text-red-700">Remove</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2">${num('from', 'Age from', row.from)}${num('to', 'Age to', row.to)}${num('amount', 'Price', row.amount)}${num('count', 'How many', row.count)}</div>`;
+      document.getElementById('f-be-rows').appendChild(el);
+    }
+
+    function onBeType(select) {
+      const row = select.closest('.be-row');
+      const [from, to] = BE_AGES[select.value];
+      row.querySelector('[data-be="from"]').value = from;
+      row.querySelector('[data-be="to"]').value = to;
+      row.querySelector('[data-be="name"]').classList.toggle('hidden', select.value !== 'Custom');
+    }
+
+    function readBeRows() {
+      return [...document.querySelectorAll('#f-be-rows .be-row')].map(row => {
+        const v = key => row.querySelector(`[data-be="${key}"]`).value.trim();
+        return { type: v('type') === 'Custom' ? (v('name') || 'Custom') : v('type'), from: v('from'), to: v('to'), amount: v('amount'), count: Number(v('count') || 0) };
+      }).filter(r => r.amount !== '');
     }
 
     function bePriceHtml(it) {
@@ -5313,6 +5348,15 @@
           ${tile('user', 'About per pax', money(each), 'bg-slate-100 text-slate-500')}
         </div>`;
       }
+      if (p.rows) {
+        const ages = r => r.from === '' ? (r.to === '' ? '' : ` (up to ${r.to})`) : (r.to === '' ? ` (${r.from}+)` : ` (${r.from}–${r.to})`);
+        const total = p.rows.reduce((n, r) => n + Number(r.amount) * r.count, 0);
+        const heads = p.rows.reduce((n, r) => n + r.count, 0);
+        return `<div class="flex flex-wrap gap-2">
+          ${p.rows.map(r => tile('user', `${esc(r.type)}${esc(ages(r))} × ${r.count}`, money(r.amount), 'bg-sky-100 text-sky-600')).join('')}
+          ${tile('users', `Total · ${heads} pax`, money(total), 'bg-violet-100 text-violet-600')}
+        </div>`;
+      }
       const tiles = [];
       if (p.adult != null) tiles.push(tile('user', 'Adult / pax', money(p.adult), 'bg-violet-100 text-violet-600'));
       if (p.child != null) tiles.push(tile('baby', 'Child / pax', money(p.child), 'bg-sky-100 text-sky-600'));
@@ -5330,11 +5374,11 @@
       if (!Array.isArray(appState.bookEarly)) appState.bookEarly = [];
       const basis = document.getElementById('f-be-basis').value;
       const num = elId => { const v = document.getElementById(elId).value; return v === '' ? null : Number(v); };
-      const price = basis ? {
+      const rows = basis === 'pax' ? readBeRows() : [];
+      const price = basis && (basis !== 'pax' || rows.length) ? {
         basis,
         currency: document.getElementById('f-be-cur').value,
-        adult: basis === 'pax' ? num('f-be-adult') : null,
-        child: basis === 'pax' ? num('f-be-child') : null,
+        rows: basis === 'pax' ? rows : null,
         group: basis === 'group' ? num('f-be-group') : null
       } : null;
       const obj = {

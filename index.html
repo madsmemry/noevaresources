@@ -1206,30 +1206,7 @@
 
     function openAdminAuthModal() {
       if (currentUser) {
-        const who = currentUser.displayName || currentUser.email;
-        const tile = (icon, color, title, action) => `<button onclick="${action}" class="p-4 rounded-3xl border border-hairline bg-canvas hover:bg-softpill text-left transition">
-          <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-white mb-3" style="background:${color}"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
-          <span class="block font-display font-extrabold text-sm text-ink">${title}</span></button>`;
-        openModal(`
-          <div class="flex justify-end mb-2">${X_BTN}</div>
-          <div class="text-center mb-4">
-            <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white font-display font-extrabold text-3xl" style="background:linear-gradient(135deg,#0f172a,#0284c7)">${esc(who.charAt(0).toUpperCase())}</div>
-            <h3 class="font-display font-extrabold text-xl text-ink mt-3 break-words">${esc(who)}</h3>
-            <p class="text-xs text-muted break-all">${esc(currentUser.email)}</p>
-          </div>
-          <div class="rounded-3xl p-4 mb-3 text-white" style="background:#0f172a">
-            <p class="text-[11px]" style="color:#bae6fd">Planner open now</p>
-            <p id="account-planner" class="font-display font-extrabold text-lg break-words">Loading…</p>
-          </div>
-          <div class="grid grid-cols-2 gap-3 mb-4">
-            ${tile('user-pen', '#0284c7', 'Edit my information', 'openEditProfileModal()')}
-            ${tile('luggage', '#7c3aed', 'My planners', 'openPlannersModal()')}
-          </div>
-          <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="w-full py-3 rounded-full font-display font-bold text-xs">Sign Out</button>
-        `);
-        getPlannerList().then(list => list.find(p => p.id === activeTripId)?.name || 'A shared planner')
-          .catch(() => 'Could not load the name')
-          .then(name => { const el = document.getElementById('account-planner'); if (el) el.textContent = name; });
+        openAccountCard();
         return;
       }
 
@@ -1399,7 +1376,82 @@
 
     async function getPlannerList() {
       const data = (await getUserPlannerPath(currentUser.uid).get()).data() || {};
+      if (data.avatar) localStorage.setItem('pinvara_avatar_' + currentUser.uid, data.avatar);
       return [{ id: currentUser.uid, name: data.mainName || 'My first planner' }, ...(data.planners || [])];
+    }
+
+    // key: [background, hair colour, style]
+    const AVATARS = {
+      bun: ['#fbcfe8','#5b3425','bun'], long: ['#ddd6fe','#2b1d1a','long'], pigtails: ['#fde68a','#8a4b22','pig'], bow: ['#fecdd3','#3f2a20','bow'],
+      short: ['#bae6fd','#3b2a20','short'], cap: ['#bbf7d0','#2b1d1a','cap'], spiky: ['#fed7aa','#1f2937','spiky'], specs: ['#cbd5e1','#6b4226','specs']
+    };
+    function avatarSvg(key) {
+      const a = AVATARS[key];
+      if (!a) return `<span class="w-full h-full flex items-center justify-center rounded-full bg-ink text-white font-display font-extrabold text-2xl">${esc((currentUser.displayName || currentUser.email).charAt(0).toUpperCase())}</span>`;
+      const [bg, hair, kind] = a;
+      const c = (x, y, r, fill = hair) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+      const back = { bun: c(40,13,10), long: `<path d="M17 68V36a23 23 0 0 1 46 0v32z" fill="${hair}"/>`, pig: c(15,46,10) + c(65,46,10), bow: c(40,39,26) }[kind] || '';
+      const top = kind === 'spiky' ? `<path d="M19 38l3-18 9 5 8-13 8 12 11-6 3 20q-21-14-42 0z" fill="${hair}"/>`
+        : kind === 'cap' ? `<path d="M19 33a21 19 0 0 1 42 0z" fill="#2563eb"/><rect x="38" y="30" width="30" height="5" rx="2.5" fill="#1d4ed8"/>`
+        : `<path d="M19 40C17 12 63 12 61 40Q50 24 40 27Q26 30 19 40z" fill="${hair}"/>`;
+      const extra = kind === 'bow' ? `<path d="M50 18l12-7v15zM50 18l-12-7v15z" fill="#e11d48"/>`
+        : kind === 'specs' ? `<g fill="none" stroke="#111827" stroke-width="2"><circle cx="32" cy="43" r="7"/><circle cx="48" cy="43" r="7"/><path d="M39 43h2"/></g>` : '';
+      const girl = ['bun','long','pig','bow'].includes(kind);
+      return `<svg viewBox="0 0 80 80" class="w-full h-full rounded-full" style="background:${bg}">${back}<path d="M14 80q3-20 26-20t26 20z" fill="${girl ? '#f472b6' : '#0ea5e9'}"/>${c(40,41,21,'#f6c7a4')}${top}${c(32,43,2.6,'#111827')}${c(48,43,2.6,'#111827')}${girl ? c(27,50,3.5,'#f9a8a8') + c(53,50,3.5,'#f9a8a8') : ''}<path d="M34 52q6 5 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
+    }
+
+    async function chooseAvatar(key) {
+      localStorage.setItem('pinvara_avatar_' + currentUser.uid, key);
+      document.getElementById('account-avatar').innerHTML = avatarSvg(key);
+      try { await getUserPlannerPath(currentUser.uid).set({ avatar: key }, { merge: true }); showToast('Looking good!'); }
+      catch (e) { showToast('Avatar saved on this device only'); }
+    }
+
+    function openAccountCard() {
+      const who = currentUser.displayName || currentUser.email;
+      const items = appState.bookEarly || [];
+      const booked = items.filter(i => i.status === 'Booked').length;
+      const pct = items.length ? Math.round(booked / items.length * 100) : 0;
+      const left = Math.ceil((new Date(`${appState.meta.departureDate}T00:00:00`) - new Date()) / 86400000);
+      const saved = () => localStorage.getItem('pinvara_avatar_' + currentUser.uid);
+      const stat = (id, value, label, action) => `<button onclick="${action}" class="py-3 rounded-2xl hover:bg-white hover:-translate-y-0.5 active:scale-95 transition"><span id="${id}" class="block font-display font-extrabold text-lg text-ink">${value}</span><span class="block text-[11px] text-muted">${label}</span></button>`;
+      const action = (icon, label, run) => `<button onclick="${run}" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-2xl text-[11px] font-bold text-ink hover:bg-softpill active:scale-95 transition"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;
+      openModal(`
+        <div class="relative h-32 rounded-3xl" style="background:radial-gradient(circle at 55% 55%,#fff 0 12%,transparent 30%),radial-gradient(circle at 40% 70%,#fff 0 8%,transparent 26%),radial-gradient(circle at 68% 68%,#fff 0 7%,transparent 24%),linear-gradient(#a9c1dc,#dbe6f1)">
+          <button onclick="closeModal()" aria-label="Close" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button onclick="openPlannersModal()" class="absolute top-3 right-3 px-4 h-9 rounded-full bg-white/90 shadow text-xs font-bold text-ink">New trip +</button>
+        </div>
+        <div class="relative text-center -mt-12">
+          <button onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Choose avatar" class="w-24 h-24 p-1 rounded-full mx-auto block hover:scale-105 transition" style="background:conic-gradient(#8b5cf6,#38bdf8,#4ade80 ${pct}%,#e2e8f0 0)">
+            <span id="account-avatar" class="block w-full h-full rounded-full border-4 border-white overflow-hidden">${avatarSvg(saved())}</span></button>
+          <p class="text-[10px] text-muted mt-1">Tap to change avatar. Ring shows ${pct}% booked.</p>
+          <div id="avatar-picker" class="hidden grid grid-cols-4 gap-2 mt-3 p-3 rounded-3xl bg-canvas border border-hairline">
+            ${Object.keys(AVATARS).map(k => `<button onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-14 h-14 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
+          </div>
+          <h3 class="font-display font-extrabold text-2xl text-ink mt-3 break-words">${esc(who)}</h3>
+          <p class="text-xs text-muted break-all">${esc(currentUser.email)}</p>
+          <p class="text-[11px] text-muted mt-3">Planner open now</p>
+          <p id="account-planner" class="font-display font-bold text-sm text-ink break-words">Loading…</p>
+          ${left > 0 ? `<p class="inline-block mt-2 px-3 py-1 rounded-full bg-softpill text-[11px] font-bold text-ink">✈ ${left} days to go</p>` : ''}
+        </div>
+        <div class="grid grid-cols-3 gap-1 p-1.5 mt-4 rounded-3xl bg-canvas border border-hairline shadow-sm text-center">
+          ${stat('account-trips', '–', 'Trips', 'openPlannersModal()')}
+          ${stat('account-days', (appState.days || []).length, 'Days planned', "closeModal(); switchView('itinerary')")}
+          ${stat('account-booked', `${booked}/${items.length}`, 'Booked', "closeModal(); switchView('bookearly')")}
+        </div>
+        <div class="flex gap-1 mt-3">
+          ${action('user-pen', 'Edit my information', 'openEditProfileModal()')}
+          ${action('luggage', 'My planners', 'openPlannersModal()')}
+        </div>
+        <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="w-full py-3 mt-3 rounded-full font-display font-bold text-xs">Sign Out</button>
+      `);
+      getPlannerList().then(list => {
+        const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+        set('account-trips', list.length);
+        set('account-planner', list.find(p => p.id === activeTripId)?.name || 'A shared planner');
+        const av = document.getElementById('account-avatar');
+        if (av) av.innerHTML = avatarSvg(saved());
+      }).catch(() => { const el = document.getElementById('account-planner'); if (el) el.textContent = 'Could not load the name'; });
     }
 
     async function openPlannersModal() {

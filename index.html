@@ -3072,6 +3072,9 @@
         : day.activities;
 
       const dayActions = `
+        ${appState.days.length > 1 ? `<button onclick="openSwapDayModal('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-xs transition">
+          <i data-lucide="arrow-left-right" class="w-3 h-3"></i> Swap Day
+        </button>` : ''}
         ${appState.days.length > 1 ? `<button onclick="confirmDeleteDay('${day.id}')" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
           <i data-lucide="trash-2" class="w-3 h-3"></i> Delete Day
         </button>` : ''}`;
@@ -3164,6 +3167,43 @@
           `;
         }).join('')}
       `;
+    }
+
+    // Swap everything planned on two days (activities, linked trains, photos). Dates and day numbers stay where they are.
+    function openSwapDayModal(dayId) {
+      if (!requireAdmin()) return;
+      const day = appState.days.find(d => d.id === dayId);
+      if (!day) return;
+      const others = appState.days.filter(d => d.id !== dayId);
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-xl text-ink">Swap Day ${day.dayNum}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-muted mb-3">Day ${day.dayNum} (${esc(day.date)}) has ${(day.activities || []).length} activities. Pick the day to trade plans with — the dates stay the same, only the activities and photos switch places.</p>
+        <form onsubmit="doSwapDays(event, '${day.id}')" class="space-y-3 text-xs">
+          <select id="f-swap-target" class="w-full px-3 py-2.5 rounded-xl bg-canvas border border-hairline">
+            ${others.map(d => `<option value="${d.id}">Day ${d.dayNum} · ${esc(d.date)} (${(d.activities || []).length} activities)</option>`).join('')}
+          </select>
+          <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">Swap Days</button>
+        </form>
+      `);
+    }
+
+    function doSwapDays(e, dayId) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const a = appState.days.find(d => d.id === dayId);
+      const b = appState.days.find(d => d.id === document.getElementById('f-swap-target').value);
+      if (!a || !b || a === b) return;
+      const keep = new Set(['id', 'dayNum', 'date', 'isoDate']);
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)].filter(k => !keep.has(k)));
+      keys.forEach(k => { const t = a[k]; a[k] = b[k]; b[k] = t; });
+      persist();
+      renderItinerary();
+      lucide.createIcons();
+      closeModal();
+      showToast(`Day ${a.dayNum} ↔ Day ${b.dayNum} swapped`);
     }
 
     function confirmDeleteDay(dayId) {

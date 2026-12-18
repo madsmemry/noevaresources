@@ -1088,6 +1088,90 @@
     const TRIP_PARAM = new URLSearchParams(location.search).get('trip') || '';
     const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM.includes('_') ? '_' + TRIP_PARAM : '');
     let hadCache = !!localStorage.getItem(STORAGE_KEY);
+
+    // ---- Local file store (IndexedDB) ----
+    // localStorage only holds ~5 MB. Map images used to be saved inside it, so a few maps filled it up,
+    // the newest save failed, and the next reload brought back an older copy without the maps.
+    // Big files now live in IndexedDB; localStorage keeps only a small marker for each map.
+    const IDB = (() => {
+      let dbp = null;
+      const open = () => dbp || (dbp = new Promise((res, rej) => {
+        try {
+          const r = indexedDB.open('pinvara_files', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('kv');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        } catch (e) { rej(e); }
+      }));
+      const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+        const t = db.transaction('kv', mode);
+        const req = fn(t.objectStore('kv'));
+        t.oncomplete = () => res(req ? req.result : undefined);
+        t.onerror = () => rej(t.error);
+        t.onabort = () => rej(t.error);
+      }));
+      return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)) };
+    })();
+    const _idbSig = {};
+    function eachMap(state, fn) {
+      (state.trains || []).forEach(t => {
+        if (t.mapFile) fn(t, t.mapFile, 'map-' + t.id);
+        (t.transferSteps || []).forEach((x, i) => { if (x && x.mapFile) fn(x, x.mapFile, 'map-' + t.id + '-' + i); });
+      });
+    }
+    function mapStoreKey(key) { return STORAGE_KEY + '::' + key; }
+    function idbSaveMaps(state) {
+      eachMap(state, (o, f, key) => {
+        if (!f.dataUrl) return;
+        const sig = (f.name || '') + ':' + f.dataUrl.length;
+        if (_idbSig[key] === sig) return;
+        IDB.set(mapStoreKey(key), { name: f.name, type: f.type, dataUrl: f.dataUrl }).then(() => { _idbSig[key] = sig; }).catch(() => {});
+      });
+    }
+    function localSerialize(state) {
+      const lite = JSON.parse(JSON.stringify(state));
+      eachMap(lite, (o, f, key) => { o.mapFile = { name: f.name, type: f.type, cloudKey: key }; });
+      return JSON.stringify(lite);
+    }
+    function saveLocal(state) {
+      idbSaveMaps(state);
+      try { localStorage.setItem(STORAGE_KEY, localSerialize(state)); return true; } catch (e) { return false; }
+    }
+    // Get a map's picture: the organizer's own device first, the cloud first for everyone else (so they see the latest).
+    async function loadMapData(owner, key) {
+      const f = owner.mapFile;
+      if (!f) return false;
+      if (f.dataUrl) return true;
+      const fromIdb = async () => {
+        try { const hit = await IDB.get(mapStoreKey(key)); if (hit && hit.dataUrl) { f.dataUrl = hit.dataUrl; return true; } } catch (e) {}
+        return false;
+      };
+      const fromCloud = async () => {
+        if (typeof cloudRef === 'undefined' || !cloudRef) return false;
+        const d = await cloudRef.collection('files').doc(key).get();
+        if (d.exists && d.data().dataUrl) {
+          f.dataUrl = d.data().dataUrl;
+          IDB.set(mapStoreKey(key), { name: f.name, type: f.type || d.data().type, dataUrl: f.dataUrl }).catch(() => {});
+          return true;
+        }
+        return false;
+      };
+      if (typeof isAdmin !== 'undefined' && isAdmin) return (await fromIdb()) || (await fromCloud());
+      try { if (await fromCloud()) return true; } catch (e) { if (await fromIdb()) return true; throw e; }
+      return fromIdb();
+    }
+    // Organizer: bring maps back from this device's file store after a reload.
+    async function hydrateMaps() {
+      if (typeof isAdmin === 'undefined' || !isAdmin) return;
+      let changed = false;
+      const jobs = [];
+      eachMap(appState, (o, f, key) => {
+        delete f.cloudMissing;
+        if (!f.dataUrl) jobs.push(loadMapData(o, key).then(ok => { if (ok) changed = true; }).catch(() => {}));
+      });
+      await Promise.all(jobs);
+      if (changed) { renderAll(); }
+    }
     const ADMIN_PIN_KEY = 'pinvara_admin_pin_v1';
     const ADMIN_SESSION_KEY = 'pinvara_admin_session_v1';
     const DEFAULT_ADMIN_PIN = '2027';
@@ -1161,6 +1245,7 @@
             parsed.phrases = parsed.phrases || cloneObj(DEFAULT_JAPAN_DATA.phrases);
           parsed.notes = parsed.notes || cloneObj(DEFAULT_JAPAN_DATA.notes);
           stripDayHeaders(parsed);
+            eachMap(parsed, (o, f) => { delete f.cloudMissing; });
             return parsed;
           }
         }
@@ -1170,11 +1255,7 @@
 
     function persist() {
       if (!isAdmin) return;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        showToast('Storage full — consider smaller images');
-      }
+      if (!saveLocal(appState)) showToast('Phone storage is full — this change is only saved to the cloud');
       cloudPush();
     }
 
@@ -1385,7 +1466,7 @@
         }, { merge: true });
         cloudLastJson = json;
         cloudHasData = true;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        saveLocal(appState);
       } catch (err) {
         console.error('Failed to save initial planner:', err);
       }
@@ -2601,11 +2682,22 @@
 
     // ---- Map library (kept on this device; admin uploads here, routes just pick from it) ----
     function mapLibKey() { return 'trip_map_library_' + STORAGE_KEY; }
+    let _mapLibCache = null;
     function getMapLibrary() {
+      if (_mapLibCache) return _mapLibCache;
       try { return JSON.parse(localStorage.getItem(mapLibKey()) || '[]') || []; } catch (e) { return []; }
     }
     function setMapLibrary(list) {
-      try { localStorage.setItem(mapLibKey(), JSON.stringify(list)); return true; } catch (e) { return false; }
+      _mapLibCache = list;
+      IDB.set('lib::' + mapLibKey(), list)
+        .then(() => { try { localStorage.removeItem(mapLibKey()); } catch (e) {} })
+        .catch(() => { try { localStorage.setItem(mapLibKey(), JSON.stringify(list)); } catch (e) {} });
+      return true;
+    }
+    async function loadMapLibrary() {
+      try { const v = await IDB.get('lib::' + mapLibKey()); if (Array.isArray(v)) { _mapLibCache = v; return; } } catch (e) {}
+      const old = getMapLibrary();
+      if (old.length) setMapLibrary(old); // one-time move out of localStorage
     }
 
     function mapPickerHtml(handler) {
@@ -3609,15 +3701,12 @@
       if (!tr) return;
       const owner = getTrainMapOwner(trainId, idx);
       if (!owner) return;
-      if (owner.mapFile && owner.mapFile.cloudKey && !owner.mapFile.dataUrl && !owner.mapFile.cloudMissing && typeof cloudRef !== 'undefined' && cloudRef) {
+      if (owner.mapFile && !owner.mapFile.dataUrl && !owner.mapFile.cloudMissing) {
         showToast('Loading map…');
-        cloudRef.collection('files').doc(owner.mapFile.cloudKey).get().then(d => {
-          if (d.exists && d.data().dataUrl) owner.mapFile.dataUrl = d.data().dataUrl; else owner.mapFile.cloudMissing = true;
+        loadMapData(owner, 'map-' + trainId + (idx >= 0 ? '-' + idx : '')).then(ok => {
+          if (!ok) owner.mapFile.cloudMissing = true; // this session only; never saved, so the next reload tries again
           openTrainMapModal(trainId, idx);
-        }).catch(() => {
-          owner.mapFile.cloudMissing = true;
-          showToast('Could not load the map — check your connection');
-        });
+        }).catch(() => showToast('Could not load the map — check your connection'));
         return;
       }
       const step = idx >= 0 ? normalizeXferStep(owner) : null;
@@ -6232,6 +6321,7 @@
           cloudFileSig[key] = sig;
         } catch (err) {
           console.error('Map upload failed', err);
+          showToast(`"${file.name}" could not be shared with the family yet — it will retry on the next save`);
         }
       }
     }
@@ -6278,11 +6368,21 @@
           stripDayHeaders(parsed);
       appState = migratePlaceCategories(parsed);
       if (!appState.days.some(d => d.id === selectedDayId)) selectedDayId = appState.days[0]?.id || '';
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      saveLocal(appState);
       renderAll();
+      hydrateMaps();
     }
 
+    let authResolved = false;
+    let pendingSnap = null;
+    function flushPendingSnap() {
+      authResolved = true;
+      if (pendingSnap) { const s = pendingSnap; pendingSnap = null; handleCloudSnapshot(s); }
+    }
     function handleCloudSnapshot(snap) {
+      // Wait until we know whether this is the organizer; otherwise the organizer is treated as a viewer
+      // and the cloud copy (which has no map pictures) replaces the maps saved on this device.
+      if (!authResolved) { pendingSnap = snap; return; }
       if (!snap.exists) {
         cloudHasData = false;
         setCloudStatus('empty');
@@ -6325,7 +6425,12 @@
             isAdmin = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
             syncRoleUI();
             renderAll();
+            flushPendingSnap();
+            hydrateMaps();
           });
+          setTimeout(() => { if (!authResolved) flushPendingSnap(); }, 4000);
+        } else {
+          authResolved = true;
         }
 
         cloudRef.onSnapshot(handleCloudSnapshot, err => {
@@ -6339,6 +6444,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      loadMapLibrary();
       const params = new URLSearchParams(window.location.search);
       const hasTripParam = !!params.get('trip');
       const landingEl = document.getElementById('landing-page');

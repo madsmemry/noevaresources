@@ -480,7 +480,7 @@
                   <p class="text-xs text-muted">Reminders &amp; notes for the whole group</p>
                 </div>
               </div>
-              <button onclick="openNoteModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+              <button id="home-add-note-btn" onclick="openNoteModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
               </button>
             </div>
@@ -559,7 +559,7 @@
                 <p class="text-xs text-muted mt-0.5">Tick things off as you get ready. Your ticks are saved on this device only.</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openChecklistModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">+ Add Item</button>
+                <button id="ck-add-btn" onclick="openChecklistModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">+ Add Item</button>
                 <button onclick="resetChecklistTicks()" class="px-3 py-1.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">Uncheck all</button>
               </div>
             </div>
@@ -1262,6 +1262,18 @@
       if (!saveLocal(appState)) showToast('Phone storage is full — this change is only saved to the cloud');
       cloudPush();
     }
+    function isFamilyViewOnly() {
+      return !isAdmin && !!new URLSearchParams(window.location.search).get('trip');
+    }
+    function persistFamily() {
+      if (isAdmin) { persist(); return; }
+      if (!isFamilyViewOnly()) return;
+      saveLocal(appState);
+      if (typeof cloudPush === 'function') {
+        try { cloudPush(); } catch (e) {}
+      }
+    }
+
 
     function accountButtonInner() {
       const key = localStorage.getItem('pinvara_avatar_' + currentUser.uid);
@@ -1311,9 +1323,19 @@
       });
       const budgetSub = document.getElementById('budget-subtitle-text');
       if (budgetSub) {
-        budgetSub.textContent = isAdmin
+        budgetSub.textContent = (isAdmin || isFamilyViewOnly())
           ? 'Track flights, stays, rail passes, food & tickets • Tap status to toggle Paid / Pending'
           : 'Overview of group flights, stays, rail passes, food & tickets (Read-Only)';
+      }
+      const addNoteBtn = document.getElementById('home-add-note-btn');
+      if (addNoteBtn) {
+        addNoteBtn.classList.toggle('hidden', !isAdmin && !isFamilyViewOnly());
+        addNoteBtn.classList.toggle('inline-flex', !isAdmin && isFamilyViewOnly());
+      }
+      const ckAddBtn = document.getElementById('ck-add-btn');
+      if (ckAddBtn) {
+        ckAddBtn.classList.toggle('hidden', !isAdmin && !isFamilyViewOnly());
+        ckAddBtn.classList.toggle('inline-flex', !isAdmin && isFamilyViewOnly());
       }
     }
 
@@ -2636,6 +2658,29 @@
       document.execCommand('copy');
       document.body.removeChild(ta);
       showToast('Family View-Only link copied!');
+    }
+
+
+    function toggleBookEarlyStatus(id) {
+      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
+      const it = (appState.bookEarly || []).find(x => x.id === id);
+      if (!it) return;
+      it.status = it.status === 'Booked' ? 'Pending' : 'Booked';
+      if (isAdmin) persist(); else persistFamily();
+      if (typeof renderBookEarly === 'function') renderBookEarly();
+      if (window.lucide) lucide.createIcons();
+      showToast(it.status === 'Booked' ? 'Marked as Booked' : 'Marked as Pending');
+    }
+
+    function toggleExpensePaidStatus(id) {
+      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
+      const it = (appState.budget || []).find(x => x.id === id);
+      if (!it) return;
+      it.paid = !it.paid;
+      if (isAdmin) persist(); else persistFamily();
+      if (typeof renderBudget === 'function') renderBudget();
+      if (window.lucide) lucide.createIcons();
+      showToast(it.paid ? 'Marked as Paid' : 'Marked as Pending');
     }
 
     function showToast(msg) {
@@ -4532,7 +4577,7 @@
     }
 
     function openNoteModal(noteId = '') {
-      if (!requireAdmin()) return;
+      if (!isAdmin && !(isFamilyViewOnly() && !noteId)) { if (!requireAdmin()) return; }
       const existing = noteId ? (appState.notes || []).find(n => n.id === noteId) : null;
       const cur = existing?.color || 'orange';
       openModal(`
@@ -4574,7 +4619,8 @@
 
     function saveNoteForm(e, noteId) {
       e.preventDefault();
-      if (!requireAdmin()) return;
+      const allowFamily = !isAdmin && isFamilyViewOnly() && !noteId;
+      if (!isAdmin && !allowFamily) { if (!requireAdmin()) return; }
       if (!appState.notes) appState.notes = [];
       const obj = {
         id: noteId || ('note-' + Date.now()),
@@ -4584,7 +4630,7 @@
       };
       const idx = noteId ? appState.notes.findIndex(n => n.id === noteId) : -1;
       if (idx > -1) appState.notes[idx] = obj; else appState.notes.push(obj);
-      persist();
+      if (allowFamily) persistFamily(); else persist();
       renderPinBoard();
       closeModal();
       showToast('Note pinned!');
@@ -6602,7 +6648,7 @@
                     <i data-lucide="check" class="w-3 h-3"></i>
                   </button>
                   <span class="flex-1 text-sm leading-snug ${done[i.id] ? 'line-through text-muted' : 'text-ink'}">${esc(i.text)}</span>
-                  <button onclick="openChecklistModal('${i.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button onclick="openChecklistModal('${i.id}')" class="${isFamilyViewOnly() ? 'flex' : 'edit-only'} w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                 </li>`).join('')}
             </ul>
           </div>`;
@@ -6623,7 +6669,7 @@
     }
 
     function openChecklistModal(id = '') {
-      if (!requireAdmin()) return;
+      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
       const existing = id ? (appState.checklist || []).find(i => i.id === id) : null;
       const used = (appState.checklist || []).map(i => i.group).filter(Boolean);
       const groups = [...new Set(['Documents', 'Money', 'Health', 'Electronics', 'Clothing', 'Toiletries', 'Other', ...used])];
@@ -6665,7 +6711,7 @@
       } else {
         appState.checklist.push({ id: 'ck-' + Date.now(), group, text });
       }
-      persist();
+      if (isAdmin) persist(); else persistFamily();
       renderChecklist();
       closeModal();
       showToast('Checklist saved!');
@@ -6673,7 +6719,7 @@
 
     function deleteChecklistItem(id) {
       appState.checklist = (appState.checklist || []).filter(i => i.id !== id);
-      persist();
+      if (isAdmin) persist(); else persistFamily();
       renderChecklist();
       closeModal();
     }

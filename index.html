@@ -1420,6 +1420,18 @@
         console.error('Could not load user planners:', e);
       }
 
+      // Also merge any locally saved folders for this user so newly created trips always appear immediately
+      try {
+        const localFolders = JSON.parse(localStorage.getItem('pinvara_folders_' + user.uid) || '[]');
+        if (Array.isArray(localFolders)) {
+          localFolders.forEach(lp => {
+            if (lp && lp.id && !planners.some(p => p.id === lp.id)) {
+              planners.push(lp);
+            }
+          });
+        }
+      } catch (e) {}
+
       const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Traveler');
       const savedAv = localStorage.getItem('pinvara_avatar_' + user.uid);
       const stampColors = [
@@ -1994,9 +2006,30 @@
         }
         localStorage.setItem('pinvara_universal_trip_v1_' + targetId, json);
       } catch (err) {
-        console.error('Could not save new wizard trip:', err);
+        console.error('Could not save new wizard trip to cloud:', err);
+        localStorage.setItem('pinvara_universal_trip_v1_' + targetId, json);
         showToast('Saved locally — check connection to sync.');
       }
+
+      // Always record this folder in local cache so "Back to My Folders" shows it immediately
+      try {
+        const fk = 'pinvara_folders_' + currentUser.uid;
+        const cached = JSON.parse(localStorage.getItem(fk) || '[]');
+        const entry = {
+          id: targetId,
+          name,
+          country: c.name,
+          countryCode: c.code,
+          cities: newState.meta.cities,
+          isMain: targetId === currentUser.uid
+        };
+        const idx = cached.findIndex(x => x && x.id === targetId);
+        if (idx > -1) cached[idx] = entry; else cached.push(entry);
+        localStorage.setItem(fk, JSON.stringify(cached));
+      } catch (e) {}
+
+      // Also save under the exact STORAGE_KEY pattern the planner reads
+      try { localStorage.setItem('pinvara_universal_trip_v1_' + targetId, json); } catch (e) {}
 
       _wiz.createdId = targetId;
       _wiz.step = 4;

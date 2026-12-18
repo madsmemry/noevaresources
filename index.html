@@ -7828,6 +7828,12 @@
           firebase.auth().onAuthStateChanged(async user => {
             currentUser = user || null;
             let ownsTrip = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
+            if (currentUser && !ownsTrip) {
+              try {
+                const cached = JSON.parse(localStorage.getItem('pinvara_folders_' + currentUser.uid) || '[]');
+                if (Array.isArray(cached) && cached.some(f => f && f.id === activeTripId)) ownsTrip = true;
+              } catch (e) {}
+            }
             if (currentUser && !ownsTrip && cloudRef) {
               try {
                 const snap = await cloudRef.get();

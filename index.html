@@ -1479,10 +1479,10 @@
           ${stat('account-days', 'calendar-days', '#0284c7', (appState.days || []).length, 'Days planned', "closeModal(); switchView('itinerary')")}
           ${stat('account-booked', 'ticket', '#059669', `${booked}/${items.length}`, 'Booked', "closeModal(); switchView('bookearly')")}
         </div>
-        <div class="grid grid-cols-3 gap-2 mt-3">
+        <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-3'} gap-2 mt-3">
           ${act('user-pen', 'Edit info', 'openEditProfileModal()')}
           ${act('luggage', 'My planners', 'openPlannersModal()')}
-          <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-2xl text-[11px] leading-tight font-bold active:scale-95 transition min-w-0"><i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span></button>
+          ${isAdmin ? '' : `<button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="flex flex-col items-center justify-center gap-1 px-1 py-3 rounded-2xl text-[11px] leading-tight font-bold active:scale-95 transition min-w-0"><i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span></button>`}
         </div>
       `);
       getPlannerList().then(list => {
@@ -6082,6 +6082,8 @@
           <p class="text-xs font-bold text-muted px-1 pt-1">Replace this trip with a template</p>
           ${group(row('file-plus-2', '#475569', 'Blank trip', 'Any country', "loadTemplate('blank')")
             + row('sparkles', '#F59E0B', 'London 7-day sample', 'A filled example', "loadTemplate('japan')"))}
+          <p class="text-xs font-bold text-muted px-1 pt-1">Account</p>
+          ${group(row('log-out', '#b91c1c', 'Sign out', currentUser ? esc(currentUser.email || '') : 'Leave this planner', 'signOutUser()'))}
         </div>`);
     }
 

@@ -2383,11 +2383,19 @@
 
 
     function startInlineRename(id) {
+      // Allow renaming only one planner at a time: restore any other card currently in edit mode
+      document.querySelectorAll('[data-planner-card][data-editing="1"]').forEach(other => {
+        if (other.getAttribute('data-planner-card') !== id && other._origHtml) {
+          other.innerHTML = other._origHtml;
+          other.removeAttribute('data-editing');
+        }
+      });
       const card = document.querySelector(`[data-planner-card="${CSS.escape(id)}"]`);
       const titleEl = card?.querySelector(`[data-planner-title="${CSS.escape(id)}"]`);
       if (!card || !titleEl) return;
       const currentName = titleEl.textContent.trim();
-      const origHtml = card.innerHTML;
+      card._origHtml = card.innerHTML;
+      card.setAttribute('data-editing', '1');
       card.innerHTML = `
         <form onsubmit="saveInlineRename(event, '${esc(id)}')" class="flex items-center gap-2 w-full">
           <input id="inline-rename-input" type="text" required maxlength="60" value="${esc(currentName)}"

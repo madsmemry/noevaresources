@@ -1889,6 +1889,31 @@
       renderTripWizard();
     }
 
+    function slugifyPart(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 28);
+    }
+
+    async function makeReadablePlannerId(user, tripName) {
+      const userPart = slugifyPart(user?.displayName || (user?.email ? user.email.split('@')[0] : 'user')) || 'user';
+      const tripPart = slugifyPart(tripName) || 'trip';
+      const base = `${userPart}-${tripPart}`;
+      let candidate = base;
+      let n = 2;
+      try {
+        while (n <= 20) {
+          const snap = await getUserPlannerPath(candidate).get();
+          if (!snap.exists) return candidate;
+          candidate = `${base}-${n++}`;
+        }
+      } catch (e) {}
+      return `${base}-${Date.now().toString(36).slice(-4)}`;
+    }
+
     async function finalizeNewWizardTrip() {
       if (!currentUser || !_wiz.country) return;
       const btn = document.getElementById('wiz-finish-btn');
@@ -1989,39 +2014,29 @@
       const json = cloudSerialize(newState);
       const stamp = firebase.firestore.FieldValue.serverTimestamp();
 
-      let targetId = currentUser.uid;
+      let targetId = await makeReadablePlannerId(currentUser, name);
       try {
-        if (!rootData.json) {
-          await rootRef.set({
-            json,
-            mainName: name,
-            mainCountry: c.name,
-            mainCountryCode: c.code,
-            cities: newState.meta.cities,
-            ownerEmail: currentUser.email || '',
-            updatedAt: stamp
-          }, { merge: true });
-          targetId = currentUser.uid;
-        } else {
-          targetId = `${currentUser.uid}_${Date.now().toString(36)}`;
-          await getUserPlannerPath(targetId).set({
-            json,
+        await getUserPlannerPath(targetId).set({
+          json,
+          name,
+          country: c.name,
+          countryCode: c.code,
+          cities: newState.meta.cities,
+          ownerUid: currentUser.uid,
+          ownerEmail: currentUser.email || '',
+          updatedAt: stamp
+        });
+        await rootRef.set({
+          ownerUid: currentUser.uid,
+          ownerEmail: currentUser.email || '',
+          planners: firebase.firestore.FieldValue.arrayUnion({
+            id: targetId,
+            name,
             country: c.name,
             countryCode: c.code,
-            cities: newState.meta.cities,
-            ownerEmail: currentUser.email || '',
-            updatedAt: stamp
-          });
-          await rootRef.set({
-            planners: firebase.firestore.FieldValue.arrayUnion({
-              id: targetId,
-              name,
-              country: c.name,
-              countryCode: c.code,
-              cities: newState.meta.cities
-            })
-          }, { merge: true });
-        }
+            cities: newState.meta.cities
+          })
+        }, { merge: true });
         localStorage.setItem('pinvara_universal_trip_v1_' + targetId, json);
       } catch (err) {
         console.error('Could not save new wizard trip to cloud:', err);
@@ -2330,11 +2345,11 @@
       e.preventDefault();
       const name = document.getElementById('f-plan-name').value.trim();
       const source = document.getElementById('f-plan-kind').value === 'copy' ? appState : BLANK_COUNTRY_TEMPLATE;
-      const id = `${currentUser.uid}_${Date.now().toString(36)}`;
+      const id = await makeReadablePlannerId(currentUser, name);
       const json = cloudSerialize(source);
       const stamp = firebase.firestore.FieldValue.serverTimestamp();
       try {
-        await getUserPlannerPath(id).set({ json, ownerEmail: currentUser.email || '', updatedAt: stamp });
+        await getUserPlannerPath(id).set({ json, name, ownerUid: currentUser.uid, ownerEmail: currentUser.email || '', updatedAt: stamp });
         await getUserPlannerPath(currentUser.uid).set({ planners: firebase.firestore.FieldValue.arrayUnion({ id, name }) }, { merge: true });
         localStorage.setItem('pinvara_universal_trip_v1_' + id, json);
         location.href = `?trip=${encodeURIComponent(id)}`;
@@ -7810,9 +7825,21 @@
         cloudRef = getUserPlannerPath(activeTripId);
 
         if (firebase.auth) {
-          firebase.auth().onAuthStateChanged(user => {
+          firebase.auth().onAuthStateChanged(async user => {
             currentUser = user || null;
-            isAdmin = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
+            let ownsTrip = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
+            if (currentUser && !ownsTrip && cloudRef) {
+              try {
+                const snap = await cloudRef.get();
+                if (snap.exists) {
+                  const d = snap.data() || {};
+                  if (d.ownerUid === currentUser.uid || (d.ownerEmail && currentUser.email && d.ownerEmail.toLowerCase() === currentUser.email.toLowerCase())) {
+                    ownsTrip = true;
+                  }
+                }
+              } catch (e) {}
+            }
+            isAdmin = ownsTrip;
             syncRoleUI();
             renderAll();
             flushPendingSnap();

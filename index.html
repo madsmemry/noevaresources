@@ -2316,7 +2316,7 @@
           cityCount ? `${cityCount} ${cityCount === 1 ? 'city' : 'cities'}` : ''
         ].filter(Boolean).join(' · ');
         return `
-          <div class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-[#0284C7] bg-[#E0F2FE]/60 shadow-sm' : 'border-[#BAE6FD] bg-white hover:bg-[#F8FAFC]'}">
+          <div data-planner-card="${esc(p.id)}" class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-[#0284C7] bg-[#E0F2FE]/60 shadow-sm' : 'border-[#BAE6FD] bg-white hover:bg-[#F8FAFC]'}">
             <a href="?trip=${encodeURIComponent(p.id)}" class="flex items-center gap-3 flex-1 min-w-0">
               <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center overflow-hidden border border-slate-200 bg-white shadow-sm">
                 ${p.countryCode
@@ -2325,16 +2325,22 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-display font-extrabold text-sm text-ink truncate">${esc(p.name)}</span>
+                  <span data-planner-title="${esc(p.id)}" class="font-display font-extrabold text-sm text-ink truncate">${esc(p.name)}</span>
                   ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-[#0284C7] text-white text-[9px] font-bold uppercase tracking-wider shrink-0">Active</span>` : ''}
                 </div>
                 <span class="block text-[11px] text-muted truncate mt-0.5">${metaText || (isCurrent ? 'Currently open' : 'Tap to open planner')}</span>
               </div>
             </a>
-            <button onclick="openRenameModal('${esc(p.id)}')" aria-label="Rename planner" title="Rename"
-              class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center shrink-0 transition">
-              <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="startInlineRename('${esc(p.id)}')" aria-label="Rename planner" title="Rename"
+                class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
+              </button>
+              <button onclick="deletePlanner('${esc(p.id)}', '${esc(p.name)}')" aria-label="Delete planner" title="Delete"
+                class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-600"></i>
+              </button>
+            </div>
           </div>`;
       }).join('');
 
@@ -2373,6 +2379,111 @@
         </div>
       `);
       if (window.lucide) lucide.createIcons();
+    }
+
+
+    function startInlineRename(id) {
+      const card = document.querySelector(`[data-planner-card="${CSS.escape(id)}"]`);
+      const titleEl = card?.querySelector(`[data-planner-title="${CSS.escape(id)}"]`);
+      if (!card || !titleEl) return;
+      const currentName = titleEl.textContent.trim();
+      const origHtml = card.innerHTML;
+      card.innerHTML = `
+        <form onsubmit="saveInlineRename(event, '${esc(id)}')" class="flex items-center gap-2 w-full">
+          <input id="inline-rename-input" type="text" required maxlength="60" value="${esc(currentName)}"
+            onkeydown="if(event.key==='Escape'){openPlannersModal();}"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#0284C7] text-sm font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30" />
+          <button type="submit" aria-label="Save name" title="Save"
+            class="w-9 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center justify-center shrink-0 transition">
+            <i data-lucide="check" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="openPlannersModal()" aria-label="Cancel" title="Cancel"
+            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </form>
+      `;
+      if (window.lucide) lucide.createIcons();
+      const inp = document.getElementById('inline-rename-input');
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
+    async function saveInlineRename(e, id) {
+      e.preventDefault();
+      const name = (document.getElementById('inline-rename-input')?.value || '').trim();
+      if (!name) return;
+      try {
+        const ref = getUserPlannerPath(currentUser.uid);
+        const list = await getPlannerList();
+        const isMain = id === currentUser.uid;
+        if (isMain) {
+          await ref.set({ mainName: name }, { merge: true });
+        } else {
+          const planners = list.filter(p => p.id !== currentUser.uid).map(p => p.id === id ? { ...p, name } : p);
+          await ref.set({ planners }, { merge: true });
+          await getUserPlannerPath(id).set({ name }, { merge: true }).catch(() => {});
+        }
+        try {
+          const fk = 'pinvara_folders_' + currentUser.uid;
+          const cached = JSON.parse(localStorage.getItem(fk) || '[]');
+          if (Array.isArray(cached)) {
+            const idx = cached.findIndex(x => x && x.id === id);
+            if (idx > -1) { cached[idx].name = name; localStorage.setItem(fk, JSON.stringify(cached)); }
+          }
+        } catch (err) {}
+        if (id === activeTripId && appState?.meta) {
+          appState.meta.heroTitle = name;
+          persist();
+          renderHome();
+        }
+        await openPlannersModal();
+        showToast('Planner renamed');
+      } catch (err) {
+        showToast('Could not rename planner');
+      }
+    }
+
+    async function deletePlanner(id, name) {
+      if (!currentUser) return;
+      const ok = confirm(`Delete "${name || 'this planner'}" permanently?\n\nThis will remove all its days, flights, stays, and budget data.`);
+      if (!ok) return;
+      try {
+        const rootRef = getUserPlannerPath(currentUser.uid);
+        const list = await getPlannerList();
+        if (id === currentUser.uid) {
+          await rootRef.update({
+            json: firebase.firestore.FieldValue.delete(),
+            mainName: firebase.firestore.FieldValue.delete(),
+            mainCountry: firebase.firestore.FieldValue.delete(),
+            mainCountryCode: firebase.firestore.FieldValue.delete(),
+            cities: firebase.firestore.FieldValue.delete()
+          }).catch(() => {});
+        } else {
+          const remaining = list.filter(p => p.id !== currentUser.uid && p.id !== id);
+          await rootRef.set({ planners: remaining }, { merge: true });
+          await getUserPlannerPath(id).delete().catch(() => {});
+        }
+        // Clear localStorage caches
+        try { localStorage.removeItem('pinvara_universal_trip_v1_' + id); } catch (e) {}
+        try {
+          const fk = 'pinvara_folders_' + currentUser.uid;
+          const cached = JSON.parse(localStorage.getItem(fk) || '[]');
+          if (Array.isArray(cached)) {
+            localStorage.setItem(fk, JSON.stringify(cached.filter(x => x && x.id !== id)));
+          }
+        } catch (e) {}
+
+        showToast('Planner deleted');
+        if (id === activeTripId) {
+          const baseUrl = window.location.href.split('#')[0].split('?')[0];
+          window.location.href = baseUrl;
+          return;
+        }
+        await openPlannersModal();
+      } catch (err) {
+        console.error(err);
+        showToast('Could not delete planner');
+      }
     }
 
     async function openRenameModal(id) {

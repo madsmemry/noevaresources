@@ -127,6 +127,7 @@
 #bookearly-container>*,#budget-list-container>*{min-width:0;overflow-wrap:anywhere}
 </style>
 
+
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -2439,42 +2440,54 @@
       }
       const el = document.createElement('div');
       el.id = 'intro-screen';
-      el.className = 'fixed inset-0 z-[80] overflow-y-auto';
-      const photo = './674925.png';
-      el.style.background = `linear-gradient(rgba(31,47,87,.6),rgba(31,47,87,.6)), url('${photo}') center/cover #0F172A`;
-      const pin = (pos, icon, title, note, delay) => `<button type="button" class="pv-pin ${pos}" style="animation-delay:${delay}ms" onclick="this.classList.toggle('open')">
-        <span class="pv-dot"><i data-lucide="${icon}" class="w-4 h-4"></i></span><span class="text-left"><b class="block text-xs">${title}</b><span class="pv-note text-[11px]">${note}</span></span></button>`;
+      el.className = 'fixed inset-0 z-[80] overflow-hidden';
+      el.style.background = 'radial-gradient(120% 90% at 50% 30%,#35484b 0%,#1b2a2d 100%)';
+      const cloud = (l, t, w, h, d) => `<i class="tw-cloud" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;animation-duration:${d}s"></i>`;
+      const scene = `<div class="tw-scene">
+        ${cloud(5, 8, 30, 16, 90)}${cloud(48, 4, 34, 18, 120)}${cloud(70, 26, 28, 13, 100)}${cloud(20, 30, 24, 11, 80)}
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="absolute left-0 w-full" style="bottom:36%;height:30%">
+          <defs><linearGradient id="tw-snow" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#8ea6c6"/><stop offset="1" stop-color="#6f8db3"/></linearGradient></defs>
+          <path d="M0 40V30L10 24 20 28 32 12 38 18 44 8 52 20 60 26 72 22 84 28 100 20V40Z" fill="url(#tw-snow)"/>
+        </svg>
+        <div class="absolute left-0 w-full" style="bottom:36%;height:3%;background:linear-gradient(#5e7a5a,#2f5036)"></div>
+        <div class="absolute left-0 bottom-0 w-full" style="height:36%;background:linear-gradient(#7f9d55,#aebd6d 35%,#6f8f3f)"></div>
+      </div>`;
+      const win = (css, inner = '') => `<div class="tw-frame" style="${css}"><div class="tw-glass">${scene}${inner}<div class="tw-shine"></div></div></div>`;
+      const PINVARA_LOGO = ''; // paste your logo as a data: URL or file path here
       el.innerHTML = `
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
         <style>
-          #intro-screen{font-family:Poppins,sans-serif}
-          .pv-pin{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;color:#fff;background:rgba(255,255,255,.22);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);animation:pv-in .7s ease both;transition:background .2s,color .2s}
-          .pv-pin:hover,.pv-pin.open{background:#fff;color:#111}
-          .pv-dot{width:34px;height:34px;border-radius:999px;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center}
-          .pv-note{display:none}.pv-pin:hover .pv-note,.pv-pin.open .pv-note{display:block}
-          @keyframes pv-in{from{opacity:0;transform:translateY(12px)}}
-          @media (prefers-reduced-motion:reduce){.pv-pin{animation:none}}
+          .tw-frame{position:absolute;padding:12px;background:linear-gradient(135deg,#e4e9eb,#707a7e 45%,#d3dadc 70%,#8a9397);box-shadow:0 0 0 12px #6f4a3d,0 0 0 15px #1a2325,0 25px 50px rgba(0,0,0,.5)}
+          .tw-glass{position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit}
+          .tw-scene{position:absolute;inset:0;background:linear-gradient(#5f9fe6,#a9cdf0 55%,#d6e8f6)}
+          .tw-cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));filter:blur(5px);animation:tw-drift linear infinite}
+          .tw-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 30%,transparent 70%,rgba(255,255,255,.12))}
+          .tw-pill{background:rgba(255,255,255,.28);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6)}
+          @keyframes tw-drift{from{transform:translateX(0)}to{transform:translateX(-140%)}}
+          @media (prefers-reduced-motion:reduce){.tw-cloud{animation:none}}
         </style>
-        <div class="min-h-full flex items-center justify-center p-4">
-          <div class="w-full max-w-5xl grid md:grid-cols-[1fr_1.45fr] gap-3 p-3 rounded-[36px] bg-white shadow-2xl">
-            <div class="flex flex-col justify-center text-center px-5 py-8 sm:px-10">
-              <p class="text-2xl font-bold text-[#0F172A]">pinvara</p>
-              <h1 class="mt-3 text-4xl font-bold leading-tight text-black">Start your perfect trip</h1>
-              <p class="mt-4 text-sm leading-relaxed text-black/60">Share one simple read-only link with family &amp; friends, and keep every detail synced in one place.</p>
-              <button onclick="closeIntro()" class="mt-8 w-full py-4 rounded-full bg-[#0F172A] hover:bg-[#1E293B] active:scale-95 text-white font-semibold transition">Start Exploring</button>
-              <p class="mt-4 text-xs text-black/60">Browse freely. Sign up anytime to become an Organizer.</p>
-            </div>
-            <div class="relative min-h-[380px] md:min-h-[560px] rounded-[26px] overflow-hidden bg-[#0F172A]">
-              <img src="${photo}" alt="" class="absolute inset-0 w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-black/20"></div>
-              ${pin('top-[10%] left-[6%]', 'calendar-days', 'Itineraries', 'Plan every day', 100)}
-              ${pin('top-[32%] right-[6%]', 'plane', 'Flights', 'Keep your passes handy', 250)}
-              ${pin('bottom-[30%] left-[10%]', 'list-checks', 'Checklists', 'Tick off before you fly', 400)}
-              ${pin('bottom-[9%] right-[8%]', 'wallet', 'Budgets', 'See where the money goes', 550)}
-            </div>
-          </div>
-        </div>`;
+        <div class="absolute inset-x-0 bottom-0 h-[24%]" style="background:linear-gradient(#2b3a3d,#1a2527);border-top:6px solid #6f4a3d;background-image:radial-gradient(circle,#a69a8f 0 3px,transparent 4px);background-size:90px 24px;background-position:0 14px"></div>
+        <div class="absolute -left-[4%] bottom-0 w-[11%] h-[42%] rounded-t-[60px]" style="background:linear-gradient(90deg,#b8442a,#e0603a)"></div>
+        <div class="absolute -right-[4%] bottom-0 w-[11%] h-[42%] rounded-t-[60px]" style="background:linear-gradient(270deg,#b8442a,#e0603a)"></div>
+        <div class="absolute left-1/2 -translate-x-1/2 bottom-[3.5%] px-8 py-2.5 rounded-2xl flex items-center justify-center" style="background:#1a2527;border:2px solid #a69a8f;box-shadow:inset 0 0 0 3px #2b3a3d">
+          ${PINVARA_LOGO ? `<img src="${PINVARA_LOGO}" alt="Pinvara" class="h-[clamp(1.6rem,5vh,3rem)] w-auto">` : '<span class="font-display font-extrabold text-white text-xl">Pinvara</span>'}
+        </div>
+        ${win('left:-9%;top:9%;width:21%;height:62%;border-radius:70px')}
+        ${win('right:-9%;top:9%;width:21%;height:62%;border-radius:70px')}
+        ${win('left:max(3%,min(17%,calc((100vw - 900px)/2)));right:max(3%,min(17%,calc((100vw - 900px)/2)));top:3%;bottom:20%;border-radius:clamp(36px,7vw,90px)', `
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(1rem,3.6vh,2.4rem)] text-center p-[5%]">
+            <nav class="tw-pill flex gap-[clamp(.8rem,3vw,3rem)] px-[clamp(1rem,3vw,3rem)] py-2 rounded-full text-slate-800 text-xs sm:text-sm font-semibold">
+              <span>Itineraries</span><span>Flights</span><span>Checklists</span><span>Budgets</span>
+            </nav>
+            <span class="tw-pill px-4 py-1.5 rounded-full text-xs text-slate-800 font-semibold">Browse freely. Sign up anytime to become an Organizer.</span>
+            <h1 class="font-display font-medium tracking-tight leading-[1.02] text-[#1b2a3d] text-[clamp(1.9rem,min(6.6vw,9.5vh),5.2rem)] max-w-3xl">Start your perfect trip anywhere you dream of</h1>
+            <p class="tw-pill text-[clamp(.85rem,1.7vw,1.1rem)] font-medium leading-relaxed text-[#12233a] max-w-xl px-6 py-3 rounded-3xl" style="background:rgba(255,255,255,.72)">Share one simple read-only link with family &amp; friends, and keep every detail synced in one place.</p>
+            <button onclick="closeIntro();openAdminAuthModal()" class="tw-pill flex items-center justify-between gap-6 w-full max-w-md pl-7 pr-2 py-2 rounded-full text-left text-sm text-white font-semibold hover:scale-[1.02] transition" style="background:rgba(70,100,140,.55)">All-in-one planner <span class="px-6 py-3 rounded-full bg-white text-slate-900 text-sm font-bold">Start Exploring</span></button>
+          </div>`)}`;
       document.body.appendChild(el);
+      el.addEventListener('pointermove', e => {
+        const x = (e.clientX / innerWidth - .5) * -12;
+        el.querySelectorAll('.tw-scene').forEach(sc => { sc.style.transform = `translateX(${x}px) scale(1.04)`; });
+      });
       if (window.lucide) lucide.createIcons();
     }
     function closeIntro() {
@@ -6319,5 +6332,6 @@
     <button data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Budget</span></button>
   </nav>
   <div id="print-root"></div>
+
 </body>
 </html>

@@ -117,7 +117,11 @@
     body.admin-unlocked .admin-only-inline { display: inline-flex !important; }
     body:not(.admin-unlocked) .admin-only,
     body:not(.admin-unlocked) .admin-only-inline { display: none !important; }
-  </style>
+  
+    .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#0284C7 0%,#0369A1 100%);color:#FFFFFF!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,.22);border:1px solid rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+    .booking-site-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(2,132,199,.32);background:linear-gradient(135deg,#0369A1 0%,#0F172A 100%)}
+    .booking-site-btn:active{transform:translateY(0)}
+</style>
 <style>
 @media (max-width:639px){
   #app-shell>header{padding-left:1rem;padding-right:1rem;gap:.5rem}
@@ -6805,6 +6809,24 @@
       return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
     }
 
+
+    function renderBookingSiteBtn(url, label = 'Open Booking Site') {
+      const safe = safeWebUrl(url);
+      if (!safe) return '';
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer" class="booking-site-btn"><i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i><span>${esc(label)}</span><i data-lucide="arrow-up-right" class="w-3 h-3 opacity-85 shrink-0"></i></a>`;
+    }
+    function upgradeBookEarlyBookingLinks() {
+      const box = document.getElementById('bookearly-container');
+      if (!box) return;
+      box.querySelectorAll('a[href]').forEach(a => {
+        const txt = (a.textContent || '').trim().toLowerCase();
+        if (txt.includes('booking site') || txt.includes('open booking')) {
+          a.classList.add('booking-site-btn');
+          a.classList.remove('text-sky-700', 'underline', 'hover:underline');
+        }
+      });
+    }
+
     function renderBookEarly() {
       const box = document.getElementById('bookearly-container');
       if (!box) return;
@@ -6943,6 +6965,7 @@
           </div>`;
       }).join('');
       lucide.createIcons();
+      upgradeBookEarlyBookingLinks();
     }
 
     function toggleBookEarlyStatus(id) {

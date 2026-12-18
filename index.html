@@ -1927,6 +1927,24 @@
         }
       }
 
+      const fmtShortStay = (s, e) => {
+        if (!s || !e) return 'Dates TBD';
+        const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const sd = new Date(s + 'T00:00:00');
+        const ed = new Date(e + 'T00:00:00');
+        const yr = `'${String(ed.getFullYear()).slice(-2)}`;
+        if (sd.getMonth() === ed.getMonth() && sd.getFullYear() === ed.getFullYear()) {
+          return `${sd.getDate()}-${ed.getDate()} ${mNames[ed.getMonth()]} ${yr}`;
+        }
+        return `${sd.getDate()} ${mNames[sd.getMonth()]}-${ed.getDate()} ${mNames[ed.getMonth()]} ${yr}`;
+      };
+      const c1 = citiesClean[0] || null;
+      const c2 = citiesClean[1] || null;
+      const nightsCount = Math.max(0, emptyDays.length - 1);
+      const durationLabel = emptyDays.length
+        ? `${emptyDays.length} Day${emptyDays.length === 1 ? '' : 's'} • ${nightsCount} Night${nightsCount === 1 ? '' : 's'}`
+        : 'TBD';
+
       const newState = {
         meta: {
           brandName: 'Pinvara',
@@ -1935,13 +1953,13 @@
           heroDateBadge: dateBadge,
           departureDate: validStarts[0] || '',
           heroBannerUrl: '',
-          paxCount: 1,
+          paxCount: 0,
           currency: c.cur || 'USD',
-          metric1Label: 'Cities',
-          metric1Value: citiesClean.length ? `${citiesClean.length} Cit${citiesClean.length === 1 ? 'y' : 'ies'}` : 'TBD',
-          metric2Label: 'Country',
-          metric2Value: c.name,
-          durationText: emptyDays.length ? `${emptyDays.length} Day${emptyDays.length === 1 ? '' : 's'}` : 'TBD',
+          metric1Label: c1 && c1.name ? `${c1.name} Stay` : `${c.name} Stay`,
+          metric1Value: c1 ? fmtShortStay(c1.start, c1.end) : (validStarts[0] && validEnds[validEnds.length - 1] ? fmtShortStay(validStarts[0], validEnds[validEnds.length - 1]) : 'Dates TBD'),
+          metric2Label: c2 && c2.name ? `${c2.name} Stay` : '',
+          metric2Value: c2 ? fmtShortStay(c2.start, c2.end) : '',
+          durationText: durationLabel,
           weatherTitle: 'Weather & Temperature',
           weatherSub: 'Add weather notes for your trip',
           weatherBadge: 'TBD',
@@ -2076,9 +2094,36 @@
     const head = (t, backFn = '') => `<div class="flex items-center justify-between gap-2 mb-4"><div class="flex items-center gap-2 min-w-0">${backFn ? backBtn(backFn) : ''}<h3 class="font-display font-extrabold text-xl text-ink truncate">${t}</h3></div>${X_BTN}</div>`;
 
     async function getPlannerList() {
-      const data = (await getUserPlannerPath(currentUser.uid).get()).data() || {};
+      let data = {};
+      try {
+        const snap = await getUserPlannerPath(currentUser.uid).get();
+        if (snap.exists) data = snap.data() || {};
+      } catch (e) {}
       if (data.avatar) localStorage.setItem('pinvara_avatar_' + currentUser.uid, data.avatar);
-      return [{ id: currentUser.uid, name: data.mainName || 'My first planner' }, ...(data.planners || [])];
+      const list = [];
+      if (data.json || data.mainName) {
+        list.push({
+          id: currentUser.uid,
+          name: data.mainName || 'My first planner',
+          country: data.mainCountry || '',
+          countryCode: data.mainCountryCode || '',
+          cities: data.cities || []
+        });
+      }
+      if (Array.isArray(data.planners)) {
+        data.planners.forEach(p => {
+          if (p && p.id && !list.some(x => x.id === p.id)) list.push(p);
+        });
+      }
+      try {
+        const localFolders = JSON.parse(localStorage.getItem('pinvara_folders_' + currentUser.uid) || '[]');
+        if (Array.isArray(localFolders)) {
+          localFolders.forEach(lp => {
+            if (lp && lp.id && !list.some(x => x.id === lp.id)) list.push(lp);
+          });
+        }
+      } catch (e) {}
+      return list;
     }
 
     // key: [background, hair colour, style]
@@ -2207,13 +2252,13 @@
                 <span id="account-trips" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
                 <span class="block text-[10px] font-semibold text-muted mt-1">Trips</span>
               </button>
-              <button onclick="closeModal(); switchView('itinerary')" class="py-2.5 px-2 text-center hover:bg-[#E0F2FE]/70 transition">
-                <span id="account-days" class="block font-display font-extrabold text-lg text-[#0284C7] leading-none">${daysCount}</span>
-                <span class="block text-[10px] font-semibold text-muted mt-1">Days</span>
+              <button onclick="openPlannersModal()" class="py-2.5 px-2 text-center hover:bg-[#E0F2FE]/70 transition">
+                <span id="account-countries" class="block font-display font-extrabold text-lg text-[#0284C7] leading-none">–</span>
+                <span class="block text-[10px] font-semibold text-muted mt-1">Countries</span>
               </button>
-              <button onclick="closeModal(); switchView('bookearly')" class="py-2.5 px-2 text-center hover:bg-[#E0F2FE]/70 transition">
-                <span id="account-booked" class="block font-display font-extrabold text-lg text-ink leading-none">${booked}/${items.length}</span>
-                <span class="block text-[10px] font-semibold text-muted mt-1">Booked</span>
+              <button onclick="openPlannersModal()" class="py-2.5 px-2 text-center hover:bg-[#E0F2FE]/70 transition">
+                <span id="account-cities" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
+                <span class="block text-[10px] font-semibold text-muted mt-1">Cities</span>
               </button>
             </div>
 
@@ -2231,8 +2276,12 @@
 
       getPlannerList().then(list => {
         const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+        const uniqCountries = new Set(list.map(p => (p.country || '').trim()).filter(Boolean));
+        const totalCities = list.reduce((sum, p) => sum + (Array.isArray(p.cities) ? p.cities.filter(x => x && x.name).length : 0), 0);
         set('account-trips', list.length);
-        set('account-planner', list.find(p => p.id === activeTripId)?.name || 'A shared planner');
+        set('account-countries', uniqCountries.size || (list.length ? 1 : 0));
+        set('account-cities', totalCities);
+        set('account-planner', list.find(p => p.id === activeTripId)?.name || (list[0]?.name || 'No active planner'));
         const av = document.getElementById('account-avatar');
         if (av) av.innerHTML = avatarSvg(saved());
       }).catch(() => { const el = document.getElementById('account-planner'); if (el) el.textContent = 'Could not load the name'; });
@@ -4113,7 +4162,7 @@
       document.getElementById('hero-date-badge').textContent = m.heroDateBadge;
       document.getElementById('hero-title-text').textContent = m.heroTitle;
       document.getElementById('hero-subtitle-text').textContent = m.heroSubtitle;
-      document.getElementById('hero-pax-text').textContent = `${m.paxCount} Pax`;
+      document.getElementById('hero-pax-text').textContent = (Number(m.paxCount) > 0) ? `${m.paxCount} Pax` : '? Pax';
       document.getElementById('hero-m1-label').textContent = m.metric1Label;
       document.getElementById('hero-m1-val').textContent = m.metric1Value;
       document.getElementById('hero-m2-label').textContent = m.metric2Label;

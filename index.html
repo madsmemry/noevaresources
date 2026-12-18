@@ -1090,7 +1090,7 @@
     };
 
     const TRIP_PARAM = new URLSearchParams(location.search).get('trip') || '';
-    const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM.includes('_') ? '_' + TRIP_PARAM : '');
+    const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM ? '_' + TRIP_PARAM : '');
     let hadCache = !!localStorage.getItem(STORAGE_KEY);
 
     // ---- Local file store (IndexedDB) ----
@@ -1288,6 +1288,13 @@
           ? 'px-2 py-0.5 rounded-full bg-ink text-lime text-[10px] font-bold uppercase tracking-wider'
           : 'px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-muted uppercase tracking-wider';
       }
+      const backBtnEl = document.getElementById('back-to-explore-btn');
+      if (backBtnEl) {
+        const showBack = isViewingSample || (!!currentUser && !!new URLSearchParams(window.location.search).get('trip'));
+        backBtnEl.classList.toggle('hidden', !showBack);
+        backBtnEl.classList.toggle('inline-flex', showBack);
+        backBtnEl.title = isViewingSample ? 'Back to Sample Folders' : 'Back to My Trip Folders';
+      }
       const unlockBtns = [document.getElementById('admin-unlock-btn'), document.getElementById('admin-unlock-btn-mobile')];
       unlockBtns.forEach(btn => {
         if (!btn) return;
@@ -1322,7 +1329,16 @@
         openAccountCard();
         return;
       }
-      if (document.getElementById('intro-screen') && window.pvShowAuth) { window.pvShowAuth('login'); return; }
+      // Always navigate to the Welcome Page's Sign In / Sign Up view (no popup modal)
+      isViewingSample = false;
+      const appShellEl = document.getElementById('app-shell');
+      const bottomNavEl = document.getElementById('bottom-nav');
+      if (appShellEl) appShellEl.classList.add('hidden');
+      if (bottomNavEl) bottomNavEl.classList.add('hidden');
+      document.getElementById('explore-folders-screen')?.remove();
+      try { sessionStorage.setItem('pv_last_screen', 'auth'); } catch (e) {}
+      if (!document.getElementById('intro-screen')) showIntro(true);
+      if (window.pvShowAuth) { window.pvShowAuth('login'); return; }
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
@@ -1380,6 +1396,7 @@
 
     async function openUserTripsHome(user = currentUser, isNewSignup = false) {
       if (!user) { openAdminAuthModal(); return; }
+      try { sessionStorage.setItem('pv_last_screen', 'folders_home'); } catch (e) {}
       document.getElementById('user-home-screen')?.remove();
       document.getElementById('intro-screen')?.remove();
       document.getElementById('explore-folders-screen')?.remove();
@@ -1393,10 +1410,10 @@
           if (data.avatar) localStorage.setItem('pinvara_avatar_' + user.uid, data.avatar);
           if (data.json) {
             hasMainTrip = true;
-            planners.push({ id: user.uid, name: data.mainName || 'My First Trip', isMain: true });
+            planners.push({ id: user.uid, name: data.mainName || 'My First Trip', country: data.mainCountry || '', countryCode: data.mainCountryCode || '', isMain: true });
           }
           if (Array.isArray(data.planners)) {
-            data.planners.forEach(p => { if (p && p.id) planners.push({ id: p.id, name: p.name || 'Untitled Trip', isMain: false }); });
+            data.planners.forEach(p => { if (p && p.id) planners.push({ id: p.id, name: p.name || 'Untitled Trip', country: p.country || '', countryCode: p.countryCode || '', isMain: false }); });
           }
         }
       } catch (e) {
@@ -1432,9 +1449,9 @@
               </div>
               <div class="pv-folder-front">
                 <div class="pv-sticker pv-sticker-l">
-                  <div style="width:46px;height:46px;background:${st.bg};color:${st.ink};border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.14);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff">
-                    <i data-lucide="${st.icon}" class="w-5 h-5"></i>
-                  </div>
+                  ${p.countryCode
+                    ? `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${esc(p.countryCode.toLowerCase())}.png" alt="${esc(p.country)}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`
+                    : `<div style="width:46px;height:46px;background:${st.bg};color:${st.ink};border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.14);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div>`}
                 </div>
                 <div class="pv-sticker pv-sticker-r">
                   <div style="width:42px;height:32px;background:#fff;border-radius:6px;box-shadow:0 4px 10px rgba(15,23,42,.14);transform:rotate(${-rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #bae6fd">
@@ -1447,7 +1464,7 @@
             <div class="mt-4 text-center space-y-1">
               <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition leading-snug max-w-[200px] truncate">${esc(p.name)}</h3>
               <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369a1]">
-                Open Planner <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                ${p.country ? `${esc(p.country)}` : `Open Planner`} <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
             </div>
           </button>`;
@@ -1525,9 +1542,7 @@
                   <span class="block font-display font-extrabold text-xl text-[#0284C7] leading-none">${planners.length}</span>
                   <span class="block text-[10px] font-bold text-muted uppercase tracking-wider mt-1">Trip${planners.length === 1 ? '' : 's'}</span>
                 </div>
-                <button type="button" onclick="openExploreFolders()" class="px-4 py-3 rounded-2xl bg-white hover:bg-softpill border border-slate-200 font-display font-bold text-xs text-ink transition shadow-sm flex items-center gap-1.5">
-                  <i data-lucide="compass" class="w-4 h-4 text-[#0284C7]"></i> Samples
-                </button>
+
               </div>
             </div>
           </section>
@@ -1586,42 +1601,406 @@
       if (bottomNavEl) bottomNavEl.classList.remove('hidden');
     }
 
-    function openTemplateChoiceModal(user) {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <span class="text-[10px] font-bold uppercase text-sky-700">Welcome, Organizer!</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">Start Your Travel Planner</h3>
-          </div>
-        </div>
-        <p class="text-xs text-muted mb-4 leading-relaxed">
-          You're previewing the <b>Sample Planner</b>. Set up your own private one.
-        </p>
-        <div class="space-y-3 text-xs">
-          <label class="block font-bold text-ink">1. Name your planner
-            <input id="f-first-name" maxlength="60" placeholder="e.g. Japan 2027" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline" /></label>
-          <p class="font-bold text-ink">2. Choose how to start</p>
-          <button onclick="initializeUserPlanner('sample')" class="w-full text-left p-4 rounded-2xl bg-softpill/70 hover:bg-softpill border border-hairline transition flex items-start gap-3">
-            <span class="w-9 h-9 rounded-xl bg-lime text-white flex items-center justify-center shrink-0">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </span>
-            <div>
-              <div class="font-display font-extrabold text-sm text-ink">Use Sample Template</div>
-              <div class="text-muted text-[11px] mt-0.5">Keep this full sample itinerary as your starting point and customize it.</div>
-            </div>
-          </button>
+    // =========================================================================
+    // NEW TRIP CREATION WIZARD (Country -> Cities & Dates -> Name -> Success)
+    // =========================================================================
+    const TRIP_COUNTRIES = [
+      { name: 'Japan', code: 'jp', cur: '¥' },
+      { name: 'Malaysia', code: 'my', cur: 'RM' },
+      { name: 'Singapore', code: 'sg', cur: 'SGD' },
+      { name: 'South Korea', code: 'kr', cur: 'KRW' },
+      { name: 'Thailand', code: 'th', cur: 'THB' },
+      { name: 'Indonesia', code: 'id', cur: 'IDR' },
+      { name: 'Vietnam', code: 'vn', cur: 'USD' },
+      { name: 'Philippines', code: 'ph', cur: 'USD' },
+      { name: 'Taiwan', code: 'tw', cur: 'USD' },
+      { name: 'China', code: 'cn', cur: 'CNY' },
+      { name: 'Hong Kong', code: 'hk', cur: 'HKD' },
+      { name: 'India', code: 'in', cur: 'USD' },
+      { name: 'United Kingdom', code: 'gb', cur: '£' },
+      { name: 'France', code: 'fr', cur: 'EUR' },
+      { name: 'Italy', code: 'it', cur: 'EUR' },
+      { name: 'Switzerland', code: 'ch', cur: 'EUR' },
+      { name: 'Spain', code: 'es', cur: 'EUR' },
+      { name: 'Germany', code: 'de', cur: 'EUR' },
+      { name: 'Netherlands', code: 'nl', cur: 'EUR' },
+      { name: 'Turkey', code: 'tr', cur: 'USD' },
+      { name: 'United Arab Emirates', code: 'ae', cur: 'USD' },
+      { name: 'Saudi Arabia', code: 'sa', cur: 'USD' },
+      { name: 'Egypt', code: 'eg', cur: 'USD' },
+      { name: 'Australia', code: 'au', cur: 'AUD' },
+      { name: 'New Zealand', code: 'nz', cur: 'USD' },
+      { name: 'United States', code: 'us', cur: 'USD' },
+      { name: 'Canada', code: 'ca', cur: 'USD' },
+      { name: 'Brazil', code: 'br', cur: 'USD' },
+      { name: 'Mexico', code: 'mx', cur: 'USD' },
+      { name: 'Morocco', code: 'ma', cur: 'USD' }
+    ];
 
-          <button onclick="initializeUserPlanner('blank')" class="w-full text-left p-4 rounded-2xl bg-canvas hover:bg-softpill/50 border border-hairline transition flex items-start gap-3">
-            <span class="w-9 h-9 rounded-xl bg-ink text-lime flex items-center justify-center shrink-0">
-              <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            </span>
-            <div>
-              <div class="font-display font-extrabold text-sm text-ink">Create Blank Planner</div>
-              <div class="text-muted text-[11px] mt-0.5">Start fresh with a clean blank template for any destination.</div>
-            </div>
+    let _wiz = { step: 1, country: null, cityCount: 1, cities: [], tripName: '', notes: '', createdId: '' };
+
+    function openTemplateChoiceModal(user) {
+      _wiz = { step: 1, country: null, cityCount: 1, cities: [{ name: '', start: '', end: '' }], tripName: '', notes: '', createdId: '' };
+      renderTripWizard();
+    }
+
+    function closeTripWizard() {
+      document.getElementById('trip-wizard-overlay')?.remove();
+    }
+
+    function renderTripWizard() {
+      document.getElementById('trip-wizard-overlay')?.remove();
+      const el = document.createElement('div');
+      el.id = 'trip-wizard-overlay';
+      el.className = 'fixed inset-0 z-[95] flex flex-col overflow-y-auto';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 300px, #F8FAFC 100%)';
+
+      const stepHeader = (backJs, rightHtml = '') => `
+        <header class="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 bg-white/80 backdrop-blur-md border-b border-hairline/70">
+          <button type="button" onclick="${backJs}" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
+            <i data-lucide="${_wiz.step === 1 ? 'x' : 'arrow-left'}" class="w-4 h-4 text-ink"></i>
           </button>
-        </div>
-      `);
+          <div class="flex items-center gap-1.5">
+            ${[1, 2, 3].map(n => `<span class="h-1.5 rounded-full transition-all ${_wiz.step === n ? 'w-7 bg-[#0284C7]' : (_wiz.step > n ? 'w-3 bg-[#0F172A]' : 'w-3 bg-hairline')}"></span>`).join('')}
+          </div>
+          <div class="min-w-[36px] text-right">${rightHtml}</div>
+        </header>`;
+
+      let bodyHtml = '';
+
+      if (_wiz.step === 1) {
+        bodyHtml = `
+          ${stepHeader('closeTripWizard()', '')}
+          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 1 of 3</span>
+              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Where are you planning to go?</h1>
+              <p class="text-xs sm:text-sm text-muted">Search and pick a country — its name and flag will appear on your trip folder.</p>
+            </div>
+
+            <div class="bg-white rounded-[28px] p-4 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, London/UK, Bali/Indonesia)..."
+                  oninput="filterWizardCountries(this.value)"
+                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-canvas border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+              </div>
+              <div id="wiz-country-list" class="max-h-[360px] overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
+            </div>
+          </main>`;
+      } else if (_wiz.step === 2) {
+        const c = _wiz.country;
+        bodyHtml = `
+          ${stepHeader('_wiz.step=1; renderTripWizard()', '')}
+          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-hairline shadow-sm">
+                <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-5 h-3.5 object-cover rounded-[2px]" />
+                <span class="text-xs font-display font-bold text-ink">${esc(c.name)}</span>
+              </div>
+              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight pt-1">Cities &amp; dates</h1>
+              <p class="text-xs sm:text-sm text-muted">How many cities are you visiting in ${esc(c.name)}? Pick the dates for each city.</p>
+            </div>
+
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm text-ink">Number of cities</span>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">−</button>
+                  <span class="font-display font-extrabold text-lg text-[#0284C7] w-6 text-center">${_wiz.cityCount}</span>
+                  <button type="button" onclick="adjustWizCityCount(1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">+</button>
+                </div>
+              </div>
+
+              <div class="space-y-3" id="wiz-cities-list">
+                ${_wiz.cities.map((ct, idx) => `
+                  <div class="rounded-2xl bg-canvas border border-hairline p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">City ${idx + 1}</span>
+                    </div>
+                    <input type="text" placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'})" value="${esc(ct.name)}"
+                      oninput="_wiz.cities[${idx}].name = this.value"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">Start date</label>
+                        <input type="date" value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value"
+                          class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">End date</label>
+                        <input type="date" value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value"
+                          class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink" />
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+                Continue
+              </button>
+            </div>
+          </main>`;
+      } else if (_wiz.step === 3) {
+        const c = _wiz.country;
+        bodyHtml = `
+          ${stepHeader('_wiz.step=2; renderTripWizard()', '')}
+          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 3 of 3</span>
+              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Name your trip &amp; add notes</h1>
+              <p class="text-xs sm:text-sm text-muted">Give your ${esc(c.name)} folder a fun title you'll recognize right away.</p>
+            </div>
+
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-4">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-muted mb-1">Trip name</label>
+                <input id="wiz-trip-name" type="text" maxlength="60" value="${esc(_wiz.tripName || `${c.name} Adventure 2027`)}"
+                  oninput="_wiz.tripName = this.value"
+                  placeholder="e.g. ${esc(c.name)} Adventure 2027"
+                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-[#0284C7]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-muted mb-1">Comment / notes (optional)</label>
+                <textarea id="wiz-trip-notes" rows="3" placeholder="e.g. Family trip with kids, food & sightseeing..."
+                  oninput="_wiz.notes = this.value"
+                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm text-ink focus:outline-none focus:border-[#0284C7]">${esc(_wiz.notes)}</textarea>
+              </div>
+              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+                Save &amp; Finish
+              </button>
+            </div>
+          </main>`;
+      } else if (_wiz.step === 4) {
+        const c = _wiz.country;
+        const cityNames = _wiz.cities.map(x => x.name.trim()).filter(Boolean).join(' · ');
+        const firstStart = _wiz.cities.map(x => x.start).filter(Boolean).sort()[0];
+        const lastEnd = _wiz.cities.map(x => x.end).filter(Boolean).sort().pop();
+        const dateRange = (firstStart && lastEnd)
+          ? `${formatDisplayDateFromIso(firstStart).replace(/^[A-Za-z]+,\s*/, '')} – ${formatDisplayDateFromIso(lastEnd).replace(/^[A-Za-z]+,\s*/, '')}`
+          : 'Dates flexible';
+
+        bodyHtml = `
+          <main class="flex-1 max-w-lg w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
+            <div class="space-y-3">
+              <div class="w-11 h-11 rounded-full bg-ink text-[#7DD3FC] flex items-center justify-center shadow-md">
+                <i data-lucide="check" class="w-6 h-6"></i>
+              </div>
+              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Nice, your trip is created!</h1>
+            </div>
+
+            <!-- Postcard-style Trip Ticket Card -->
+            <div class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_20px_50px_rgba(2,132,199,0.16)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px); background-size: 16px 16px;">
+              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+              <div class="p-7 sm:p-8 text-center space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-display font-bold text-[#0369A1] shadow-sm">${esc(dateRange)}</span>
+
+                <div class="flex justify-center">
+                  <div style="width:68px;height:48px;background:#fff;border-radius:8px;padding:5px;box-shadow:0 8px 20px rgba(15,23,42,.14);transform:rotate(-4deg);border:2px dashed #bae6fd">
+                    <img src="https://flagcdn.com/w160/${esc(c.code)}.png" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:4px" />
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <span class="inline-block px-4 py-1.5 rounded-xl bg-ink text-white font-display font-extrabold text-xl sm:text-2xl shadow-sm">${esc(_wiz.tripName)}</span>
+                  <p class="text-xs font-semibold text-muted flex items-center justify-center gap-1 pt-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#0284C7]"></i>
+                    <span>${esc(c.name)}${cityNames ? ` · ${esc(cityNames)}` : ''}</span>
+                  </p>
+                </div>
+
+                <!-- Decorative stamp mark -->
+                <div class="pt-4 flex items-center justify-center gap-4 opacity-50">
+                  <div class="px-3 py-1 rounded-full border-2 border-[#0369A1] text-[9px] font-mono font-bold uppercase tracking-widest text-[#0369A1] -rotate-6">PINVARA APPROVED</div>
+                  <div class="px-3 py-1 rounded border border-dashed border-ink text-[9px] font-mono font-bold uppercase tracking-widest text-ink rotate-3">${esc(c.code.toUpperCase())}</div>
+                </div>
+              </div>
+              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button type="button" onclick="openUserTripById('${esc(_wiz.createdId)}')" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+                Open My Planner
+              </button>
+              <button type="button" onclick="closeTripWizard(); openUserTripsHome(currentUser, false);" class="w-full py-3 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">
+                Back to My Folders
+              </button>
+            </div>
+          </main>`;
+      }
+
+      el.innerHTML = bodyHtml;
+      document.body.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      if (_wiz.step === 1) filterWizardCountries('');
+    }
+
+    function filterWizardCountries(query) {
+      const box = document.getElementById('wiz-country-list');
+      if (!box) return;
+      const q = (query || '').trim().toLowerCase();
+      const matches = TRIP_COUNTRIES.filter(c => !q || c.name.toLowerCase().includes(q));
+      if (!matches.length) {
+        box.innerHTML = `<div class="py-8 text-center text-xs text-muted">No matching country found.</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(c => `
+        <button type="button" onclick="selectWizardCountry('${esc(c.code)}')"
+          class="w-full flex items-center gap-3.5 px-3 py-3 text-left hover:bg-softpill/70 rounded-xl transition">
+          <img src="https://flagcdn.com/w80/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-8 h-6 object-cover rounded-[4px] border border-slate-200 shrink-0" />
+          <span class="font-display font-bold text-sm text-ink flex-1">${esc(c.name)}</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectWizardCountry(code) {
+      const c = TRIP_COUNTRIES.find(x => x.code === code);
+      if (!c) return;
+      _wiz.country = c;
+      _wiz.tripName = `${c.name} Adventure 2027`;
+      _wiz.step = 2;
+      renderTripWizard();
+    }
+
+    function adjustWizCityCount(delta) {
+      const next = Math.min(8, Math.max(1, _wiz.cityCount + delta));
+      _wiz.cityCount = next;
+      while (_wiz.cities.length < next) _wiz.cities.push({ name: '', start: '', end: '' });
+      if (_wiz.cities.length > next) _wiz.cities = _wiz.cities.slice(0, next);
+      renderTripWizard();
+    }
+
+    function proceedWizToStep3() {
+      _wiz.step = 3;
+      renderTripWizard();
+    }
+
+    async function finalizeNewWizardTrip() {
+      if (!currentUser || !_wiz.country) return;
+      const btn = document.getElementById('wiz-finish-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating your trip…'; }
+
+      const name = (document.getElementById('wiz-trip-name')?.value || _wiz.tripName || `${_wiz.country.name} Trip`).trim();
+      _wiz.tripName = name;
+      _wiz.notes = (document.getElementById('wiz-trip-notes')?.value || '').trim();
+
+      const c = _wiz.country;
+      // Build a genuinely empty planner (zero Japan/sample items!)
+      const validStarts = _wiz.cities.map(x => x.start).filter(Boolean).sort();
+      const validEnds = _wiz.cities.map(x => x.end).filter(Boolean).sort();
+      const citySummary = _wiz.cities.map(x => x.name.trim()).filter(Boolean).join(' → ');
+      const citiesClean = _wiz.cities.map(x => ({ name: x.name.trim(), start: x.start, end: x.end }));
+
+      const dateBadge = (validStarts[0] && validEnds[validEnds.length - 1])
+        ? `${formatDisplayDateFromIso(validStarts[0]).replace(/^[A-Za-z]+,\s*/, '').toUpperCase()} – ${formatDisplayDateFromIso(validEnds[validEnds.length - 1]).replace(/^[A-Za-z]+,\s*/, '').toUpperCase()}`
+        : 'DATES TBD';
+
+      // Create empty day slots from the first city's start date to last city's end date (capped at 30 days)
+      const emptyDays = [];
+      if (validStarts[0] && validEnds[validEnds.length - 1]) {
+        const sDt = new Date(validStarts[0] + 'T00:00:00');
+        const eDt = new Date(validEnds[validEnds.length - 1] + 'T00:00:00');
+        let dayIdx = 1;
+        for (let d = new Date(sDt); d <= eDt && dayIdx <= 30; d.setDate(d.getDate() + 1), dayIdx++) {
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          emptyDays.push({
+            id: 'day-' + dayIdx,
+            dayNum: dayIdx,
+            date: formatDisplayDateFromIso(iso),
+            isoDate: iso,
+            activities: []
+          });
+        }
+      }
+
+      const newState = {
+        meta: {
+          brandName: 'Pinvara',
+          heroTitle: name,
+          heroSubtitle: citySummary ? `${c.name}: ${citySummary}` : c.name,
+          heroDateBadge: dateBadge,
+          departureDate: validStarts[0] || '',
+          heroBannerUrl: '',
+          paxCount: 1,
+          currency: c.cur || 'USD',
+          metric1Label: 'Cities',
+          metric1Value: citiesClean.length ? `${citiesClean.length} Cit${citiesClean.length === 1 ? 'y' : 'ies'}` : 'TBD',
+          metric2Label: 'Country',
+          metric2Value: c.name,
+          durationText: emptyDays.length ? `${emptyDays.length} Day${emptyDays.length === 1 ? '' : 's'}` : 'TBD',
+          weatherTitle: 'Weather & Temperature',
+          weatherSub: 'Add weather notes for your trip',
+          weatherBadge: 'TBD',
+          phrasesTitle: 'Tap-to-Show Local Cards',
+          phrasesSub: 'Tap any card to show full-screen to local staff',
+          country: c.name,
+          countryCode: c.code,
+          cities: citiesClean
+        },
+        notes: _wiz.notes ? [{ id: 'note-wiz-1', title: 'Trip Notes', text: _wiz.notes, color: 'blue' }] : [],
+        weatherCards: [],
+        phrases: [],
+        passes: [],
+        stays: [],
+        days: emptyDays,
+        trains: [],
+        places: [],
+        checklist: [],
+        bookEarly: [],
+        budget: []
+      };
+
+      const rootRef = getUserPlannerPath(currentUser.uid);
+      let rootSnap;
+      try { rootSnap = await rootRef.get(); } catch (e) { rootSnap = { exists: false, data: () => ({}) }; }
+      const rootData = (rootSnap.exists && rootSnap.data()) || {};
+      const json = cloudSerialize(newState);
+      const stamp = firebase.firestore.FieldValue.serverTimestamp();
+
+      let targetId = currentUser.uid;
+      try {
+        if (!rootData.json) {
+          await rootRef.set({
+            json,
+            mainName: name,
+            mainCountry: c.name,
+            mainCountryCode: c.code,
+            cities: newState.meta.cities,
+            ownerEmail: currentUser.email || '',
+            updatedAt: stamp
+          }, { merge: true });
+          targetId = currentUser.uid;
+        } else {
+          targetId = `${currentUser.uid}_${Date.now().toString(36)}`;
+          await getUserPlannerPath(targetId).set({
+            json,
+            country: c.name,
+            countryCode: c.code,
+            cities: newState.meta.cities,
+            ownerEmail: currentUser.email || '',
+            updatedAt: stamp
+          });
+          await rootRef.set({
+            planners: firebase.firestore.FieldValue.arrayUnion({
+              id: targetId,
+              name,
+              country: c.name,
+              countryCode: c.code,
+              cities: newState.meta.cities
+            })
+          }, { merge: true });
+        }
+        localStorage.setItem('pinvara_universal_trip_v1_' + targetId, json);
+      } catch (err) {
+        console.error('Could not save new wizard trip:', err);
+        showToast('Saved locally — check connection to sync.');
+      }
+
+      _wiz.createdId = targetId;
+      _wiz.step = 4;
+      renderTripWizard();
     }
 
     async function initializeUserPlanner(choice) {
@@ -1809,7 +2188,7 @@
             <div class="rounded-2xl border border-[#BAE6FD] overflow-hidden divide-y divide-[#BAE6FD]/60 bg-white">
               ${actionRow('user-pen', '#E0F2FE', '#0284C7', 'Edit Profile', 'Display name, email & password', 'openEditProfileModal()')}
               ${actionRow('luggage', '#E0F2FE', '#0369A1', 'My Planners', 'View, rename or create a trip', 'openPlannersModal()')}
-              ${isAdmin ? '' : actionRow('log-out', '#FEE2E2', '#B91C1C', 'Sign Out', 'Return to the welcome page', 'signOutUser()')}
+
             </div>
           </div>
 
@@ -3273,6 +3652,7 @@
     function openExploreFolders() {
       const key = 'trip_intro_seen_' + STORAGE_KEY;
       try { localStorage.setItem(key, '1'); sessionStorage.setItem(key, '1'); } catch (e) {}
+      try { sessionStorage.setItem('pv_last_screen', 'explore'); } catch (e) {}
       document.getElementById('explore-folders-screen')?.remove();
 
       const el = document.createElement('div');
@@ -3450,6 +3830,7 @@
       const sample = EXPLORE_SAMPLES.find(s => s.id === sampleId);
       if (!sample) return;
       isViewingSample = true;
+      try { sessionStorage.setItem('pv_last_screen', 'sample:' + sampleId); } catch (e) {}
       document.getElementById('explore-folders-screen')?.remove();
       document.getElementById('intro-screen')?.remove();
       // View-only mode for guests
@@ -3467,13 +3848,19 @@
     }
 
     function returnToExploreFolders() {
-      isViewingSample = false;
-      const backBtnEl = document.getElementById('back-to-explore-btn');
-      if (backBtnEl) { backBtnEl.classList.add('hidden'); backBtnEl.classList.remove('inline-flex'); }
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
       if (appShellEl) appShellEl.classList.add('hidden');
       if (bottomNavEl) bottomNavEl.classList.add('hidden');
+      if (currentUser && !isViewingSample) {
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        window.history.replaceState({}, '', baseUrl);
+        openUserTripsHome(currentUser, false);
+        return;
+      }
+      isViewingSample = false;
+      const backBtnEl = document.getElementById('back-to-explore-btn');
+      if (backBtnEl) { backBtnEl.classList.add('hidden'); backBtnEl.classList.remove('inline-flex'); }
       openExploreFolders();
     }
 
@@ -3704,6 +4091,65 @@
       updateCountdown();
 
       renderPinBoard();
+
+      // Show a clean Getting Started guide if the planner is empty
+      const existingGuide = document.getElementById('empty-planner-guide');
+      const isEmptyPlanner = (!appState.passes?.length && !appState.stays?.length && !appState.days?.some(d => (d.activities || []).length));
+      if (isEmptyPlanner) {
+        if (!existingGuide) {
+          const heroCard = document.getElementById('hero-banner-img')?.parentElement;
+          if (heroCard) {
+            const g = document.createElement('div');
+            g.id = 'empty-planner-guide';
+            g.className = 'bg-white rounded-[26px] p-5 sm:p-6 border border-[#BAE6FD] shadow-[0_10px_28px_rgba(2,132,199,0.08)] space-y-4';
+            g.innerHTML = `
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i> Getting Started
+                  </span>
+                  <h3 class="font-display font-extrabold text-lg text-ink mt-1.5">Your new planner is ready!</h3>
+                  <p class="text-xs text-muted mt-0.5">Tap any step below to start filling in your trip details.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="openPassFormModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
+                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="plane" class="w-4 h-4"></i></span>
+                  <div class="min-w-0">
+                    <span class="block font-display font-bold text-xs text-ink">1. Add flights &amp; passes</span>
+                    <span class="block text-[11px] text-muted truncate">Flights, trains or bus tickets</span>
+                  </div>
+                </button>
+                <button type="button" onclick="openStayModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
+                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
+                  <div class="min-w-0">
+                    <span class="block font-display font-bold text-xs text-ink">2. Add your stays</span>
+                    <span class="block text-[11px] text-muted truncate">Hotels, Airbnbs &amp; check-in dates</span>
+                  </div>
+                </button>
+                <button type="button" onclick="switchView('itinerary')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
+                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
+                  <div class="min-w-0">
+                    <span class="block font-display font-bold text-xs text-ink">3. Plan your itinerary</span>
+                    <span class="block text-[11px] text-muted truncate">Add daily activities &amp; maps</span>
+                  </div>
+                </button>
+                <button type="button" onclick="switchView('budget')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
+                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                  <div class="min-w-0">
+                    <span class="block font-display font-bold text-xs text-ink">4. Track your budget</span>
+                    <span class="block text-[11px] text-muted truncate">Group expenses &amp; per-pax split</span>
+                  </div>
+                </button>
+              </div>
+            `;
+            heroCard.insertAdjacentElement('afterend', g);
+            if (window.lucide) lucide.createIcons();
+          }
+        }
+      } else if (existingGuide) {
+        existingGuide.remove();
+      }
 
       const pGrid = document.getElementById('japanese-cards-grid');
       pGrid.innerHTML = appState.phrases.map(ph => `
@@ -5744,8 +6190,8 @@
 
     function migratePlaceCategories(state) {
       stripDayHeaders(state);
-      if (state && !Array.isArray(state.checklist)) state.checklist = defaultChecklist();
-      if (state && !Array.isArray(state.bookEarly)) state.bookEarly = defaultBookEarly();
+      if (state && !Array.isArray(state.checklist)) state.checklist = [];
+      if (state && !Array.isArray(state.bookEarly)) state.bookEarly = [];
       (state && state.checklist || []).forEach(it => {
         if (it.group) return;
         const t = String(it.text || '').toLowerCase();
@@ -7032,9 +7478,7 @@
           ${group(row('share-2', '#0284C7', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
             + row('luggage', '#0284C7', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
             + row('map', '#0284C7', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
-          <p class="text-xs font-bold text-muted px-1 pt-1">Replace this trip with a template</p>
-          ${group(row('file-plus-2', '#475569', 'Blank trip', 'Any country', "loadTemplate('blank')")
-            + row('sparkles', '#F59E0B', 'London 7-day sample', 'A filled example', "loadTemplate('japan')"))}
+
           <p class="text-xs font-bold text-muted px-1 pt-1">Account</p>
           ${group(row('log-out', '#b91c1c', 'Sign out', currentUser ? esc(currentUser.email || '') : 'Leave this planner', 'signOutUser()'))}
         </div>`);
@@ -7314,22 +7758,60 @@
       const landingEl = document.getElementById('landing-page');
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
+      let lastScreen = '';
+      try { lastScreen = sessionStorage.getItem('pv_last_screen') || ''; } catch (e) {}
 
       if (landingEl) landingEl.classList.add('hidden');
 
-      if (!hasTripParam) {
-        // Show the full-screen Postcard Welcome Page (hide app shell behind it until signed in)
+      if (hasTripParam) {
+        if (appShellEl) appShellEl.classList.remove('hidden');
+        renderAll();
+        initCloud();
+        syncBottomNav();
+      } else if (lastScreen.startsWith('sample:')) {
+        const sid = lastScreen.slice(7);
+        initCloud();
+        openSampleFolder(sid);
+      } else if (lastScreen === 'explore') {
+        if (appShellEl) appShellEl.classList.add('hidden');
+        if (bottomNavEl) bottomNavEl.classList.add('hidden');
+        initCloud();
+        openExploreFolders();
+      } else if (lastScreen === 'folders_home') {
+        if (appShellEl) appShellEl.classList.add('hidden');
+        if (bottomNavEl) bottomNavEl.classList.add('hidden');
+        initCloud();
+        // Wait for auth to resolve, then re-open My Trip Folders
+        const waitAuth = () => {
+          if (currentUser) { openUserTripsHome(currentUser, false); }
+          else { showIntro(true); }
+        };
+        setTimeout(() => {
+          if (firebase && firebase.auth) {
+            const unsub = firebase.auth().onAuthStateChanged(u => {
+              unsub();
+              currentUser = u || null;
+              waitAuth();
+            });
+          } else {
+            waitAuth();
+          }
+        }, 50);
+      } else if (lastScreen === 'auth') {
         if (appShellEl) appShellEl.classList.add('hidden');
         if (bottomNavEl) bottomNavEl.classList.add('hidden');
         renderAll();
         initCloud();
         syncBottomNav();
         showIntro(true);
+        if (window.pvShowAuth) window.pvShowAuth('login');
       } else {
-        if (appShellEl) appShellEl.classList.remove('hidden');
+        if (appShellEl) appShellEl.classList.add('hidden');
+        if (bottomNavEl) bottomNavEl.classList.add('hidden');
         renderAll();
         initCloud();
         syncBottomNav();
+        showIntro(true);
       }
       if (params.get('admin') === '1' && !isAdmin) {
         openAdminAuthModal();

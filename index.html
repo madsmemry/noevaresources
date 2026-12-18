@@ -1416,36 +1416,45 @@
       const pct = items.length ? Math.round(booked / items.length * 100) : 0;
       const left = Math.ceil((new Date(`${appState.meta.departureDate}T00:00:00`) - new Date()) / 86400000);
       const saved = () => localStorage.getItem('pinvara_avatar_' + currentUser.uid);
-      const stat = (id, value, label, action) => `<button onclick="${action}" class="py-3 rounded-2xl hover:bg-white hover:-translate-y-0.5 active:scale-95 transition"><span id="${id}" class="block font-display font-extrabold text-lg text-ink">${value}</span><span class="block text-[11px] text-muted">${label}</span></button>`;
-      const action = (icon, label, run) => `<button onclick="${run}" class="flex-1 flex flex-col items-center gap-1 py-2 rounded-2xl text-[11px] font-bold text-ink hover:bg-softpill active:scale-95 transition"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;
+      const stat = (id, icon, color, value, label, run) => `<button onclick="${run}" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-hairline hover:-translate-y-0.5 hover:shadow-md active:scale-95 transition text-left">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white" style="background:${color}"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+        <span class="min-w-0"><span id="${id}" class="block font-display font-extrabold text-lg leading-none text-ink">${value}</span><span class="block text-[11px] text-muted mt-1 truncate">${label}</span></span></button>`;
+      const act = (icon, label, run) => `<button onclick="${run}" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-softpill hover:bg-hairline text-xs font-bold text-ink active:scale-95 transition"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;
       openModal(`
-        <div class="relative h-32 rounded-3xl" style="background:radial-gradient(circle at 55% 55%,#fff 0 12%,transparent 30%),radial-gradient(circle at 40% 70%,#fff 0 8%,transparent 26%),radial-gradient(circle at 68% 68%,#fff 0 7%,transparent 24%),linear-gradient(#a9c1dc,#dbe6f1)">
-          <button onclick="closeModal()" aria-label="Close" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-          <button onclick="openPlannersModal()" class="absolute top-3 right-3 px-4 h-9 rounded-full bg-white/90 shadow text-xs font-bold text-ink">New trip +</button>
-        </div>
-        <div class="relative text-center -mt-12">
-          <button onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Choose avatar" class="w-24 h-24 p-1 rounded-full mx-auto block hover:scale-105 transition" style="background:conic-gradient(#0284C7,#38BDF8,#BAE6FD ${pct}%,#e2e8f0 0)">
-            <span id="account-avatar" class="block w-full h-full rounded-full border-4 border-white overflow-hidden">${avatarSvg(saved())}</span></button>
-          <p class="text-[10px] text-muted mt-1">Tap to change avatar. Ring shows ${pct}% booked.</p>
-          <div id="avatar-picker" class="hidden grid grid-cols-4 gap-2 mt-3 p-3 rounded-3xl bg-canvas border border-hairline">
-            ${Object.keys(AVATARS).map(k => `<button onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-14 h-14 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
+        <div class="relative rounded-3xl p-4 pr-14" style="background:radial-gradient(circle at 85% 15%,#fff 0 9%,transparent 28%),linear-gradient(135deg,#a9c1dc,#dbe6f1)">
+          <button onclick="closeModal()" aria-label="Close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div class="flex items-center gap-4">
+            <button onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Choose avatar" class="relative w-[84px] h-[84px] p-1 rounded-full shrink-0 hover:scale-105 transition" style="background:conic-gradient(#0284c7 ${pct}%,#fff 0)">
+              <span id="account-avatar" class="block w-full h-full rounded-full border-[3px] border-white overflow-hidden">${avatarSvg(saved())}</span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center shadow"><i data-lucide="pencil" class="w-3 h-3"></i></span></button>
+            <div class="min-w-0">
+              <h3 class="font-display font-extrabold text-2xl text-ink break-words leading-tight">${esc(who)}</h3>
+              <p class="text-xs text-ink/70 break-all">${esc(currentUser.email)}</p>
+              ${left > 0 ? `<p class="inline-block mt-2 px-3 py-1 rounded-full bg-white/90 text-[11px] font-bold text-ink">✈ ${left} days to go</p>` : ''}
+            </div>
           </div>
-          <h3 class="font-display font-extrabold text-2xl text-ink mt-3 break-words">${esc(who)}</h3>
-          <p class="text-xs text-muted break-all">${esc(currentUser.email)}</p>
-          <p class="text-[11px] text-muted mt-3">Planner open now</p>
-          <p id="account-planner" class="font-display font-bold text-sm text-ink break-words">Loading…</p>
-          ${left > 0 ? `<p class="inline-block mt-2 px-3 py-1 rounded-full bg-softpill text-[11px] font-bold text-ink">✈ ${left} days to go</p>` : ''}
         </div>
-        <div class="grid grid-cols-3 gap-1 p-1.5 mt-4 rounded-3xl bg-canvas border border-hairline shadow-sm text-center">
-          ${stat('account-trips', '–', 'Trips', 'openPlannersModal()')}
-          ${stat('account-days', (appState.days || []).length, 'Days planned', "closeModal(); switchView('itinerary')")}
-          ${stat('account-booked', `${booked}/${items.length}`, 'Booked', "closeModal(); switchView('bookearly')")}
+        <div id="avatar-picker" class="hidden grid grid-cols-4 sm:grid-cols-8 gap-2 mt-3 p-3 rounded-3xl bg-canvas border border-hairline">
+          ${Object.keys(AVATARS).map(k => `<button onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-12 h-12 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
         </div>
-        <div class="flex gap-1 mt-3">
-          ${action('user-pen', 'Edit my information', 'openEditProfileModal()')}
-          ${action('luggage', 'My planners', 'openPlannersModal()')}
+        <div class="mt-3 p-4 rounded-3xl bg-canvas border border-hairline">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0"><p class="text-[11px] text-muted">Planner open now</p><p id="account-planner" class="font-display font-bold text-base text-ink break-words">Loading…</p></div>
+            <button onclick="openPlannersModal()" class="shrink-0 px-4 py-2 rounded-full bg-ink text-white text-xs font-bold hover:scale-105 active:scale-95 transition">New trip +</button>
+          </div>
+          <div class="mt-3 h-2 rounded-full bg-hairline overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#38bdf8,#0284c7)"></div></div>
+          <p class="mt-1.5 text-[11px] text-muted">${booked} of ${items.length} early bookings made (${pct}%)</p>
         </div>
-        <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="w-full py-3 mt-3 rounded-full font-display font-bold text-xs">Sign Out</button>
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          ${stat('account-trips', 'luggage', '#7c3aed', '–', 'Trips', 'openPlannersModal()')}
+          ${stat('account-days', 'calendar-days', '#0284c7', (appState.days || []).length, 'Days planned', "closeModal(); switchView('itinerary')")}
+          ${stat('account-booked', 'ticket', '#059669', `${booked}/${items.length}`, 'Booked', "closeModal(); switchView('bookearly')")}
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          ${act('user-pen', 'Edit info', 'openEditProfileModal()')}
+          ${act('luggage', 'My planners', 'openPlannersModal()')}
+          <button onclick="signOutUser()" style="background:#b91c1c;color:#fff" class="flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-bold active:scale-95 transition"><i data-lucide="log-out" class="w-4 h-4"></i>Sign Out</button>
+        </div>
       `);
       getPlannerList().then(list => {
         const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };

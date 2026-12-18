@@ -282,7 +282,7 @@
         <div class="flex items-center gap-2.5 pr-3.5 pl-1.5 py-1 rounded-full bg-card border border-hairline shrink-0 select-none">
           <span id="brand-logo-slot" class="w-9 h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
           <span id="brand-name-display" class="font-display font-extrabold text-sm text-ink tracking-tight">Pinvara</span>
-          <span id="role-badge-pill" class="px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-muted uppercase tracking-wider">User</span>
+          
         </div>
         <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" class="hidden items-center gap-1.5 px-3 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-display font-bold text-ink transition shrink-0" title="Back to Sample Folders">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -1281,13 +1281,7 @@
         editMode = false;
         document.body.classList.remove('edit-mode');
       }
-      const roleBadge = document.getElementById('role-badge-pill');
-      if (roleBadge) {
-        roleBadge.textContent = isAdmin ? 'Organizer' : (currentUser ? 'Viewer' : 'Guest');
-        roleBadge.className = isAdmin
-          ? 'px-2 py-0.5 rounded-full bg-ink text-lime text-[10px] font-bold uppercase tracking-wider'
-          : 'px-2 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-muted uppercase tracking-wider';
-      }
+
       const backBtnEl = document.getElementById('back-to-explore-btn');
       if (backBtnEl) {
         const showBack = isViewingSample || (!!currentUser && !!new URLSearchParams(window.location.search).get('trip'));
@@ -1520,7 +1514,7 @@
               <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
             </span>
             <span class="font-display font-extrabold text-sm text-ink">Pinvara</span>
-            <span class="px-2 py-0.5 rounded-full bg-ink text-lime text-[9px] font-bold uppercase tracking-wider">Organizer</span>
+            
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openAccountCard()" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-softpill hover:bg-hairline transition">

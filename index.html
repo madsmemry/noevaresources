@@ -7189,11 +7189,8 @@
       }
       if (p.rows) {
         const ages = r => r.from === '' ? (r.to === '' ? '' : ` (up to ${r.to})`) : (r.to === '' ? ` (${r.from}+)` : ` (${r.from}–${r.to})`);
-        const total = p.rows.reduce((n, r) => n + Number(r.amount) * r.count, 0);
-        const heads = p.rows.reduce((n, r) => n + r.count, 0);
         return `<div class="flex flex-wrap gap-2">
           ${p.rows.map(r => tile('user', `${esc(r.type)}${esc(ages(r))} × ${r.count}`, money(r.amount), 'bg-sky-100 text-sky-600')).join('')}
-          ${tile('users', `Total · ${heads} pax`, money(total), 'bg-violet-100 text-violet-600')}
         </div>`;
       }
       const tiles = [];

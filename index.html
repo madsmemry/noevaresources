@@ -6809,6 +6809,113 @@
       return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
     }
 
+    // Reads a real date out of text like "28 Dec 2026 (1 month ahead)". Returns null for "1 month ahead".
+    function beDeadline(bookBy, forDate) {
+      const m = String(bookBy || '').match(/(\d{1,2})\s+([A-Za-z]{3,9})\.?(?:\s+(\d{4}))?/);
+      if (!m) return null;
+      const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      const mi = months.indexOf(m[2].slice(0, 3).toLowerCase());
+      if (mi < 0) return null;
+      let y = m[3] ? +m[3] : null;
+      if (!y) {
+        const fy = String(forDate || '').match(/\b(20\d{2})\b/);
+        y = fy ? +fy[1] : new Date().getFullYear();
+      }
+      const due = new Date(y, mi, +m[1]);
+      const t = new Date(); t.setHours(0, 0, 0, 0);
+      return Math.round((due - t) / 86400000);
+    }
+
+    // Site palette only: urgent = ink pill with sky text, otherwise a soft sky pill.
+    function beCountdown(it, days) {
+      if (it.status === 'Booked' || days == null) return '';
+      const n = Math.abs(days);
+      const unit = n === 1 ? 'day' : 'days';
+      let text, urgent = false;
+      if (days < 0) { text = `Overdue by ${n} ${unit}`; urgent = true; }
+      else if (days === 0) { text = 'Book today'; urgent = true; }
+      else if (days <= 7) { text = `${n} ${unit} left to book`; urgent = true; }
+      else text = `${n} days left to book`;
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-bold ${urgent ? 'bg-ink text-lime' : 'bg-softpill text-[#0369A1]'}"><i data-lucide="${urgent ? 'alarm-clock' : 'hourglass'}" class="w-3 h-3"></i>${esc(text)}</span>`;
+    }
+
+    function beItemHtml(it) {
+      const isBooked = it.status === 'Booked';
+      const linkHref = safeWebUrl(it.bookingUrl);
+      const days = beDeadline(it.bookBy, it.forDate);
+
+      // "28 Dec 2026 (1 month ahead)" -> main + hint
+      const bb = String(it.bookBy || '');
+      const hm = bb.match(/^(.*?)\s*\((.*)\)\s*$/);
+      const bbMain = hm ? hm[1] : bb;
+      const bbHint = hm ? hm[2] : '';
+
+      const nodeBook = it.bookBy ? `
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-muted">Book by</div>
+          <div class="font-display font-extrabold text-sm text-[#0369A1] leading-tight mt-0.5">${esc(bbMain || bb)}</div>
+          ${bbHint ? `<div class="text-[11px] text-muted mt-0.5">${esc(bbHint)}</div>` : ''}
+        </div>` : '';
+      const nodeFor = it.forDate ? `
+        <div class="min-w-0 ${it.bookBy ? 'text-right' : ''}">
+          <div class="text-[11px] font-semibold text-muted">For</div>
+          <div class="font-display font-extrabold text-sm text-ink leading-tight mt-0.5">${esc(it.forDate)}</div>
+        </div>` : '';
+      const joiner = (it.bookBy && it.forDate)
+        ? `<div class="flex-1 border-t-2 border-dashed border-hairline min-w-[24px]" aria-hidden="true"></div>` : '';
+      const dates = (nodeBook || nodeFor)
+        ? `<div class="flex items-center gap-3 rounded-2xl bg-canvas border border-hairline px-4 py-3">${nodeBook}${joiner}${nodeFor}</div>` : '';
+
+      const statusBtn = isAdmin
+        ? `<button onclick="toggleBookEarlyStatus('${it.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold transition ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${isBooked ? '✓ Booked' : 'Pending'}</button>`
+        : `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-muted'}">${isBooked ? '✓ Booked' : 'Pending'}</span>`;
+
+      return `
+        <div class="rounded-[20px] border border-hairline bg-white p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-2">
+              <h5 class="font-display font-extrabold text-[15px] leading-snug ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h5>
+              ${beCountdown(it, days)}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${statusBtn}
+              <button onclick="openBookEarlyModal('${it.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0" title="Edit">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+          ${dates}
+          ${it.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(it.notes)}</p>` : ''}
+          ${bePriceHtml(it)}
+          ${linkHref ? `<a href="${esc(linkHref)}" target="_blank" rel="noopener noreferrer" class="booking-site-btn"><i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i><span>Open booking site</span></a>` : ''}
+        </div>`;
+    }
+
+    function beCategoryHtml(cat, list) {
+      const th = bookEarlyTheme(cat);
+      const catBooked = list.filter(i => i.status === 'Booked').length;
+      const pct = Math.round(catBooked / list.length * 100);
+      return `
+        <div class="bg-card rounded-[24px] card-shadow border border-hairline/70 overflow-hidden">
+          <div class="px-4 py-3.5 bg-sky-50/70 border-b border-hairline/60">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="${th.icon}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-display font-extrabold text-sm text-ink">${esc(cat)}</h4>
+                <span class="text-[10px] font-bold text-muted">${list.length} item${list.length > 1 ? 's' : ''} · ${catBooked} booked</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold text-[#0369A1]">${catBooked}/${list.length}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-softpill overflow-hidden mt-3"><div class="h-full bg-lime rounded-full transition-all" style="width:${pct}%"></div></div>
+          </div>
+          <div class="p-3 space-y-3">
+            ${list.map(beItemHtml).join('')}
+          </div>
+        </div>`;
+    }
+
 
     function renderBookingSiteBtn(url, label = 'Open Booking Site') {
       const safe = safeWebUrl(url);
@@ -6914,56 +7021,7 @@
         (catGroups[c] = catGroups[c] || []).push(it);
       });
 
-      box.innerHTML = Object.entries(catGroups).map(([cat, list]) => {
-        const th = bookEarlyTheme(cat);
-        const catBooked = list.filter(i => i.status === 'Booked').length;
-        return `
-          <div class="bg-card rounded-[24px] card-shadow border border-hairline/70 overflow-hidden">
-            <div class="flex items-center gap-3 px-4 py-3.5 bg-sky-50/70 border-b border-hairline/60">
-              <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0">
-                <i data-lucide="${th.icon}" class="w-4 h-4"></i>
-              </span>
-              <div class="min-w-0 flex-1">
-                <h4 class="font-display font-extrabold text-sm text-ink">${esc(cat)}</h4>
-                <span class="text-[10px] font-bold text-muted">${list.length} item${list.length > 1 ? 's' : ''} · ${catBooked} booked</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold text-[#0369A1]">${catBooked}/${list.length}</span>
-            </div>
-            <ul class="px-4 py-1 divide-y divide-hairline/60">
-              ${list.map(it => {
-                const isBooked = it.status === 'Booked';
-                const linkHref = safeWebUrl(it.bookingUrl);
-                return `
-                  <li class="py-3 space-y-2">
-                    <div class="flex items-start justify-between gap-3">
-                      <div class="min-w-0 flex-1">
-                        <h5 class="font-display font-bold text-[13px] leading-snug ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h5>
-                        ${(it.bookBy || it.forDate) ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted mt-0.5">
-                          ${it.forDate ? `<span>For ${esc(it.forDate)}</span>` : ''}
-                          ${it.bookBy ? `<span class="text-[#0369A1] font-semibold">Book by ${esc(it.bookBy)}</span>` : ''}
-                        </div>` : ''}
-                        ${it.notes ? `<p class="text-[11px] text-muted mt-1 leading-relaxed">${esc(it.notes)}</p>` : ''}
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        ${isAdmin ? `
-                          <button onclick="toggleBookEarlyStatus('${it.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold transition ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${isBooked ? '✓ Booked' : 'Pending'}</button>
-                        ` : `
-                          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-muted'}">${isBooked ? '✓ Booked' : 'Pending'}</span>
-                        `}
-                        <button onclick="openBookEarlyModal('${it.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0" title="Edit">
-                          <i data-lucide="pencil" class="w-3 h-3"></i>
-                        </button>
-                      </div>
-                    </div>
-                    ${bePriceHtml(it)}
-                    ${linkHref ? `<a href="${esc(linkHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-display font-bold text-[#0284C7] hover:underline">
-                      <i data-lucide="external-link" class="w-3 h-3"></i> Open booking site
-                    </a>` : ''}
-                  </li>`;
-              }).join('')}
-            </ul>
-          </div>`;
-      }).join('');
+      box.innerHTML = Object.entries(catGroups).map(([cat, list]) => beCategoryHtml(cat, list)).join('');
       lucide.createIcons();
       upgradeBookEarlyBookingLinks();
     }

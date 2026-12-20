@@ -1092,6 +1092,217 @@
       ]
     };
 
+    // =========================================================================
+    // SAMPLE PLANNER HELPERS + FULL SAMPLE DATA (London, Kyoto & Osaka, Bali)
+    // =========================================================================
+    function mkDays(p, iso0, days) {
+      const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      return days.map((acts, i) => {
+        const d = new Date(iso0 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + i);
+        return { id: p + '-d' + (i + 1), dayNum: i + 1, date: W[d.getUTCDay()] + ', ' + String(d.getUTCDate()).padStart(2, '0') + ' ' + M[d.getUTCMonth()], isoDate: d.toISOString().slice(0, 10),
+          activities: acts.map((a, j) => ({ id: p + (i + 1) + '-' + (j + 1), time: a[0], title: a[1], category: a[2], location: a[3], notes: a[4], trainIds: a[5] || [] })) };
+      });
+    }
+    // Items starting with "*" are pre-ticked so new users can see progress.
+    function mkChecklist(p, groups) {
+      let n = 0; const out = [];
+      Object.keys(groups).forEach(g => groups[g].forEach(t => { const done = t[0] === '*'; out.push({ id: p + '-ck' + (++n), group: g, text: done ? t.slice(1) : t, done }); }));
+      return out;
+    }
+    function mkTrip(o) { return Object.assign(cloneObj(BLANK_COUNTRY_TEMPLATE), o, { meta: Object.assign(cloneObj(BLANK_COUNTRY_TEMPLATE.meta), o.meta) }); }
+    const mkPass = (id, out, a, b, dep, arr, f, route, d1, d2) => ({ id, badge: out ? 'OUTBOUND' : 'RETURN', badgeStyle: out ? 'bg-lime text-ink' : 'bg-ambertag text-white', fromCode: a, toCode: b, depTime: dep, arrTime: arr, col1Label: 'Flight', col1Val: f, col2Label: 'Transit', col2Val: 'Direct', col3Label: 'Terminal', col3Val: 'T1', routeTitle: route, details: [d1, d2] });
+    const mkTrain = (id, city, from, to, line, stops, dur, fare, tip) => ({ id, city, from, to, line, stops, duration: dur, fare, transfers: '0 transfers (Direct)', tip, mapFile: null });
+
+    // ---- London: add checklist, book-early list and a per-pax budget example ----
+    Object.assign(DEFAULT_JAPAN_DATA, {
+      checklist: mkChecklist('ldn', {
+        'Documents': ['*Passports valid for 6+ months', '*UK ETA / entry requirements checked for every traveller', 'Travel insurance policy printed or saved offline', '*Flight & townhouse confirmations saved offline'],
+        'Money': ['*Contactless card with no foreign transaction fees', 'Tell the bank about travel dates', '£50 emergency cash'],
+        'Health': ['Prescription medicines in cabin bag', 'Blister plasters for long walking days'],
+        'Electronics': ['UK Type G plug adapter (x2)', '*Power bank in cabin bag', 'eSIM or roaming plan activated', 'TfL Go & Citymapper apps downloaded'],
+        'Clothing': ['Light waterproof jacket', 'Compact umbrella', 'Broken-in walking shoes'],
+        'Before You Leave': ['*Online check-in (opens 24h before)', 'Share itinerary with family', 'Reserve free museum time slots']
+      }),
+      bookEarly: [
+        { id: 'be-ldn-1', title: 'Warner Bros. Studio Tour (Harry Potter)', category: 'Attraction', bookBy: '12 Mar 2027 (2 months ahead)', forDate: 'Sun, 16 May 2027', status: 'Booked', bookingUrl: 'https://www.wbstudiotour.co.uk/', notes: 'Sells out weeks ahead. Pick the 10:30 slot and book the shuttle bus from Watford Junction.' },
+        { id: 'be-ldn-2', title: 'Tower of London & Crown Jewels Tickets', category: 'Attraction', bookBy: '15 Apr 2027', forDate: 'Fri, 14 May 2027', status: 'Pending', bookingUrl: 'https://www.hrp.org.uk/tower-of-london/', notes: 'Book the first entry slot (9:00) to see the Crown Jewels before queues build.' },
+        { id: 'be-ldn-3', title: 'Sky Garden Free Timed Entry', category: 'Attraction', bookBy: '23 Apr 2027 (3 weeks ahead)', forDate: 'Fri, 14 May 2027', status: 'Pending', bookingUrl: 'https://skygarden.london/', notes: 'Free, but slots open exactly 3 weeks ahead and go fast. Choose a late-afternoon sunset slot.' },
+        { id: 'be-ldn-4', title: 'West End Show Tickets (e.g. The Lion King)', category: 'Attraction', bookBy: '1 Apr 2027', forDate: 'Mon, 17 May 2027', status: 'Pending', bookingUrl: '', notes: 'Book via the theatre box office to avoid resale fees. Check seating for 4 together.' },
+        { id: 'be-ldn-5', title: 'British Museum Timed Entry', category: 'Attraction', bookBy: '30 Apr 2027', forDate: 'Thu, 13 May 2027', status: 'Pending', bookingUrl: 'https://www.britishmuseum.org/visit', notes: 'Free entry; reserving a time slot avoids the walk-in queue.' }
+      ]
+    });
+    DEFAULT_JAPAN_DATA.budget.splice(2, 1, { id: 'bg-ldn-3', title: 'Tube / Bus Contactless Capping (7 Days)', category: 'Trains', amount: 60, perPax: true, paid: false });
+    DEFAULT_JAPAN_DATA.budget.push(
+      { id: 'bg-ldn-6', title: 'Souvenirs & Harrods Tins', category: 'Shopping', amount: 300, paid: false },
+      { id: 'bg-ldn-7', title: 'eSIMs & Travel Insurance', category: 'Other', amount: 140, paid: true });
+
+    // ---- Kyoto & Osaka ----
+    function buildKyoto() {
+      return mkTrip({
+        meta: { heroTitle: 'Kyoto & Osaka Cultural Escape', heroSubtitle: 'Kansai (KIX) → Kyoto → Osaka → Return', heroDateBadge: '04 APR – 08 APR 2027', departureDate: '2027-04-04',
+          heroBannerUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80', paxCount: 6, currency: '¥',
+          metric1Label: 'Stay', metric1Value: 'Gion Machiya (3N) + Namba (1N)', metric2Label: 'Transport', metric2Value: 'ICOCA IC Card', durationText: '5 Days • 4 Nights',
+          weatherTitle: 'Spring Weather & Cherry Blossom', weatherSub: 'Early April Seasonal Forecast', weatherBadge: 'Cool & Blossoming' },
+        notes: [
+          { id: 'n-ky1', title: 'Early Shrine Visits', text: 'Visit Fushimi Inari and Kiyomizu-dera before 8:00 AM for quiet paths and soft light. By 10:00 the main gates are packed.', color: 'blue' },
+          { id: 'n-ky2', title: 'Get an ICOCA Card', text: 'Tap in on subways, JR trains and buses across Kyoto and Osaka. Top up at any station machine.', color: 'orange' },
+          { id: 'n-ky3', title: 'Carry Some Cash', text: 'Many small restaurants, shrines and market stalls are still cash-only. Withdraw yen at 7-Eleven ATMs.', color: 'purple' }
+        ],
+        weatherCards: [
+          { id: 'w-ky1', region: 'Kyoto (4–7 Apr)', temp: '8°C – 19°C', feels: 'Crisp mornings, mild afternoons', icon: 'cloud-sun', iconColor: 'text-sky-600', notes: 'Cherry blossoms are usually at or just past peak. Bring a light jacket for early starts.' },
+          { id: 'w-ky2', region: 'Osaka (7–8 Apr)', temp: '10°C – 20°C', feels: 'Slightly warmer than Kyoto', icon: 'sun', iconColor: 'text-ambertag', notes: 'Mostly dry. Sunset around 18:15, so plan evening neon walks after dinner.' }
+        ],
+        phrases: [
+          { id: 'ph-ky1', tag: 'Emergency / Help', jp: 'Police: 110  |  Ambulance & Fire: 119', en: 'Save these offline. Hotel front desks can also call for you.' },
+          { id: 'ph-ky2', tag: 'Dietary Request', jp: '豚肉とアルコールは入っていますか？', en: 'Does this contain pork or alcohol? Handy for halal-friendly checks.' },
+          { id: 'ph-ky3', tag: 'Directions', jp: 'すみません、京都駅はどこですか？', en: 'Excuse me, where is Kyoto Station?' }
+        ],
+        passes: [
+          mkPass('pass-ky-out', true, 'HOME', 'KIX', '23:30 (3 Apr)', '08:10 (4 Apr)', 'JP 218', 'Outbound Flight → Kansai Airport (KIX)', 'Leg 1: Sat, 3 Apr • overnight direct flight, arrives Sun morning.', 'Clear immigration, buy an ICOCA card, then take the JR Haruka to Kyoto.'),
+          mkPass('pass-ky-ret', false, 'KIX', 'HOME', '15:20 (8 Apr)', '21:50 (8 Apr)', 'JP 219', 'Kansai Airport (KIX) → Return Home', 'Arrive at KIX at least 3 hours before departure.', 'Use remaining ICOCA balance at airport shops or refund it at a JR counter.')
+        ],
+        stays: [
+          { id: 'stay-ky1', city: 'Kyoto • 3 Nights', checkIn: '4 Apr 2027', checkOut: '7 Apr 2027', dates: '4–7 Apr 2027', name: 'Gion Machiya Townhouse', location: 'Gion, Higashiyama, Kyoto', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Gion+Kyoto', guests: '6 Pax', cost: 168000, notes: 'Traditional wooden townhouse near Yasaka Shrine. Self check-in code is sent the day before.' },
+          { id: 'stay-ky2', city: 'Osaka • 1 Night', checkIn: '7 Apr 2027', checkOut: '8 Apr 2027', dates: '7–8 Apr 2027', name: 'Namba Family Hotel', location: 'Namba, Chuo Ward, Osaka', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Namba+Osaka', guests: '6 Pax', cost: 54000, notes: 'Two minutes from Namba Station, with a direct Nankai line to the airport.' }
+        ],
+        days: mkDays('ky', '2027-04-04', [
+          [['08:10', 'Arrive at Kansai Airport (KIX)', 'Transport', 'KIX Terminal 1', 'Clear immigration and pick up ICOCA cards at the JR counter.'],
+           ['09:30', 'JR Haruka Express to Kyoto Station', 'Transport', 'KIX → Kyoto', 'About 75 minutes; reserved seats have room for luggage.', ['tr-ky-haruka']],
+           ['14:00', 'Check-In at Gion Machiya & Rest', 'Hotel', 'Gion, Kyoto', 'Drop bags and rest after the overnight flight.'],
+           ['16:30', 'Nishiki Market Food Walk', 'Food', 'Nishiki Market, Nakagyo', 'Try tamagoyaki, soy-milk doughnuts and matcha sweets. Many stalls close around 17:30.'],
+           ['19:00', 'Dinner along Pontocho Alley', 'Food', 'Pontocho, Kyoto', 'Lantern-lit alley by the Kamo River. Reserve ahead for 6.']],
+          [['07:30', 'Fushimi Inari Taisha Torii Gates', 'Sightseeing', 'Fushimi Inari, Kyoto', 'Walk up to the Yotsutsuji viewpoint for city views before the crowds.', ['tr-ky-inari']],
+           ['11:30', 'Lunch near Inari Station', 'Food', 'Fushimi Inari', 'Inari sushi and kitsune udon are local specialties.'],
+           ['14:00', 'Kiyomizu-dera Temple', 'Sightseeing', 'Higashiyama, Kyoto', 'Wooden stage with sweeping blossom views; entry about ¥500.'],
+           ['16:00', 'Ninenzaka & Sannenzaka Lantern Stroll', 'Sightseeing', 'Higashiyama', 'Preserved machiya streets, tea houses and souvenir shops.'],
+           ['18:30', 'Gion & Shirakawa Evening Walk', 'Sightseeing', 'Gion Shirakawa', 'Willow-lined canal glowing at dusk. Keep voices low near geisha lanes.']],
+          [['08:30', 'Arashiyama Bamboo Grove', 'Sightseeing', 'Arashiyama, Kyoto', 'Arrive early for quiet photos along the bamboo path.', ['tr-ky-arashi']],
+           ['10:30', 'Tenryu-ji Garden & Togetsukyo Bridge', 'Sightseeing', 'Arashiyama', 'UNESCO garden and the riverside bridge walk.'],
+           ['13:00', 'Yudofu (Tofu) Lunch', 'Food', 'Saga, Arashiyama', 'Kyoto-style tofu set meals are filling and light.'],
+           ['15:30', 'Kinkaku-ji (Golden Pavilion)', 'Sightseeing', 'Kita Ward, Kyoto', 'Best in afternoon light; allow about 45 minutes.'],
+           ['18:30', 'Free Evening: Kyoto Station Ramen Street', 'Food', 'Kyoto Station 10F', 'Easy dinner with several ramen shops under one roof.']],
+          [['09:30', 'Check-Out & JR Train to Osaka', 'Transport', 'Kyoto → Osaka Station', 'Use the JR Special Rapid (about 30 minutes) and keep luggage together.', ['tr-ky-osaka']],
+           ['11:30', 'Osaka Castle & Park', 'Sightseeing', 'Chuo Ward, Osaka', 'Stroll the moat and blossoms; entry to the main tower is about ¥1,200.'],
+           ['14:00', 'Kuromon Market Seafood Lunch', 'Food', 'Kuromon Ichiba, Namba', 'Grilled scallops, fresh sushi and fruit skewers.'],
+           ['16:00', 'Check-In at Namba Family Hotel', 'Hotel', 'Namba, Osaka', 'Midosuji Line from Osaka Station is about 8 minutes.', ['tr-ky-namba']],
+           ['18:30', 'Dotonbori Neon Night & Street Food', 'Food', 'Dotonbori, Namba', 'Takoyaki, okonomiyaki and the Glico Running Man sign.']],
+          [['09:30', 'Last Shopping at Shinsaibashi Arcade', 'Shopping', 'Shinsaibashi, Osaka', 'Souvenirs, snacks and drugstore picks before heading home.'],
+           ['12:00', 'Nankai Express to Kansai Airport', 'Transport', 'Namba → KIX', 'About 40 minutes; airport express trains leave every 15 minutes.', ['tr-ky-kix']],
+           ['15:20', 'Return Flight Home (JP 219)', 'Transport', 'KIX Terminal 1', 'Safe travels home!']]
+        ]),
+        trains: [
+          mkTrain('tr-ky-haruka', 'Kansai', 'Kansai Airport (KIX)', 'Kyoto Station', 'JR Haruka Limited Express', '5 stops', '75 min', '¥3,600 (Reserved)', 'Tourist discounts for Haruka are often available. Check current fares before buying.'),
+          mkTrain('tr-ky-inari', 'Kyoto', 'Kyoto Station', 'Inari Station', 'JR Nara Line', '1 stop', '5 min', '¥150 (IC Card)', 'Inari Station exit is right in front of the shrine entrance.'),
+          mkTrain('tr-ky-arashi', 'Kyoto', 'Kyoto Station', 'Saga-Arashiyama', 'JR Sagano Line', '7 stops', '16 min', '¥240 (IC Card)', 'Trains run every 10 minutes; sit on the right side for river views.'),
+          mkTrain('tr-ky-osaka', 'Kansai', 'Kyoto Station', 'Osaka Station', 'JR Special Rapid Service', '3 stops', '29 min', '¥580 (IC Card)', 'No reservation needed; stand clear of the luggage racks.'),
+          mkTrain('tr-ky-namba', 'Osaka', 'Osaka (Umeda)', 'Namba', 'Osaka Metro Midosuji Line', '4 stops', '8 min', '¥240 (IC Card)', 'Take the Midosuji Line southbound toward Nakamozu.'),
+          mkTrain('tr-ky-kix', 'Osaka', 'Namba', 'Kansai Airport (KIX)', 'Nankai Airport Express', '9 stops', '40 min', '¥970 (Unreserved)', 'Rapi:t seats can be reserved; the regular airport express is cheaper.')
+        ],
+        places: [],
+        budget: [
+          { id: 'bg-ky1', title: 'Return Flights (6 Pax)', category: 'Flights', amount: 540000, paid: true },
+          { id: 'bg-ky2', title: 'Gion Machiya (3 Nights)', category: 'Accommodation', amount: 168000, paid: true },
+          { id: 'bg-ky3', title: 'Namba Family Hotel (1 Night)', category: 'Accommodation', amount: 54000, paid: false },
+          { id: 'bg-ky4', title: 'JR & Metro Rides (Haruka, Kyoto & Osaka)', category: 'Trains', amount: 6400, perPax: true, paid: false },
+          { id: 'bg-ky5', title: 'Meals, Markets & Street Food', category: 'Food', amount: 150000, paid: false },
+          { id: 'bg-ky6', title: 'Temple & Castle Entry Fees', category: 'Tickets', amount: 24000, paid: false },
+          { id: 'bg-ky7', title: 'Souvenirs & Shopping', category: 'Shopping', amount: 60000, paid: false },
+          { id: 'bg-ky8', title: 'Pocket Wi-Fi & Travel Insurance', category: 'Other', amount: 25000, paid: true }
+        ],
+        checklist: mkChecklist('ky', {
+          'Documents': ['*Passports valid for 6+ months', '*Visit Japan Web registration done', 'Travel insurance policy saved offline', '*Haruka & hotel confirmations saved'],
+          'Money': ['Withdraw yen at 7-Eleven ATMs on arrival', '*Notify the bank about travel dates', '¥30,000 in cash for small shops and shrines'],
+          'Health': ['Prescription medicines with doctor’s letter', 'Hay-fever tablets (spring pollen season)'],
+          'Electronics': ['Type A plug adapter', '*Power bank in cabin bag', 'eSIM or pocket Wi-Fi ready', 'Google Maps offline area for Kyoto & Osaka'],
+          'Clothing': ['Light layers and a jacket for cool mornings', 'Slip-on shoes for temples', 'Foldable tote for souvenirs'],
+          'Before You Leave': ['*Pick up ICOCA after landing (Suica also works)', 'Share itinerary with family', 'Reserve Pontocho dinner for 6']
+        }),
+        bookEarly: [
+          { id: 'be-ky1', title: 'JR Haruka Reserved Seats (KIX → Kyoto)', category: 'Train / Rail', bookBy: '4 Mar 2027 (1 month ahead)', forDate: 'Sun, 4 Apr 2027', status: 'Booked', bookingUrl: 'https://www.westjr.co.jp/global/en/', notes: 'Reserved seats guarantee space for six travellers and large suitcases.' },
+          { id: 'be-ky2', title: 'Gion Machiya Townhouse Booking', category: 'Hotel', bookBy: '1 Jan 2027', forDate: 'Sun, 4 Apr 2027', status: 'Booked', bookingUrl: '', notes: 'Cherry blossom week fills early. Confirm the self check-in instructions.' },
+          { id: 'be-ky3', title: 'Pontocho Dinner Reservation (6 Pax)', category: 'Food', bookBy: '4 Mar 2027', forDate: 'Sun, 4 Apr 2027', status: 'Pending', bookingUrl: '', notes: 'Large groups need a booking; ask for a riverside seat if possible.' },
+          { id: 'be-ky4', title: 'Kimono Rental & Gion Photo Session', category: 'Attraction', bookBy: '4 Mar 2027', forDate: 'Mon, 5 Apr 2027', status: 'Pending', bookingUrl: '', notes: 'Morning slots are best for photos. Choose a shop with a hair-styling add-on.' }
+        ]
+      });
+    }
+
+    // ---- Bali ----
+    function buildBali() {
+      return mkTrip({
+        meta: { heroTitle: 'Bali Coastal & Ubud Retreat', heroSubtitle: 'Ngurah Rai (DPS) → Canggu → Ubud → Return', heroDateBadge: '11 JUN – 15 JUN 2027', departureDate: '2027-06-11',
+          heroBannerUrl: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1400&q=80', paxCount: 4, currency: 'USD',
+          metric1Label: 'Stay', metric1Value: 'Canggu Villa (4N)', metric2Label: 'Transport', metric2Value: 'Private Driver', durationText: '5 Days • 4 Nights',
+          weatherTitle: 'Dry Season Weather', weatherSub: 'Mid-June Seasonal Forecast', weatherBadge: 'Warm & Dry' },
+        notes: [
+          { id: 'n-bl1', title: 'Book a Day Driver', text: 'Private drivers are affordable for full-day Ubud and Uluwatu loops (about $40–55 for 10 hours). Traffic makes self-driving stressful.', color: 'green' },
+          { id: 'n-bl2', title: 'Sunset Timing', text: 'Sunset is around 18:00 in June. Arrive at Tanah Lot or Uluwatu by 16:45 to beat the crowds.', color: 'orange' },
+          { id: 'n-bl3', title: 'Temple Dress Code', text: 'Carry a sarong and cover shoulders and knees at temples. Most sites rent sarongs for a small fee.', color: 'purple' }
+        ],
+        weatherCards: [{ id: 'w-bl1', region: 'Canggu & Ubud (11–15 Jun)', temp: '23°C – 31°C', feels: 'Warm, dry and breezy', icon: 'sun', iconColor: 'text-ambertag', notes: 'Dry season means little rain and cooler nights in Ubud. Pack sunscreen, a hat and light layers.' }],
+        phrases: [
+          { id: 'ph-bl1', tag: 'Emergency / Help', jp: 'Police: 110  |  Ambulance: 118 or 119', en: 'Save these offline and keep your villa address handy.' },
+          { id: 'ph-bl2', tag: 'Dietary Request', jp: 'Tidak pakai babi atau alkohol, ya?', en: 'No pork or alcohol in this dish, please.' },
+          { id: 'ph-bl3', tag: 'Bargaining', jp: 'Bisa kurang sedikit? Berapa harga terakhir?', en: 'Can you lower it a little? What is your final price?' }
+        ],
+        passes: [
+          mkPass('pass-bl-out', true, 'HOME', 'DPS', '08:00 (11 Jun)', '13:30 (11 Jun)', 'BL 722', 'Outbound Flight → Ngurah Rai (DPS)', 'Leg 1: Fri, 11 Jun • direct flight to Bali.', 'Your driver meets you at the arrivals hall with a name board.'),
+          mkPass('pass-bl-ret', false, 'DPS', 'HOME', '16:10 (15 Jun)', '21:40 (15 Jun)', 'BL 723', 'Ngurah Rai (DPS) → Return Home', 'Leave the villa by 12:30 to allow for airport traffic.', 'Keep some rupiah for the departure-day airport meal.')
+        ],
+        stays: [{ id: 'stay-bl1', city: 'Canggu • 4 Nights', checkIn: '11 Jun 2027', checkOut: '15 Jun 2027', dates: '11–15 Jun 2027', name: 'Canggu Private Pool Villa', location: 'Berawa, Canggu, Bali', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Berawa+Canggu+Bali', guests: '4 Pax', cost: 560, notes: 'Two-bedroom villa with private pool, daily breakfast and a short ride to Echo Beach.' }],
+        days: mkDays('bl', '2027-06-11', [
+          [['13:30', 'Arrive at Ngurah Rai Airport (DPS)', 'Transport', 'DPS International Terminal', 'Clear immigration; your driver is waiting at arrivals.'],
+           ['15:00', 'Transfer to Canggu & Villa Check-In', 'Hotel', 'Berawa, Canggu', 'About 60 minutes without traffic. Relax by the pool.', ['tr-bl-dps']],
+           ['17:30', 'Sunset Seafood Dinner at Canggu Beach', 'Food', 'Echo Beach, Canggu', 'Grilled fish and ocean breeze. Reserve a beachfront table.']],
+          [['08:30', 'Drive to Tegalalang Rice Terrace', 'Sightseeing', 'Tegalalang, Ubud', 'Walk the terraces before the midday heat. Small entry donation applies.', ['tr-bl-ubud']],
+           ['11:30', 'Tirta Empul Holy Water Temple', 'Sightseeing', 'Tampaksiring', 'Sarong required; optional purification ritual with a local guide.'],
+           ['13:30', 'Lunch in Ubud', 'Food', 'Jalan Raya Ubud', 'Try babi-free options like nasi campur and grilled fish.'],
+           ['15:30', 'Ubud Art Market & Balinese Massage', 'Shopping', 'Ubud Centre', 'Bargain gently for crafts, then unwind with a one-hour massage.']],
+          [['10:00', 'Beach Morning at Padang Padang', 'Nature', 'Uluwatu', 'Calm cove with cliffs and warm water. Bring reef-safe sunscreen.', ['tr-bl-ulu']],
+           ['13:00', 'Lunch with a View at Uluwatu', 'Food', 'Uluwatu Cliffs', 'Cliff-top cafes with ocean vistas.'],
+           ['16:45', 'Uluwatu Temple Sunset & Kecak Fire Dance', 'Sightseeing', 'Pura Luhur Uluwatu', 'Watch your belongings, as the monkeys snatch sunglasses.'],
+           ['19:30', 'Seafood Dinner at Jimbaran Bay', 'Food', 'Jimbaran Beach', 'Candlelit tables on the sand. Confirm prices before ordering.']],
+          [['09:00', 'Surf Lesson or Yoga in Canggu', 'Entertainment', 'Batu Bolong, Canggu', 'Beginner surf lessons run about $25 per person with a board.'],
+           ['12:30', 'Brunch at a Canggu Cafe', 'Food', 'Pererenan, Canggu', 'Smoothie bowls and fresh coffee.'],
+           ['15:00', 'Seminyak Shopping Stroll', 'Shopping', 'Jalan Kayu Aya, Seminyak', 'Boutiques, linen clothes and beach gear.', ['tr-bl-semi']],
+           ['17:15', 'Sunset at Tanah Lot Temple', 'Sightseeing', 'Tabanan', 'Sea temple on a rock; tide pools are best at low tide.']],
+          [['09:00', 'Slow Breakfast & Packing', 'Hotel', 'Canggu Villa', 'Last pool dip and final room check.'],
+           ['12:30', 'Check-Out & Transfer to DPS', 'Transport', 'Canggu → Airport', 'Leave early for traffic and bag-drop queues.', ['tr-bl-dps']],
+           ['16:10', 'Return Flight Home (BL 723)', 'Transport', 'DPS International Terminal', 'Terima kasih, Bali!']]
+        ]),
+        trains: [
+          mkTrain('tr-bl-dps', 'Bali', 'Ngurah Rai Airport (DPS)', 'Canggu Villa', 'Private Driver (Transfer)', 'Direct', '60 min', '$25 (Fixed fare)', 'Agree on the fare with your driver ahead of time. The airport taxi counter is pricier.'),
+          mkTrain('tr-bl-ubud', 'Bali', 'Canggu', 'Ubud / Tegalalang', 'Private Driver (Day Charter)', 'Direct', '75 min', '$45 (10 hours)', 'Day charters include waiting time and the return trip.'),
+          mkTrain('tr-bl-ulu', 'Bali', 'Canggu', 'Uluwatu', 'Private Driver (Day Charter)', 'Direct', '90 min', '$55 (10 hours)', 'Start before 9:30 to avoid the southbound traffic.'),
+          mkTrain('tr-bl-semi', 'Bali', 'Canggu', 'Seminyak', 'Grab / Gojek Car', 'Direct', '25 min', '$6 (App fare)', 'Use the Grab app and pin your pickup precisely.')
+        ],
+        places: [],
+        budget: [
+          { id: 'bg-bl1', title: 'Return Flights (4 Pax)', category: 'Flights', amount: 1400, paid: true },
+          { id: 'bg-bl2', title: 'Canggu Private Pool Villa (4 Nights)', category: 'Accommodation', amount: 560, paid: true },
+          { id: 'bg-bl3', title: 'Drivers (Transfers + Ubud & Uluwatu Day Charters)', category: 'Trains', amount: 170, paid: false },
+          { id: 'bg-bl4', title: 'Meals, Cafes & Seafood Dinners', category: 'Food', amount: 80, perPax: true, paid: false },
+          { id: 'bg-bl5', title: 'Temple Entry, Kecak Dance & Tanah Lot', category: 'Tickets', amount: 60, paid: false },
+          { id: 'bg-bl6', title: 'Surf Lesson & Spa Massages', category: 'Other', amount: 160, paid: false },
+          { id: 'bg-bl7', title: 'Souvenirs & Markets', category: 'Shopping', amount: 100, paid: false },
+          { id: 'bg-bl8', title: 'eSIM & Travel Insurance', category: 'Other', amount: 70, paid: true }
+        ],
+        checklist: mkChecklist('bl', {
+          'Documents': ['*Passports valid for 6+ months', '*Visa on arrival or e-VOA arranged', 'Travel insurance with scooter-accident cover', '*Villa & flight confirmations saved'],
+          'Money': ['Notify bank about travel dates', 'Small rupiah notes for tips and parking', '*Card with no foreign fees'],
+          'Health': ['Reef-safe sunscreen and insect repellent', 'Rehydration salts and stomach medicine', 'Prescription medicines'],
+          'Electronics': ['Type C/F plug adapter', '*Waterproof phone pouch', 'Bali eSIM installed', 'Grab & Gojek apps with payment set up'],
+          'Clothing': ['*Swimwear and quick-dry towel', 'Sarong and modest top for temples', 'Sandals and one pair of closed shoes'],
+          'Before You Leave': ['*Book day driver for Ubud & Uluwatu', 'Share itinerary with family', 'Pre-book Kecak dance tickets']
+        }),
+        bookEarly: [
+          { id: 'be-bl1', title: 'Canggu Private Pool Villa', category: 'Hotel', bookBy: '15 Feb 2027', forDate: 'Fri, 11 Jun 2027', status: 'Booked', bookingUrl: '', notes: 'Peak season villas sell out. Confirm airport pickup with the host.' },
+          { id: 'be-bl2', title: 'Private Driver: Ubud & Uluwatu Days', category: 'Car Rental', bookBy: '1 May 2027', forDate: 'Sat, 12 Jun 2027', status: 'Booked', bookingUrl: '', notes: 'Agree on hours, fuel and parking in writing. Share your itinerary with the driver.' },
+          { id: 'be-bl3', title: 'Uluwatu Kecak Fire Dance Tickets', category: 'Attraction', bookBy: '30 May 2027', forDate: 'Sun, 13 Jun 2027', status: 'Pending', bookingUrl: '', notes: 'The 18:00 show sells out. Buy at the temple gate or through your driver.' },
+          { id: 'be-bl4', title: 'Surf Lesson (4 Pax)', category: 'Attraction', bookBy: '1 Jun 2027', forDate: 'Mon, 14 Jun 2027', status: 'Pending', bookingUrl: '', notes: 'Morning sessions have the calmest waves. Ask for a beginner-friendly beach.' }
+        ]
+      });
+    }
+
     const TRIP_PARAM = new URLSearchParams(location.search).get('trip') || '';
     const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM ? '_' + TRIP_PARAM : '');
     let hadCache = !!localStorage.getItem(STORAGE_KEY);
@@ -3890,42 +4101,7 @@
         pax: '6 Pax',
         tag: 'Family & Culture',
         img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
-        data: () => ({
-          ...cloneObj(BLANK_COUNTRY_TEMPLATE),
-          meta: {
-            ...cloneObj(BLANK_COUNTRY_TEMPLATE.meta),
-            heroTitle: 'Kyoto & Osaka Cultural Escape',
-            heroSubtitle: 'Kansai (KIX) → Kyoto → Osaka → Return',
-            heroDateBadge: '04 APR – 08 APR 2027',
-            departureDate: '2027-04-04',
-            heroBannerUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80',
-            paxCount: 6,
-            currency: '¥',
-            metric1Label: 'Stay',
-            metric1Value: 'Gion Machiya (4N)',
-            metric2Label: 'Transport',
-            metric2Value: 'ICOCA IC Card',
-            durationText: '5 Days • 4 Nights'
-          },
-          notes: [
-            { id: 'n-ky1', title: 'Early Shrine Visits', text: 'Visit Fushimi Inari and Kiyomizu-dera before 8:00 AM to enjoy quiet paths and great light.', color: 'blue' },
-            { id: 'n-ky2', title: 'ICOCA Card', text: 'Tap in on subways, JR trains, and buses across Kyoto and Osaka effortlessly.', color: 'orange' }
-          ],
-          days: [
-            { id: 'ky-d1', dayNum: 1, date: 'Sun, 04 Apr', isoDate: '2027-04-04', activities: [
-              { id: 'ky1-1', time: '10:00', title: 'Arrive & Transfer to Kyoto Station', category: 'Transport', notes: 'Take the JR Haruka Express direct from KIX.', trainIds: [] },
-              { id: 'ky1-2', time: '14:00', title: 'Check-In & Nishiki Market Food Walk', category: 'Food', notes: 'Sample matcha sweets, tamagoyaki, and local snacks.', trainIds: [] }
-            ]},
-            { id: 'ky-d2', dayNum: 2, date: 'Mon, 05 Apr', isoDate: '2027-04-05', activities: [
-              { id: 'ky2-1', time: '07:30', title: 'Fushimi Inari Taisha Torii Gates', category: 'Sightseeing', notes: 'Walk up to the Yotsutsuji viewpoint for city views.', trainIds: [] },
-              { id: 'ky2-2', time: '15:00', title: 'Gion & Ninenzaka Lantern Stroll', category: 'Sightseeing', notes: 'Classic wooden machiya streets and tea houses.', trainIds: [] }
-            ]},
-            { id: 'ky-d3', dayNum: 3, date: 'Tue, 06 Apr', isoDate: '2027-04-06', activities: [
-              { id: 'ky3-1', time: '08:30', title: 'Arashiyama Bamboo Grove & Togetsukyo Bridge', category: 'Sightseeing', notes: 'Morning riverside walk and boat views.', trainIds: [] },
-              { id: 'ky3-2', time: '18:00', title: 'Dotonbori Evening & Street Food in Osaka', category: 'Food', notes: 'Short ride to Namba for neon lights and dinner.', trainIds: [] }
-            ]}
-          ]
-        })
+        data: () => buildKyoto()
       },
       {
         id: 'bali',
@@ -3936,38 +4112,7 @@
         pax: '4 Pax',
         tag: 'Tropical Getaway',
         img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
-        data: () => ({
-          ...cloneObj(BLANK_COUNTRY_TEMPLATE),
-          meta: {
-            ...cloneObj(BLANK_COUNTRY_TEMPLATE.meta),
-            heroTitle: 'Bali Coastal & Ubud Retreat',
-            heroSubtitle: 'Ngurah Rai (DPS) → Canggu → Ubud → Return',
-            heroDateBadge: '11 JUN – 15 JUN 2027',
-            departureDate: '2027-06-11',
-            heroBannerUrl: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1400&q=80',
-            paxCount: 4,
-            currency: 'USD',
-            metric1Label: 'Stay',
-            metric1Value: 'Canggu Villa (4N)',
-            metric2Label: 'Transport',
-            metric2Value: 'Private Driver',
-            durationText: '5 Days • 4 Nights'
-          },
-          notes: [
-            { id: 'n-bl1', title: 'Book a Day Driver', text: 'Private drivers are affordable for full-day Ubud and Uluwatu loops.', color: 'green' },
-            { id: 'n-bl2', title: 'Sunset Timing', text: 'Head to the beach clubs or Tanah Lot around 5:00 PM for golden hour.', color: 'orange' }
-          ],
-          days: [
-            { id: 'bl-d1', dayNum: 1, date: 'Fri, 11 Jun', isoDate: '2027-06-11', activities: [
-              { id: 'bl1-1', time: '14:00', title: 'Arrive at DPS & Villa Check-In', category: 'Hotel', notes: 'Relax by the pool after arrival.', trainIds: [] },
-              { id: 'bl1-2', time: '17:30', title: 'Sunset Dinner at Canggu Beach', category: 'Food', notes: 'Seafood grill and ocean breeze.', trainIds: [] }
-            ]},
-            { id: 'bl-d2', dayNum: 2, date: 'Sat, 12 Jun', isoDate: '2027-06-12', activities: [
-              { id: 'bl2-1', time: '09:00', title: 'Tegalalang Rice Terrace & Ubud Market', category: 'Sightseeing', notes: 'Morning walk before midday heat.', trainIds: [] },
-              { id: 'bl2-2', time: '16:00', title: 'Coffee Tasting & Spa Afternoon', category: 'Sightseeing', notes: 'Unwind with a Balinese massage.', trainIds: [] }
-            ]}
-          ]
-        })
+        data: () => buildBali()
       }
     ];
 
@@ -4147,6 +4292,7 @@
     }
 
     let isViewingSample = false;
+    let currentSampleId = '';
 
     function openSampleFolder(sampleId) {
       const sample = EXPLORE_SAMPLES.find(s => s.id === sampleId);
@@ -4161,6 +4307,8 @@
       document.body.classList.remove('edit-mode', 'admin-unlocked');
       appState = migratePlaceCategories(cloneObj(sample.data()));
       selectedDayId = appState.days[0]?.id || '';
+      currentSampleId = sampleId;
+      const seedDone = {}; (appState.checklist || []).forEach(i => { if (i.done) seedDone[i.id] = true; }); setChecklistDone(seedDone);
       showAppShell();
       const backBtnEl = document.getElementById('back-to-explore-btn');
       if (backBtnEl) { backBtnEl.classList.remove('hidden'); backBtnEl.classList.add('inline-flex'); }
@@ -6614,7 +6762,7 @@
       return out;
     }
 
-    function checklistDoneKey() { return 'trip_checklist_done_' + STORAGE_KEY; }
+    function checklistDoneKey() { return 'trip_checklist_done_' + (isViewingSample && currentSampleId ? 'sample_' + currentSampleId : STORAGE_KEY); }
     function getChecklistDone() {
       try { return JSON.parse(localStorage.getItem(checklistDoneKey()) || '{}') || {}; } catch (e) { return {}; }
     }

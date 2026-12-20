@@ -1755,7 +1755,7 @@
 
       const el = document.createElement('div');
       el.id = 'feature-carousel-screen';
-      el.className = 'fixed inset-0 z-[88] h-screen w-screen overflow-hidden font-display select-none flex flex-col justify-between py-4 sm:py-6';
+      el.className = 'fixed inset-0 z-[88] h-screen w-screen overflow-hidden font-display select-none flex flex-col justify-center items-center gap-4 sm:gap-5 px-4 py-6';
       el.style.background = 'radial-gradient(circle at 18% 22%, #bae6fd 0%, transparent 42%), radial-gradient(circle at 82% 28%, #93c5fd 0%, transparent 45%), radial-gradient(circle at 55% 82%, #fef3c7 0%, transparent 48%), linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0f2fe 100%)';
 
       el.innerHTML = `
@@ -1764,10 +1764,10 @@
           .pvc-stage {
             position: relative;
             width: 100%;
-            max-width: 1180px;
+            max-width: 1120px;
+            height: min(372px, 50vh);
             margin: 0 auto;
-            flex: 1;
-            min-height: 0;
+            flex-shrink: 0;
             perspective: 1400px;
           }
           /* Persistent morphing card elements so CSS transitions physically slide, expand, shrink & rotate them */
@@ -1791,7 +1791,7 @@
           /* Collapsed Side Strip State */
           .pvc-card.is-side {
             width: 68px;
-            height: min(330px, 46vh);
+            height: min(326px, 44vh);
             border-radius: 24px;
             border: 4px solid rgba(255, 255, 255, 0.94);
             box-shadow: 0 16px 36px rgba(15, 23, 42, 0.15);
@@ -1800,7 +1800,7 @@
           }
           .pvc-card.is-far {
             width: 48px;
-            height: min(276px, 38vh);
+            height: min(272px, 37vh);
             border-radius: 20px;
           }
           .pvc-card.is-side:hover {
@@ -1809,8 +1809,8 @@
 
           /* Expanded Center Hero Card State */
           .pvc-card.is-center {
-            width: min(700px, calc(100vw - 32px));
-            height: min(370px, 52vh);
+            width: min(680px, calc(100vw - 32px));
+            height: min(366px, 50vh);
             border-radius: 30px;
             padding: 12px;
             border: 1.5px solid rgba(255, 255, 255, 0.96);
@@ -1933,10 +1933,10 @@
           }
         </style>
 
-        <!-- Centered Heading -->
-        <div class="text-center px-4 max-w-2xl mx-auto shrink-0 pt-1">
+        <!-- Centered Heading (tighter vertical rhythm above carousel) -->
+        <div class="text-center max-w-2xl mx-auto shrink-0">
           <span class="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#0369a1]">Welcome to Pinvara</span>
-          <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-ink tracking-tight leading-[1.08] mt-1">
+          <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[40px] text-ink tracking-tight leading-[1.08] mt-1">
             Everything your trip needs.<br/>All in one planner.
           </h1>
         </div>
@@ -1971,18 +1971,27 @@
           `).join('')}
         </div>
 
-        <!-- Floating Circular Arrow Button on the Right -->
-        <button type="button" id="pvc-start-btn" aria-label="Continue to My Trips" title="Continue to My Trips"
-          class="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-ink hover:bg-[#0284c7] text-white shadow-[0_14px_34px_rgba(15,23,42,0.28)] border-2 border-white/90 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group">
-          <i data-lucide="arrow-right" class="w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 group-hover:translate-x-0.5"></i>
-        </button>
-
-        <!-- Bottom Progress Dots -->
-        <div class="flex flex-col items-center px-4 shrink-0 pb-2">
+        <!-- Bottom Controls: Dots + Clean Mobile-Friendly Action Pill (and Desktop Right Circle) -->
+        <div class="flex flex-col items-center gap-3 shrink-0">
           <div class="pvc-dots" id="pvc-dots">
             ${cards.map((c, idx) => `<button type="button" class="pvc-dot ${idx === 0 ? 'on' : ''}" aria-label="Feature ${idx + 1}" data-pvc-dot="${idx}"></button>`).join('')}
           </div>
+
+          <!-- Mobile-only clean pill button below dots so it never overlaps the card -->
+          <button type="button" id="pvc-start-btn-mobile" aria-label="Continue to My Trips"
+            class="lg:hidden mt-1 pl-5 pr-2 py-2 rounded-full bg-white/95 hover:bg-white text-ink shadow-[0_10px_28px_rgba(2,132,199,0.18)] border border-white flex items-center gap-3 transition active:scale-95">
+            <span class="font-display font-extrabold text-xs tracking-wide">Continue</span>
+            <span class="w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </span>
+          </button>
         </div>
+
+        <!-- Desktop-only Floating Circular Arrow Button on the Right -->
+        <button type="button" id="pvc-start-btn" aria-label="Continue to My Trips" title="Continue to My Trips"
+          class="hidden lg:flex fixed right-8 top-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-ink hover:bg-[#0284c7] text-white shadow-[0_14px_34px_rgba(15,23,42,0.28)] border-2 border-white/90 items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group">
+          <i data-lucide="arrow-right" class="w-6 h-6 transition-transform duration-200 group-hover:translate-x-0.5"></i>
+        </button>
       `;
 
       document.body.appendChild(el);
@@ -2062,7 +2071,23 @@
         }, 3200);
       };
 
-      // Bind persistent card clicks
+      // Bind persistent card clicks + horizontal swipe support on mobile
+      let touchStartX = 0;
+      const stageEl = document.getElementById('pvc-stage');
+      if (stageEl) {
+        stageEl.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        stageEl.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            activeIdx = (activeIdx + (dx < 0 ? 1 : -1) + cards.length) % cards.length;
+            layoutCards();
+            restartAuto();
+          }
+        }, { passive: true });
+      }
+
       el.querySelectorAll('[data-pvc-card]').forEach(card => {
         card.onclick = () => {
           const idx = Number(card.getAttribute('data-pvc-card'));
@@ -2079,6 +2104,8 @@
       if (window.lucide) lucide.createIcons();
 
       document.getElementById('pvc-start-btn').onclick = finishCarousel;
+      const mobileBtn = document.getElementById('pvc-start-btn-mobile');
+      if (mobileBtn) mobileBtn.onclick = finishCarousel;
       el.querySelectorAll('[data-pvc-dot]').forEach(dot => {
         dot.onclick = () => {
           activeIdx = Number(dot.getAttribute('data-pvc-dot'));

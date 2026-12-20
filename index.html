@@ -45,15 +45,15 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            canvas: '#F8FAFC',
+            canvas: '#F5F5F5',
             card: '#FFFFFF',
-            ink: '#0F172A',
-            muted: '#475569',
-            lime: '#0284C7',
-            'lime-dark': '#0369A1',
-            softpill: '#E0F2FE',
-            hairline: '#BAE6FD',
-            ambertag: '#0284C7',
+            ink: '#1F2430',
+            muted: '#6B7280',
+            lime: '#1F2430',
+            'lime-dark': '#1F2430',
+            softpill: '#F1F1F1',
+            hairline: '#E7E7E9',
+            ambertag: '#1F2430',
           }
         }
       }
@@ -61,12 +61,12 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
-    body { background-color: #F8FAFC; color: #0F172A; }
+    body { background-color: #F5F5F5; color: #1F2430; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
-    .card-shadow { box-shadow: 0 8px 28px rgba(2, 132, 199, 0.10); }
-    body { background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed; }
+    .card-shadow { box-shadow: 0 8px 28px rgba(31, 36, 48, 0.10); }
+    body { background: linear-gradient(180deg, #F1F1F1 0%, #F5F5F5 340px, #F5F5F5 100%) fixed; }
 
 
 
@@ -75,23 +75,23 @@
 
 
 
-    #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0F172A; }
+    #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1F2430; }
     #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #0284C7; font-weight: 700; }
+    #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #1F2430; font-weight: 700; }
     #print-root h1 { font-size: 26pt; line-height: 1.15; margin: 4pt 0; font-weight: 800; }
-    #print-root .pp-sub { font-size: 10.5pt; color: #475569; }
-    #print-root .pp-range { margin-top: 10pt; padding-top: 10pt; border-top: 2pt solid #0284C7; font-size: 10pt; color: #334155; font-weight: 600; }
+    #print-root .pp-sub { font-size: 10.5pt; color: #6B7280; }
+    #print-root .pp-range { margin-top: 10pt; padding-top: 10pt; border-top: 2pt solid #1F2430; font-size: 10pt; color: #334155; font-weight: 600; }
     #print-root .pp-day { margin-top: 22pt; }
     #print-root .pp-dayhead { break-after: avoid; border-bottom: .6pt solid #cbd5e1; padding-bottom: 6pt; margin-bottom: 4pt; }
-    #print-root .pp-daylabel { font-size: 8.5pt; letter-spacing: .14em; font-weight: 700; color: #0284C7; text-transform: uppercase; }
+    #print-root .pp-daylabel { font-size: 8.5pt; letter-spacing: .14em; font-weight: 700; color: #1F2430; text-transform: uppercase; }
     #print-root .pp-daytitle { font-size: 15pt; font-weight: 800; margin-top: 2pt; }
-    #print-root .pp-fare { font-size: 8.5pt; color: #0284C7; font-weight: 600; margin-top: 3pt; }
+    #print-root .pp-fare { font-size: 8.5pt; color: #1F2430; font-weight: 600; margin-top: 3pt; }
     #print-root .pp-act { display: flex; gap: 12pt; padding: 7pt 0; break-inside: avoid; border-bottom: .4pt solid #e2e8f0; }
     #print-root .pp-time { width: 38pt; flex: none; font-weight: 800; font-size: 10pt; }
     #print-root .pp-title { font-weight: 700; font-size: 10.5pt; }
     #print-root .pp-cat { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-top: 1pt; }
-    #print-root .pp-notes { font-size: 9pt; color: #475569; margin-top: 2pt; line-height: 1.45; white-space: pre-line; }
-    #print-root .pp-train { font-size: 8.5pt; margin-top: 3pt; padding-left: 8pt; border-left: 1.5pt solid #0284C7; }
+    #print-root .pp-notes { font-size: 9pt; color: #6B7280; margin-top: 2pt; line-height: 1.45; white-space: pre-line; }
+    #print-root .pp-train { font-size: 8.5pt; margin-top: 3pt; padding-left: 8pt; border-left: 1.5pt solid #1F2430; }
     @media print {
       @page { margin: 16mm 14mm; }
       body > *:not(#print-root) { display: none !important; }
@@ -100,13 +100,13 @@
     }
     @media (max-width: 639px) { #main-nav-mobile { display: none !important; } body { padding-bottom: 6.5rem; } }
     .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
-    /* High-contrast text & hover overrides for Sky Blue primary (#0284C7) */
+    /* High-contrast text & hover overrides for Sky Blue primary (#1F2430) */
     .bg-lime { color: #FFFFFF !important; }
-    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #0369A1 !important; color: #FFFFFF !important; }
-    .text-lime { color: #7DD3FC !important; }
-    .bg-ink .text-lime, .bg-ink.text-lime { color: #7DD3FC !important; }
+    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #1F2430 !important; color: #FFFFFF !important; }
+    .text-lime { color: #B8BCC6 !important; }
+    .bg-ink .text-lime, .bg-ink.text-lime { color: #B8BCC6 !important; }
     #edit-mode-btn.bg-ink:hover, #edit-mode-btn-mobile.bg-ink:hover,
-    #edit-mode-btn.bg-ink:hover .text-lime, #edit-mode-btn-mobile.bg-ink:hover .text-lime { color: #0F172A !important; }
+    #edit-mode-btn.bg-ink:hover .text-lime, #edit-mode-btn-mobile.bg-ink:hover .text-lime { color: #1F2430 !important; }
     body.edit-mode .edit-only { display: flex !important; }
     body.edit-mode .edit-only-inline { display: inline-flex !important; }
     body.edit-mode .edit-only-block { display: block !important; }
@@ -118,8 +118,8 @@
     body:not(.admin-unlocked) .admin-only,
     body:not(.admin-unlocked) .admin-only-inline { display: none !important; }
   
-    .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#0284C7 0%,#0369A1 100%);color:#FFFFFF!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,.22);border:1px solid rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
-    .booking-site-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(2,132,199,.32);background:linear-gradient(135deg,#0369A1 0%,#0F172A 100%)}
+    .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#1F2430 0%,#1F2430 100%);color:#FFFFFF!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(31,36,48,.22);border:1px solid rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+    .booking-site-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,36,48,.32);background:linear-gradient(135deg,#1F2430 0%,#1F2430 100%)}
     .booking-site-btn:active{transform:translateY(0)}
 </style>
 <style>
@@ -139,12 +139,43 @@
 </style>
 
 
+
+<style id="minimal-theme">
+  /* ===== Minimalist theme (inspired by clean travel-app UI) ===== */
+  body { background: #F5F5F5 !important; }
+  .card-shadow { box-shadow: 0 1px 2px rgba(17,24,39,.04) !important; border: 1px solid #ECECEE; }
+  header.sticky { background: #fff !important; backdrop-filter: none !important; border-bottom: 1px solid #EEE !important; }
+  #brand-logo-slot { background: transparent !important; color: #1F2430 !important; }
+  #brand-logo-slot ~ #brand-name-display { font-size: 1.15rem !important; letter-spacing: -.03em; }
+  header.sticky .rounded-full.bg-card.border { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  /* Icon-only pill tab bar: the active tab expands to show its label */
+  #main-nav, #main-nav-mobile { background: #fff; border: 1px solid #ECECEE; border-radius: 9999px; padding: 6px; gap: 2px !important; }
+  .nav-pill { background: transparent !important; color: #1F2430 !important; padding: 11px 15px !important; font-size: 13px !important; font-weight: 600 !important; border-radius: 9999px !important; }
+  .nav-pill:hover { background: #F1F1F1 !important; }
+  .nav-pill:not(.bg-lime) span { display: none; }
+  .nav-pill.bg-lime { background: #1F2430 !important; color: #fff !important; padding: 11px 22px !important; }
+  .nav-pill i, .nav-pill svg { width: 18px !important; height: 18px !important; }
+  /* Floating bottom bar: light, soft shadow */
+  #bottom-nav { background: rgba(255,255,255,.94) !important; border: 1px solid #ECECEE !important; box-shadow: 0 8px 30px rgba(17,24,39,.12) !important; }
+  #bottom-nav button { color: #6B7280 !important; }
+  #bottom-nav button.bg-lime { background: #ECECEE !important; color: #1F2430 !important; }
+  /* Dark buttons, neutral accents */
+  .booking-site-btn { background: #1F2430 !important; color: #fff !important; box-shadow: none !important; }
+  .bg-sky-50, .bg-sky-100, .bg-sky-50\/70 { background-color: #F5F5F5 !important; }
+  .text-sky-600, .text-sky-700, .text-sky-800 { color: #1F2430 !important; }
+  .border-sky-200 { border-color: #E7E7E9 !important; }
+  .bg-sky-400, .bg-sky-600 { background-color: #1F2430 !important; }
+  .bg-ink .text-lime, .bg-ink.text-lime, .text-lime.bg-ink, [style*="linear-gradient"] .text-lime { color: #fff !important; }
+  /* Softer, larger headings and card radii */
+  h1, h2, .font-display { letter-spacing: -.02em; }
+  .rounded-\[24px\] { border-radius: 28px !important; }
+</style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
   <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
   <!-- ========================================================================= -->
-  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 45%, #FEF3C7 100%);">
+  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(135deg, #F1F1F1 0%, #F5F5F5 45%, #FEF3C7 100%);">
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -167,7 +198,7 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-16">
       <!-- HERO SECTION (Postcard-Inspired) -->
       <section class="relative rounded-[28px] sm:rounded-[34px] bg-[#FAF6EE] text-[#1E293B] shadow-[0_24px_70px_rgba(15,23,42,0.16)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
-        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
         <div class="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-sky-700 shadow-sm">
@@ -201,7 +232,7 @@
             </div>
           </div>
         </div>
-        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
       </section>
 
       <!-- FEATURES GRID -->
@@ -1673,7 +1704,7 @@
       const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Traveler');
       const savedAv = localStorage.getItem('pinvara_avatar_' + user.uid);
       const stampColors = [
-        { bg: '#e0f2fe', ink: '#0369a1', icon: 'plane' },
+        { bg: '#F1F1F1', ink: '#1F2430', icon: 'plane' },
         { bg: '#fef3c7', ink: '#b45309', icon: 'compass' },
         { bg: '#dcfce7', ink: '#15803d', icon: 'map-pin' },
         { bg: '#f3e8ff', ink: '#7e22ce', icon: 'sparkles' }
@@ -1688,10 +1719,10 @@
               <div class="pv-folder-back">
                 <div class="pv-folder-tab"></div>
               </div>
-              <div class="pv-peek pv-peek-l" style="background:linear-gradient(135deg,#bae6fd,#e0f2fe);display:flex;align-items:center;justify-content:center;color:#0284c7">
+              <div class="pv-peek pv-peek-l" style="background:linear-gradient(135deg,#E7E7E9,#F1F1F1);display:flex;align-items:center;justify-content:center;color:#1F2430">
                 <i data-lucide="calendar-days" class="w-6 h-6 opacity-75"></i>
               </div>
-              <div class="pv-peek pv-peek-c" style="background:linear-gradient(135deg,#0f172a,#0369a1);display:flex;align-items:center;justify-content:center;color:#7dd3fc">
+              <div class="pv-peek pv-peek-c" style="background:linear-gradient(135deg,#1F2430,#1F2430);display:flex;align-items:center;justify-content:center;color:#B8BCC6">
                 <i data-lucide="map" class="w-7 h-7"></i>
               </div>
               <div class="pv-peek pv-peek-r" style="background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;color:#b45309">
@@ -1704,16 +1735,16 @@
                     : `<div style="width:46px;height:46px;background:${st.bg};color:${st.ink};border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.14);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div>`}
                 </div>
                 <div class="pv-sticker pv-sticker-r">
-                  <div style="width:42px;height:32px;background:#fff;border-radius:6px;box-shadow:0 4px 10px rgba(15,23,42,.14);transform:rotate(${-rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #bae6fd">
-                    <span class="font-display font-extrabold text-[10px] text-[#0369a1]">TRIP</span>
+                  <div style="width:42px;height:32px;background:#fff;border-radius:6px;box-shadow:0 4px 10px rgba(15,23,42,.14);transform:rotate(${-rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #E7E7E9">
+                    <span class="font-display font-extrabold text-[10px] text-[#1F2430]">TRIP</span>
                   </div>
                 </div>
                 <div class="pv-folder-gloss"></div>
               </div>
             </div>
             <div class="mt-4 text-center space-y-1">
-              <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition leading-snug max-w-[200px] truncate">${esc(p.name)}</h3>
-              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369a1]">
+              <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#1F2430] transition leading-snug max-w-[200px] truncate">${esc(p.name)}</h3>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#1F2430]">
                 ${p.country ? `${esc(p.country)}` : `Open Planner`} <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
             </div>
@@ -1723,7 +1754,7 @@
       const el = document.createElement('div');
       el.id = 'user-home-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%)';
+      el.style.background = 'linear-gradient(180deg, #F1F1F1 0%, #F5F5F5 340px, #F5F5F5 100%)';
 
       el.innerHTML = `
         <style>
@@ -1738,7 +1769,7 @@
           .pv-fcard:hover .pv-peek-l{transform:translate(-8px,-16px) rotate(-18deg)}
           .pv-fcard:hover .pv-peek-c{transform:translateY(-22px) rotate(1deg)}
           .pv-fcard:hover .pv-peek-r{transform:translate(8px,-16px) rotate(17deg)}
-          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(2,132,199,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
+          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(31,36,48,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
           .pv-fcard:hover .pv-folder-front{transform:translateY(2px)}
           .pv-folder-gloss{position:absolute;left:12px;right:12px;bottom:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.55)}
           .pv-sticker{position:absolute;z-index:4;transition:transform .3s ease}
@@ -1748,7 +1779,7 @@
           .pv-fcard:hover .pv-sticker-r{transform:scale(1.06) rotate(4deg)}
           .pv-folder-empty .pv-folder-back{background:transparent;border:2px dashed #93c5fd;box-shadow:none}
           .pv-folder-empty .pv-folder-tab{background:transparent;border-top:2px dashed #93c5fd;border-left:2px dashed #93c5fd;border-right:2px dashed #93c5fd;top:-20px;height:22px}
-          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #38bdf8;box-shadow:0 10px 24px rgba(2,132,199,.08);display:flex;align-items:center;justify-content:center}
+          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #6B7280;box-shadow:0 10px 24px rgba(31,36,48,.08);display:flex;align-items:center;justify-content:center}
         </style>
 
         <!-- Sticky Top Bar -->
@@ -1774,10 +1805,10 @@
         <main class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-8">
           <!-- Postcard Welcome Banner -->
           <section class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_18px_50px_rgba(15,23,42,0.10)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
-            <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+            <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 16px, #FAF6EE 16px, #FAF6EE 26px, #1F2430 26px, #1F2430 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
             <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div class="space-y-1.5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#1F2430]">
                   <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Welcome Back
                 </span>
                 <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Hi, ${esc(displayName)}!</h1>
@@ -1789,7 +1820,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <div class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-center shadow-sm">
-                  <span class="block font-display font-extrabold text-xl text-[#0284C7] leading-none">${planners.length}</span>
+                  <span class="block font-display font-extrabold text-xl text-[#1F2430] leading-none">${planners.length}</span>
                   <span class="block text-[10px] font-bold text-muted uppercase tracking-wider mt-1">Trip${planners.length === 1 ? '' : 's'}</span>
                 </div>
 
@@ -1798,7 +1829,7 @@
           </section>
 
           <!-- User Trip Folders Grid -->
-          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(2,132,199,0.08)] p-6 sm:p-10">
+          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(31,36,48,0.08)] p-6 sm:p-10">
             <div class="flex items-center justify-between mb-6 px-2">
               <h2 class="font-display font-extrabold text-lg text-ink">My Trip Folders</h2>
               <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-3.5 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition flex items-center gap-1.5">
@@ -1815,14 +1846,14 @@
                     <div class="pv-folder-tab"></div>
                   </div>
                   <div class="pv-folder-front">
-                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#0284C7] text-[#0284C7] group-hover:text-white flex items-center justify-center shadow-sm transition">
+                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#1F2430] text-[#1F2430] group-hover:text-white flex items-center justify-center shadow-sm transition">
                       <i data-lucide="plus" class="w-6 h-6"></i>
                     </span>
                   </div>
                 </div>
                 <div class="mt-4 text-center space-y-1">
-                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition">${planners.length ? 'Add Another Trip' : 'Empty Folder'}</h3>
-                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369A1]">
+                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#1F2430] transition">${planners.length ? 'Add Another Trip' : 'Empty Folder'}</h3>
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#1F2430]">
                     Tap to start planning
                   </span>
                 </div>
@@ -1903,7 +1934,7 @@
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
       el.className = 'fixed inset-0 z-[95] flex flex-col overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 300px, #F8FAFC 100%)';
+      el.style.background = 'linear-gradient(180deg, #F1F1F1 0%, #F5F5F5 300px, #F5F5F5 100%)';
 
       const stepHeader = (backJs, rightHtml = '') => `
         <header class="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 bg-white/80 backdrop-blur-md border-b border-hairline/70">
@@ -1911,7 +1942,7 @@
             <i data-lucide="${_wiz.step === 1 ? 'x' : 'arrow-left'}" class="w-4 h-4 text-ink"></i>
           </button>
           <div class="flex items-center gap-1.5">
-            ${[1, 2, 3].map(n => `<span class="h-1.5 rounded-full transition-all ${_wiz.step === n ? 'w-7 bg-[#0284C7]' : (_wiz.step > n ? 'w-3 bg-[#0F172A]' : 'w-3 bg-hairline')}"></span>`).join('')}
+            ${[1, 2, 3].map(n => `<span class="h-1.5 rounded-full transition-all ${_wiz.step === n ? 'w-7 bg-[#1F2430]' : (_wiz.step > n ? 'w-3 bg-[#1F2430]' : 'w-3 bg-hairline')}"></span>`).join('')}
           </div>
           <div class="min-w-[36px] text-right">${rightHtml}</div>
         </header>`;
@@ -1923,17 +1954,17 @@
           ${stepHeader('closeTripWizard()', '')}
           <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
             <div class="space-y-1.5">
-              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 1 of 3</span>
+              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#1F2430]">Step 1 of 3</span>
               <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Where are you planning to go?</h1>
               <p class="text-xs sm:text-sm text-muted">Search and pick a country — its name and flag will appear on your trip folder.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-4 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-3">
+            <div class="bg-white rounded-[28px] p-4 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(31,36,48,0.10)] space-y-3">
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
                 <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, London/UK, Bali/Indonesia)..."
                   oninput="filterWizardCountries(this.value)"
-                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-canvas border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-canvas border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#1F2430]" />
               </div>
               <div id="wiz-country-list" class="max-h-[360px] overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
             </div>
@@ -1952,12 +1983,12 @@
               <p class="text-xs sm:text-sm text-muted">How many cities are you visiting in ${esc(c.name)}? Pick the dates for each city.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-5">
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(31,36,48,0.10)] space-y-5">
               <div class="flex items-center justify-between">
                 <span class="font-display font-bold text-sm text-ink">Number of cities</span>
                 <div class="flex items-center gap-3">
                   <button type="button" onclick="adjustWizCityCount(-1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">−</button>
-                  <span class="font-display font-extrabold text-lg text-[#0284C7] w-6 text-center">${_wiz.cityCount}</span>
+                  <span class="font-display font-extrabold text-lg text-[#1F2430] w-6 text-center">${_wiz.cityCount}</span>
                   <button type="button" onclick="adjustWizCityCount(1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">+</button>
                 </div>
               </div>
@@ -1966,11 +1997,11 @@
                 ${_wiz.cities.map((ct, idx) => `
                   <div class="rounded-2xl bg-canvas border border-hairline p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">City ${idx + 1}</span>
+                      <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-[#1F2430]">City ${idx + 1}</span>
                     </div>
                     <input type="text" placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'})" value="${esc(ct.name)}"
                       oninput="_wiz.cities[${idx}].name = this.value"
-                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#1F2430]" />
                     <div class="grid grid-cols-2 gap-2.5">
                       <div>
                         <label class="block text-[10px] font-bold uppercase text-muted mb-1">Start date</label>
@@ -1987,7 +2018,7 @@
                 `).join('')}
               </div>
 
-              <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+              <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#1F2430] text-white font-display font-extrabold text-sm transition shadow-md">
                 Continue
               </button>
             </div>
@@ -1998,26 +2029,26 @@
           ${stepHeader('_wiz.step=2; renderTripWizard()', '')}
           <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
             <div class="space-y-1.5">
-              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 3 of 3</span>
+              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#1F2430]">Step 3 of 3</span>
               <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Name your trip &amp; add notes</h1>
               <p class="text-xs sm:text-sm text-muted">Give your ${esc(c.name)} folder a fun title you'll recognize right away.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-4">
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(31,36,48,0.10)] space-y-4">
               <div>
                 <label class="block text-[10px] font-bold uppercase text-muted mb-1">Trip name</label>
                 <input id="wiz-trip-name" type="text" maxlength="60" value="${esc(_wiz.tripName || `${c.name} Adventure 2027`)}"
                   oninput="_wiz.tripName = this.value"
                   placeholder="e.g. ${esc(c.name)} Adventure 2027"
-                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-[#0284C7]" />
+                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-[#1F2430]" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-muted mb-1">Comment / notes (optional)</label>
                 <textarea id="wiz-trip-notes" rows="3" placeholder="e.g. Family trip with kids, food & sightseeing..."
                   oninput="_wiz.notes = this.value"
-                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm text-ink focus:outline-none focus:border-[#0284C7]">${esc(_wiz.notes)}</textarea>
+                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm text-ink focus:outline-none focus:border-[#1F2430]">${esc(_wiz.notes)}</textarea>
               </div>
-              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#1F2430] text-white font-display font-extrabold text-sm transition shadow-md">
                 Save &amp; Finish
               </button>
             </div>
@@ -2034,20 +2065,20 @@
         bodyHtml = `
           <main class="flex-1 max-w-lg w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
             <div class="space-y-3">
-              <div class="w-11 h-11 rounded-full bg-ink text-[#7DD3FC] flex items-center justify-center shadow-md">
+              <div class="w-11 h-11 rounded-full bg-ink text-[#B8BCC6] flex items-center justify-center shadow-md">
                 <i data-lucide="check" class="w-6 h-6"></i>
               </div>
               <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Nice, your trip is created!</h1>
             </div>
 
             <!-- Postcard-style Trip Ticket Card -->
-            <div class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_20px_50px_rgba(2,132,199,0.16)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px); background-size: 16px 16px;">
-              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+            <div class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_20px_50px_rgba(31,36,48,0.16)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px); background-size: 16px 16px;">
+              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 16px, #FAF6EE 16px, #FAF6EE 26px, #1F2430 26px, #1F2430 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
               <div class="p-7 sm:p-8 text-center space-y-4">
-                <span class="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-display font-bold text-[#0369A1] shadow-sm">${esc(dateRange)}</span>
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-display font-bold text-[#1F2430] shadow-sm">${esc(dateRange)}</span>
 
                 <div class="flex justify-center">
-                  <div style="width:68px;height:48px;background:#fff;border-radius:8px;padding:5px;box-shadow:0 8px 20px rgba(15,23,42,.14);transform:rotate(-4deg);border:2px dashed #bae6fd">
+                  <div style="width:68px;height:48px;background:#fff;border-radius:8px;padding:5px;box-shadow:0 8px 20px rgba(15,23,42,.14);transform:rotate(-4deg);border:2px dashed #E7E7E9">
                     <img src="https://flagcdn.com/w160/${esc(c.code)}.png" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:4px" />
                   </div>
                 </div>
@@ -2055,22 +2086,22 @@
                 <div class="space-y-2">
                   <span class="inline-block px-4 py-1.5 rounded-xl bg-ink text-white font-display font-extrabold text-xl sm:text-2xl shadow-sm">${esc(_wiz.tripName)}</span>
                   <p class="text-xs font-semibold text-muted flex items-center justify-center gap-1 pt-1">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#0284C7]"></i>
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1F2430]"></i>
                     <span>${esc(c.name)}${cityNames ? ` · ${esc(cityNames)}` : ''}</span>
                   </p>
                 </div>
 
                 <!-- Decorative stamp mark -->
                 <div class="pt-4 flex items-center justify-center gap-4 opacity-50">
-                  <div class="px-3 py-1 rounded-full border-2 border-[#0369A1] text-[9px] font-mono font-bold uppercase tracking-widest text-[#0369A1] -rotate-6">PINVARA APPROVED</div>
+                  <div class="px-3 py-1 rounded-full border-2 border-[#1F2430] text-[9px] font-mono font-bold uppercase tracking-widest text-[#1F2430] -rotate-6">PINVARA APPROVED</div>
                   <div class="px-3 py-1 rounded border border-dashed border-ink text-[9px] font-mono font-bold uppercase tracking-widest text-ink rotate-3">${esc(c.code.toUpperCase())}</div>
                 </div>
               </div>
-              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 16px, #FAF6EE 16px, #FAF6EE 26px, #1F2430 26px, #1F2430 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
             </div>
 
             <div class="space-y-2.5">
-              <button type="button" onclick="openUserTripById('${esc(_wiz.createdId)}')" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+              <button type="button" onclick="openUserTripById('${esc(_wiz.createdId)}')" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#1F2430] text-white font-display font-extrabold text-sm transition shadow-md">
                 Open My Planner
               </button>
               <button type="button" onclick="closeTripWizard(); openUserTripsHome(currentUser, false);" class="w-full py-3 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">
@@ -2382,7 +2413,7 @@
     // key: [background, hair colour, style]
     const AVATARS = {
       bun: ['#fbcfe8','#5b3425','bun'], long: ['#ddd6fe','#2b1d1a','long'], pigtails: ['#fde68a','#8a4b22','pig'], bow: ['#fecdd3','#3f2a20','bow'],
-      short: ['#BAE6FD','#3b2a20','short'], cap: ['#bbf7d0','#2b1d1a','cap'], spiky: ['#fed7aa','#1f2937','spiky'], specs: ['#cbd5e1','#6b4226','specs']
+      short: ['#E7E7E9','#3b2a20','short'], cap: ['#bbf7d0','#2b1d1a','cap'], spiky: ['#fed7aa','#1f2937','spiky'], specs: ['#cbd5e1','#6b4226','specs']
     };
     function avatarSvg(key) {
       const a = AVATARS[key];
@@ -2396,7 +2427,7 @@
       const extra = kind === 'bow' ? `<path d="M50 18l12-7v15zM50 18l-12-7v15z" fill="#e11d48"/>`
         : kind === 'specs' ? `<g fill="none" stroke="#111827" stroke-width="2"><circle cx="32" cy="43" r="7"/><circle cx="48" cy="43" r="7"/><path d="M39 43h2"/></g>` : '';
       const girl = ['bun','long','pig','bow'].includes(kind);
-      return `<svg viewBox="0 0 80 80" class="w-full h-full rounded-full" style="background:${bg}">${back}<path d="M14 80q3-20 26-20t26 20z" fill="${girl ? '#f472b6' : '#0284C7'}"/>${c(40,41,21,'#f6c7a4')}${top}${c(32,43,2.6,'#111827')}${c(48,43,2.6,'#111827')}${girl ? c(27,50,3.5,'#f9a8a8') + c(53,50,3.5,'#f9a8a8') : ''}<path d="M34 52q6 5 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
+      return `<svg viewBox="0 0 80 80" class="w-full h-full rounded-full" style="background:${bg}">${back}<path d="M14 80q3-20 26-20t26 20z" fill="${girl ? '#f472b6' : '#1F2430'}"/>${c(40,41,21,'#f6c7a4')}${top}${c(32,43,2.6,'#111827')}${c(48,43,2.6,'#111827')}${girl ? c(27,50,3.5,'#f9a8a8') + c(53,50,3.5,'#f9a8a8') : ''}<path d="M34 52q6 5 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
     }
 
     async function chooseAvatar(key) {
@@ -2418,7 +2449,7 @@
       const saved = () => localStorage.getItem('pinvara_avatar_' + currentUser.uid);
 
       const actionRow = (icon, iconBg, iconColor, title, sub, onclick) => `
-        <button onclick="${onclick}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#E0F2FE]/60 transition group">
+        <button onclick="${onclick}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F1F1F1]/60 transition group">
           <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:${iconBg};color:${iconColor}">
             <i data-lucide="${icon}" class="w-4 h-4"></i>
           </span>
@@ -2426,31 +2457,31 @@
             <span class="block font-display font-bold text-sm text-ink leading-tight">${title}</span>
             <span class="block text-[11px] text-muted truncate">${sub}</span>
           </span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition"></i>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#1F2430] group-hover:translate-x-0.5 transition"></i>
         </button>`;
 
       openModal(`
-        <div class="relative rounded-[24px] overflow-hidden border border-[#BAE6FD] bg-white">
+        <div class="relative rounded-[24px] overflow-hidden border border-[#E7E7E9] bg-white">
           <!-- Classic Postcard Airmail Stripe -->
-          <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 14px, #FFFFFF 14px, #FFFFFF 22px, #0F172A 22px, #0F172A 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
+          <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 14px, #FFFFFF 14px, #FFFFFF 22px, #1F2430 22px, #1F2430 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
 
           <!-- Top Dark Slate & Sky Accent Header -->
           <div class="px-5 pt-4 pb-5 bg-[#FAF6EE] relative" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 14px 14px;">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#1F2430]">
                 <i data-lucide="compass" class="w-3 h-3"></i>
                 ${isAdmin ? 'Organizer Pass' : 'Traveler Pass'}
               </span>
-              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center transition">
+              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#F1F1F1] flex items-center justify-center transition">
                 <i data-lucide="x" class="w-4 h-4 text-ink"></i>
               </button>
             </div>
 
             <div class="flex items-center gap-4">
               <button onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Change avatar"
-                class="relative w-[76px] h-[76px] rounded-2xl p-1 bg-white border-2 border-[#0284C7] shadow-sm shrink-0 hover:scale-105 transition">
+                class="relative w-[76px] h-[76px] rounded-2xl p-1 bg-white border-2 border-[#1F2430] shadow-sm shrink-0 hover:scale-105 transition">
                 <span id="account-avatar" class="block w-full h-full rounded-xl overflow-hidden">${avatarSvg(saved())}</span>
-                <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center shadow">
+                <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#1F2430] text-[#B8BCC6] flex items-center justify-center shadow">
                   <i data-lucide="pencil" class="w-3 h-3"></i>
                 </span>
               </button>
@@ -2459,8 +2490,8 @@
                 <h3 class="font-display font-extrabold text-xl text-ink leading-tight break-words">${esc(who)}</h3>
                 <p class="text-xs text-muted truncate mt-0.5">${esc(currentUser.email)}</p>
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F172A] text-[#7DD3FC] text-[10px] font-display font-bold">✈ Explorer</span>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-display font-bold">Pinvara Member</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1F2430] text-[#B8BCC6] text-[10px] font-display font-bold">✈ Explorer</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F1F1F1] text-[#1F2430] text-[10px] font-display font-bold">Pinvara Member</span>
                 </div>
               </div>
             </div>
@@ -2473,7 +2504,7 @@
           <!-- Perforated Boarding Pass Divider -->
           <div class="relative flex items-center bg-white">
             <span class="w-4 h-4 rounded-full bg-slate-900/20 -ml-2 shrink-0"></span>
-            <div class="flex-1 border-t-2 border-dashed border-[#BAE6FD]"></div>
+            <div class="flex-1 border-t-2 border-dashed border-[#E7E7E9]"></div>
             <span class="w-4 h-4 rounded-full bg-slate-900/20 -mr-2 shrink-0"></span>
           </div>
 
@@ -2481,33 +2512,33 @@
           <div class="p-4 space-y-3 bg-white">
             ${new URLSearchParams(window.location.search).get('trip') ? `
             <!-- Active Trip Summary (only shown on a planner page) -->
-            <div class="rounded-2xl bg-[#F8FAFC] border border-[#BAE6FD] p-3.5">
+            <div class="rounded-2xl bg-[#F5F5F5] border border-[#E7E7E9] p-3.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-muted block">Active Planner</span>
                   <p id="account-planner" class="font-display font-extrabold text-sm text-ink truncate">Loading…</p>
                 </div>
-                <button onclick="openPlannersModal()" class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-display font-bold text-[11px] transition">
+                <button onclick="openPlannersModal()" class="shrink-0 px-3 py-1.5 rounded-full bg-[#1F2430] hover:bg-[#1F2430] text-white font-display font-bold text-[11px] transition">
                   Switch / New +
                 </button>
               </div>
-              <div class="mt-2.5 h-2 rounded-full bg-[#E0F2FE] overflow-hidden">
-                <div class="h-full rounded-full transition-all" style="width:${pct}%;background:linear-gradient(90deg,#0284C7,#38BDF8)"></div>
+              <div class="mt-2.5 h-2 rounded-full bg-[#F1F1F1] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%;background:linear-gradient(90deg,#1F2430,#6B7280)"></div>
               </div>
               <div class="flex items-center justify-between text-[10px] text-muted mt-1">
                 <span>${booked} of ${items.length} early bookings done</span>
-                <span class="font-bold text-[#0369A1]">${pct}%</span>
+                <span class="font-bold text-[#1F2430]">${pct}%</span>
               </div>
             </div>` : ''}
 
             <!-- Compact 3-Column Metrics Strip (Read-Only) -->
-            <div class="grid grid-cols-3 divide-x divide-[#BAE6FD] rounded-2xl border border-[#BAE6FD] bg-[#F8FAFC] overflow-hidden select-none">
+            <div class="grid grid-cols-3 divide-x divide-[#E7E7E9] rounded-2xl border border-[#E7E7E9] bg-[#F5F5F5] overflow-hidden select-none">
               <div class="py-2.5 px-2 text-center">
                 <span id="account-trips" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
                 <span class="block text-[10px] font-semibold text-muted mt-1">Trips</span>
               </div>
               <div class="py-2.5 px-2 text-center">
-                <span id="account-countries" class="block font-display font-extrabold text-lg text-[#0284C7] leading-none">–</span>
+                <span id="account-countries" class="block font-display font-extrabold text-lg text-[#1F2430] leading-none">–</span>
                 <span class="block text-[10px] font-semibold text-muted mt-1">Countries</span>
               </div>
               <div class="py-2.5 px-2 text-center">
@@ -2517,14 +2548,14 @@
             </div>
 
             <!-- Clean Action List -->
-            <div class="rounded-2xl border border-[#BAE6FD] overflow-hidden divide-y divide-[#BAE6FD]/60 bg-white">
-              ${actionRow('user-pen', '#E0F2FE', '#0284C7', 'Edit Profile', 'Display name, email & password', 'openEditProfileModal()')}
-              ${actionRow('luggage', '#E0F2FE', '#0369A1', 'My Planners', 'View, rename or create a trip', 'openPlannersModal()')}
+            <div class="rounded-2xl border border-[#E7E7E9] overflow-hidden divide-y divide-[#E7E7E9]/60 bg-white">
+              ${actionRow('user-pen', '#F1F1F1', '#1F2430', 'Edit Profile', 'Display name, email & password', 'openEditProfileModal()')}
+              ${actionRow('luggage', '#F1F1F1', '#1F2430', 'My Planners', 'View, rename or create a trip', 'openPlannersModal()')}
 
             </div>
           </div>
 
-          <div class="h-1.5 w-full bg-[#0284C7]"></div>
+          <div class="h-1.5 w-full bg-[#1F2430]"></div>
         </div>
       `);
 
@@ -2554,24 +2585,24 @@
           cityCount ? `${cityCount} ${cityCount === 1 ? 'city' : 'cities'}` : ''
         ].filter(Boolean).join(' · ');
         return `
-          <div data-planner-card="${esc(p.id)}" class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-[#0284C7] bg-[#E0F2FE]/60 shadow-sm' : 'border-[#BAE6FD] bg-white hover:bg-[#F8FAFC]'}">
+          <div data-planner-card="${esc(p.id)}" class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-[#1F2430] bg-[#F1F1F1]/60 shadow-sm' : 'border-[#E7E7E9] bg-white hover:bg-[#F5F5F5]'}">
             <a href="?trip=${encodeURIComponent(p.id)}" class="flex items-center gap-3 flex-1 min-w-0">
               <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center overflow-hidden border border-slate-200 bg-white shadow-sm">
                 ${p.countryCode
                   ? `<img src="https://flagcdn.com/w80/${esc(p.countryCode.toLowerCase())}.png" alt="${esc(p.country || '')}" class="w-full h-full object-cover" />`
-                  : `<i data-lucide="map-pin" class="w-5 h-5 text-[#0284C7]"></i>`}
+                  : `<i data-lucide="map-pin" class="w-5 h-5 text-[#1F2430]"></i>`}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span data-planner-title="${esc(p.id)}" class="font-display font-extrabold text-sm text-ink truncate">${esc(p.name)}</span>
-                  ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-[#0284C7] text-white text-[9px] font-bold uppercase tracking-wider shrink-0">Active</span>` : ''}
+                  ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-[#1F2430] text-white text-[9px] font-bold uppercase tracking-wider shrink-0">Active</span>` : ''}
                 </div>
                 <span class="block text-[11px] text-muted truncate mt-0.5">${metaText || (isCurrent ? 'Currently open' : 'Tap to open planner')}</span>
               </div>
             </a>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="startInlineRename('${esc(p.id)}')" aria-label="Rename planner" title="Rename"
-                class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center transition">
+                class="w-9 h-9 rounded-xl bg-[#F5F5F5] hover:bg-[#F1F1F1] border border-[#E7E7E9] flex items-center justify-center transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
               </button>
               <button onclick="deletePlanner('${esc(p.id)}', '${esc(p.name)}')" aria-label="Delete planner" title="Delete"
@@ -2583,12 +2614,12 @@
       }).join('');
 
       openModal(`
-        <div class="relative rounded-[24px] overflow-hidden border border-[#BAE6FD] bg-white">
-          <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 14px, #FFFFFF 14px, #FFFFFF 22px, #0F172A 22px, #0F172A 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
-          <div class="px-5 pt-4 pb-4 bg-[#FAF6EE] border-b border-[#BAE6FD]" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 14px 14px;">
+        <div class="relative rounded-[24px] overflow-hidden border border-[#E7E7E9] bg-white">
+          <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #1F2430, #1F2430 14px, #FFFFFF 14px, #FFFFFF 22px, #1F2430 22px, #1F2430 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
+          <div class="px-5 pt-4 pb-4 bg-[#FAF6EE] border-b border-[#E7E7E9]" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 14px 14px;">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <button onclick="openAccountCard()" aria-label="Back" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center shrink-0 transition">
+                <button onclick="openAccountCard()" aria-label="Back" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#F1F1F1] flex items-center justify-center shrink-0 transition">
                   <i data-lucide="arrow-left" class="w-4 h-4 text-ink"></i>
                 </button>
                 <div class="min-w-0">
@@ -2596,7 +2627,7 @@
                   <p class="text-[11px] text-muted">${list.length} trip${list.length === 1 ? '' : 's'} saved</p>
                 </div>
               </div>
-              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center shrink-0 transition">
+              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#F1F1F1] flex items-center justify-center shrink-0 transition">
                 <i data-lucide="x" class="w-4 h-4 text-ink"></i>
               </button>
             </div>
@@ -2606,14 +2637,14 @@
             ${cardsHtml || `<div class="py-8 text-center text-xs text-muted">No planners yet. Create your first trip below!</div>`}
           </div>
 
-          <div class="p-4 pt-3 border-t border-dashed border-[#BAE6FD] bg-[#F8FAFC]">
+          <div class="p-4 pt-3 border-t border-dashed border-[#E7E7E9] bg-[#F5F5F5]">
             <button type="button" onclick="closeModal(); openTemplateChoiceModal(currentUser);"
-              class="w-full py-3 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+              class="w-full py-3 rounded-full bg-ink hover:bg-[#1F2430] text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Create New Trip</span>
             </button>
           </div>
-          <div class="h-1.5 w-full bg-[#0284C7]"></div>
+          <div class="h-1.5 w-full bg-[#1F2430]"></div>
         </div>
       `);
       if (window.lucide) lucide.createIcons();
@@ -2638,13 +2669,13 @@
         <form onsubmit="saveInlineRename(event, '${esc(id)}')" class="flex items-center gap-2 w-full">
           <input id="inline-rename-input" type="text" required maxlength="60" value="${esc(currentName)}"
             onkeydown="if(event.key==='Escape'){openPlannersModal();}"
-            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#0284C7] text-sm font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30" />
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#1F2430] text-sm font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#1F2430]/30" />
           <button type="submit" aria-label="Save name" title="Save"
-            class="w-9 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center justify-center shrink-0 transition">
+            class="w-9 h-9 rounded-xl bg-[#1F2430] hover:bg-[#1F2430] text-white flex items-center justify-center shrink-0 transition">
             <i data-lucide="check" class="w-4 h-4"></i>
           </button>
           <button type="button" onclick="openPlannersModal()" aria-label="Cancel" title="Cancel"
-            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
+            class="w-9 h-9 rounded-xl bg-[#F5F5F5] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </form>
@@ -3634,10 +3665,10 @@
       const acts = appState.days.reduce((n, d) => n + (d.activities || []).length, 0);
       const total = (appState.budget || []).reduce((n, b) => n + budgetTotalOf(b), 0);
       const tiles = [
-        ['calendar-days', 'Days', appState.days.length, '#0284C7,#38BDF8'],
-        ['map-pinned', 'Activities', acts, '#0284C7,#a78bfa'],
+        ['calendar-days', 'Days', appState.days.length, '#1F2430,#6B7280'],
+        ['map-pinned', 'Activities', acts, '#1F2430,#a78bfa'],
         ['utensils', 'Places', (appState.places || []).length, '#EC4899,#F472B6'],
-        ['wallet', 'Budget', money(total), '#0284C7,#38BDF8']
+        ['wallet', 'Budget', money(total), '#1F2430,#6B7280']
       ];
       box.innerHTML = tiles.map(([ic, label, val, g]) => `
         <div class="rounded-[22px] p-4 text-white card-shadow" style="background:linear-gradient(135deg,${g})">
@@ -3781,16 +3812,16 @@
           .pv-authing .pv-tab.on{color:#334155;border-bottom-color:transparent}
           .pv-authing .pv-signin{background:#0b57a6;color:#fff}
           .pv-form{width:100%;display:flex;flex-direction:column}
-          .pv-ah{font-weight:800;font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.1;color:#0f172a;text-align:center}
+          .pv-ah{font-weight:800;font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.1;color:#1F2430;text-align:center}
           .pv-as{font-size:.8rem;color:#64748b;text-align:center;margin-top:.5rem}
           .pv-f{margin-top:1.3rem}
           .pv-f>label{display:block;font-size:.72rem;color:#64748b}
-          .pv-f input[type=email],.pv-f input[type=password],.pv-f input[type=text]{width:100%;border:0;border-bottom:1.5px solid #cbd5e1;border-radius:0;background:transparent;padding:.45rem 0 .55rem;font:inherit;font-size:1rem;color:#0f172a;outline:none;transition:border-color .2s}
+          .pv-f input[type=email],.pv-f input[type=password],.pv-f input[type=text]{width:100%;border:0;border-bottom:1.5px solid #cbd5e1;border-radius:0;background:transparent;padding:.45rem 0 .55rem;font:inherit;font-size:1rem;color:#1F2430;outline:none;transition:border-color .2s}
           .pv-f input:focus{border-bottom-color:#0b57a6}
           .pv-pw{position:relative}.pv-pw input{padding-right:2rem!important}
-          .pv-eye{position:absolute;right:0;top:50%;translate:0 -50%;background:none;border:0;padding:.25rem;color:#475569;line-height:0}
+          .pv-eye{position:absolute;right:0;top:50%;translate:0 -50%;background:none;border:0;padding:.25rem;color:#6B7280;line-height:0}
           .pv-eye.on{color:#0b57a6}
-          .pv-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.1rem;font-size:.75rem;color:#475569}
+          .pv-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.1rem;font-size:.75rem;color:#6B7280}
           .pv-rem{display:flex;align-items:center;gap:.5rem;cursor:pointer}
           .pv-rem input{width:1rem;height:1rem;accent-color:#0b57a6}
           .pv-forgot{background:none;border:0;padding:0;font-size:.75rem;color:#94a3b8;transition:color .2s}
@@ -3798,13 +3829,13 @@
           .pv-err{min-height:1.1rem;margin-top:.8rem;font-size:.78rem;line-height:1.4;color:#dc2626}
           .pv-err.ok{color:#047857}
           .pv-main,.pv-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.2rem;border-radius:999px;font-weight:700;font-size:.9rem;transition:.2s}
-          .pv-main{margin-top:.4rem;border:0;background:#0f172a;color:#fff;box-shadow:0 10px 22px rgba(15,23,42,.22)}
+          .pv-main{margin-top:.4rem;border:0;background:#1F2430;color:#fff;box-shadow:0 10px 22px rgba(15,23,42,.22)}
           .pv-main:hover:not(:disabled){transform:translateY(-1px);background:#0b57a6}
           .pv-main:disabled{opacity:.7;cursor:wait}
-          .pv-google{margin-top:.8rem;border:1px solid #e2e8f0;background:#f1f5f9;color:#0f172a}
+          .pv-google{margin-top:.8rem;border:1px solid #e2e8f0;background:#f1f5f9;color:#1F2430}
           .pv-google:hover{background:#e7edf5}
           .pv-switch{margin-top:1.3rem;text-align:center;font-size:.75rem;color:#64748b}
-          .pv-switch button{background:none;border:0;padding:0;font-size:.75rem;font-weight:800;color:#0f172a}
+          .pv-switch button{background:none;border:0;padding:0;font-size:.75rem;font-weight:800;color:#1F2430}
           .pv-switch button:hover{color:#0b57a6}
           .pv-back{align-self:center;margin-top:.9rem;background:none;border:0;padding:.2rem;font-size:.72rem;color:#94a3b8}
           .pv-back:hover{color:#0b57a6}
@@ -3813,7 +3844,7 @@
           .pv-out{opacity:0;transform:translateY(8px)}
           .pv-k{font-size:clamp(.7rem,1.05vw,.95rem);letter-spacing:.42em;font-weight:600;color:#334155;padding-left:.42em}
           .pv-w{font-weight:800;font-size:clamp(2.2rem,4.6vw,5rem);line-height:1;letter-spacing:.02em;color:#1e293b;margin-top:.4rem}
-          .pv-t{font-size:clamp(.78rem,1vw,.95rem);line-height:1.7;color:#475569;max-width:26rem;margin-top:1.4rem}
+          .pv-t{font-size:clamp(.78rem,1vw,.95rem);line-height:1.7;color:#6B7280;max-width:26rem;margin-top:1.4rem}
           .pv-cta{margin-top:1.8rem;padding:.95rem 2.3rem;border:0;border-radius:999px;background:#0b57a6;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 10px 22px rgba(11,87,166,.35);transition:.2s}
           .pv-cta:hover{transform:translateY(-2px) scale(1.03);background:#07427f}
           .pv-dots{display:flex;gap:.5rem;margin-top:1.6rem}
@@ -3881,8 +3912,8 @@
                     <stop offset="1" stop-color="#94a3b8"/>
                   </linearGradient>
                   <linearGradient id="pv-accent" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#0284c7"/>
-                    <stop offset="1" stop-color="#38bdf8"/>
+                    <stop offset="0" stop-color="#1F2430"/>
+                    <stop offset="1" stop-color="#6B7280"/>
                   </linearGradient>
                   <linearGradient id="pv-trail" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
@@ -3905,10 +3936,10 @@
                 <!-- Airline cheatline stripe -->
                 <path d="M62 117 Q215 119 374 115 L368 121 Q215 124 66 122 Z" fill="url(#pv-accent)"/>
                 <!-- Cockpit windshield -->
-                <path d="M332 95 L364 100 C370 101 372 106 366 107 L336 105 C330 104 328 99 332 95 Z" fill="#0f172a"/>
-                <path d="M336 97 L356 100 L354 103 L335 101 Z" fill="#38bdf8" opacity="0.45"/>
+                <path d="M332 95 L364 100 C370 101 372 106 366 107 L336 105 C330 104 328 99 332 95 Z" fill="#1F2430"/>
+                <path d="M336 97 L356 100 L354 103 L335 101 Z" fill="#6B7280" opacity="0.45"/>
                 <!-- Passenger windows -->
-                <g fill="#0f172a" opacity="0.75">
+                <g fill="#1F2430" opacity="0.75">
                   <rect x="132" y="106" width="6" height="8" rx="3"/>
                   <rect x="148" y="106" width="6" height="8" rx="3"/>
                   <rect x="164" y="105.5" width="6" height="8" rx="3"/>
@@ -3924,11 +3955,11 @@
                 </g>
                 <!-- Near swept wing -->
                 <path d="M238 118 L156 184 C148 190 154 196 164 192 L292 124 Z" fill="url(#pv-wing)"/>
-                <path d="M158 186 L152 172 L166 176 Z" fill="#0284c7"/>
+                <path d="M158 186 L152 172 L166 176 Z" fill="#1F2430"/>
                 <!-- Jet engine pod -->
                 <g>
                   <rect x="200" y="138" width="46" height="20" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-                  <ellipse cx="244" cy="148" rx="4" ry="9" fill="#0f172a"/>
+                  <ellipse cx="244" cy="148" rx="4" ry="9" fill="#1F2430"/>
                   <rect x="206" y="140" width="28" height="4" rx="2" fill="#ffffff" opacity="0.8"/>
                 </g>
               </svg>
@@ -4125,7 +4156,7 @@
       const el = document.createElement('div');
       el.id = 'explore-folders-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%)';
+      el.style.background = 'linear-gradient(180deg, #F1F1F1 0%, #F5F5F5 340px, #F5F5F5 100%)';
 
       const stampFlag = (code, alt, rot) =>
         `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
@@ -4181,7 +4212,7 @@
             </div>
           </div>
           <div class="mt-4 text-center space-y-1.5">
-            <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition leading-snug">${esc(s.title)}</h3>
+            <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#1F2430] transition leading-snug">${esc(s.title)}</h3>
             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-200/70 text-[11px] font-semibold text-muted">
               ${esc(s.badge)} · ${esc(s.pax)}
             </span>
@@ -4202,7 +4233,7 @@
           .pv-fcard:hover .pv-peek-l{transform:translate(-8px,-16px) rotate(-18deg)}
           .pv-fcard:hover .pv-peek-c{transform:translateY(-22px) rotate(1deg)}
           .pv-fcard:hover .pv-peek-r{transform:translate(8px,-16px) rotate(17deg)}
-          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(2,132,199,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
+          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(31,36,48,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
           .pv-fcard:hover .pv-folder-front{transform:translateY(2px)}
           .pv-folder-gloss{position:absolute;left:12px;right:12px;bottom:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.55)}
           .pv-sticker{position:absolute;z-index:4;transition:transform .3s ease}
@@ -4212,12 +4243,12 @@
           .pv-fcard:hover .pv-sticker-r{transform:scale(1.06) rotate(4deg)}
           .pv-folder-empty .pv-folder-back{background:transparent;border:2px dashed #93c5fd;box-shadow:none}
           .pv-folder-empty .pv-folder-tab{background:transparent;border-top:2px dashed #93c5fd;border-left:2px dashed #93c5fd;border-right:2px dashed #93c5fd;top:-20px;height:22px}
-          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #38bdf8;box-shadow:0 10px 24px rgba(2,132,199,.08);display:flex;align-items:center;justify-content:center}
+          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #6B7280;box-shadow:0 10px 24px rgba(31,36,48,.08);display:flex;align-items:center;justify-content:center}
         </style>
 
         <!-- Sticky Top Bar -->
         <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
-          <button type="button" onclick="closeExploreFolders()" class="inline-flex items-center gap-2 text-ink hover:text-[#0284C7] transition font-display font-bold text-xs">
+          <button type="button" onclick="closeExploreFolders()" class="inline-flex items-center gap-2 text-ink hover:text-[#1F2430] transition font-display font-bold text-xs">
             <span class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
             <span class="hidden sm:inline">Back to Welcome</span>
           </button>
@@ -4235,7 +4266,7 @@
         <main class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 space-y-10">
           <!-- Clean Centered Heading -->
           <div class="text-center space-y-2 max-w-xl mx-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1] shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold uppercase tracking-widest text-[#1F2430] shadow-sm">
               <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Trip Library
             </span>
             <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight">Explore Sample Trips</h1>
@@ -4243,7 +4274,7 @@
           </div>
 
           <!-- Frosted Glass Folders Grid -->
-          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(2,132,199,0.08)] p-6 sm:p-10">
+          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(31,36,48,0.08)] p-6 sm:p-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-10 gap-x-8 max-w-2xl mx-auto">
               ${folderCards}
 
@@ -4254,14 +4285,14 @@
                     <div class="pv-folder-tab"></div>
                   </div>
                   <div class="pv-folder-front">
-                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#0284C7] text-[#0284C7] group-hover:text-white flex items-center justify-center shadow-sm transition">
+                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#1F2430] text-[#1F2430] group-hover:text-white flex items-center justify-center shadow-sm transition">
                       <i data-lucide="plus" class="w-6 h-6"></i>
                     </span>
                   </div>
                 </div>
                 <div class="mt-4 text-center space-y-1.5">
-                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition">Create New Trip</h3>
-                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369A1]">
+                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#1F2430] transition">Create New Trip</h3>
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#1F2430]">
                     Sign in / Sign up
                   </span>
                 </div>
@@ -4530,13 +4561,13 @@
         <form onsubmit="saveInlineMapRename(event, '${id}')" class="flex items-center gap-1.5 w-full">
           <input id="inline-map-rename-input" type="text" required maxlength="80" value="${esc(m.name)}"
             onkeydown="if(event.key==='Escape'){renderMapLibraryModal();}"
-            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white border border-[#0284C7] text-xs font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30" />
+            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white border border-[#1F2430] text-xs font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#1F2430]/30" />
           <button type="submit" aria-label="Save map name" title="Save"
-            class="w-7 h-7 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center justify-center shrink-0 transition">
+            class="w-7 h-7 rounded-xl bg-[#1F2430] hover:bg-[#1F2430] text-white flex items-center justify-center shrink-0 transition">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
           </button>
           <button type="button" onclick="renderMapLibraryModal()" aria-label="Cancel" title="Cancel"
-            class="w-7 h-7 rounded-xl bg-[#F8FAFC] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
+            class="w-7 h-7 rounded-xl bg-[#F5F5F5] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </form>
@@ -4620,11 +4651,11 @@
           if (heroCard) {
             const g = document.createElement('div');
             g.id = 'empty-planner-guide';
-            g.className = 'bg-white rounded-[26px] p-5 sm:p-6 border border-[#BAE6FD] shadow-[0_10px_28px_rgba(2,132,199,0.08)] space-y-4';
+            g.className = 'bg-white rounded-[26px] p-5 sm:p-6 border border-[#E7E7E9] shadow-[0_10px_28px_rgba(31,36,48,0.08)] space-y-4';
             g.innerHTML = `
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-[#1F2430]">
                     <i data-lucide="sparkles" class="w-3 h-3"></i> Getting Started
                   </span>
                   <h3 class="font-display font-extrabold text-lg text-ink mt-1.5">Your new planner is ready!</h3>
@@ -4633,28 +4664,28 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="openPassFormModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="plane" class="w-4 h-4"></i></span>
+                  <span class="w-9 h-9 rounded-xl bg-[#F1F1F1] text-[#1F2430] flex items-center justify-center shrink-0"><i data-lucide="plane" class="w-4 h-4"></i></span>
                   <div class="min-w-0">
                     <span class="block font-display font-bold text-xs text-ink">1. Add flights &amp; passes</span>
                     <span class="block text-[11px] text-muted truncate">Flights, trains or bus tickets</span>
                   </div>
                 </button>
                 <button type="button" onclick="openStayModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
+                  <span class="w-9 h-9 rounded-xl bg-[#F1F1F1] text-[#1F2430] flex items-center justify-center shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
                   <div class="min-w-0">
                     <span class="block font-display font-bold text-xs text-ink">2. Add your stays</span>
                     <span class="block text-[11px] text-muted truncate">Hotels, Airbnbs &amp; check-in dates</span>
                   </div>
                 </button>
                 <button type="button" onclick="switchView('itinerary')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
+                  <span class="w-9 h-9 rounded-xl bg-[#F1F1F1] text-[#1F2430] flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
                   <div class="min-w-0">
                     <span class="block font-display font-bold text-xs text-ink">3. Plan your itinerary</span>
                     <span class="block text-[11px] text-muted truncate">Add daily activities &amp; maps</span>
                   </div>
                 </button>
                 <button type="button" onclick="switchView('budget')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                  <span class="w-9 h-9 rounded-xl bg-[#F1F1F1] text-[#1F2430] flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
                   <div class="min-w-0">
                     <span class="block font-display font-bold text-xs text-ink">4. Track your budget</span>
                     <span class="block text-[11px] text-muted truncate">Group expenses &amp; per-pax split</span>
@@ -5319,7 +5350,7 @@
       if (s.includes('fuji')) return { code: 'FJ', bg: '#0068B7', line: '#0068B7' };
       const letters = String(lineName || 'TR').replace(/[^A-Za-z]/g, '').toUpperCase();
       const code = (letters.slice(0, 2) || 'TR');
-      return { code, bg: '#0284C7', line: '#0284C7' };
+      return { code, bg: '#1F2430', line: '#1F2430' };
     }
 
     function openTrainDetailPopup(trainId) {
@@ -5395,7 +5426,7 @@
               <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
             </div>
             <div>
-              <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.from)}</div>
+              <div class="font-display font-extrabold text-[14px] text-[#1F2430] leading-tight">${esc(leg.from)}</div>
               ${i > 0 ? `<div class="text-[11px] text-[#64748B] font-medium mt-0.5">Transfer to ${esc(leg.line)}</div>` : ''}
             </div>
           </div>
@@ -5411,13 +5442,13 @@
                   <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
                 </span>
                 <span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-white font-display font-extrabold text-[11px] shadow-xs" style="background:${vis.bg}">
-                  <span class="px-1.5 py-0.5 rounded-full bg-white text-[#0F172A] font-display font-extrabold text-[9px] leading-none">${esc(vis.code)}</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-white text-[#1F2430] font-display font-extrabold text-[9px] leading-none">${esc(vis.code)}</span>
                   <span>${esc(leg.line)}</span>
                 </span>
                 ${leg.hasMap ? `
                   <button type="button" onclick="openTrainMapModal('${tr.id}', ${leg.mapIdx})"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#0F172A] font-display font-bold text-[10px] transition">
-                    <i data-lucide="map" class="w-3 h-3 text-[#0284C7]"></i> ${leg.hasUploadedMap ? 'Map' : '+ Map'}
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#1F2430] font-display font-bold text-[10px] transition">
+                    <i data-lucide="map" class="w-3 h-3 text-[#1F2430]"></i> ${leg.hasUploadedMap ? 'Map' : '+ Map'}
                   </button>
                 ` : ''}
               </div>
@@ -5432,7 +5463,7 @@
                 <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
               </div>
               <div>
-                <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.to)}</div>
+                <div class="font-display font-extrabold text-[14px] text-[#1F2430] leading-tight">${esc(leg.to)}</div>
                 <div class="text-[11px] text-[#64748B] font-medium mt-0.5">Destination</div>
               </div>
             </div>
@@ -5446,32 +5477,32 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full bg-softpill text-[#0369A1] font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(tr.city)} • Transportation Guide</span>
+          <span class="px-3 py-1 rounded-full bg-softpill text-[#1F2430] font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(tr.city)} • Transportation Guide</span>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
             <i data-lucide="x" class="w-4 h-4 text-ink"></i>
           </button>
         </div>
 
         <!-- Clean Light Transportation Guide Card -->
-        <div class="rounded-[22px] bg-[#FAF9F6] border border-[#E5E2DC] p-5 sm:p-6 text-[#0F172A] shadow-xs">
+        <div class="rounded-[22px] bg-[#FAF9F6] border border-[#E5E2DC] p-5 sm:p-6 text-[#1F2430] shadow-xs">
           <!-- Summary & Fare Header at Top -->
           <div class="pb-3.5 mb-4 border-b border-[#E5E2DC]">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
               <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-[#64748B] block">Stops</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.stops || '—')}</span>
+                <span class="font-display font-extrabold text-[#1F2430]">${esc(tr.stops || '—')}</span>
               </div>
               <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-[#64748B] block">Duration</span>
-                <span class="font-display font-extrabold text-[#0369A1]">${esc(tr.duration || '—')}</span>
+                <span class="font-display font-extrabold text-[#1F2430]">${esc(tr.duration || '—')}</span>
               </div>
               <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-[#64748B] block">Fare</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.fare || '—')}</span>
+                <span class="font-display font-extrabold text-[#1F2430]">${esc(tr.fare || '—')}</span>
               </div>
               <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-[#64748B] block">Transfers</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(displayTransfers)}</span>
+                <span class="font-display font-extrabold text-[#1F2430]">${esc(displayTransfers)}</span>
               </div>
             </div>
           </div>
@@ -6782,7 +6813,7 @@
       const HEADS = [
         { bg: '#c9f2d7', ink: '#166534', ring: '#22c55e' },
         { bg: '#d3e2fb', ink: '#1e3a8a', ring: '#3b82f6' },
-        { bg: '#e4dcfb', ink: '#5b21b6', ring: '#0284C7' }
+        { bg: '#e4dcfb', ink: '#5b21b6', ring: '#1F2430' }
       ];
       box.innerHTML = groups.map((g, gIdx) => {
         const gi = items.filter(i => (i.group || 'Other') === g);
@@ -6949,10 +6980,10 @@
 
     function bookEarlyTheme(cat) {
       const c = String(cat || '').toLowerCase();
-      if (/train|rail|shinkansen/.test(c)) return { icon: 'train-front', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
-      if (/car|van|rental|drive/.test(c)) return { icon: 'car', bar: '#0284C7', pill: 'bg-emerald-100 text-emerald-800' };
+      if (/train|rail|shinkansen/.test(c)) return { icon: 'train-front', bar: '#1F2430', pill: 'bg-sky-100 text-sky-800' };
+      if (/car|van|rental|drive/.test(c)) return { icon: 'car', bar: '#1F2430', pill: 'bg-emerald-100 text-emerald-800' };
       if (/theme|disney|park/.test(c)) return { icon: 'sparkles', bar: '#EC4899', pill: 'bg-pink-100 text-pink-800' };
-      if (/attract|museum|sky|ticket/.test(c)) return { icon: 'ticket', bar: '#0284C7', pill: 'bg-violet-100 text-violet-800' };
+      if (/attract|museum|sky|ticket/.test(c)) return { icon: 'ticket', bar: '#1F2430', pill: 'bg-violet-100 text-violet-800' };
       if (/food|dining|restaurant/.test(c)) return { icon: 'utensils', bar: '#EC4899', pill: 'bg-orange-100 text-orange-800' };
       return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
     }
@@ -6984,7 +7015,7 @@
       else if (days === 0) { text = 'Book today'; urgent = true; }
       else if (days <= 7) { text = `${n} ${unit} left to book`; urgent = true; }
       else text = `${n} days left to book`;
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-bold ${urgent ? 'bg-ink text-lime' : 'bg-softpill text-[#0369A1]'}"><i data-lucide="${urgent ? 'alarm-clock' : 'hourglass'}" class="w-3 h-3"></i>${esc(text)}</span>`;
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-bold ${urgent ? 'bg-ink text-lime' : 'bg-softpill text-[#1F2430]'}"><i data-lucide="${urgent ? 'alarm-clock' : 'hourglass'}" class="w-3 h-3"></i>${esc(text)}</span>`;
     }
 
     function beItemHtml(it) {
@@ -7001,7 +7032,7 @@
       const nodeBook = it.bookBy ? `
         <div class="min-w-0">
           <div class="text-[11px] font-semibold text-muted">Book by</div>
-          <div class="font-display font-extrabold text-sm text-[#0369A1] leading-tight mt-0.5">${esc(bbMain || bb)}</div>
+          <div class="font-display font-extrabold text-sm text-[#1F2430] leading-tight mt-0.5">${esc(bbMain || bb)}</div>
           ${bbHint ? `<div class="text-[11px] text-muted mt-0.5">${esc(bbHint)}</div>` : ''}
         </div>` : '';
       const nodeFor = it.forDate ? `
@@ -7015,11 +7046,11 @@
         ? `<div class="flex items-center gap-3 rounded-2xl bg-canvas border border-hairline px-4 py-3">${nodeBook}${joiner}${nodeFor}</div>` : '';
 
       const statusBtn = isAdmin
-        ? `<button onclick="toggleBookEarlyStatus('${it.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold transition ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${isBooked ? '✓ Booked' : 'Pending'}</button>`
-        : `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold ${isBooked ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-muted'}">${isBooked ? '✓ Booked' : 'Pending'}</span>`;
+        ? `<button onclick="toggleBookEarlyStatus('${it.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold transition ${isBooked ? 'bg-sky-100 text-[#1F2430]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${isBooked ? '✓ Booked' : 'Pending'}</button>`
+        : `<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-display font-extrabold ${isBooked ? 'bg-sky-100 text-[#1F2430]' : 'bg-slate-100 text-muted'}">${isBooked ? '✓ Booked' : 'Pending'}</span>`;
 
       return `
-        <div class="rounded-[20px] border border-hairline bg-white p-4 space-y-3">
+        <div class="rounded-[24px] border border-hairline/70 bg-card card-shadow p-5 space-y-3">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 space-y-2">
               <h5 class="font-display font-extrabold text-[15px] leading-snug ${isBooked ? 'line-through text-muted' : 'text-ink'}">${esc(it.title)}</h5>
@@ -7047,14 +7078,14 @@
         <div class="bg-card rounded-[24px] card-shadow border border-hairline/70 overflow-hidden">
           <div class="px-4 py-3.5 bg-sky-50/70 border-b border-hairline/60">
             <div class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0">
+              <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-white flex items-center justify-center shrink-0">
                 <i data-lucide="${th.icon}" class="w-4 h-4"></i>
               </span>
               <div class="min-w-0 flex-1">
                 <h4 class="font-display font-extrabold text-sm text-ink">${esc(cat)}</h4>
                 <span class="text-[10px] font-bold text-muted">${list.length} item${list.length > 1 ? 's' : ''} · ${catBooked} booked</span>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold text-[#0369A1]">${catBooked}/${list.length}</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold text-[#1F2430]">${catBooked}/${list.length}</span>
             </div>
             <div class="h-1.5 rounded-full bg-softpill overflow-hidden mt-3"><div class="h-full bg-lime rounded-full transition-all" style="width:${pct}%"></div></div>
           </div>
@@ -7093,7 +7124,7 @@
       const sumRow = document.getElementById('bookearly-summary-row');
       if (sumRow) {
         sumRow.innerHTML = `
-          <div class="rounded-[24px] p-5 text-white" style="background:linear-gradient(135deg,#0F172A 0%,#0369A1 100%)">
+          <div class="rounded-[24px] p-5 text-white" style="background:linear-gradient(135deg,#1F2430 0%,#1F2430 100%)">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <span class="text-[10px] uppercase tracking-wider text-white/70 font-bold block">Early Bookings</span>
@@ -7110,21 +7141,21 @@
                 <span class="text-white/65">${bookedCount} confirmed</span>
               </div>
               <div class="h-2.5 rounded-full bg-white/15 overflow-hidden">
-                <div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#38BDF8,#7DD3FC);transition:width .4s"></div>
+                <div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#6B7280,#B8BCC6);transition:width .4s"></div>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="rounded-[20px] bg-sky-50 border border-hairline p-3.5 flex items-center gap-3">
-              <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0"><i data-lucide="circle-check-big" class="w-4 h-4"></i></span>
+              <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-white flex items-center justify-center shrink-0"><i data-lucide="circle-check-big" class="w-4 h-4"></i></span>
               <div class="min-w-0">
-                <span class="text-[10px] uppercase text-[#0369A1] font-bold block">Booked</span>
+                <span class="text-[10px] uppercase text-[#1F2430] font-bold block">Booked</span>
                 <span class="font-display font-extrabold text-lg text-ink block leading-tight">${bookedCount}</span>
               </div>
             </div>
             <div class="rounded-[20px] bg-slate-50 border border-slate-200 p-3.5 flex items-center gap-3">
-              <span class="w-9 h-9 rounded-xl bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center shrink-0"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
+              <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-[#B8BCC6] flex items-center justify-center shrink-0"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
               <div class="min-w-0">
                 <span class="text-[10px] uppercase text-muted font-bold block">Pending</span>
                 <span class="font-display font-extrabold text-lg text-ink block leading-tight">${pendingCount}</span>
@@ -7134,7 +7165,7 @@
         `;
       }
 
-      const filters = ['All', 'To Book', 'Booked', ...new Set(items.map(i => i.category).filter(Boolean))];
+      const filters = ['All', 'To Book', 'Booked'];
       if (!filters.includes(selectedBookEarlyFilter)) selectedBookEarlyFilter = 'All';
       const filterBar = document.getElementById('bookearly-filter-pills');
       if (filterBar) {
@@ -7149,7 +7180,7 @@
         if (selectedBookEarlyFilter === 'All') return true;
         if (selectedBookEarlyFilter === 'To Book') return it.status !== 'Booked';
         if (selectedBookEarlyFilter === 'Booked') return it.status === 'Booked';
-        return it.category === selectedBookEarlyFilter;
+        return true;
       });
 
       if (!filtered.length) {
@@ -7162,14 +7193,8 @@
         return;
       }
 
-      // Group filtered items by category to match the Budget page card style
-      const catGroups = {};
-      filtered.forEach(it => {
-        const c = it.category || 'Other';
-        (catGroups[c] = catGroups[c] || []).push(it);
-      });
-
-      box.innerHTML = Object.entries(catGroups).map(([cat, list]) => beCategoryHtml(cat, list)).join('');
+      // One card per booking item (no category grouping)
+      box.innerHTML = filtered.map(beItemHtml).join('');
       lucide.createIcons();
       upgradeBookEarlyBookingLinks();
     }
@@ -7200,12 +7225,6 @@
             <input id="f-be-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Shinkansen Tickets / Mt. Fuji Car Rental" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
-              <select id="f-be-cat" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
-                ${cats.map(c => `<option value="${esc(c)}" ${c === curCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-              </select>
-            </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Status</label>
               <select id="f-be-status" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
@@ -7369,8 +7388,7 @@
         price,
         id: id || ('be-' + Date.now()),
         title: document.getElementById('f-be-title').value.trim(),
-        category: document.getElementById('f-be-cat').value,
-        status: document.getElementById('f-be-status').value,
+                status: document.getElementById('f-be-status').value,
         bookBy: document.getElementById('f-be-by').value.trim(),
         forDate: document.getElementById('f-be-date').value.trim(),
         bookingUrl: document.getElementById('f-be-url').value.trim(),
@@ -7399,13 +7417,13 @@
     // Colour + icon for each kind of activity, used to make the itinerary easier to scan.
     function activityTheme(category) {
       const c = String(category || '').toLowerCase();
-      if (/flight|plane|air/.test(c)) return { icon: 'plane', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
-      if (/transport|train|transit|ticket|bus|metro|rail/.test(c)) return { icon: 'train-front', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
+      if (/flight|plane|air/.test(c)) return { icon: 'plane', bar: '#1F2430', pill: 'bg-sky-100 text-sky-800' };
+      if (/transport|train|transit|ticket|bus|metro|rail/.test(c)) return { icon: 'train-front', bar: '#1F2430', pill: 'bg-sky-100 text-sky-800' };
       if (/food|dining|halal|cafe|restaurant|eat/.test(c)) return { icon: 'utensils', bar: '#EC4899', pill: 'bg-orange-100 text-orange-800' };
       if (/shop|market|mall/.test(c)) return { icon: 'shopping-bag', bar: '#EC4899', pill: 'bg-pink-100 text-pink-800' };
-      if (/hotel|accommodation|stay|check/.test(c)) return { icon: 'bed-double', bar: '#0284C7', pill: 'bg-indigo-100 text-indigo-800' };
-      if (/prayer|religio|temple|shrine/.test(c)) return { icon: 'moon-star', bar: '#0284C7', pill: 'bg-emerald-100 text-emerald-800' };
-      if (/sight|attraction|culture|museum|nature|park|entertain|theme/.test(c)) return { icon: 'camera', bar: '#0284C7', pill: 'bg-violet-100 text-violet-800' };
+      if (/hotel|accommodation|stay|check/.test(c)) return { icon: 'bed-double', bar: '#1F2430', pill: 'bg-indigo-100 text-indigo-800' };
+      if (/prayer|religio|temple|shrine/.test(c)) return { icon: 'moon-star', bar: '#1F2430', pill: 'bg-emerald-100 text-emerald-800' };
+      if (/sight|attraction|culture|museum|nature|park|entertain|theme/.test(c)) return { icon: 'camera', bar: '#1F2430', pill: 'bg-violet-100 text-violet-800' };
       return { icon: 'map-pin', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
     }
 
@@ -7555,7 +7573,7 @@
       if (!cats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
       document.getElementById('place-filter-pills').innerHTML = cats.map(c => {
-        const th = c === 'All' ? { icon: 'layout-grid', bar: '#0F172A' } : activityTheme(c);
+        const th = c === 'All' ? { icon: 'layout-grid', bar: '#1F2430' } : activityTheme(c);
         const on = selectedPlaceFilter === c;
         const n = c === 'All' ? appState.places.length : appState.places.filter(p => p.category === c).length;
         return `<button onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-2xl border transition ${on ? 'bg-ink text-white border-ink' : 'bg-card text-ink border-hairline hover:border-ink'}"><span class="w-8 h-8 rounded-xl flex items-center justify-center text-white" style="background:${th.bar}"><i data-lucide="${th.icon}" class="w-4 h-4"></i></span><span class="text-left leading-tight"><span class="block text-[11px] font-bold">${esc(c)}</span><span class="block text-[10px] opacity-70">${n} place${n === 1 ? '' : 's'}</span></span></button>`;
@@ -7866,7 +7884,7 @@
         .sort((a, b) => b.sum - a.sum);
 
       document.getElementById('budget-summary-cards').innerHTML = `
-        <div class="rounded-[24px] p-5 text-white" style="background:linear-gradient(135deg,#0F172A 0%,#0369A1 100%)">
+        <div class="rounded-[24px] p-5 text-white" style="background:linear-gradient(135deg,#1F2430 0%,#1F2430 100%)">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span class="text-[10px] uppercase tracking-wider text-white/70 font-bold block">Per person · ${pax} pax</span>
@@ -7883,22 +7901,22 @@
               <span class="text-white/65">${money(remainingPP)} per person to go</span>
             </div>
             <div class="h-2.5 rounded-full bg-white/15 overflow-hidden">
-              <div class="h-full rounded-full" style="width:${paidPct}%;background:linear-gradient(90deg,#38BDF8,#7DD3FC);transition:width .4s"></div>
+              <div class="h-full rounded-full" style="width:${paidPct}%;background:linear-gradient(90deg,#6B7280,#B8BCC6);transition:width .4s"></div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-[20px] bg-sky-50 border border-hairline p-3.5 flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0"><i data-lucide="circle-check-big" class="w-4 h-4"></i></span>
+            <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-white flex items-center justify-center shrink-0"><i data-lucide="circle-check-big" class="w-4 h-4"></i></span>
             <div class="min-w-0">
-              <span class="text-[10px] uppercase text-[#0369A1] font-bold block">Paid / Booked</span>
+              <span class="text-[10px] uppercase text-[#1F2430] font-bold block">Paid / Booked</span>
               <span class="font-display font-extrabold text-lg text-ink block truncate leading-tight">${money(paidPP)}</span>
               <span class="text-[10px] text-muted block">${money(paid)} group</span>
             </div>
           </div>
           <div class="rounded-[20px] bg-slate-50 border border-slate-200 p-3.5 flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center shrink-0"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
+            <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-[#B8BCC6] flex items-center justify-center shrink-0"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
             <div class="min-w-0">
               <span class="text-[10px] uppercase text-muted font-bold block">Remaining</span>
               <span class="font-display font-extrabold text-lg text-ink block truncate leading-tight">${money(remainingPP)}</span>
@@ -7913,12 +7931,12 @@
         return `
           <div class="bg-card rounded-[24px] card-shadow border border-hairline/70 overflow-hidden">
             <div class="flex items-center gap-3 px-4 py-3.5 bg-sky-50/70 border-b border-hairline/60">
-              <span class="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center shrink-0"><i data-lucide="${k.icon}" class="w-4 h-4"></i></span>
+              <span class="w-9 h-9 rounded-xl bg-[#1F2430] text-white flex items-center justify-center shrink-0"><i data-lucide="${k.icon}" class="w-4 h-4"></i></span>
               <div class="min-w-0 flex-1">
                 <h4 class="font-display font-extrabold text-sm text-ink">${esc(g.name)}</h4>
                 <span class="text-[10px] font-bold text-muted">${g.list.length} item${g.list.length > 1 ? 's' : ''} · ${Math.round(g.sum / (total || 1) * 100)}% of budget</span>
               </div>
-              <span class="font-display font-extrabold text-sm text-[#0369A1] text-right">${money(Math.round(g.sum / pax))}<span class="block text-[10px] font-bold text-muted">${money(g.sum)} group</span></span>
+              <span class="font-display font-extrabold text-sm text-[#1F2430] text-right">${money(Math.round(g.sum / pax))}<span class="block text-[10px] font-bold text-muted">${money(g.sum)} group</span></span>
             </div>
             <ul class="px-4 py-1 divide-y divide-hairline/60">
               ${g.list.map(b => `
@@ -7930,9 +7948,9 @@
                   <div class="text-right shrink-0">
                     <div class="font-display font-extrabold text-sm text-ink">${fmtPax(budgetPerPaxOf(b))}<span class="text-[10px] font-bold text-muted"> /pax</span></div>
                     ${isAdmin ? `
-                      <button onclick="toggleBudgetPaid('${b.id}')" class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold transition ${b.paid ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${b.paid ? '✓ Paid' : 'Pending'}</button>
+                      <button onclick="toggleBudgetPaid('${b.id}')" class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold transition ${b.paid ? 'bg-sky-100 text-[#1F2430]' : 'bg-slate-100 text-ink hover:bg-slate-200'}">${b.paid ? '✓ Paid' : 'Pending'}</button>
                     ` : `
-                      <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold ${b.paid ? 'bg-sky-100 text-[#0369A1]' : 'bg-slate-100 text-muted'}">${b.paid ? '✓ Paid' : 'Pending'}</span>
+                      <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-extrabold ${b.paid ? 'bg-sky-100 text-[#1F2430]' : 'bg-slate-100 text-muted'}">${b.paid ? '✓ Paid' : 'Pending'}</span>
                     `}
                   </div>
                   <button onclick="openExpenseModal('${b.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
@@ -8064,14 +8082,14 @@
         </button>`;
       const group = rows => `<div class="rounded-3xl border border-hairline bg-canvas overflow-hidden divide-y divide-hairline">${rows}</div>`;
       openModal(`
-        <div class="rounded-3xl p-5 mb-4 flex items-start justify-between gap-3 text-white" style="background:linear-gradient(135deg,#0F172A,#0369A1)">
-          <div><h3 class="font-display font-extrabold text-2xl">Settings</h3><p class="text-xs mt-1" style="color:#BAE6FD">Changes save automatically.</p></div>
+        <div class="rounded-3xl p-5 mb-4 flex items-start justify-between gap-3 text-white" style="background:linear-gradient(135deg,#1F2430,#1F2430)">
+          <div><h3 class="font-display font-extrabold text-2xl">Settings</h3><p class="text-xs mt-1" style="color:#E7E7E9">Changes save automatically.</p></div>
           <span class="text-ink">${X_BTN}</span>
         </div>
         <div class="space-y-3">
-          ${group(row('share-2', '#0284C7', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
-            + row('luggage', '#0284C7', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
-            + row('map', '#0284C7', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
+          ${group(row('share-2', '#1F2430', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
+            + row('luggage', '#1F2430', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
+            + row('map', '#1F2430', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
 
           <p class="text-xs font-bold text-muted px-1 pt-1">Account</p>
           ${group(row('log-out', '#b91c1c', 'Sign out', currentUser ? esc(currentUser.email || '') : 'Leave this planner', 'signOutUser()'))}

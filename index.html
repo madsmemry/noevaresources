@@ -1629,7 +1629,463 @@
       const bottomNavEl = document.getElementById('bottom-nav');
       if (appShellEl) appShellEl.classList.add('hidden');
       if (bottomNavEl) bottomNavEl.classList.add('hidden');
-      await openUserTripsHome(user, isNewSignup);
+
+      const seenKey = 'pinvara_feature_intro_seen_' + user.uid;
+      let alreadySeen = false;
+      try { alreadySeen = !!localStorage.getItem(seenKey); } catch (e) {}
+
+      if (isNewSignup && !alreadySeen) {
+        try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+        openFeatureIntroCarousel(user, isNewSignup);
+      } else {
+        await openUserTripsHome(user, isNewSignup);
+      }
+    }
+
+    function openFeatureIntroCarousel(user = currentUser, isNewSignup = false) {
+      document.getElementById('feature-carousel-screen')?.remove();
+      document.getElementById('user-home-screen')?.remove();
+      document.getElementById('intro-screen')?.remove();
+      document.getElementById('explore-folders-screen')?.remove();
+
+      const cards = [
+        {
+          id: 'flights',
+          tag: '01 · Flights & Transit Passes',
+          stat: 'All boarding passes & rail tickets in one view',
+          quote: '“Store outbound and return flights, terminals, transit layovers, and intercity bullet train passes with tap-to-open digital boarding cards.”',
+          caption: 'Flights & Passes Sidebar',
+          sub: 'Instant access to flight codes, departure times & terminals',
+          img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80',
+          mockup: `
+            <div style="background:#0f172a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 8px 20px rgba(15,23,42,.2)">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;opacity:.8;font-weight:700">
+                <span style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:99px">OUTBOUND</span>
+                <span>BA12 · TERMINAL 5</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+                <div><div style="font-weight:800;font-size:16px">KUL</div><div style="font-size:9.5px;opacity:.7">09:30 AM</div></div>
+                <div style="flex:1;border-top:1.5px dashed rgba(255,255,255,.35);margin:0 10px;position:relative;text-align:center"><span style="position:relative;top:-8px;background:#0f172a;padding:0 6px;font-size:10px">✈</span></div>
+                <div style="text-align:right"><div style="font-weight:800;font-size:16px">LHR</div><div style="font-size:9.5px;opacity:.7">15:45 PM</div></div>
+              </div>
+            </div>`
+        },
+        {
+          id: 'stays',
+          tag: '02 · Accommodations & Stays',
+          stat: 'Check-in dates, costs & Google Maps links',
+          quote: '“Keep every hotel, townhouse, and Airbnb organized with check-in/out calendars, total stay costs, and one-tap Google Maps directions.”',
+          caption: 'Accommodations Tracker',
+          sub: 'Direct Google Maps pins & check-in/out reminders',
+          img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+          mockup: `
+            <div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:14px;padding:10px 12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="background:#e0f2fe;color:#0369a1;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px">London · 6 Nights</span>
+                <span style="font-weight:800;font-size:11px;color:#0f172a">£1,680</span>
+              </div>
+              <div style="font-weight:800;font-size:12px;color:#0f172a;margin-top:4px">South Kensington Townhouse</div>
+              <div style="display:flex;gap:6px;margin-top:6px;font-size:9.5px;color:#475569;font-weight:700">
+                <span style="background:#fff;padding:3px 7px;border-radius:7px;border:1px solid #e2e8f0">In: 12 May</span>
+                <span style="background:#fff;padding:3px 7px;border-radius:7px;border:1px solid #e2e8f0">Out: 18 May</span>
+                <span style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:7px;margin-left:auto">Maps ↗</span>
+              </div>
+            </div>`
+        },
+        {
+          id: 'itinerary',
+          tag: '03 · Day-by-Day Itinerary',
+          stat: 'Timed schedules with station-to-station train guides',
+          quote: '“Plan each day hour by hour with interactive day pills, Google Maps links, and built-in subway & rail transfer guides.”',
+          caption: 'Smart Daily Schedule',
+          sub: 'Tap any activity to view line colors, stops & station maps',
+          img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+          mockup: `
+            <div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:14px;padding:10px 12px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="background:#e0f2fe;color:#0284c7;font-weight:800;font-size:10px;padding:2px 7px;border-radius:7px">09:30</span>
+                <span style="font-weight:800;font-size:11.5px;color:#0f172a">Fushimi Inari Taisha Gates</span>
+              </div>
+              <div style="margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#fff;font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:99px">
+                <span style="color:#7dd3fc">🚆 JR Nara Line</span> · 1 stop (5 min)
+              </div>
+            </div>`
+        },
+        {
+          id: 'checklist',
+          tag: '04 · Trip Checklist & Book Early',
+          stat: 'Never miss a passport check or timed ticket',
+          quote: '“Tick off packing essentials by category and track time-sensitive reservations like bullet trains, studio tours, and museum slots.”',
+          caption: 'Packing & Early Bookings',
+          sub: 'Live progress bar & status badges (Booked / Pending)',
+          img: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=80',
+          mockup: `
+            <div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:14px;padding:10px 12px;font-size:10.5px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                <span style="font-weight:800;color:#0f172a">✓ Passports valid 6+ months</span>
+                <span style="background:#dcfce7;color:#15803d;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px">DONE</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:800;color:#0f172a">🎟 Studio Tour Tickets</span>
+                <span style="background:#e0f2fe;color:#0369a1;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px">BOOKED</span>
+              </div>
+            </div>`
+        },
+        {
+          id: 'budget',
+          tag: '05 · Group Budget & Live Sharing',
+          stat: 'Automatic per-person split & one-link sharing',
+          quote: '“Calculate total and per-pax costs automatically, mark expenses Paid or Pending, and share a read-only link with family & friends.”',
+          caption: 'Shared Group Budget',
+          sub: 'Real-time cloud sync across every traveler’s phone',
+          img: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=900&q=80',
+          mockup: `
+            <div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase">Total Group Budget</div>
+                <div style="font-weight:800;font-size:15px;color:#0f172a">£5,790 <span style="font-size:10px;color:#0284c7">(£1,448 / pax)</span></div>
+              </div>
+              <span style="background:#0284c7;color:#fff;font-size:9.5px;font-weight:800;padding:4px 9px;border-radius:99px">Share Link 🔗</span>
+            </div>`
+        }
+      ];
+
+      let activeIdx = 0;
+      let autoTimer = null;
+
+      const el = document.createElement('div');
+      el.id = 'feature-carousel-screen';
+      el.className = 'fixed inset-0 z-[88] h-screen w-screen overflow-hidden font-display select-none flex flex-col justify-between py-4 sm:py-6';
+      el.style.background = 'radial-gradient(circle at 18% 22%, #bae6fd 0%, transparent 42%), radial-gradient(circle at 82% 28%, #93c5fd 0%, transparent 45%), radial-gradient(circle at 55% 82%, #fef3c7 0%, transparent 48%), linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0f2fe 100%)';
+
+      el.innerHTML = `
+        <style>
+          #feature-carousel-screen button { font-family: inherit; cursor: pointer; }
+          .pvc-stage {
+            position: relative;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            flex: 1;
+            min-height: 0;
+            perspective: 1400px;
+          }
+          /* Persistent morphing card elements so CSS transitions physically slide, expand, shrink & rotate them */
+          .pvc-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 30px;
+            background: #ffffff;
+            overflow: hidden;
+            will-change: transform, width, height, opacity;
+            transition:
+              transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.55s ease,
+              box-shadow 0.72s ease,
+              border-radius 0.72s ease;
+          }
+
+          /* Collapsed Side Strip State */
+          .pvc-card.is-side {
+            width: 68px;
+            height: min(330px, 46vh);
+            border-radius: 24px;
+            border: 4px solid rgba(255, 255, 255, 0.94);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.15);
+            cursor: pointer;
+            background: #0f172a;
+          }
+          .pvc-card.is-far {
+            width: 48px;
+            height: min(276px, 38vh);
+            border-radius: 20px;
+          }
+          .pvc-card.is-side:hover {
+            filter: brightness(1.06);
+          }
+
+          /* Expanded Center Hero Card State */
+          .pvc-card.is-center {
+            width: min(700px, calc(100vw - 32px));
+            height: min(370px, 52vh);
+            border-radius: 30px;
+            padding: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 26px 68px rgba(2, 132, 199, 0.22), 0 6px 20px rgba(15, 23, 42, 0.08);
+            cursor: default;
+          }
+          @media (min-width: 720px) {
+            .pvc-card.is-center { padding: 14px; }
+          }
+
+          /* Side Strip Cover Layer (fades out smoothly when card expands into center) */
+          .pvc-strip-cover {
+            position: absolute;
+            inset: 0;
+            opacity: 1;
+            transition: opacity 0.45s ease;
+            pointer-events: none;
+          }
+          .pvc-card.is-center .pvc-strip-cover {
+            opacity: 0;
+          }
+          .pvc-strip-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.84);
+          }
+          .pvc-strip-num {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f172a;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+          }
+
+          /* Expanded Card Interior (fades & glides in smoothly as card opens) */
+          .pvc-inner {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.45s ease 0.14s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+            pointer-events: none;
+          }
+          @media (min-width: 720px) {
+            .pvc-inner { grid-template-columns: 1.14fr 0.86fr; }
+          }
+          .pvc-card.is-center .pvc-inner {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+          }
+
+          .pvc-left {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 0;
+          }
+          .pvc-right {
+            display: none;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 100%;
+            background: #0f172a;
+          }
+          @media (min-width: 720px) {
+            .pvc-right { display: block; }
+          }
+          .pvc-right img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+          .pvc-right-grad {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15,23,42,0.08) 0%, rgba(15,23,42,0.78) 100%);
+          }
+          .pvc-right-cap {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 14px;
+            color: #ffffff;
+          }
+
+          .pvc-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+          }
+          .pvc-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: 0;
+            padding: 0;
+            background: rgba(15, 23, 42, 0.22);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .pvc-dot.on {
+            width: 28px;
+            background: #0284c7;
+          }
+        </style>
+
+        <!-- Centered Heading -->
+        <div class="text-center px-4 max-w-2xl mx-auto shrink-0 pt-1">
+          <span class="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#0369a1]">Welcome to Pinvara</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-ink tracking-tight leading-[1.08] mt-1">
+            Everything your trip needs.<br/>All in one planner.
+          </h1>
+        </div>
+
+        <!-- 5 Persistent Rotating & Morphing Cards -->
+        <div class="pvc-stage" id="pvc-stage">
+          ${cards.map((c, idx) => `
+            <div class="pvc-card is-side" data-pvc-card="${idx}">
+              <div class="pvc-strip-cover">
+                <img src="${esc(c.img)}" alt="${esc(c.caption)}" />
+                <span class="pvc-strip-num">0${idx + 1}</span>
+              </div>
+              <div class="pvc-inner">
+                <div class="pvc-left">
+                  <div class="space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#0369a1] text-[10px] font-extrabold uppercase tracking-wider">${esc(c.tag)}</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-[23px] text-ink leading-tight tracking-tight">${esc(c.stat)}</h2>
+                    <p class="font-sans text-xs text-slate-600 leading-relaxed">${esc(c.quote)}</p>
+                  </div>
+                  <div class="pt-1">${c.mockup}</div>
+                </div>
+                <div class="pvc-right">
+                  <img src="${esc(c.img)}" alt="${esc(c.caption)}" />
+                  <div class="pvc-right-grad"></div>
+                  <div class="pvc-right-cap">
+                    <div class="font-display font-extrabold text-base leading-snug">${esc(c.caption)}</div>
+                    <div class="font-sans text-[10.5px] text-white/80 mt-0.5">${esc(c.sub)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Floating Circular Arrow Button on the Right -->
+        <button type="button" id="pvc-start-btn" aria-label="Continue to My Trips" title="Continue to My Trips"
+          class="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-ink hover:bg-[#0284c7] text-white shadow-[0_14px_34px_rgba(15,23,42,0.28)] border-2 border-white/90 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group">
+          <i data-lucide="arrow-right" class="w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 group-hover:translate-x-0.5"></i>
+        </button>
+
+        <!-- Bottom Progress Dots -->
+        <div class="flex flex-col items-center px-4 shrink-0 pb-2">
+          <div class="pvc-dots" id="pvc-dots">
+            ${cards.map((c, idx) => `<button type="button" class="pvc-dot ${idx === 0 ? 'on' : ''}" aria-label="Feature ${idx + 1}" data-pvc-dot="${idx}"></button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(el);
+
+      const finishCarousel = () => {
+        clearInterval(autoTimer);
+        window.removeEventListener('resize', layoutCards);
+        const scr = document.getElementById('feature-carousel-screen');
+        if (scr) {
+          scr.style.opacity = '0';
+          scr.style.transform = 'scale(0.988)';
+          setTimeout(() => {
+            scr.remove();
+            openUserTripsHome(user, isNewSignup);
+          }, 240);
+        } else {
+          openUserTripsHome(user, isNewSignup);
+        }
+      };
+
+      const layoutCards = () => {
+        const stage = document.getElementById('pvc-stage');
+        if (!stage) { clearInterval(autoTimer); return; }
+        const n = cards.length;
+        const w = window.innerWidth;
+        const isDesktop = w >= 900;
+        const centerW = Math.min(680, w - 32);
+        const nearOffset = centerW / 2 + 48;
+        const farOffset = nearOffset + 68;
+
+        stage.querySelectorAll('[data-pvc-card]').forEach(card => {
+          const idx = Number(card.getAttribute('data-pvc-card'));
+          // Shortest signed circular distance in [-2, -1, 0, +1, +2]
+          let diff = (idx - activeIdx) % n;
+          if (diff > 2) diff -= n;
+          if (diff < -2) diff += n;
+
+          card.classList.remove('is-center', 'is-side', 'is-far');
+
+          if (diff === 0) {
+            card.classList.add('is-center');
+            card.style.zIndex = '30';
+            card.style.opacity = '1';
+            card.style.pointerEvents = 'auto';
+            card.style.transform = 'translate3d(-50%, -50%, 0px) rotateY(0deg)';
+          } else if (Math.abs(diff) === 1) {
+            card.classList.add('is-side');
+            card.style.zIndex = '20';
+            card.style.opacity = isDesktop ? '0.92' : '0';
+            card.style.pointerEvents = isDesktop ? 'auto' : 'none';
+            const tx = diff * nearOffset;
+            const ry = diff * -14;
+            card.style.transform = `translate3d(calc(-50% + ${tx}px), -50%, -60px) rotateY(${ry}deg)`;
+          } else {
+            card.classList.add('is-side', 'is-far');
+            card.style.zIndex = '10';
+            card.style.opacity = isDesktop ? '0.72' : '0';
+            card.style.pointerEvents = isDesktop ? 'auto' : 'none';
+            const tx = diff * (farOffset / 2);
+            const ry = diff * -22;
+            card.style.transform = `translate3d(calc(-50% + ${tx}px), -50%, -130px) rotateY(${ry}deg)`;
+          }
+        });
+
+        el.querySelectorAll('.pvc-dot').forEach((d, i) => d.classList.toggle('on', i === activeIdx));
+      };
+
+      const restartAuto = () => {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => {
+          if (!document.getElementById('feature-carousel-screen')) {
+            clearInterval(autoTimer);
+            return;
+          }
+          activeIdx = (activeIdx + 1) % cards.length;
+          layoutCards();
+        }, 3200);
+      };
+
+      // Bind persistent card clicks
+      el.querySelectorAll('[data-pvc-card]').forEach(card => {
+        card.onclick = () => {
+          const idx = Number(card.getAttribute('data-pvc-card'));
+          if (idx === activeIdx) return;
+          activeIdx = idx;
+          layoutCards();
+          restartAuto();
+        };
+      });
+
+      window.addEventListener('resize', layoutCards);
+      layoutCards();
+      restartAuto();
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById('pvc-start-btn').onclick = finishCarousel;
+      el.querySelectorAll('[data-pvc-dot]').forEach(dot => {
+        dot.onclick = () => {
+          activeIdx = Number(dot.getAttribute('data-pvc-dot'));
+          layoutCards();
+          restartAuto();
+        };
+      });
     }
 
     async function openUserTripsHome(user = currentUser, isNewSignup = false) {
@@ -3723,243 +4179,552 @@
       document.getElementById('intro-screen')?.remove();
       const el = document.createElement('div');
       el.id = 'intro-screen';
-      el.className = 'fixed inset-0 z-[80] overflow-hidden font-display';
-      el.style.background = '#fff';
-
-      // Wavy, paper-cut edge between the blue sky and the white page (one for wide screens, one for phones)
-      const sideEdge = off => Array.from({ length: 71 }, (_, i) => { const t = i / 70; const x = 56 + off + 4.5 * Math.sin(t * Math.PI * 3 + .5) + 2.2 * Math.sin(t * Math.PI * 7); return `${x.toFixed(2)}% ${(t * 100).toFixed(2)}%`; });
-      const bottomEdge = off => Array.from({ length: 71 }, (_, i) => { const t = 1 - i / 70; const y = 86 + off + 3.6 * Math.sin(t * Math.PI * 3 + .5) + 1.8 * Math.sin(t * Math.PI * 7); return `${(t * 100).toFixed(2)}% ${y.toFixed(2)}%`; });
-      el.style.setProperty('--cd0', `polygon(0% 0%, ${sideEdge(0).join(', ')}, 0% 100%)`);
-      el.style.setProperty('--cd1', `polygon(0% 0%, ${sideEdge(1.7).join(', ')}, 0% 100%)`);
-      el.style.setProperty('--cm0', `polygon(0% 0%, 100% 0%, ${bottomEdge(0).join(', ')})`);
-      el.style.setProperty('--cm1', `polygon(0% 0%, 100% 0%, ${bottomEdge(2.2).join(', ')})`);
-
-      // [left %, top %, width %, colour, drift seconds, parallax depth]
-      const cloudHtml = [
-        [-5, 5, 30, '#0f5fae', 26, 1.2], [27, 1, 24, '#1a6cbb', 32, -1.6], [41, 31, 20, '#0c58a5', 38, 1],
-        [-6, 38, 22, '#0b559f', 30, -1], [1, 63, 34, '#1b70bf', 28, 1.8], [30, 74, 30, '#2f86d1', 34, -1.4], [-2, 84, 22, '#3a92da', 24, 1.3]
-      ].map(([l, t, w, c, dur, d]) => `<div class="pv-cl" style="left:${l}%;top:${t}%;--w:${w};--d:${d};animation-duration:${dur}s"><svg viewBox="0 0 200 90"><use href="#pv-cloud" fill="${c}"/></svg></div>`).join('');
+      el.className = 'fixed inset-0 z-[80] overflow-hidden font-display select-none';
+      el.style.background = '#e0f2fe';
 
       const slides = [
-        { k: 'TIME TO', w: 'TRAVEL', t: 'Start your perfect trip anywhere you dream of. Flights, stays, trains and tickets, all in one simple planner.' },
-        { k: 'EVERY DAY', w: 'PLANNED', t: 'Build a day-by-day itinerary with maps, train routes and activities, and keep every detail in one place.' },
-        { k: 'SHARE WITH', w: 'FAMILY', t: 'Send one read-only link to family and friends. Everyone sees the latest plan, synced across every phone.' }
+        {
+          k: 'UNIVERSAL GROUP TRAVEL PLANNER',
+          h1: 'Plan Every Trip',
+          h2: 'All in One Place',
+          t: 'Organize day-by-day itineraries, flights, stays, train routes, checklists, and shared budgets — synced live for your whole travel crew.',
+          img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1800&q=85',
+          thumb: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80',
+          statLabel: 'Trip Overview',
+          statVal: '14 Days · 12 Pax'
+        },
+        {
+          k: 'DAY-BY-DAY SMART ITINERARY',
+          h1: 'Every Route &',
+          h2: 'Stop Mapped Out',
+          t: 'Attach station-to-station train guides, Google Maps pins, local phrase cards, and timed activities so nobody ever feels lost.',
+          img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85',
+          thumb: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=400&q=80',
+          statLabel: 'Transit & Maps',
+          statVal: 'Live Rail Guides'
+        },
+        {
+          k: 'INSTANT FAMILY & GROUP SHARING',
+          h1: 'One Link for',
+          h2: 'Your Whole Group',
+          t: 'Share a clean, read-only mobile link with family and friends. Tick off checklists and track group expenses together in real time.',
+          img: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1800&q=85',
+          thumb: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=400&q=80',
+          statLabel: 'Cloud Synced',
+          statVal: '100% Free to Start'
+        }
       ];
-      const PINVARA_LOGO = ''; // paste your logo as a data: URL or file path here
-      const brandMark = PINVARA_LOGO
-        ? `<img src="${PINVARA_LOGO}" alt="Pinvara" style="height:2rem;width:auto">`
-        : `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 3 3 10.5l7 3 3 7z"/><path d="M10 13.5 21 3"/></svg><span><b>Pin</b>vara</span>`;
 
       el.innerHTML = `
         <style>
-          #intro-screen{--px:0}
-          #intro-screen button{font-family:inherit;cursor:pointer}
-          .pv-wrap{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(10px 0 16px rgba(8,40,90,.25))}
-          .pv-rim,.pv-blue{position:absolute;inset:0}
-          .pv-rim{background:#6db0e8;clip-path:var(--cd1)}
-          .pv-blue{background:linear-gradient(160deg,#0b57a6,#073f7c);clip-path:var(--cd0);overflow:hidden}
-          .pv-cl{position:absolute;width:calc(var(--w) * 1%);translate:calc(var(--px) * var(--d) * 1px) 0;animation:pv-drift 26s ease-in-out infinite alternate;filter:drop-shadow(0 7px 7px rgba(0,25,70,.35))}
-          .pv-cl svg{display:block;width:100%;height:auto;overflow:visible}
-          .pv-svgfill{position:absolute;inset:0;width:100%;height:100%}
-          .pv-dash{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:2 8;stroke-linecap:round;opacity:.75;vector-effect:non-scaling-stroke;animation:pv-dash 40s linear infinite}
-          .pv-pm{display:none}
-          .pv-planebox{position:absolute;left:1.5%;top:50%;width:49%;translate:calc(var(--px) * -1.4px) -50%}
-          .pv-plane{display:block;width:100%;height:auto;overflow:visible;transform:rotate(-6deg);filter:drop-shadow(0 22px 14px rgba(3,25,60,.4));animation:pv-in 1.1s cubic-bezier(.2,.8,.2,1) both,pv-float 7s ease-in-out 1.1s infinite}
-          .pv-brand{position:absolute;left:5%;top:5vh;z-index:3;display:flex;align-items:center;gap:.6rem;color:#fff;font-size:1.4rem;letter-spacing:.01em}
-          .pv-brand b{font-weight:800}.pv-brand span{font-weight:400}
-          .pv-nav{position:absolute;z-index:3;top:4.6vh;left:63%;right:4%;display:flex;align-items:center;justify-content:flex-end;gap:1.5rem}
-          .pv-tab{background:none;border:0;padding:.35rem 0;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#334155;border-bottom:2px solid transparent;transition:.2s}
-          .pv-tab:hover{color:#0b57a6}.pv-tab.on{color:#0b57a6;border-bottom-color:#0b57a6}
-          .pv-signin{padding:.55rem 1.2rem;border-radius:999px;border:1.5px solid #0b57a6;background:#fff;color:#0b57a6;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;transition:.2s}
-          .pv-signin:hover{background:#0b57a6;color:#fff}
-          .pv-copy{position:absolute;z-index:2;top:0;bottom:0;left:63%;right:4%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:3.5rem;overflow-y:auto;scrollbar-width:none}
-          .pv-copy::-webkit-scrollbar{display:none}
-          .pv-home,.pv-auth{display:flex;flex-direction:column;align-items:center;width:100%;margin-block:auto}
-          .pv-auth{display:none;max-width:23rem;text-align:left;padding:1rem 0 1.5rem}
-          .pv-authing .pv-home{display:none}
-          .pv-authing .pv-auth{display:flex;animation:pv-rise .45s cubic-bezier(.2,.8,.2,1) both}
-          .pv-authing .pv-tab.on{color:#334155;border-bottom-color:transparent}
-          .pv-authing .pv-signin{background:#0b57a6;color:#fff}
-          .pv-form{width:100%;display:flex;flex-direction:column}
-          .pv-ah{font-weight:800;font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.1;color:#0f172a;text-align:center}
-          .pv-as{font-size:.8rem;color:#64748b;text-align:center;margin-top:.5rem}
-          .pv-f{margin-top:1.3rem}
-          .pv-f>label{display:block;font-size:.72rem;color:#64748b}
-          .pv-f input[type=email],.pv-f input[type=password],.pv-f input[type=text]{width:100%;border:0;border-bottom:1.5px solid #cbd5e1;border-radius:0;background:transparent;padding:.45rem 0 .55rem;font:inherit;font-size:1rem;color:#0f172a;outline:none;transition:border-color .2s}
-          .pv-f input:focus{border-bottom-color:#0b57a6}
-          .pv-pw{position:relative}.pv-pw input{padding-right:2rem!important}
-          .pv-eye{position:absolute;right:0;top:50%;translate:0 -50%;background:none;border:0;padding:.25rem;color:#475569;line-height:0}
-          .pv-eye.on{color:#0b57a6}
-          .pv-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.1rem;font-size:.75rem;color:#475569}
-          .pv-rem{display:flex;align-items:center;gap:.5rem;cursor:pointer}
-          .pv-rem input{width:1rem;height:1rem;accent-color:#0b57a6}
-          .pv-forgot{background:none;border:0;padding:0;font-size:.75rem;color:#94a3b8;transition:color .2s}
-          .pv-forgot:hover{color:#0b57a6}
-          .pv-err{min-height:1.1rem;margin-top:.8rem;font-size:.78rem;line-height:1.4;color:#dc2626}
-          .pv-err.ok{color:#047857}
-          .pv-main,.pv-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.2rem;border-radius:999px;font-weight:700;font-size:.9rem;transition:.2s}
-          .pv-main{margin-top:.4rem;border:0;background:#0f172a;color:#fff;box-shadow:0 10px 22px rgba(15,23,42,.22)}
-          .pv-main:hover:not(:disabled){transform:translateY(-1px);background:#0b57a6}
-          .pv-main:disabled{opacity:.7;cursor:wait}
-          .pv-google{margin-top:.8rem;border:1px solid #e2e8f0;background:#f1f5f9;color:#0f172a}
-          .pv-google:hover{background:#e7edf5}
-          .pv-switch{margin-top:1.3rem;text-align:center;font-size:.75rem;color:#64748b}
-          .pv-switch button{background:none;border:0;padding:0;font-size:.75rem;font-weight:800;color:#0f172a}
-          .pv-switch button:hover{color:#0b57a6}
-          .pv-back{align-self:center;margin-top:.9rem;background:none;border:0;padding:.2rem;font-size:.72rem;color:#94a3b8}
-          .pv-back:hover{color:#0b57a6}
-          @keyframes pv-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-          .pv-copy-in{display:flex;flex-direction:column;align-items:center;transition:opacity .22s,transform .22s}
-          .pv-out{opacity:0;transform:translateY(8px)}
-          .pv-k{font-size:clamp(.7rem,1.05vw,.95rem);letter-spacing:.42em;font-weight:600;color:#334155;padding-left:.42em}
-          .pv-w{font-weight:800;font-size:clamp(2.2rem,4.6vw,5rem);line-height:1;letter-spacing:.02em;color:#1e293b;margin-top:.4rem}
-          .pv-t{font-size:clamp(.78rem,1vw,.95rem);line-height:1.7;color:#475569;max-width:26rem;margin-top:1.4rem}
-          .pv-cta{margin-top:1.8rem;padding:.95rem 2.3rem;border:0;border-radius:999px;background:#0b57a6;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 10px 22px rgba(11,87,166,.35);transition:.2s}
-          .pv-cta:hover{transform:translateY(-2px) scale(1.03);background:#07427f}
-          .pv-dots{display:flex;gap:.5rem;margin-top:1.6rem}
-          .pv-dot{width:.5rem;height:.5rem;border-radius:99px;background:#bcd3ea;transition:.3s;border:0;padding:0}
-          .pv-dot.on{width:1.6rem;background:#0b57a6}
-          .pv-note{margin-top:1.1rem;font-size:.7rem;color:#64748b}
-          @keyframes pv-drift{from{transform:translateX(-3%)}to{transform:translateX(5%)}}
-          @keyframes pv-dash{to{stroke-dashoffset:-400}}
-          @keyframes pv-in{from{opacity:0;transform:translateX(-18%) rotate(-12deg)}to{opacity:1;transform:rotate(-6deg)}}
-          @keyframes pv-float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(-3.5deg)}}
-          @media (max-width:1023px){.pv-tab{display:none}}
-          @media (max-width:767px){
-            .pv-wrap{inset:0 0 auto 0;height:63%;filter:drop-shadow(0 10px 14px rgba(8,40,90,.25))}
-            .pv-rim{clip-path:var(--cm1)}.pv-blue{clip-path:var(--cm0)}
-            .pv-cl{width:calc(var(--w) * 2.1%)}
-            .pv-pd{display:none}.pv-pm{display:block}
-            .pv-planebox{left:48%;top:54%;width:90%;translate:calc(-50% + var(--px) * -1.4px) -50%}
-            .pv-brand{left:6%;top:3.2vh;font-size:1.25rem}
-            .pv-nav{left:auto;right:6%;top:3vh}
-            .pv-signin{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(6px)}
-            .pv-copy{left:0;right:0;top:60%;bottom:0;padding:.4rem 1.6rem 1rem;transition:top .5s ease}
-            .pv-home{margin-block:0 auto}
-            .pv-wrap{transition:height .5s ease}.pv-planebox{transition:width .5s ease,top .5s ease}
-            .pv-authing .pv-wrap{height:29%}
-            .pv-authing .pv-planebox{left:56%;width:50%;top:70%}
-            .pv-authing .pv-copy{top:29%}
-            .pv-authing .pv-cl{display:none}
-            .pv-auth{padding-top:.4rem}
-            .pv-w{font-size:clamp(2.4rem,12vw,3.6rem)}
-            .pv-t{margin-top:.9rem;font-size:.82rem;line-height:1.6}
-            .pv-cta{margin-top:1.1rem;padding:.85rem 1.9rem}
-            .pv-dots{margin-top:1rem}
-            .pv-note{display:none}
-          }
-          @media (prefers-reduced-motion:reduce){.pv-cl,.pv-dash,.pv-plane{animation:none}}
-        </style>
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pv-cloud" viewBox="0 0 200 90"><circle cx="50" cy="52" r="26"/><circle cx="92" cy="38" r="32"/><circle cx="136" cy="48" r="28"/><circle cx="166" cy="58" r="20"/><rect x="26" y="52" width="160" height="26" rx="13"/></symbol></svg>
+          #intro-screen { --frame-bg: #ffffff; --sky: #0284c7; --sky-deep: #0369a1; --ink: #0f172a; }
+          #intro-screen button { font-family: inherit; cursor: pointer; }
 
-        <div class="pv-wrap">
-          <div class="pv-rim"></div>
-          <div class="pv-blue">
-            ${cloudHtml}
-            <svg class="pv-svgfill pv-pd" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="pv-dash" d="M-2 24 C 8 20, 16 6, 26 12 C 36 18, 28 30, 20 24 C 13 19, 24 8, 40 6"/>
-              <path class="pv-dash" d="M-2 90 C 8 78, 18 92, 30 84 C 38 79, 34 70, 27 73 C 20 76, 26 90, 48 92"/>
-            </svg>
-            <svg class="pv-svgfill pv-pm" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="pv-dash" d="M-2 24 C 14 10, 28 32, 44 20 C 56 11, 70 26, 60 34 C 52 40, 46 28, 60 18 C 76 8, 92 14, 102 10"/>
-              <path class="pv-dash" d="M-2 90 C 16 80, 30 94, 50 86 C 64 80, 82 92, 102 82"/>
-            </svg>
-            <div class="pv-planebox">
-              <svg class="pv-plane" viewBox="0 0 420 220" aria-hidden="true">
-                <defs>
-                  <linearGradient id="pv-body" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#ffffff"/>
-                    <stop offset="0.55" stop-color="#f1f5f9"/>
-                    <stop offset="1" stop-color="#cbd5e1"/>
-                  </linearGradient>
-                  <linearGradient id="pv-wing" x1="0" y1="0" x2="1" y2="0.4">
-                    <stop offset="0" stop-color="#ffffff"/>
-                    <stop offset="1" stop-color="#94a3b8"/>
-                  </linearGradient>
-                  <linearGradient id="pv-wing-far" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#e2e8f0"/>
-                    <stop offset="1" stop-color="#94a3b8"/>
-                  </linearGradient>
-                  <linearGradient id="pv-accent" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#0284c7"/>
-                    <stop offset="1" stop-color="#38bdf8"/>
-                  </linearGradient>
-                  <linearGradient id="pv-trail" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-                    <stop offset="0.8" stop-color="#ffffff" stop-opacity="0.55"/>
-                    <stop offset="1" stop-color="#ffffff" stop-opacity="0.85"/>
-                  </linearGradient>
-                </defs>
-                <!-- Soft contrails -->
-                <path d="M0 118 L155 114 L155 124 L0 132 Z" fill="url(#pv-trail)"/>
-                <path d="M20 138 L195 126 L195 133 L20 146 Z" fill="url(#pv-trail)" opacity="0.6"/>
-                <!-- Far wing -->
-                <path d="M205 104 L148 56 C142 52 146 48 154 50 L248 98 Z" fill="url(#pv-wing-far)"/>
-                <!-- Vertical tail fin -->
-                <path d="M88 104 L42 36 C38 30 44 26 52 30 L128 96 Z" fill="url(#pv-accent)"/>
-                <path d="M68 74 L48 34 L62 38 L92 78 Z" fill="#ffffff" opacity="0.25"/>
-                <!-- Horizontal tail stabilizer -->
-                <path d="M78 112 L34 104 C28 103 28 98 35 98 L98 102 Z" fill="url(#pv-wing-far)"/>
-                <!-- Sleek fuselage -->
-                <path d="M44 114 C44 102 68 96 105 94 L305 88 C350 87 386 98 394 112 C396 116 393 121 384 123 C362 128 320 130 270 130 L102 126 C66 124 44 121 44 114 Z" fill="url(#pv-body)"/>
-                <!-- Airline cheatline stripe -->
-                <path d="M62 117 Q215 119 374 115 L368 121 Q215 124 66 122 Z" fill="url(#pv-accent)"/>
-                <!-- Cockpit windshield -->
-                <path d="M332 95 L364 100 C370 101 372 106 366 107 L336 105 C330 104 328 99 332 95 Z" fill="#0f172a"/>
-                <path d="M336 97 L356 100 L354 103 L335 101 Z" fill="#38bdf8" opacity="0.45"/>
-                <!-- Passenger windows -->
-                <g fill="#0f172a" opacity="0.75">
-                  <rect x="132" y="106" width="6" height="8" rx="3"/>
-                  <rect x="148" y="106" width="6" height="8" rx="3"/>
-                  <rect x="164" y="105.5" width="6" height="8" rx="3"/>
-                  <rect x="180" y="105" width="6" height="8" rx="3"/>
-                  <rect x="196" y="104.5" width="6" height="8" rx="3"/>
-                  <rect x="212" y="104" width="6" height="8" rx="3"/>
-                  <rect x="228" y="103.5" width="6" height="8" rx="3"/>
-                  <rect x="244" y="103" width="6" height="8" rx="3"/>
-                  <rect x="260" y="102.5" width="6" height="8" rx="3"/>
-                  <rect x="276" y="102" width="6" height="8" rx="3"/>
-                  <rect x="292" y="101.5" width="6" height="8" rx="3"/>
-                  <rect x="308" y="101" width="6" height="8" rx="3"/>
-                </g>
-                <!-- Near swept wing -->
-                <path d="M238 118 L156 184 C148 190 154 196 164 192 L292 124 Z" fill="url(#pv-wing)"/>
-                <path d="M158 186 L152 172 L166 176 Z" fill="#0284c7"/>
-                <!-- Jet engine pod -->
-                <g>
-                  <rect x="200" y="138" width="46" height="20" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-                  <ellipse cx="244" cy="148" rx="4" ry="9" fill="#0f172a"/>
-                  <rect x="206" y="140" width="28" height="4" rx="2" fill="#ffffff" opacity="0.8"/>
-                </g>
-              </svg>
+          .pv-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 14px;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+            display: flex;
+          }
+          @media (min-width: 768px) {
+            .pv-stage { padding: 20px; }
+          }
+
+          .pv-card-shell {
+            position: relative;
+            flex: 1;
+            border-radius: 32px;
+            background: var(--frame-bg);
+            padding: 12px;
+            box-shadow: 0 24px 60px rgba(2, 132, 199, 0.16);
+            display: flex;
+            overflow: hidden;
+          }
+          @media (min-width: 768px) {
+            .pv-card-shell { border-radius: 38px; padding: 14px; }
+          }
+
+          .pv-hero-canvas {
+            position: relative;
+            flex: 1;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #0f172a;
+          }
+          @media (min-width: 768px) {
+            .pv-hero-canvas { border-radius: 28px; }
+          }
+
+          .pv-hero-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: opacity 0.55s ease, transform 8s ease;
+            transform: scale(1.03);
+          }
+          .pv-hero-canvas:hover .pv-hero-bg { transform: scale(1.07); }
+
+          .pv-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+              linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.08) 40%, rgba(15, 23, 42, 0.74) 100%),
+              radial-gradient(circle at 20% 85%, rgba(2, 132, 199, 0.28), transparent 55%);
+          }
+
+          /* Top-Left Brand Notched Tab */
+          .pv-brand-notch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 15;
+            background: var(--frame-bg);
+            padding: 14px 26px 16px 18px;
+            border-bottom-right-radius: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+          .pv-brand-notch::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -24px;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 100% 100%, transparent 24px, var(--frame-bg) 24.5px);
+          }
+          .pv-brand-notch::before {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 100% 100%, transparent 24px, var(--frame-bg) 24.5px);
+          }
+
+          /* Circular Rotating "Explore Trips" Stamp Badge */
+          .pv-stamp-btn {
+            position: absolute;
+            top: 76px;
+            left: 22px;
+            z-index: 14;
+            width: 76px;
+            height: 76px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 0;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+          }
+          .pv-stamp-btn:hover { transform: scale(1.07); }
+          .pv-stamp-ring {
+            position: absolute;
+            inset: 4px;
+            width: calc(100% - 8px);
+            height: calc(100% - 8px);
+            animation: pv-spin 18s linear infinite;
+          }
+          @keyframes pv-spin { to { transform: rotate(360deg); } }
+
+          /* Top-Right Floating Pill Nav */
+          .pv-top-nav {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          @media (min-width: 768px) {
+            .pv-top-nav { top: 22px; right: 24px; gap: 10px; }
+          }
+          .pv-nav-pill {
+            display: none;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+          }
+          @media (min-width: 768px) {
+            .pv-nav-pill { display: inline-block; }
+          }
+          .pv-nav-pill:hover, .pv-nav-pill.on {
+            background: #ffffff;
+            color: var(--sky);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+          }
+          .pv-signin-pill {
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 0;
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+            transition: all 0.2s ease;
+          }
+          .pv-signin-pill:hover {
+            background: var(--sky);
+            color: #ffffff;
+            transform: translateY(-1px);
+          }
+
+          /* Bottom-Left Editorial Headline & Primary CTA */
+          .pv-hero-copy {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 24px;
+            z-index: 12;
+            color: #ffffff;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+          }
+          @media (min-width: 900px) {
+            .pv-hero-copy {
+              left: 38px;
+              right: auto;
+              bottom: 36px;
+              max-width: 560px;
+            }
+          }
+          .pv-hero-copy.pv-out { opacity: 0; transform: translateY(10px); }
+
+          .pv-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+          }
+          .pv-headline {
+            font-weight: 800;
+            font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+            line-height: 1.04;
+            letter-spacing: -0.025em;
+            text-shadow: 0 8px 28px rgba(15, 23, 42, 0.35);
+          }
+          .pv-subcopy {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 12px;
+            max-width: 470px;
+          }
+          .pv-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+          }
+          .pv-cta-main {
+            padding: 13px 26px;
+            border-radius: 999px;
+            border: 0;
+            background: var(--sky);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 12px 26px rgba(2, 132, 199, 0.42);
+            transition: all 0.2s ease;
+          }
+          .pv-cta-main:hover {
+            background: var(--sky-deep);
+            transform: translateY(-2px);
+          }
+          .pv-cta-ghost {
+            padding: 13px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(15, 23, 42, 0.38);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+          }
+          .pv-cta-ghost:hover {
+            background: rgba(255, 255, 255, 0.2);
+          }
+
+          .pv-dots { display: flex; gap: 6px; margin-top: 16px; }
+          .pv-dot {
+            width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0;
+            background: rgba(255, 255, 255, 0.45); transition: all 0.3s ease;
+          }
+          .pv-dot.on { width: 26px; background: #ffffff; }
+
+          /* Bottom-Right Notched Info Card + Quick Feature Pills */
+          .pv-bottom-notch {
+            display: none;
+          }
+          @media (min-width: 900px) {
+            .pv-bottom-notch {
+              display: block;
+              position: absolute;
+              right: 0;
+              bottom: 0;
+              z-index: 15;
+              background: var(--frame-bg);
+              padding: 16px 16px 14px 18px;
+              border-top-left-radius: 30px;
+              width: 346px;
+            }
+            .pv-bottom-notch::before {
+              content: '';
+              position: absolute;
+              top: -26px;
+              right: 0;
+              width: 26px;
+              height: 26px;
+              background: radial-gradient(circle at 0% 0%, transparent 26px, var(--frame-bg) 26.5px);
+            }
+            .pv-bottom-notch::after {
+              content: '';
+              position: absolute;
+              bottom: 0;
+              left: -26px;
+              width: 26px;
+              height: 26px;
+              background: radial-gradient(circle at 0% 0%, transparent 26px, var(--frame-bg) 26.5px);
+            }
+          }
+
+          .pv-stat-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border: 1px solid #bae6fd;
+          }
+          .pv-stat-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.18);
+            flex-shrink: 0;
+          }
+          .pv-quick-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+          }
+          .pv-qpill {
+            padding: 8px 6px;
+            border-radius: 999px;
+            border: 0;
+            background: #5b9bd5;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: default;
+            pointer-events: none;
+          }
+
+          /* Sign In / Sign Up Overlay Card */
+          .pv-auth-backdrop {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 25;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+          }
+          .pv-authing .pv-auth-backdrop {
+            display: flex;
+            animation: pv-fadeIn 0.25s ease both;
+          }
+          @keyframes pv-fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+          .pv-auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 28px 26px 24px;
+            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.32);
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            max-height: 92vh;
+            overflow-y: auto;
+          }
+          .pv-form { width: 100%; display: flex; flex-direction: column; }
+          .pv-ah { font-weight: 800; font-size: 1.65rem; line-height: 1.15; color: #0f172a; text-align: center; }
+          .pv-as { font-size: 0.8rem; color: #64748b; text-align: center; margin-top: 0.4rem; }
+          .pv-f { margin-top: 1.15rem; }
+          .pv-f > label { display: block; font-size: 0.72rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
+          .pv-f input[type=email], .pv-f input[type=password], .pv-f input[type=text] {
+            width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #f8fafc;
+            padding: 0.65rem 0.85rem; font: inherit; font-size: 0.92rem; color: #0f172a; outline: none; transition: border-color 0.2s;
+          }
+          .pv-f input:focus { border-color: #0284c7; background: #ffffff; }
+          .pv-pw { position: relative; }
+          .pv-pw input { padding-right: 2.4rem !important; }
+          .pv-eye { position: absolute; right: 10px; top: 50%; translate: 0 -50%; background: none; border: 0; padding: 4px; color: #475569; line-height: 0; }
+          .pv-eye.on { color: #0284c7; }
+          .pv-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.95rem; font-size: 0.75rem; color: #475569; }
+          .pv-rem { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+          .pv-rem input { width: 0.95rem; height: 0.95rem; accent-color: #0284c7; }
+          .pv-forgot { background: none; border: 0; padding: 0; font-size: 0.75rem; color: #64748b; }
+          .pv-forgot:hover { color: #0284c7; }
+          .pv-err { min-height: 1.1rem; margin-top: 0.7rem; font-size: 0.76rem; line-height: 1.4; color: #dc2626; text-align: center; }
+          .pv-err.ok { color: #047857; }
+          .pv-main {
+            width: 100%; margin-top: 0.35rem; padding: 0.9rem 1.2rem; border-radius: 999px; border: 0;
+            background: #0f172a; color: #ffffff; font-weight: 800; font-size: 0.88rem;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2); transition: 0.2s;
+          }
+          .pv-main:hover:not(:disabled) { transform: translateY(-1px); background: #0284c7; }
+          .pv-main:disabled { opacity: 0.7; cursor: wait; }
+          .pv-switch { margin-top: 1.1rem; text-align: center; font-size: 0.76rem; color: #64748b; }
+          .pv-switch button { background: none; border: 0; padding: 0; font-size: 0.76rem; font-weight: 800; color: #0284c7; }
+          .pv-back { display: block; width: 100%; text-align: center; margin-top: 0.75rem; background: none; border: 0; padding: 0.25rem; font-size: 0.74rem; color: #94a3b8; }
+          .pv-back:hover { color: #0f172a; }
+        </style>
+
+        <div class="pv-stage">
+          <div class="pv-card-shell">
+            <div class="pv-hero-canvas">
+              <img id="pv-bg-img" class="pv-hero-bg" src="${slides[0].img}" alt="Scenic travel destination" />
+              <div class="pv-hero-overlay"></div>
+
+              <!-- Top-Left Notched Brand Header -->
+              <div class="pv-brand-notch">
+                <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0">
+                  <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                </span>
+                <span class="font-display font-extrabold text-lg text-ink tracking-tight">Pinvara</span>
+              </div>
+
+              <!-- Circular Rotating Explore Stamp -->
+              <button type="button" onclick="openExploreFolders()" class="pv-stamp-btn" title="Explore Sample Trips" aria-label="Explore Sample Trips">
+                <svg class="pv-stamp-ring" viewBox="0 0 100 100">
+                  <defs>
+                    <path id="pv-circle-text" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+                  </defs>
+                  <text fill="#0f172a" font-size="10.2" font-weight="700" letter-spacing="2.4">
+                    <textPath href="#pv-circle-text">EXPLORE TRIPS • EXPLORE •</textPath>
+                  </text>
+                </svg>
+                <i data-lucide="arrow-down" class="w-4 h-4 text-ink"></i>
+              </button>
+
+              <!-- Top-Right Sign In -->
+              <nav class="pv-top-nav">
+                <button type="button" class="pv-signin-pill" onclick="closeIntro()">
+                  <span>Sign In</span>
+                  <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                </button>
+              </nav>
+
+              <!-- Bottom-Left Editorial Hero Copy -->
+              <div class="pv-hero-copy" id="pv-hero-copy">
+                <div class="pv-kicker" id="pv-k">
+                  <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                  <span>${slides[0].k}</span>
+                </div>
+                <h1 class="pv-headline">
+                  <span id="pv-h1" class="block">${slides[0].h1}</span>
+                  <span id="pv-h2" class="block">${slides[0].h2}</span>
+                </h1>
+                <p class="pv-subcopy" id="pv-t">${slides[0].t}</p>
+                <div class="pv-cta-row">
+                  <button type="button" class="pv-cta-main" onclick="openExploreFolders()">
+                    <span>Start Exploring</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" class="pv-cta-ghost" onclick="pvShowAuth('signup')">
+                    Create Free Planner
+                  </button>
+                </div>
+                <div class="pv-dots">
+                  <button type="button" class="pv-dot on" aria-label="Slide 1" onclick="pvGo(0,1)"></button>
+                  <button type="button" class="pv-dot" aria-label="Slide 2" onclick="pvGo(1,1)"></button>
+                  <button type="button" class="pv-dot" aria-label="Slide 3" onclick="pvGo(2,1)"></button>
+                </div>
+              </div>
+
+              <!-- Bottom-Right Notched Travel Preview Card & Feature Pills -->
+              <div class="pv-bottom-notch">
+                <div class="pv-stat-box">
+                  <img id="pv-stat-thumb" class="pv-stat-thumb" src="${slides[0].thumb}" alt="Trip preview" />
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 text-[11px] font-bold text-[#0369a1]">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                      <span id="pv-stat-label">${slides[0].statLabel}</span>
+                    </div>
+                    <div id="pv-stat-val" class="font-display font-extrabold text-xl text-ink tracking-tight mt-0.5">${slides[0].statVal}</div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Flights, Stays &amp; Rail Synced</div>
+                  </div>
+                </div>
+                <div class="pv-quick-pills" aria-hidden="true">
+                  <span class="pv-qpill">
+                    <i data-lucide="calendar-days" class="w-3 h-3"></i>
+                    <span>Itineraries</span>
+                  </span>
+                  <span class="pv-qpill">
+                    <i data-lucide="plane" class="w-3 h-3"></i>
+                    <span>Stays</span>
+                  </span>
+                  <span class="pv-qpill">
+                    <i data-lucide="wallet" class="w-3 h-3"></i>
+                    <span>Budget</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sign In / Sign Up Modal Overlay -->
+              <div class="pv-auth-backdrop" onclick="if(event.target===this) pvGo(window._pvI||0, 1)">
+                <div class="pv-auth-card" id="pv-auth"></div>
+              </div>
             </div>
           </div>
-        </div>
-
-        <div class="pv-brand">${brandMark}</div>
-        <nav class="pv-nav">
-          <button class="pv-tab on" data-i="0" onclick="pvGo(0,1)">Home</button>
-          <button class="pv-tab" data-i="1" onclick="pvGo(1,1)">Plan</button>
-          <button class="pv-tab" data-i="2" onclick="pvGo(2,1)">Share</button>
-          <button class="pv-signin" onclick="closeIntro()">Sign In</button>
-        </nav>
-
-        <div class="pv-copy">
-          <div class="pv-home">
-          <div class="pv-copy-in">
-            <div class="pv-k" id="pv-k">${slides[0].k}</div>
-            <h1 class="pv-w" id="pv-w">${slides[0].w}</h1>
-            <p class="pv-t" id="pv-t">${slides[0].t}</p>
-          </div>
-          <button class="pv-cta" onclick="openExploreFolders()">Start Exploring</button>
-          <div class="pv-dots">
-            <button class="pv-dot on" aria-label="Slide 1" onclick="pvGo(0,1)"></button>
-            <button class="pv-dot" aria-label="Slide 2" onclick="pvGo(1,1)"></button>
-            <button class="pv-dot" aria-label="Slide 3" onclick="pvGo(2,1)"></button>
-          </div>
-          <div class="pv-note">Browse freely. Sign up anytime to become an Organizer.</div>
-          </div>
-          <div class="pv-auth" id="pv-auth"></div>
         </div>`;
       document.body.appendChild(el);
 
@@ -3969,35 +4734,41 @@
         if (!root) { clearInterval(window._pvTimer); return; }
         window._pvI = i;
         root.classList.remove('pv-authing');
-        const box = root.querySelector('.pv-copy-in');
+        const box = root.querySelector('#pv-hero-copy');
         box.classList.add('pv-out');
         setTimeout(() => {
           const s = slides[i];
-          root.querySelector('#pv-k').textContent = s.k;
-          root.querySelector('#pv-w').textContent = s.w;
+          root.querySelector('#pv-k span').textContent = s.k;
+          root.querySelector('#pv-h1').textContent = s.h1;
+          root.querySelector('#pv-h2').textContent = s.h2;
           root.querySelector('#pv-t').textContent = s.t;
+          root.querySelector('#pv-bg-img').src = s.img;
+          root.querySelector('#pv-stat-thumb').src = s.thumb;
+          root.querySelector('#pv-stat-label').textContent = s.statLabel;
+          root.querySelector('#pv-stat-val').textContent = s.statVal;
           box.classList.remove('pv-out');
         }, 220);
         root.querySelectorAll('.pv-dot').forEach((d, n) => d.classList.toggle('on', n === i));
-        root.querySelectorAll('.pv-tab').forEach(t => t.classList.toggle('on', +t.dataset.i === i));
+        root.querySelectorAll('.pv-nav-pill').forEach(t => t.classList.toggle('on', +t.dataset.i === i));
         if (byUser) startTimer();
       };
       const startTimer = () => {
         clearInterval(window._pvTimer);
         window._pvTimer = setInterval(() => {
           if (!document.getElementById('intro-screen')) { clearInterval(window._pvTimer); return; }
+          if (document.getElementById('intro-screen').classList.contains('pv-authing')) return;
           window.pvGo(((window._pvI || 0) + 1) % slides.length);
-        }, 6000);
+        }, 6500);
       };
       startTimer();
 
-      // ---- Sign in / Sign up, shown right where the welcome text was ----
+      // ---- Sign in / Sign up ----
       const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
       const authHtml = mode => {
         const su = mode === 'signup';
         return `<form class="pv-form" onsubmit="pvAuthSubmit(event)">
           <h2 class="pv-ah">${su ? 'Create Account!' : 'Welcome Back!'}</h2>
-          <p class="pv-as">${su ? 'Sign up free to become an Organizer' : 'Enter Your Details Below'}</p>
+          <p class="pv-as">${su ? 'Sign up free to become an Organizer' : 'Enter your details to open your planner'}</p>
           ${su ? `<div class="pv-f"><label for="pv-name">Display Name</label><input id="pv-name" type="text" autocomplete="name" maxlength="40" required></div>` : ''}
           <div class="pv-f"><label for="pv-email">Email</label><input id="pv-email" type="email" autocomplete="email" inputmode="email" required></div>
           <div class="pv-f"><label for="pv-pass">Password</label><div class="pv-pw"><input id="pv-pass" type="password" autocomplete="${su ? 'new-password' : 'current-password'}" minlength="6" required><button type="button" class="pv-eye" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">${EYE}</button></div></div>
@@ -4005,7 +4776,7 @@
           <div class="pv-err" id="pv-err" role="alert"></div>
           <button type="submit" class="pv-main" id="pv-submit">${su ? 'Sign up' : 'Log in'}</button>
           <p class="pv-switch">${su ? 'Already have an account?' : 'Don\'t have an account?'} <button type="button" onclick="pvShowAuth('${su ? 'login' : 'signup'}')">${su ? 'Log in' : 'Sign Up'}</button></p>
-          <button type="button" class="pv-back" onclick="pvGo(0,1)">&larr; Back to welcome</button>
+          <button type="button" class="pv-back" onclick="pvGo(window._pvI||0,1)">&larr; Back to welcome</button>
         </form>`;
       };
       const $pv = id => document.getElementById(id);
@@ -4028,7 +4799,6 @@
         $pv('pv-auth').innerHTML = authHtml(mode);
         root.classList.add('pv-authing');
         if (keep) $pv('pv-email').value = keep;
-        const copy = root.querySelector('.pv-copy'); if (copy) copy.scrollTop = 0;
         if (!keep && innerWidth > 767) setTimeout(() => $pv('pv-email') && $pv('pv-email').focus(), 120);
       };
       window.pvTogglePass = () => {
@@ -4062,7 +4832,6 @@
         catch (er) { pvErr(pvErrText(er)); }
       };
 
-      el.addEventListener('pointermove', e => { el.style.setProperty('--px', ((e.clientX / innerWidth - .5) * 24).toFixed(1)); });
       if (window.lucide) lucide.createIcons();
     }
     function closeIntro() {
@@ -8440,5 +9209,206 @@
   </nav>
   <div id="print-root"></div>
 
+
+  <!-- SMOOTH PAGE TRANSITION ENGINE -->
+  <style id="pv-page-transitions">
+    @keyframes pvPageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes pvOverlayFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(1.015);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    @keyframes pvWizardStepIn {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .pv-page-enter {
+      animation: pvPageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #intro-screen,
+    #explore-folders-screen,
+    #user-home-screen,
+    #feature-carousel-screen,
+    #trip-wizard-overlay {
+      animation: pvOverlayFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #trip-wizard-overlay > main {
+      animation: pvWizardStepIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #pv-page-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 60%, #e0f2fe 100%);
+      opacity: 0;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #pv-page-curtain.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pv-page-enter,
+      #intro-screen,
+      #explore-folders-screen,
+      #user-home-screen,
+      #feature-carousel-screen,
+      #trip-wizard-overlay,
+      #trip-wizard-overlay > main {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <div id="pv-page-curtain" aria-hidden="true"></div>
+  <script>
+    (function () {
+      const curtain = document.getElementById('pv-page-curtain');
+
+      // Fade curtain out gently on initial load / browser back-forward cache restore
+      window.addEventListener('pageshow', function () {
+        if (curtain) curtain.classList.remove('active');
+      });
+
+      // Smoothly animate dashboard tab changes (Home, Itinerary, Checklist, Book Early, Budget)
+      if (typeof window.switchView === 'function') {
+        const _origSwitchView = window.switchView;
+        window.switchView = function (view) {
+          const prevView = typeof currentView !== 'undefined' ? currentView : '';
+          _origSwitchView.apply(this, arguments);
+          const target = document.getElementById('view-' + view);
+          if (target && prevView !== view) {
+            target.classList.remove('pv-page-enter');
+            void target.offsetWidth;
+            target.classList.add('pv-page-enter');
+          }
+        };
+      }
+
+      // Smoothly animate opening a trip planner URL (?trip=...)
+      if (typeof window.openUserTripById === 'function') {
+        window.openUserTripById = function (tripId) {
+          const baseUrl = window.location.href.split('#')[0].split('?')[0];
+          const nextUrl = `${baseUrl}?trip=${encodeURIComponent(tripId)}`;
+          if (curtain) curtain.classList.add('active');
+          setTimeout(function () {
+            window.location.href = nextUrl;
+          }, 220);
+        };
+      }
+
+      // Smoothly animate sign-out redirect
+      if (typeof window.signOutUser === 'function') {
+        const _origSignOut = window.signOutUser;
+        window.signOutUser = async function () {
+          if (curtain) curtain.classList.add('active');
+          await new Promise(r => setTimeout(r, 200));
+          return _origSignOut.apply(this, arguments);
+        };
+      }
+
+      // Smoothly animate internal anchor/trip links (e.g., inside My Planners modal)
+      document.addEventListener('click', function (e) {
+        const a = e.target.closest('a[href^="?trip="]');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        const href = a.getAttribute('href');
+        if (curtain) curtain.classList.add('active');
+        setTimeout(function () {
+          window.location.href = href;
+        }, 220);
+      });
+
+      // Helper to smoothly fade out a full-screen overlay before removing it
+      window.pvSmoothDismissOverlay = function (id, cb) {
+        const el = document.getElementById(id);
+        if (!el) { if (cb) cb(); return; }
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.988)';
+        setTimeout(function () {
+          el.remove();
+          if (cb) cb();
+        }, 240);
+      };
+
+      // Wrap overlay transitions so closing Welcome / Explore / Feature Carousel / Wizard glides smoothly
+      if (typeof window.closeExploreFolders === 'function') {
+        window.closeExploreFolders = function () {
+          window.pvSmoothDismissOverlay('explore-folders-screen', function () {
+            if (!document.getElementById('intro-screen') && typeof showIntro === 'function') showIntro(true);
+          });
+        };
+      }
+
+      if (typeof window.closeTripWizard === 'function') {
+        window.closeTripWizard = function () {
+          window.pvSmoothDismissOverlay('trip-wizard-overlay');
+        };
+      }
+
+      if (typeof window.openSampleFolder === 'function') {
+        const _origOpenSample = window.openSampleFolder;
+        window.openSampleFolder = function (sampleId) {
+          const exp = document.getElementById('explore-folders-screen');
+          if (exp) {
+            exp.style.opacity = '0';
+            exp.style.transform = 'scale(0.988)';
+            setTimeout(function () {
+              _origOpenSample.call(this, sampleId);
+              const shell = document.getElementById('app-shell');
+              if (shell) {
+                shell.classList.remove('pv-page-enter');
+                void shell.offsetWidth;
+                shell.classList.add('pv-page-enter');
+              }
+            }, 220);
+          } else {
+            _origOpenSample.apply(this, arguments);
+          }
+        };
+      }
+
+      if (typeof window.returnToExploreFolders === 'function') {
+        const _origReturnExplore = window.returnToExploreFolders;
+        window.returnToExploreFolders = function () {
+          const shell = document.getElementById('app-shell');
+          if (shell && !shell.classList.contains('hidden')) {
+            shell.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+            shell.style.opacity = '0';
+            shell.style.transform = 'translateY(8px)';
+            setTimeout(function () {
+              shell.style.opacity = '';
+              shell.style.transform = '';
+              _origReturnExplore.apply(this, arguments);
+            }, 210);
+          } else {
+            _origReturnExplore.apply(this, arguments);
+          }
+        };
+      }
+    })();
+  </script>
 </body>
 </html>

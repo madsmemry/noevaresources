@@ -2291,7 +2291,7 @@
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] lg:h-screen lg:w-screen lg:overflow-hidden overflow-y-auto font-display bg-[#EFF5FB] text-[#0F172A]';
+      el.className = 'fixed inset-0 z-[85] lg:h-screen lg:w-screen lg:overflow-hidden overflow-y-auto font-display bg-[#E0F2FE] text-[#0F172A]';
 
       el.innerHTML = `
         <style>
@@ -2309,14 +2309,14 @@
             background: rgba(255, 255, 255, 0.75);
           }
           #user-home-screen .tr-top-pill.active {
-            background: #14171F;
+            background: #0F172A;
             color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(20, 23, 31, 0.18);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
           }
           .tr-card {
             background: #FFFFFF;
             border-radius: 22px;
-            border: 1px solid #E5EDF6;
+            border: 1px solid #BAE6FD;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
           }
           .tr-map-pin {
@@ -2337,7 +2337,7 @@
         </style>
 
         <!-- AIRY FROSTED-SKY OUTER BACKDROP + CRISP WHITE INNER DASHBOARD -->
-        <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5 bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-[#FFFFFF]">
+        <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5 bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE]">
 
           <!-- =============================================================== -->
           <!-- 1. TOP NAVBAR: Logo (No White Border) | Dashboard & Planners | + New Trip, Profile & Settings -->
@@ -2358,12 +2358,12 @@
             <!-- Right: + New Trip, Profile Icon beside Settings -->
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="openTemplateChoiceModal(currentUser)"
-                class="px-3.5 py-2 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                class="px-3.5 py-2 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">New Trip</span>
               </button>
               <button type="button" onclick="openAccountCard()" title="Profile" aria-label="Profile"
-                class="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#DCE8F5] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
+                class="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#BAE6FD] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
                 ${avatarSvg(savedAv)}
               </button>
               <button type="button" onclick="openUserSettingsPage()" title="Settings" aria-label="Settings"
@@ -2376,7 +2376,7 @@
           <!-- =============================================================== -->
           <!-- 2. MAIN WHITE DASHBOARD CONTAINER CARD (Clean, No Extra Banner)  -->
           <!-- =============================================================== -->
-          <div class="flex-1 min-h-0 rounded-[26px] sm:rounded-[30px] bg-white border border-[#E5EDF6] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div class="flex-1 min-h-0 rounded-[26px] sm:rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
 
             <!-- 4-COLUMN BENTO DASHBOARD BODY -->
             <div id="tr-bento-body" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5"></div>
@@ -2621,7 +2621,7 @@
           </div>
 
           <div class="flex items-center gap-2 pt-1">
-            <button type="submit" class="flex-1 py-3 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-display font-extrabold text-xs transition">
+            <button type="submit" class="flex-1 py-3 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-display font-extrabold text-xs transition">
               ${existing ? 'Save Changes' : 'Save Document'}
             </button>
             ${existing ? `
@@ -2719,7 +2719,7 @@
             <h3 class="font-display font-extrabold text-xl text-ink">All Documents</h3>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Add Doc</button>
+            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Add Doc</button>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
         </div>
@@ -2886,17 +2886,17 @@
             <!-- Top Header -->
             <header class="flex flex-wrap items-center justify-between gap-3">
               <button type="button" onclick="trGo('dashboard')"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE] border border-[#DCE8F5] shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE] border border-[#BAE6FD] shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span>Back to Dashboard</span>
               </button>
 
               <!-- Progress Counters -->
               <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span class="px-3 py-1.5 rounded-full bg-white border border-[#DCE8F5] text-xs font-extrabold text-[#0F172A]">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A]">
                   🌍 ${pins.length} Countries
                 </span>
-                <span class="px-3 py-1.5 rounded-full bg-white border border-[#DCE8F5] text-xs font-extrabold text-[#0F172A]">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A]">
                   🏙️ ${uniqueCities.size} Cities
                 </span>
                 <span class="px-3 py-1.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-xs font-extrabold">
@@ -2905,9 +2905,9 @@
               </div>
 
               <!-- Year Filter -->
-              <div class="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#DCE8F5]">
+              <div class="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#BAE6FD]">
                 <button type="button" data-map-yr="All"
-                  class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === 'All' ? 'bg-[#14171F] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
+                  class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === 'All' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
                   All Years
                 </button>
                 ${years.map(yr => `
@@ -2921,12 +2921,12 @@
 
             <!-- Interactive Map + Country Trip Details Drawer -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-8 rounded-[28px] bg-white border border-[#E5EDF6] p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="lg:col-span-8 rounded-[28px] bg-white border border-[#BAE6FD] p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-extrabold text-[#0F172A]">Flight Paths from Malaysia (KUL)</span>
                   <span class="font-sans text-[11px] text-[#64748B]">Click any country pin to inspect trips &amp; spending</span>
                 </div>
-                <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl bg-white border border-[#E5EDF6] overflow-visible">
+                <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl bg-white border border-[#BAE6FD] overflow-visible">
                   <div class="absolute inset-0 overflow-hidden rounded-2xl">
                     ${buildWorldMapBaseSvg(pins, true)}
                   </div>
@@ -2938,7 +2938,7 @@
                   ${pins.map(mp => `
                     <button type="button" data-map-country="${esc(mp.code)}"
                       style="left:${mp.x}%; top:${mp.y}%;"
-                      class="tr-map-pin px-2.5 py-1 rounded-full shadow-sm border flex items-center gap-1.5 text-[10px] font-extrabold transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#DCE8F5] hover:border-[#0284C7]'}">
+                      class="tr-map-pin px-2.5 py-1 rounded-full shadow-sm border flex items-center gap-1.5 text-[10px] font-extrabold transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#BAE6FD] hover:border-[#0284C7]'}">
                       <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
                       <span>${esc(mp.label)}</span>
                     </button>
@@ -2947,10 +2947,10 @@
               </div>
 
               <!-- Selected Country Details Panel -->
-              <div class="lg:col-span-4 rounded-[28px] bg-white border border-[#E5EDF6] p-5 shadow-xs flex flex-col justify-between gap-4">
+              <div class="lg:col-span-4 rounded-[28px] bg-white border border-[#BAE6FD] p-5 shadow-xs flex flex-col justify-between gap-4">
                 ${activeCountry ? `
                   <div class="space-y-4">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF2F7]">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
                       <div class="flex items-center gap-2.5">
                         <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs" />
                         <div>
@@ -2967,7 +2967,7 @@
                     <div class="space-y-2 max-h-[290px] overflow-y-auto no-scrollbar">
                       ${activeCountry.trips.map(t => `
                         <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                          class="w-full text-left p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE]/60 border border-[#E5EDF6] transition space-y-1">
+                          class="w-full text-left p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE]/60 border border-[#BAE6FD] transition space-y-1">
                           <div class="flex items-center justify-between gap-2">
                             <span class="font-extrabold text-xs text-[#0F172A] truncate">${esc(t.name)}</span>
                             <span class="font-extrabold text-[11px] text-[#0284C7] shrink-0">${esc(t.currency)}${t.totalBudget.toLocaleString()}</span>
@@ -3030,7 +3030,7 @@
               <h3 class="font-extrabold text-base text-[#0F172A]">Your Travel Hub is Ready</h3>
               <p class="font-sans text-xs text-[#64748B] mt-1 max-w-md">Create a trip to track upcoming countdowns, documents, visited countries, and action items.</p>
             </div>
-            <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-5 py-2.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Create New Trip</button>
+            <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Create New Trip</button>
           </div>`;
         return;
       }
@@ -3196,7 +3196,7 @@
                   const cdText = t.isDone ? 'Completed' : (t.daysLeft !== null && t.daysLeft >= 0 ? (t.daysLeft === 0 ? 'Today' : `In ${t.daysLeft}d`) : 'TBD');
                   return `
                     <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
+                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#E0F2FE] text-left transition">
                       <div class="flex items-center gap-2 min-w-0">
                         <div class="w-8 h-8 rounded-lg overflow-hidden bg-[#E0F2FE] flex items-center justify-center shrink-0">
                           ${t.countryCode
@@ -3223,7 +3223,7 @@
                 <div class="flex items-center gap-2">
                   ${urgentDocs.length > 0 ? `<button type="button" onclick="openAllDocumentsModal()" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">View all</button>` : ''}
                   <button type="button" onclick="openDocumentModal()"
-                    class="px-2 py-0.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
+                    class="px-2 py-0.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
                     + Add
                   </button>
                 </div>
@@ -3234,7 +3234,7 @@
                   const masked = maskDocNumber(doc.docNumber);
                   return `
                     <button type="button" onclick="openDocumentModal('${esc(doc.id)}')"
-                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
+                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#E0F2FE] text-left transition">
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                           <span class="w-1.5 h-1.5 rounded-full ${meta.dotCls} shrink-0"></span>
@@ -3278,7 +3278,7 @@
               </span>
             </div>
 
-            <div class="relative flex-1 min-h-[115px] w-full rounded-2xl bg-white border border-[#E5EDF6] overflow-visible select-none">
+            <div class="relative flex-1 min-h-[115px] w-full rounded-2xl bg-white border border-[#BAE6FD] overflow-visible select-none">
               <div class="absolute inset-0 overflow-hidden rounded-2xl">
                 ${buildWorldMapBaseSvg(visitedPins, false)}
               </div>
@@ -3297,14 +3297,14 @@
 
         <!-- COLUMN 4: ACTION NEEDED -->
         <div class="tr-anim xl:col-span-3 tr-card overflow-hidden flex flex-col min-h-[320px] max-h-[640px] lg:max-h-none lg:h-full">
-          <div class="p-3.5 bg-[#14171F] text-white shrink-0 space-y-2.5">
+          <div class="p-3.5 bg-[#0F172A] text-white shrink-0 space-y-2.5">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-sm">Action Needed</h3>
               <span class="text-[11px] font-bold text-[#7DD3FC]">${actionTasks.length} to do</span>
             </div>
             <div class="grid grid-cols-4 gap-1">
               ${[['All','All'],['Booking','Bookings'],['Payment','Payments'],['Prep','Checklist']].map(([k,l]) => `
-                <button type="button" data-af="${k}" onclick="trFilterActions('${k}')" class="py-1 rounded-lg text-center transition ${k==='All'?'bg-white text-[#14171F]':'bg-white/10'}">
+                <button type="button" data-af="${k}" onclick="trFilterActions('${k}')" class="py-1 rounded-lg text-center transition ${k==='All'?'bg-white text-[#0F172A]':'bg-white/10'}">
                   <b class="block text-sm leading-tight">${actionTasks.filter(t => k==='All' || trKind(t.type)===k).length}</b>
                   <span class="block text-[8.5px] font-bold">${l}</span>
                 </button>`).join('')}
@@ -3336,7 +3336,7 @@
       document.querySelectorAll('[data-af]').forEach(b => {
         const on = b.dataset.af === kind;
         b.classList.toggle('bg-white', on);
-        b.classList.toggle('text-[#14171F]', on);
+        b.classList.toggle('text-[#0F172A]', on);
         b.classList.toggle('bg-white/10', !on);
       });
       document.querySelectorAll('[data-kind]').forEach(r => r.classList.toggle('hidden', kind !== 'All' && r.dataset.kind !== kind));
@@ -3383,7 +3383,7 @@
 
       const el = document.createElement('div');
       el.id = 'user-settings-screen';
-      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-[#FFFFFF] text-[#0F172A]';
+      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE] text-[#0F172A]';
 
       el.innerHTML = `
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
@@ -3403,7 +3403,7 @@
           </header>
 
           <!-- Profile & Avatar Card -->
-          <section class="rounded-[26px] bg-white border border-[#E5EDF6] p-5 sm:p-6 shadow-xs space-y-4">
+          <section class="rounded-[26px] bg-white border border-[#BAE6FD] p-5 sm:p-6 shadow-xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <span id="settings-avatar-preview" class="w-16 h-16 rounded-2xl overflow-hidden bg-[#E0F2FE] ring-2 ring-[#BAE6FD] shrink-0 block">
@@ -3433,27 +3433,27 @@
               <div>
                 <label class="font-bold text-[#64748B] uppercase text-[10px]">Display Name</label>
                 <input id="set-display-name" required value="${esc(currentUser.displayName || '')}" placeholder="Your name"
-                  class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F5]" />
+                  class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
               </div>
               ${byPassword ? `
                 <div>
                   <label class="font-bold text-[#64748B] uppercase text-[10px]">Email Address</label>
                   <input id="set-email" type="email" required value="${esc(currentUser.email || '')}"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F5]" />
+                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
                 </div>
                 <div>
                   <label class="font-bold text-[#64748B] uppercase text-[10px]">New Password (Optional)</label>
                   <input id="set-new-pass" type="password" minlength="6" placeholder="Leave blank to keep current"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F5]" />
+                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
                 </div>
                 <div>
                   <label class="font-bold text-[#64748B] uppercase text-[10px]">Current Password (If changing email/pass)</label>
                   <input id="set-old-pass" type="password" placeholder="Required for security changes"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE8F5]" />
+                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
                 </div>
               ` : ''}
               <div class="sm:col-span-2 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-extrabold text-xs transition">
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-extrabold text-xs transition">
                   Save Profile Details
                 </button>
               </div>
@@ -3461,7 +3461,7 @@
           </section>
 
           <!-- Private Travel Vault Manager -->
-          <section class="rounded-[26px] bg-white border border-[#E5EDF6] p-5 sm:p-6 shadow-xs space-y-3 text-xs">
+          <section class="rounded-[26px] bg-white border border-[#BAE6FD] p-5 sm:p-6 shadow-xs space-y-3 text-xs">
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="font-extrabold text-sm text-[#0F172A]">Private Travel Vault</h3>
@@ -3476,7 +3476,7 @@
                 const st = evaluateDocumentStatus(doc, trips);
                 const masked = maskDocNumber(doc.docNumber);
                 return `
-                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#E5EDF6]">
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#BAE6FD]">
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
                         <span class="text-[10px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
@@ -6139,7 +6139,7 @@
       const el = document.createElement('div');
       el.id = 'explore-folders-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = '#F4F8FD';
+      el.style.background = '#E0F2FE';
 
       const stampFlag = (code, alt, rot) =>
         `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
@@ -6202,7 +6202,7 @@
           #explore-folders-screen .pv-scard:hover .pv-scover{transform:scale(1.05)}
           #explore-folders-screen .pv-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95),rgba(9,13,22,.15) 60%,rgba(9,13,22,.25))}
         </style>
-        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-white text-[#0F172A]">
+        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE] text-[#0F172A]">
           <header class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-xl object-cover" onerror="this.style.display='none'" />
@@ -6210,11 +6210,11 @@
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeExploreFolders()" class="px-3.5 py-2 rounded-full bg-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Back to Welcome</span></button>
-              <button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white text-xs font-bold">${currentUser ? 'My dashboard' : 'Sign In'}</button>
+              <button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white text-xs font-bold">${currentUser ? 'My dashboard' : 'Sign In'}</button>
             </div>
           </header>
-          <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#E5EDF6] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">
-            <div class="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-[#EDF2F7]">
+          <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">
+            <div class="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
               <div>
                 <h1 class="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-tight">Explore Sample Trips</h1>
                 <p class="text-xs text-[#64748B] mt-1">Preview a ready-made plan, or start your own.</p>
@@ -6223,7 +6223,7 @@
             </div>
             <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
               ${cards}
-              <button type="button" onclick="promptSignInFromExplore()" class="min-h-[340px] rounded-[22px] border-2 border-dashed border-[#7DD3FC] bg-[#F4F9FF] hover:bg-[#E0F2FE] flex flex-col items-center justify-center gap-3 p-5 text-center transition">
+              <button type="button" onclick="promptSignInFromExplore()" class="min-h-[340px] rounded-[22px] border-2 border-dashed border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] flex flex-col items-center justify-center gap-3 p-5 text-center transition">
                 <span class="w-14 h-14 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center"><i data-lucide="plus" class="w-7 h-7"></i></span>
                 <span class="font-display font-extrabold text-base">Create New Trip</span>
                 <span class="text-xs text-[#64748B] max-w-[220px]">Plan your itinerary, checklist, bookings and budget in one place.</span>

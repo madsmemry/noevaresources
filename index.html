@@ -115,6 +115,14 @@
     .card-edit-btn { padding: 4px 12px; border-radius: 999px; background: #E0F2FE; color: #0F172A; font-size: 11px; font-weight: 700; }
     .card-editing > .card-edit-row .card-edit-btn { background: #0F172A; color: #fff; }
     #app-shell [id^="admin-unlock-btn"][title="Account"] { display: none !important; }
+    @media (max-width: 639px) {
+      #view-itinerary > div:first-child,
+      #view-checklist > div:first-child,
+      #view-bookearly > div:first-child,
+      #view-budget > div:first-child {
+        margin-top: -0.5rem;
+      }
+    }
     @media (min-width: 1024px) {
       #app-shell { padding-left: 15rem !important; }
       #app-shell > header { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: 13.5rem; margin: 0; padding: 20px 14px; flex-direction: column; align-items: stretch; justify-content: flex-start; background: #fff; border-right: 1px solid #BAE6FD; border-bottom: 0; overflow-y: auto; }
@@ -289,7 +297,7 @@
 
   <div id="app-shell" class="hidden min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
     <!-- TOP NAVIGATION BAR (STICKY) -->
-    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-3 sm:mb-5 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-4 sm:mb-5 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
       <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
       <div class="flex items-center justify-between lg:justify-start gap-2 min-w-0 w-full">
         <!-- Left cluster: Brand + Back button -->
@@ -2831,7 +2839,7 @@
 
       const el = document.createElement('div');
       el.id = 'full-world-map-screen';
-      el.className = 'flex-1 min-h-0 overflow-y-auto no-scrollbar font-display text-[#0F172A]';
+      el.className = 'flex-1 min-h-0 flex flex-col font-display text-[#0F172A]';
 
       const renderFullMap = () => {
         const filteredTrips = selectedYear === 'All' ? allTrips : allTrips.filter(t => t.year === selectedYear);
@@ -2854,30 +2862,17 @@
         const activeCountry = selectedCountryCode ? byCountry[selectedCountryCode] : null;
 
         el.innerHTML = `
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
-            <!-- Top Header -->
-            <header class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-h-0 flex flex-col gap-3">
+            <!-- Top Header: Back to Dashboard + Year Filter -->
+            <header class="shrink-0 flex flex-wrap items-center justify-between gap-2">
               <button type="button" onclick="trGo('dashboard')"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE] border border-[#BAE6FD] shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A] transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span>Back to Dashboard</span>
               </button>
 
-              <!-- Progress Counters -->
-              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span class="px-3 py-1.5 rounded-full bg-white border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A]">
-                  🌍 ${pins.length} Countries
-                </span>
-                <span class="px-3 py-1.5 rounded-full bg-white border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A]">
-                  🏙️ ${uniqueCities.size} Cities
-                </span>
-                <span class="px-3 py-1.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-xs font-extrabold">
-                  ${worldPct}% World Explored
-                </span>
-              </div>
-
               <!-- Year Filter -->
-              <div class="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#BAE6FD]">
+              <div class="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-full border border-[#BAE6FD]">
                 <button type="button" data-map-yr="All"
                   class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === 'All' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
                   All Years
@@ -2891,14 +2886,15 @@
               </div>
             </header>
 
-            <!-- Interactive Map + Country Trip Details Drawer -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-8 rounded-[28px] bg-white border border-[#BAE6FD] p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div class="flex items-center justify-between text-xs">
+            <!-- Interactive Map + Country Trip Details Drawer (Maximised Full Height) -->
+            <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+              <!-- Left: Map Card -->
+              <div class="lg:col-span-8 min-h-[260px] lg:h-full rounded-[24px] bg-white border border-[#BAE6FD] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                <div class="shrink-0 flex items-center justify-between gap-2 text-xs">
                   <span class="font-extrabold text-[#0F172A]">Flight Paths from Malaysia (KUL)</span>
-                  <span class="font-sans text-[11px] text-[#64748B]">Click any country pin to inspect trips &amp; spending</span>
+                  <span class="hidden sm:inline font-sans text-[11px] text-[#64748B]">Click any country pin to inspect trips &amp; spending</span>
                 </div>
-                <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl bg-white border border-[#BAE6FD] overflow-visible">
+                <div class="relative flex-1 min-h-[210px] w-full rounded-2xl bg-[#F8FAFC]/60 border border-[#BAE6FD] overflow-visible">
                   <div class="absolute inset-0 overflow-hidden rounded-2xl">
                     ${buildWorldMapBaseSvg(pins, true)}
                   </div>
@@ -2906,7 +2902,7 @@
                   <div style="left:${WORLD_COUNTRIES_COORDS.my.x}%; top:${WORLD_COUNTRIES_COORDS.my.y}%;"
                     title="Malaysia"
                     class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[8.5px] sm:text-[9.5px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap">
-                    <span>🇲🇾</span>
+                    <img src="https://flagcdn.com/w40/my.png" alt="Malaysia" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
                     <span class="sm:hidden">MY</span>
                     <span class="hidden sm:inline">Malaysia</span>
                   </div>
@@ -2923,25 +2919,50 @@
                 </div>
               </div>
 
-              <!-- Selected Country Details Panel -->
-              <div class="lg:col-span-4 rounded-[28px] bg-white border border-[#BAE6FD] p-5 shadow-xs flex flex-col justify-between gap-4">
+              <!-- Right: Travel Stats Strip + Selected Country Details Panel -->
+              <div class="lg:col-span-4 lg:h-full rounded-[24px] bg-white border border-[#BAE6FD] p-4 flex flex-col justify-between gap-3.5 min-h-0">
+                <!-- Clean Emoji-Free Exploration Metrics Strip (Above Total Spent) -->
+                <div class="shrink-0 grid grid-cols-3 divide-x divide-[#BAE6FD] rounded-2xl border border-[#BAE6FD] bg-[#F8FAFC] overflow-hidden">
+                  <div class="py-2.5 px-2 text-center">
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
+                      <i data-lucide="globe" class="w-3 h-3 text-[#0284C7]"></i>
+                      <span>Countries</span>
+                    </div>
+                    <span class="block font-extrabold text-base sm:text-lg text-[#0F172A] leading-tight mt-0.5">${pins.length}</span>
+                  </div>
+                  <div class="py-2.5 px-2 text-center">
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-[#0284C7]"></i>
+                      <span>Cities</span>
+                    </div>
+                    <span class="block font-extrabold text-base sm:text-lg text-[#0F172A] leading-tight mt-0.5">${uniqueCities.size}</span>
+                  </div>
+                  <div class="py-2.5 px-2 text-center bg-[#E0F2FE]/55">
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#0369A1]">
+                      <i data-lucide="compass" class="w-3 h-3 text-[#0284C7]"></i>
+                      <span>World</span>
+                    </div>
+                    <span class="block font-extrabold text-base sm:text-lg text-[#0284C7] leading-tight mt-0.5">${worldPct}%</span>
+                  </div>
+                </div>
+
                 ${activeCountry ? `
-                  <div class="space-y-4">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
-                      <div class="flex items-center gap-2.5">
-                        <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs" />
-                        <div>
-                          <h3 class="font-extrabold text-base text-[#0F172A]">${esc(activeCountry.label)}</h3>
+                  <div class="flex-1 min-h-0 flex flex-col gap-3">
+                    <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs shrink-0" />
+                        <div class="min-w-0">
+                          <h3 class="font-extrabold text-base text-[#0F172A] truncate">${esc(activeCountry.label)}</h3>
                           <span class="font-sans text-[11px] text-[#64748B]">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
                         </div>
                       </div>
-                      <div class="text-right">
-                        <span class="block text-[9.5px] font-bold uppercase text-[#94A3B8]">Total Spent</span>
-                        <span class="font-extrabold text-sm text-[#0284C7]">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
+                      <div class="text-right shrink-0">
+                        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Spent</span>
+                        <span class="font-extrabold text-sm sm:text-base text-[#0284C7]">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
                       </div>
                     </div>
 
-                    <div class="space-y-2 max-h-[290px] overflow-y-auto no-scrollbar">
+                    <div class="flex-1 min-h-0 space-y-2 overflow-y-auto no-scrollbar pr-0.5">
                       ${activeCountry.trips.map(t => `
                         <button type="button" onclick="openUserTripById('${esc(t.id)}')"
                           class="w-full text-left p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE]/60 border border-[#BAE6FD] transition space-y-1">
@@ -2955,7 +2976,7 @@
                     </div>
                   </div>
                 ` : `
-                  <div class="my-auto text-center py-10 space-y-2">
+                  <div class="my-auto text-center py-8 space-y-1.5">
                     <p class="font-extrabold text-sm text-[#0F172A]">No visited countries yet</p>
                     <p class="font-sans text-xs text-[#64748B]">Add a trip to see flight paths and country details here.</p>
                   </div>
@@ -2982,7 +3003,7 @@
       };
 
       const panel = document.getElementById('tr-bento-body');
-      panel.innerHTML = '<style>#full-world-map-screen>div{min-height:0;padding:0;max-width:none}</style>';
+      panel.innerHTML = '';
       panel.appendChild(el);
       renderFullMap();
     }
@@ -3568,7 +3589,7 @@
       document.getElementById('trip-wizard-overlay')?.remove();
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
-      el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none flex flex-col';
+      el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
       el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 300px, #F8FAFC 100%)';
 
       const stepHeader = (backJs, rightHtml = '') => `
@@ -3640,16 +3661,18 @@
                     <input type="text" placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'})" value="${esc(ct.name)}"
                       oninput="_wiz.cities[${idx}].name = this.value"
                       class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div class="min-w-0">
-                        <label class="block text-[9.5px] font-bold uppercase text-muted mb-0.5">Start date</label>
+                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">Start date</label>
                         <input type="date" value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value"
-                          class="w-full max-w-full min-w-0 box-border px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink appearance-none" />
+                          style="min-height: 40px;"
+                          class="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-semibold text-ink text-left" />
                       </div>
                       <div class="min-w-0">
-                        <label class="block text-[9.5px] font-bold uppercase text-muted mb-0.5">End date</label>
+                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">End date</label>
                         <input type="date" value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value"
-                          class="w-full max-w-full min-w-0 box-border px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink appearance-none" />
+                          style="min-height: 40px;"
+                          class="block w-full max-w-full min-w-0 box-border px-3 py-2 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-semibold text-ink text-left" />
                       </div>
                     </div>
                   </div>

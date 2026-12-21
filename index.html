@@ -115,14 +115,6 @@
     .card-edit-btn { padding: 4px 12px; border-radius: 999px; background: #E0F2FE; color: #0F172A; font-size: 11px; font-weight: 700; }
     .card-editing > .card-edit-row .card-edit-btn { background: #0F172A; color: #fff; }
     #app-shell [id^="admin-unlock-btn"][title="Account"] { display: none !important; }
-    @media (max-width: 639px) {
-      #view-itinerary > div:first-child,
-      #view-checklist > div:first-child,
-      #view-bookearly > div:first-child,
-      #view-budget > div:first-child {
-        margin-top: -0.5rem;
-      }
-    }
     @media (min-width: 1024px) {
       #app-shell { padding-left: 15rem !important; }
       #app-shell > header { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: 13.5rem; margin: 0; padding: 20px 14px; flex-direction: column; align-items: stretch; justify-content: flex-start; background: #fff; border-right: 1px solid #BAE6FD; border-bottom: 0; overflow-y: auto; }
@@ -425,7 +417,7 @@
       </aside>
 
       <!-- RIGHT MAIN PANEL (Appears FIRST on mobile) -->
-      <main class="order-1 lg:order-2 lg:col-span-8 space-y-6">
+      <main class="order-1 lg:order-2 lg:col-span-8">
 
         <!-- VIEW 0: HOMEPAGE OVERVIEW -->
         <section id="view-home" class="space-y-5">

@@ -156,7 +156,7 @@
     <!-- ========================================================================= -->
   <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
   <!-- ========================================================================= -->
-  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 45%, #FEF3C7 100%);">
+  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed;">
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -2260,7 +2260,8 @@
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] lg:h-screen lg:w-screen lg:overflow-hidden overflow-y-auto font-display bg-[#E0F2FE] text-[#0F172A]';
+      el.className = 'fixed inset-0 z-[85] lg:h-screen lg:w-screen lg:overflow-hidden overflow-y-auto font-display text-[#0F172A]';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed';
 
       el.innerHTML = `
         <style>
@@ -2305,11 +2306,11 @@
           .tr-anim { animation: trFadeIn 0.22s ease both; }
         </style>
 
-        <!-- AIRY FROSTED-SKY OUTER BACKDROP + CRISP WHITE INNER DASHBOARD -->
-        <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5 bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE]">
+        <!-- UNIFIED SKY-TO-CANVAS BACKDROP + CRISP WHITE INNER DASHBOARD -->
+        <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5">
 
           <!-- =============================================================== -->
-          <!-- 1. TOP NAVBAR: Logo (No White Border) | Dashboard & Planners | + New Trip, Profile & Settings -->
+          <!-- 1. TOP NAVBAR: Logo | Dashboard & Planners | Profile & Settings -->
           <!-- =============================================================== -->
           <header class="flex items-center justify-between gap-2 shrink-0">
             <!-- Left: Borderless Logo -->
@@ -2324,20 +2325,15 @@
               <button type="button" data-hub="planners" class="tr-top-pill" onclick="trGo('planners')">Planners</button>
             </nav>
 
-            <!-- Right: + New Trip, Profile Icon beside Settings -->
+            <!-- Right: Profile Icon beside Settings -->
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="openTemplateChoiceModal(currentUser)"
-                class="px-3.5 py-2 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">New Trip</span>
-              </button>
-              <button type="button" onclick="openAccountCard()" title="Profile" aria-label="Profile"
+              <button type="button" id="uh-profile-btn" onclick="openAccountCard()" title="Profile" aria-label="Profile"
                 class="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#BAE6FD] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
                 ${avatarSvg(savedAv)}
               </button>
-              <button type="button" onclick="openUserSettingsPage()" title="Settings" aria-label="Settings"
-                class="w-9 h-9 rounded-full bg-white/90 hover:bg-[#E0F2FE] text-[#0F172A] hover:text-[#0284C7] border border-white shadow-2xs flex items-center justify-center transition shrink-0">
-                <i data-lucide="settings" class="w-4 h-4"></i>
+              <button type="button" onclick="signOutUser()" title="Log Out" aria-label="Log Out"
+                class="w-9 h-9 rounded-full bg-white/90 hover:bg-red-50 text-[#0F172A] hover:text-red-600 border border-white shadow-2xs flex items-center justify-center transition shrink-0">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
               </button>
             </div>
           </header>
@@ -2988,26 +2984,11 @@
       if (window._trPage === 'map') { bodyBox.className = 'flex-1 min-h-0 flex flex-col'; return openFullWorldMapPage(); }
 
       const userDocs = currentUser ? getUserDocuments(currentUser.uid) : [];
+      const hasTrips = list.length > 0;
+      const activeIdx = hasTrips ? Math.min(window._uhSelectedIdx || 0, list.length - 1) : 0;
+      const spotlight = hasTrips ? list[activeIdx] : null;
 
-      if (!list.length) {
-        bodyBox.innerHTML = `
-          <div class="col-span-full rounded-[24px] bg-white border-2 border-dashed border-[#BAE6FD] p-8 flex flex-col items-center justify-center text-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
-              <i data-lucide="compass" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-base text-[#0F172A]">Your Travel Hub is Ready</h3>
-              <p class="font-sans text-xs text-[#64748B] mt-1 max-w-md">Create a trip to track upcoming countdowns, documents, visited countries, and action items.</p>
-            </div>
-            <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Create New Trip</button>
-          </div>`;
-        return;
-      }
-
-      const activeIdx = Math.min(window._uhSelectedIdx || 0, list.length - 1);
-      const spotlight = list[activeIdx];
-
-      // 1. Sort Documents by Urgency and show ONLY the 3 most urgent items on the dashboard card
+      // 1. Sort Documents by Urgency
       const urgentDocs = [...userDocs]
         .map(doc => ({ doc, meta: evaluateDocumentStatus(doc, list) }))
         .sort((a, b) => a.meta.urgency - b.meta.urgency);
@@ -3071,11 +3052,11 @@
           recentFeed.push({ icon: 'ticket', color: 'text-indigo-700 bg-indigo-100', text: `Booked ${b.title}`, sub: t.country || t.name, tripId: t.id });
         });
       });
-      if (!recentFeed.length && list.length) {
+      if (!recentFeed.length && hasTrips) {
         recentFeed.push({ icon: 'sparkles', color: 'text-[#0284C7] bg-[#E0F2FE]', text: `Created ${list[0].name}`, sub: 'Ready to plan', tripId: list[0].id });
       }
 
-      // 4. Visited Countries Pins (No "planned" label — simple visited countries map card)
+      // 4. Visited Countries Pins
       const visitedPins = [];
       const seenPins = new Set();
       list.forEach(t => {
@@ -3090,40 +3071,65 @@
         return 'bg-sky-100 text-sky-800';
       };
 
-      // Render Clean 4-Column Bento Grid
+      const defaultHeroCover = 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=80';
+
       bodyBox.innerHTML = `
         <!-- COLUMN 1 (3 Cols): FEATURED TRIP PORTRAIT CARD + RECENT ACTIVITY -->
         <div class="tr-anim xl:col-span-3 flex flex-col justify-between gap-3 min-h-0">
-          <!-- Portrait Trip Card -->
-          <div onclick="openUserTripById('${esc(spotlight.id)}')"
-            class="cursor-pointer group relative flex-1 min-h-[195px] rounded-[22px] overflow-hidden bg-[#0F172A] shadow-[0_12px_26px_rgba(15,23,42,0.12)] flex flex-col justify-between p-3.5">
-            <img src="${esc(spotlight.coverImg)}" alt="${esc(spotlight.name)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/25 to-black/20"></div>
+          ${hasTrips ? `
+            <div onclick="openUserTripById('${esc(spotlight.id)}')"
+              class="cursor-pointer group relative flex-1 min-h-[195px] rounded-[22px] overflow-hidden bg-[#0F172A] shadow-[0_12px_26px_rgba(15,23,42,0.12)] flex flex-col justify-between p-3.5">
+              <img src="${esc(spotlight.coverImg)}" alt="${esc(spotlight.name)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/25 to-black/20"></div>
 
-            <div class="relative z-10 flex items-center justify-between gap-1.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F172A] text-[10px] font-extrabold shadow-2xs">
-                ${spotlight.countryCode ? `<img src="https://flagcdn.com/w40/${esc(spotlight.countryCode)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />` : ''}
-                <span>${spotlight.daysLeft !== null && spotlight.daysLeft >= 0 ? `In ${spotlight.daysLeft}d` : esc(spotlight.status)}</span>
-              </span>
-              ${list.length > 1 ? `
-                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
-                  <button type="button" onclick="selectTripriseTrip(${activeIdx - 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">‹</button>
-                  <button type="button" onclick="selectTripriseTrip(${activeIdx + 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">›</button>
-                </div>
-              ` : ''}
-            </div>
+              <div class="relative z-10 flex items-center justify-between gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F172A] text-[10px] font-extrabold shadow-2xs">
+                  ${spotlight.countryCode ? `<img src="https://flagcdn.com/w40/${esc(spotlight.countryCode)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />` : ''}
+                  <span>${spotlight.daysLeft !== null && spotlight.daysLeft >= 0 ? `In ${spotlight.daysLeft}d` : esc(spotlight.status)}</span>
+                </span>
+                ${list.length > 1 ? `
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" onclick="selectTripriseTrip(${activeIdx - 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">‹</button>
+                    <button type="button" onclick="selectTripriseTrip(${activeIdx + 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">›</button>
+                  </div>
+                ` : ''}
+              </div>
 
-            <div class="relative z-10 my-auto flex justify-center">
-              <span class="px-4 py-1.5 rounded-full bg-white/95 group-hover:bg-[#0284C7] text-[#0F172A] group-hover:text-white font-extrabold text-[11px] shadow-md transition">
-                Open Planner →
-              </span>
-            </div>
+              <div class="relative z-10 my-auto flex justify-center">
+                <span class="px-4 py-1.5 rounded-full bg-white/95 group-hover:bg-[#0284C7] text-[#0F172A] group-hover:text-white font-extrabold text-[11px] shadow-md transition">
+                  Open Planner →
+                </span>
+              </div>
 
-            <div class="relative z-10 text-white">
-              <h3 class="font-extrabold text-base tracking-tight uppercase leading-tight line-clamp-1">${esc(spotlight.name)}</h3>
-              <p class="font-sans text-[10.5px] text-white/80 truncate">${esc(spotlight.dateBadge || spotlight.country || 'Custom Trip')}</p>
+              <div class="relative z-10 text-white">
+                <h3 class="font-extrabold text-base tracking-tight uppercase leading-tight line-clamp-1">${esc(spotlight.name)}</h3>
+                <p class="font-sans text-[10.5px] text-white/80 truncate">${esc(spotlight.dateBadge || spotlight.country || 'Custom Trip')}</p>
+              </div>
             </div>
-          </div>
+          ` : `
+            <div onclick="openTemplateChoiceModal(currentUser)"
+              class="cursor-pointer group relative flex-1 min-h-[195px] rounded-[22px] overflow-hidden bg-[#0F172A] shadow-[0_12px_26px_rgba(15,23,42,0.12)] flex flex-col justify-between p-3.5">
+              <img src="${defaultHeroCover}" alt="Start your first trip" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/35 to-black/20"></div>
+
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0369A1] text-[10px] font-extrabold shadow-2xs">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> Ready to Plan
+                </span>
+              </div>
+
+              <div class="relative z-10 my-auto flex justify-center">
+                <span class="px-4 py-2 rounded-full bg-white/95 group-hover:bg-[#0284C7] text-[#0F172A] group-hover:text-white font-extrabold text-[11px] shadow-md transition">
+                  + Create First Trip
+                </span>
+              </div>
+
+              <div class="relative z-10 text-white">
+                <h3 class="font-extrabold text-base tracking-tight uppercase leading-tight">Your Next Adventure</h3>
+                <p class="font-sans text-[10.5px] text-white/80">Tap to pick a country &amp; start planning</p>
+              </div>
+            </div>
+          `}
 
           <!-- Compact Recent Activity Strip -->
           <div class="tr-card p-3 space-y-1.5 shrink-0">
@@ -3132,7 +3138,7 @@
               <i data-lucide="activity" class="w-3.5 h-3.5 text-[#0284C7]"></i>
             </div>
             <div class="space-y-1.5">
-              ${recentFeed.slice(0, 2).map(rf => `
+              ${recentFeed.length ? recentFeed.slice(0, 2).map(rf => `
                 <div class="w-full flex items-center gap-2 p-1">
                   <span class="w-6 h-6 rounded-lg ${rf.color} flex items-center justify-center shrink-0">
                     <i data-lucide="${rf.icon}" class="w-3 h-3"></i>
@@ -3142,26 +3148,39 @@
                     <p class="font-sans text-[9px] text-[#64748B] truncate">${esc(rf.sub)}</p>
                   </div>
                 </div>
-              `).join('')}
+              `).join('') : `
+                <div class="py-2 px-1 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  </span>
+                  <p class="font-sans text-[10px] text-[#64748B] leading-snug">No activity yet — add a trip to log stays, bookings &amp; expenses.</p>
+                </div>
+              `}
             </div>
           </div>
         </div>
 
-        <!-- MIDDLE STACK (6 Cols): TOP = UPCOMING TRIPS + DOCUMENT STATUS | BOTTOM = SIMPLE VISITED WORLD MAP -->
+        <!-- MIDDLE STACK (6 Cols): TOP = UPCOMING TRIPS + DOCUMENT STATUS | BOTTOM = VISITED WORLD MAP -->
         <div class="tr-anim xl:col-span-6 flex flex-col justify-between gap-3.5 min-h-0">
 
-          <!-- Top Row: Upcoming Trips + Document Status (Only 3 Most Urgent + View all) -->
+          <!-- Top Row: Upcoming Trips + Document Status -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
 
-            <!-- Card 1: UPCOMING TRIPS -->
+            <!-- Card 1: UPCOMING TRIPS (View All + + Add) -->
             <div class="tr-card p-3.5 flex flex-col justify-start gap-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Upcoming Trips</h3>
-                <button type="button" onclick="trGo('planners')" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">All (${list.length})</button>
+                <div class="flex items-center gap-2">
+                  ${hasTrips ? `<button type="button" onclick="trGo('planners')" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">View All</button>` : ''}
+                  <button type="button" onclick="openTemplateChoiceModal(currentUser)"
+                    class="px-2 py-0.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
+                    + Add
+                  </button>
+                </div>
               </div>
 
               <div class="h-[162px] flex flex-col justify-start gap-1.5 overflow-hidden">
-                ${list.slice(0, 3).map(t => {
+                ${hasTrips ? list.slice(0, 3).map(t => {
                   const cdText = t.isDone ? 'Completed' : (t.daysLeft !== null && t.daysLeft >= 0 ? (t.daysLeft === 0 ? 'Today' : `In ${t.daysLeft}d`) : 'TBD');
                   return `
                     <button type="button" onclick="openUserTripById('${esc(t.id)}')"
@@ -3181,11 +3200,19 @@
                         ${esc(t.status)}
                       </span>
                     </button>`;
-                }).join('')}
+                }).join('') : `
+                  <div class="my-auto py-4 px-2 text-center space-y-2">
+                    <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">No upcoming trips yet. Add your first destination to start your countdown.</p>
+                    <button type="button" onclick="openTemplateChoiceModal(currentUser)"
+                      class="px-3.5 py-1.5 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
+                      + Add Trip
+                    </button>
+                  </div>
+                `}
               </div>
             </div>
 
-            <!-- Card 2: DOCUMENT STATUS (3 Most Urgent + View all + + Add) -->
+            <!-- Card 2: DOCUMENT STATUS -->
             <div class="tr-card p-3.5 flex flex-col justify-start gap-2 bg-white">
               <div class="flex items-center justify-between gap-1">
                 <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Document Status</h3>
@@ -3219,10 +3246,10 @@
                       </span>
                     </button>`;
                 }).join('') : `
-                  <div class="py-4 text-center space-y-1.5">
-                    <p class="font-sans text-[10.5px] text-[#64748B]">Track passport expiry, visas &amp; e-tickets privately.</p>
+                  <div class="my-auto py-4 px-2 text-center space-y-2">
+                    <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">Add passports, visas &amp; e-tickets to track expiry alerts privately.</p>
                     <button type="button" onclick="openDocumentModal()"
-                      class="px-3 py-1 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
+                      class="px-3.5 py-1.5 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
                       + Add Document
                     </button>
                   </div>
@@ -3232,7 +3259,7 @@
 
           </div>
 
-          <!-- Bottom Row: SIMPLE VISITED WORLD MAP CARD (Coloured countries + "X visited" + Full Map Page trigger) -->
+          <!-- Bottom Row: VISITED WORLD MAP CARD -->
           <div onclick="trGo('map')"
             class="cursor-pointer group tr-card flex-1 min-h-[165px] p-3.5 flex flex-col justify-between gap-2 bg-white hover:border-[#BAE6FD] transition">
             <div class="flex items-center justify-between gap-2">
@@ -3252,13 +3279,19 @@
                 ${buildWorldMapBaseSvg(visitedPins, false)}
               </div>
 
-              ${visitedPins.map(mp => `
+              ${visitedPins.length ? visitedPins.map(mp => `
                 <div style="left:${mp.x}%; top:${mp.y}%;"
                   class="tr-map-pin px-2 py-0.5 rounded-full bg-[#0284C7] text-white shadow-sm flex items-center gap-1 text-[9.5px] font-extrabold">
                   <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" alt="${esc(mp.label)}" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
                   <span class="whitespace-nowrap">${esc(mp.label)}</span>
                 </div>
-              `).join('')}
+              `).join('') : `
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <span class="px-3 py-1 rounded-full bg-white/95 border border-[#BAE6FD] shadow-2xs font-sans text-[10.5px] font-semibold text-[#475569]">
+                    Add a trip to pin countries on your world map
+                  </span>
+                </div>
+              `}
             </div>
           </div>
 
@@ -3293,7 +3326,17 @@
                 </span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#94A3B8] shrink-0"></i>
               </button>`;
-            }).join('') : '<p class="text-xs text-center text-[#64748B] py-6">All caught up. Nothing to book, pay or pack.</p>'}
+            }).join('') : `
+              <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8 space-y-2">
+                <div class="w-10 h-10 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+                <p class="font-bold text-xs text-[#0F172A]">${hasTrips ? 'All caught up!' : 'No tasks yet'}</p>
+                <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">
+                  ${hasTrips ? 'Nothing left to book, pay, or pack right now.' : 'Create a trip and add bookings, expenses, or packing items to track them here.'}
+                </p>
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -3344,15 +3387,13 @@
       if (!currentUser) { openAdminAuthModal(); return; }
       document.getElementById('user-settings-screen')?.remove();
 
-      const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Traveler');
-      const savedAv = localStorage.getItem('pinvara_avatar_' + currentUser.uid);
-      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
       const userDocs = getUserDocuments(currentUser.uid);
       const trips = window._uhTripList || [];
 
       const el = document.createElement('div');
       el.id = 'user-settings-screen';
-      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE] text-[#0F172A]';
+      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display text-[#0F172A]';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed';
 
       el.innerHTML = `
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
@@ -3363,71 +3404,13 @@
               <i data-lucide="arrow-left" class="w-4 h-4"></i>
               <span>Back to Dashboard</span>
             </button>
-            <span class="font-extrabold text-sm text-[#0369A1] uppercase tracking-wider">Account &amp; Settings</span>
+            <span class="font-extrabold text-sm text-[#0369A1] uppercase tracking-wider">Settings</span>
             <button type="button" onclick="signOutUser()"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span>Log Out</span>
             </button>
           </header>
-
-          <!-- Profile & Avatar Card -->
-          <section class="rounded-[26px] bg-white border border-[#BAE6FD] p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <span id="settings-avatar-preview" class="w-16 h-16 rounded-2xl overflow-hidden bg-[#E0F2FE] ring-2 ring-[#BAE6FD] shrink-0 block">
-                  ${avatarSvg(savedAv)}
-                </span>
-                <div>
-                  <h2 class="font-extrabold text-lg text-[#0F172A]">${esc(displayName)}</h2>
-                  <p class="font-sans text-xs text-[#64748B]">${esc(currentUser.email || '')}</p>
-                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold">Organizer Account</span>
-                </div>
-              </div>
-              <button type="button" onclick="document.getElementById('settings-avatar-grid').classList.toggle('hidden')"
-                class="px-4 py-2 rounded-full bg-[#F1F5F9] hover:bg-[#E0F2FE] text-xs font-extrabold text-[#0F172A] transition self-start sm:self-center">
-                Change Avatar
-              </button>
-            </div>
-
-            <div id="settings-avatar-grid" class="hidden grid grid-cols-4 sm:grid-cols-8 gap-2 pt-2 border-t border-[#F1F5F9]">
-              ${Object.keys(AVATARS).map(k => `
-                <button type="button" onclick="chooseSettingsAvatar('${k}')" class="w-11 h-11 mx-auto rounded-full hover:scale-110 transition">
-                  ${avatarSvg(k)}
-                </button>
-              `).join('')}
-            </div>
-
-            <form onsubmit="saveSettingsProfileForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#F1F5F9] text-xs">
-              <div>
-                <label class="font-bold text-[#64748B] uppercase text-[10px]">Display Name</label>
-                <input id="set-display-name" required value="${esc(currentUser.displayName || '')}" placeholder="Your name"
-                  class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
-              </div>
-              ${byPassword ? `
-                <div>
-                  <label class="font-bold text-[#64748B] uppercase text-[10px]">Email Address</label>
-                  <input id="set-email" type="email" required value="${esc(currentUser.email || '')}"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
-                </div>
-                <div>
-                  <label class="font-bold text-[#64748B] uppercase text-[10px]">New Password (Optional)</label>
-                  <input id="set-new-pass" type="password" minlength="6" placeholder="Leave blank to keep current"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
-                </div>
-                <div>
-                  <label class="font-bold text-[#64748B] uppercase text-[10px]">Current Password (If changing email/pass)</label>
-                  <input id="set-old-pass" type="password" placeholder="Required for security changes"
-                    class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#BAE6FD]" />
-                </div>
-              ` : ''}
-              <div class="sm:col-span-2 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-extrabold text-xs transition">
-                  Save Profile Details
-                </button>
-              </div>
-            </form>
-          </section>
 
           <!-- Private Travel Vault Manager -->
           <section class="rounded-[26px] bg-white border border-[#BAE6FD] p-5 sm:p-6 shadow-xs space-y-3 text-xs">
@@ -4071,45 +4054,32 @@
 
     async function chooseAvatar(key) {
       localStorage.setItem('pinvara_avatar_' + currentUser.uid, key);
-      document.getElementById('account-avatar').innerHTML = avatarSvg(key);
+      const av = document.getElementById('account-avatar');
+      if (av) av.innerHTML = avatarSvg(key);
+      const hubBtn = document.getElementById('uh-profile-btn');
+      if (hubBtn) hubBtn.innerHTML = avatarSvg(key);
       syncRoleUI();
-      lucide.createIcons();
-      try { await getUserPlannerPath(currentUser.uid).set({ avatar: key }, { merge: true }); showToast('Looking good!'); }
-      catch (e) { showToast('Avatar saved on this device only'); }
+      if (window.lucide) lucide.createIcons();
+      try { await getUserPlannerPath(currentUser.uid).set({ avatar: key }, { merge: true }); showToast('Avatar updated!'); }
+      catch (e) { showToast('Avatar saved on this device'); }
     }
 
     function openAccountCard() {
-      const who = currentUser.displayName || currentUser.email;
-      const items = appState.bookEarly || [];
-      const booked = items.filter(i => i.status === 'Booked').length;
-      const pct = items.length ? Math.round(booked / items.length * 100) : 0;
-      const daysCount = (appState.days || []).length;
-      const left = Math.ceil((new Date(`${appState.meta.departureDate}T00:00:00`) - new Date()) / 86400000);
+      const who = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Traveler');
       const saved = () => localStorage.getItem('pinvara_avatar_' + currentUser.uid);
-
-      const actionRow = (icon, iconBg, iconColor, title, sub, onclick) => `
-        <button onclick="${onclick}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#E0F2FE]/60 transition group">
-          <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:${iconBg};color:${iconColor}">
-            <i data-lucide="${icon}" class="w-4 h-4"></i>
-          </span>
-          <span class="flex-1 min-w-0">
-            <span class="block font-display font-bold text-sm text-ink leading-tight">${title}</span>
-            <span class="block text-[11px] text-muted truncate">${sub}</span>
-          </span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition"></i>
-        </button>`;
+      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
 
       openModal(`
         <div class="relative rounded-[24px] overflow-hidden border border-[#BAE6FD] bg-white">
-          <!-- Classic Postcard Airmail Stripe -->
+          <!-- Postcard Airmail Top Stripe -->
           <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 14px, #FFFFFF 14px, #FFFFFF 22px, #0F172A 22px, #0F172A 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
 
-          <!-- Top Dark Slate & Sky Accent Header -->
+          <!-- Profile Header -->
           <div class="px-5 pt-4 pb-5 bg-[#FAF6EE] relative" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 14px 14px;">
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">
                 <i data-lucide="compass" class="w-3 h-3"></i>
-                ${isAdmin ? 'Organizer Pass' : 'Traveler Pass'}
+                Traveler Profile
               </span>
               <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center transition">
                 <i data-lucide="x" class="w-4 h-4 text-ink"></i>
@@ -4117,17 +4087,17 @@
             </div>
 
             <div class="flex items-center gap-4">
-              <button onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Change avatar"
+              <button type="button" onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Change avatar"
                 class="relative w-[76px] h-[76px] rounded-2xl p-1 bg-white border-2 border-[#0284C7] shadow-sm shrink-0 hover:scale-105 transition">
                 <span id="account-avatar" class="block w-full h-full rounded-xl overflow-hidden">${avatarSvg(saved())}</span>
                 <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center shadow">
-                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                  <i data-lucide="camera" class="w-3 h-3"></i>
                 </span>
               </button>
 
               <div class="min-w-0 flex-1">
-                <h3 class="font-display font-extrabold text-xl text-ink leading-tight break-words">${esc(who)}</h3>
-                <p class="text-xs text-muted truncate mt-0.5">${esc(currentUser.email)}</p>
+                <h3 id="profile-card-name" class="font-display font-extrabold text-xl text-ink leading-tight break-words">${esc(who)}</h3>
+                <p id="profile-card-email" class="text-xs text-muted truncate mt-0.5">${esc(currentUser.email || '')}</p>
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0F172A] text-[#7DD3FC] text-[10px] font-display font-bold">✈ Explorer</span>
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-display font-bold">Pinvara Member</span>
@@ -4135,8 +4105,9 @@
               </div>
             </div>
 
+            <!-- Avatar Picker Grid -->
             <div id="avatar-picker" class="hidden grid grid-cols-4 sm:grid-cols-8 gap-2 mt-4 p-2.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              ${Object.keys(AVATARS).map(k => `<button onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-11 h-11 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
+              ${Object.keys(AVATARS).map(k => `<button type="button" onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-11 h-11 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
             </div>
           </div>
 
@@ -4147,30 +4118,8 @@
             <span class="w-4 h-4 rounded-full bg-slate-900/20 -mr-2 shrink-0"></span>
           </div>
 
-          <!-- Body: Active Trip + Stats Strip + Quick Actions List -->
-          <div class="p-4 space-y-3 bg-white">
-            ${new URLSearchParams(window.location.search).get('trip') ? `
-            <!-- Active Trip Summary (only shown on a planner page) -->
-            <div class="rounded-2xl bg-[#F8FAFC] border border-[#BAE6FD] p-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-muted block">Active Planner</span>
-                  <p id="account-planner" class="font-display font-extrabold text-sm text-ink truncate">Loading…</p>
-                </div>
-                <button onclick="openPlannersModal()" class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-display font-bold text-[11px] transition">
-                  Switch / New +
-                </button>
-              </div>
-              <div class="mt-2.5 h-2 rounded-full bg-[#E0F2FE] overflow-hidden">
-                <div class="h-full rounded-full transition-all" style="width:${pct}%;background:linear-gradient(90deg,#0284C7,#38BDF8)"></div>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-muted mt-1">
-                <span>${booked} of ${items.length} early bookings done</span>
-                <span class="font-bold text-[#0369A1]">${pct}%</span>
-              </div>
-            </div>` : ''}
-
-            <!-- Compact 3-Column Metrics Strip (Read-Only) -->
+          <!-- Travel Stats Strip -->
+          <div class="px-5 pt-3 pb-2 bg-white">
             <div class="grid grid-cols-3 divide-x divide-[#BAE6FD] rounded-2xl border border-[#BAE6FD] bg-[#F8FAFC] overflow-hidden select-none">
               <div class="py-2.5 px-2 text-center">
                 <span id="account-trips" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
@@ -4185,14 +4134,50 @@
                 <span class="block text-[10px] font-semibold text-muted mt-1">Cities</span>
               </div>
             </div>
-
-            <!-- Clean Action List -->
-            <div class="rounded-2xl border border-[#BAE6FD] overflow-hidden divide-y divide-[#BAE6FD]/60 bg-white">
-              ${actionRow('user-pen', '#E0F2FE', '#0284C7', 'Edit Profile', 'Display name, email & password', 'openEditProfileModal()')}
-              ${actionRow('luggage', '#E0F2FE', '#0369A1', 'My Planners', 'View, rename or create a trip', 'openPlannersModal()')}
-
-            </div>
           </div>
+
+          <!-- Inline Edit Profile Form -->
+          <form onsubmit="saveProfile(event)" class="p-5 pt-3 space-y-3 bg-white text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-extrabold text-xs uppercase tracking-wider text-ink">Edit Profile Details</span>
+              <span class="text-[10px] text-muted">Tap avatar above to switch</span>
+            </div>
+
+            <div>
+              <label class="block font-bold text-[10px] uppercase text-muted mb-1">Display Name</label>
+              <input id="f-me-name" required value="${esc(currentUser.displayName || who)}" placeholder="Your name"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+            </div>
+
+            ${byPassword ? `
+              <div>
+                <label class="block font-bold text-[10px] uppercase text-muted mb-1">Email Address</label>
+                <input id="f-me-email" type="email" required value="${esc(currentUser.email || '')}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-[10px] uppercase text-muted mb-1">New Password</label>
+                  <input id="f-me-new" type="password" minlength="6" placeholder="Optional (6+ chars)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-ink focus:outline-none focus:border-[#0284C7]" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[10px] uppercase text-muted mb-1">Current Password</label>
+                  <input id="f-me-old" type="password" placeholder="If changing email/pass"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-ink focus:outline-none focus:border-[#0284C7]" />
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pt-1 flex items-center gap-2">
+              <button type="submit" class="flex-1 py-3 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-display font-extrabold text-xs shadow-sm transition">
+                Save Profile Changes
+              </button>
+              <button type="button" onclick="signOutUser()" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
+                Log Out
+              </button>
+            </div>
+          </form>
 
           <div class="h-1.5 w-full bg-[#0284C7]"></div>
         </div>
@@ -4205,10 +4190,9 @@
         set('account-trips', list.length);
         set('account-countries', uniqCountries.size || (list.length ? 1 : 0));
         set('account-cities', totalCities);
-        set('account-planner', list.find(p => p.id === activeTripId)?.name || (list[0]?.name || 'No active planner'));
         const av = document.getElementById('account-avatar');
         if (av) av.innerHTML = avatarSvg(saved());
-      }).catch(() => { const el = document.getElementById('account-planner'); if (el) el.textContent = 'Could not load the name'; });
+      }).catch(() => {});
     }
 
     async function openPlannersModal() {
@@ -4455,21 +4439,29 @@
     async function saveProfile(e) {
       e.preventDefault();
       const val = id => document.getElementById(id)?.value || '';
-      const email = val('f-me-email').trim(), pass = val('f-me-new'), old = val('f-me-old');
+      const newName = val('f-me-name').trim();
+      const email = val('f-me-email').trim();
+      const pass = val('f-me-new');
+      const old = val('f-me-old');
       const emailChanged = email && email !== currentUser.email;
       try {
         if (emailChanged || pass) {
-          if (!old) { showToast('Enter your current password'); return; }
+          if (!old) { showToast('Enter your current password to update email/password'); return; }
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, old));
         }
-        await currentUser.updateProfile({ displayName: val('f-me-name').trim() });
+        if (newName) {
+          await currentUser.updateProfile({ displayName: newName });
+          const nameEl = document.getElementById('profile-card-name');
+          if (nameEl) nameEl.textContent = newName;
+        }
         if (pass) await currentUser.updatePassword(pass);
         if (emailChanged) await currentUser.verifyBeforeUpdateEmail(email);
+        syncRoleUI();
         closeModal();
-        showToast(emailChanged ? 'Saved. Confirm the link sent to your new email.' : 'Profile updated');
+        showToast(emailChanged ? 'Saved! Confirm the link sent to your new email.' : 'Profile updated!');
       } catch (err) {
         console.error(err);
-        showToast('Could not save. Check your current password.');
+        showToast(err.message || 'Could not save. Check your current password.');
       }
     }
 
@@ -5394,7 +5386,7 @@
       const el = document.createElement('div');
       el.id = 'intro-screen';
       el.className = 'fixed inset-0 z-[80] overflow-hidden font-display select-none';
-      el.style.background = '#e0f2fe';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed';
 
       const slides = [
         {
@@ -5439,7 +5431,7 @@
             width: 100%;
             height: 100%;
             padding: 14px;
-            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+            background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed;
             display: flex;
           }
           @media (min-width: 768px) {
@@ -6108,7 +6100,7 @@
       const el = document.createElement('div');
       el.id = 'explore-folders-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = '#E0F2FE';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed';
 
       const stampFlag = (code, alt, rot) =>
         `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
@@ -6171,7 +6163,7 @@
           #explore-folders-screen .pv-scard:hover .pv-scover{transform:scale(1.05)}
           #explore-folders-screen .pv-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95),rgba(9,13,22,.15) 60%,rgba(9,13,22,.25))}
         </style>
-        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE] text-[#0F172A]">
+        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 text-[#0F172A]" style="background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed;">
           <header class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.style.display='none'" />
@@ -6179,7 +6171,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeExploreFolders()" class="px-3.5 py-2 rounded-full bg-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Back to Welcome</span></button>
-              ${currentUser ? '<button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#0F172A] text-white text-xs font-bold">My dashboard</button>' : ''}
+              
             </div>
           </header>
           <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">

@@ -2123,25 +2123,41 @@
       document.getElementById('explore-folders-screen')?.remove();
 
       let planners = [];
-      let hasMainTrip = false;
       try {
         const snap = await getUserPlannerPath(user.uid).get();
         if (snap.exists && !isNewSignup) {
           const data = snap.data() || {};
           if (data.avatar) localStorage.setItem('pinvara_avatar_' + user.uid, data.avatar);
           if (data.json) {
-            hasMainTrip = true;
-            planners.push({ id: user.uid, name: data.mainName || 'My First Trip', country: data.mainCountry || '', countryCode: data.mainCountryCode || '', isMain: true });
+            planners.push({
+              id: user.uid,
+              name: data.mainName || 'My First Trip',
+              country: data.mainCountry || '',
+              countryCode: data.mainCountryCode || '',
+              cities: data.cities || [],
+              isMain: true
+            });
           }
           if (Array.isArray(data.planners)) {
-            data.planners.forEach(p => { if (p && p.id) planners.push({ id: p.id, name: p.name || 'Untitled Trip', country: p.country || '', countryCode: p.countryCode || '', isMain: false }); });
+            data.planners.forEach(p => {
+              if (p && p.id && !planners.some(x => x.id === p.id)) {
+                planners.push({
+                  id: p.id,
+                  name: p.name || 'Untitled Trip',
+                  country: p.country || '',
+                  countryCode: p.countryCode || '',
+                  cities: p.cities || [],
+                  isMain: false
+                });
+              }
+            });
           }
         }
       } catch (e) {
         console.error('Could not load user planners:', e);
       }
 
-      // Also merge any locally saved folders for this user so newly created trips always appear immediately
+      // Merge locally cached folders so newly created trips always appear immediately
       try {
         const localFolders = JSON.parse(localStorage.getItem('pinvara_folders_' + user.uid) || '[]');
         if (Array.isArray(localFolders)) {
@@ -2153,170 +2169,408 @@
         }
       } catch (e) {}
 
+      // Enrich planner metadata (dates, countdown, budget, activities, cover) from localStorage cache if available
+      const enriched = planners.map((p, idx) => {
+        let meta = {};
+        let days = [];
+        let budget = [];
+        let stays = [];
+        let bookEarly = [];
+        try {
+          const raw = localStorage.getItem('pinvara_universal_trip_v1_' + p.id);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            meta = parsed.meta || {};
+            days = parsed.days || [];
+            budget = parsed.budget || [];
+            stays = parsed.stays || [];
+            bookEarly = parsed.bookEarly || [];
+          }
+        } catch (e) {}
+        const dep = meta.departureDate || (Array.isArray(p.cities) && p.cities.map(c => c.start).filter(Boolean).sort()[0]) || '';
+        let daysLeft = null;
+        if (dep) {
+          const diff = Math.ceil((new Date(dep + 'T00:00:00') - new Date()) / 86400000);
+          if (!isNaN(diff)) daysLeft = diff;
+        }
+        const totalBudget = budget.reduce((acc, b) => {
+          const amt = Number(b.amount || 0);
+          return acc + (b.perPax ? amt * Number(meta.paxCount || 1) : amt);
+        }, 0);
+        const actsCount = days.reduce((acc, d) => acc + ((d.activities || []).length), 0);
+        const pendingBookings = bookEarly.filter(b => b.status !== 'Booked').length;
+        return {
+          ...p,
+          idx,
+          name: meta.heroTitle || p.name,
+          country: meta.country || p.country || '',
+          countryCode: (meta.countryCode || p.countryCode || '').toLowerCase(),
+          cities: (Array.isArray(meta.cities) && meta.cities.length ? meta.cities : p.cities) || [],
+          dateBadge: meta.heroDateBadge || '',
+          departureDate: dep,
+          daysLeft,
+          durationText: meta.durationText || (days.length ? `${days.length} Days` : ''),
+          paxCount: Number(meta.paxCount || 0),
+          currency: meta.currency || '$',
+          totalBudget,
+          daysCount: days.length,
+          actsCount,
+          staysCount: stays.length,
+          pendingBookings
+        };
+      });
+
+      // Next upcoming trip (or most recent trip)
+      const upcomingSorted = [...enriched].sort((a, b) => {
+        const ad = a.daysLeft !== null && a.daysLeft >= 0 ? a.daysLeft : 99999;
+        const bd = b.daysLeft !== null && b.daysLeft >= 0 ? b.daysLeft : 99999;
+        return ad - bd;
+      });
+      const nextTrip = upcomingSorted[0] || null;
+
+      // Aggregate metrics across all user trips
+      const uniqCountries = new Set(enriched.map(p => (p.country || '').trim()).filter(Boolean));
+      const totalCities = enriched.reduce((sum, p) => sum + p.cities.filter(c => c && c.name).length, 0);
+      const totalDaysPlanned = enriched.reduce((sum, p) => sum + (p.daysCount || 0), 0);
+
       const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Traveler');
       const savedAv = localStorage.getItem('pinvara_avatar_' + user.uid);
+
       const stampColors = [
-        { bg: '#e0f2fe', ink: '#0369a1', icon: 'plane' },
-        { bg: '#fef3c7', ink: '#b45309', icon: 'compass' },
-        { bg: '#dcfce7', ink: '#15803d', icon: 'map-pin' },
-        { bg: '#f3e8ff', ink: '#7e22ce', icon: 'sparkles' }
+        { bg: '#E0F2FE', ink: '#1D4ED8', icon: 'plane' },
+        { bg: '#DBEAFE', ink: '#2563EB', icon: 'compass' },
+        { bg: '#DCFCE7', ink: '#15803D', icon: 'map-pin' },
+        { bg: '#F3E8FF', ink: '#7E22CE', icon: 'sparkles' }
       ];
 
-      const folderCardsHtml = planners.map((p, i) => {
-        const st = stampColors[i % stampColors.length];
-        const rot = i % 2 === 0 ? -7 : 7;
-        return `
-          <button type="button" onclick="openUserTripById('${esc(p.id)}')" class="pv-fcard group focus:outline-none">
+      const renderFolderCards = (items) => {
+        const cards = items.map((p, i) => {
+          const st = stampColors[i % stampColors.length];
+          const rot = i % 2 === 0 ? -7 : 7;
+          const cityNames = p.cities.map(c => c.name).filter(Boolean).slice(0, 2).join(' · ');
+          const subLabel = p.country || cityNames || p.dateBadge || 'Open Planner';
+          return `
+            <button type="button" data-trip-search="${esc((p.name + ' ' + p.country + ' ' + cityNames).toLowerCase())}" onclick="openUserTripById('${esc(p.id)}')" class="pv-fcard group focus:outline-none">
+              <div class="pv-folder-stage">
+                <div class="pv-folder-back">
+                  <div class="pv-folder-tab"></div>
+                </div>
+                <div class="pv-peek pv-peek-l" style="background:linear-gradient(135deg,#DBEAFE,#EFF6FF);display:flex;align-items:center;justify-content:center;color:#2563EB">
+                  <i data-lucide="calendar-days" class="w-6 h-6 opacity-80"></i>
+                </div>
+                <div class="pv-peek pv-peek-c" style="background:linear-gradient(135deg,#1E3A8A,#2563EB);display:flex;align-items:center;justify-content:center;color:#BFDBFE">
+                  <i data-lucide="map" class="w-7 h-7"></i>
+                </div>
+                <div class="pv-peek pv-peek-r" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD);display:flex;align-items:center;justify-content:center;color:#0369A1">
+                  <i data-lucide="ticket" class="w-6 h-6 opacity-85"></i>
+                </div>
+                <div class="pv-folder-front">
+                  <div class="pv-sticker pv-sticker-l">
+                    ${p.countryCode
+                      ? `<div style="width:52px;height:38px;background:#fff;border-radius:7px;padding:4px;box-shadow:0 6px 14px rgba(30,58,138,.14);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #BFDBFE"><img src="https://flagcdn.com/w80/${esc(p.countryCode)}.png" alt="${esc(p.country)}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`
+                      : `<div style="width:46px;height:46px;background:${st.bg};color:${st.ink};border-radius:12px;box-shadow:0 4px 12px rgba(30,58,138,.12);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div>`}
+                  </div>
+                  <div class="pv-sticker pv-sticker-r">
+                    <div style="padding:3px 8px;background:#fff;border-radius:999px;box-shadow:0 4px 10px rgba(30,58,138,.12);transform:rotate(${-rot}deg);border:1px solid #DBEAFE">
+                      <span class="font-display font-extrabold text-[9.5px] text-[#2563EB]">${p.daysCount ? `${p.daysCount}D` : 'PLAN'}</span>
+                    </div>
+                  </div>
+                  <div class="pv-folder-gloss"></div>
+                </div>
+              </div>
+              <div class="mt-3.5 text-center space-y-1">
+                <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#2563EB] transition leading-snug max-w-[205px] truncate">${esc(p.name)}</h3>
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[11px] font-semibold text-[#1D4ED8]">
+                  ${esc(subLabel)} <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </button>`;
+        }).join('');
+
+        return cards + `
+          <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="pv-fcard pv-folder-empty group focus:outline-none">
             <div class="pv-folder-stage">
               <div class="pv-folder-back">
                 <div class="pv-folder-tab"></div>
               </div>
-              <div class="pv-peek pv-peek-l" style="background:linear-gradient(135deg,#bae6fd,#e0f2fe);display:flex;align-items:center;justify-content:center;color:#0284c7">
-                <i data-lucide="calendar-days" class="w-6 h-6 opacity-75"></i>
-              </div>
-              <div class="pv-peek pv-peek-c" style="background:linear-gradient(135deg,#0f172a,#0369a1);display:flex;align-items:center;justify-content:center;color:#7dd3fc">
-                <i data-lucide="map" class="w-7 h-7"></i>
-              </div>
-              <div class="pv-peek pv-peek-r" style="background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;color:#b45309">
-                <i data-lucide="ticket" class="w-6 h-6 opacity-80"></i>
-              </div>
               <div class="pv-folder-front">
-                <div class="pv-sticker pv-sticker-l">
-                  ${p.countryCode
-                    ? `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${esc(p.countryCode.toLowerCase())}.png" alt="${esc(p.country)}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`
-                    : `<div style="width:46px;height:46px;background:${st.bg};color:${st.ink};border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.14);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div>`}
-                </div>
-                <div class="pv-sticker pv-sticker-r">
-                  <div style="width:42px;height:32px;background:#fff;border-radius:6px;box-shadow:0 4px 10px rgba(15,23,42,.14);transform:rotate(${-rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #bae6fd">
-                    <span class="font-display font-extrabold text-[10px] text-[#0369a1]">TRIP</span>
-                  </div>
-                </div>
-                <div class="pv-folder-gloss"></div>
+                <span class="w-12 h-12 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#3B82F6] text-[#3B82F6] group-hover:text-white flex items-center justify-center shadow-sm transition">
+                  <i data-lucide="plus" class="w-6 h-6"></i>
+                </span>
               </div>
             </div>
-            <div class="mt-4 text-center space-y-1">
-              <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition leading-snug max-w-[200px] truncate">${esc(p.name)}</h3>
-              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369a1]">
-                ${p.country ? `${esc(p.country)}` : `Open Planner`} <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            <div class="mt-3.5 text-center space-y-1">
+              <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#2563EB] transition">${items.length ? 'New Trip Folder' : 'Create First Trip'}</h3>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[11px] font-semibold text-[#1D4ED8]">
+                Tap to start planning
               </span>
             </div>
           </button>`;
-      }).join('');
+      };
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%)';
+      el.className = 'fixed inset-0 z-[85] overflow-y-auto font-display';
+      el.style.background = `
+        radial-gradient(circle at 18% 10%, rgba(147, 197, 253, 0.55) 0%, transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(191, 219, 254, 0.65) 0%, transparent 46%),
+        radial-gradient(circle at 50% 62%, rgba(219, 234, 254, 0.50) 0%, transparent 55%),
+        linear-gradient(180deg, #E8F1FD 0%, #F4F7FC 45%, #EEF4FC 100%)
+      `;
 
       el.innerHTML = `
         <style>
-          .pv-fcard{display:flex;flex-direction:column;align-items:center;cursor:pointer;background:none;border:0;padding:12px 8px}
-          .pv-folder-stage{position:relative;width:210px;height:172px;margin:0 auto}
-          .pv-folder-back{position:absolute;left:0;right:0;bottom:0;height:132px;border-radius:20px;background:linear-gradient(180deg,#e2e8f0 0%,#cbd5e1 100%);box-shadow:0 12px 28px rgba(15,23,42,.10)}
-          .pv-folder-tab{position:absolute;top:-18px;left:0;width:82px;height:28px;border-radius:14px 14px 0 0;background:#e2e8f0}
-          .pv-peek{position:absolute;width:84px;height:96px;border-radius:14px;border:4px solid #fff;box-shadow:0 8px 20px rgba(15,23,42,.16);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-          .pv-peek-l{left:14px;bottom:48px;transform:rotate(-13deg)}
-          .pv-peek-c{left:63px;bottom:58px;transform:rotate(-1deg);z-index:1}
-          .pv-peek-r{right:14px;bottom:48px;transform:rotate(12deg)}
-          .pv-fcard:hover .pv-peek-l{transform:translate(-8px,-16px) rotate(-18deg)}
-          .pv-fcard:hover .pv-peek-c{transform:translateY(-22px) rotate(1deg)}
-          .pv-fcard:hover .pv-peek-r{transform:translate(8px,-16px) rotate(17deg)}
-          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(2,132,199,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
+          .pv-fcard{display:flex;flex-direction:column;align-items:center;cursor:pointer;background:none;border:0;padding:10px 6px}
+          .pv-folder-stage{position:relative;width:196px;height:160px;margin:0 auto}
+          .pv-folder-back{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,#DBEAFE 0%,#BFDBFE 100%);box-shadow:0 12px 26px rgba(37,99,235,.10)}
+          .pv-folder-tab{position:absolute;top:-16px;left:0;width:78px;height:26px;border-radius:14px 14px 0 0;background:#DBEAFE}
+          .pv-peek{position:absolute;width:78px;height:90px;border-radius:14px;border:3.5px solid #fff;box-shadow:0 8px 18px rgba(30,58,138,.14);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+          .pv-peek-l{left:14px;bottom:44px;transform:rotate(-13deg)}
+          .pv-peek-c{left:59px;bottom:54px;transform:rotate(-1deg);z-index:1}
+          .pv-peek-r{right:14px;bottom:44px;transform:rotate(12deg)}
+          .pv-fcard:hover .pv-peek-l{transform:translate(-8px,-15px) rotate(-18deg)}
+          .pv-fcard:hover .pv-peek-c{transform:translateY(-20px) rotate(1deg)}
+          .pv-fcard:hover .pv-peek-r{transform:translate(8px,-15px) rotate(17deg)}
+          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:112px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.84) 0%,rgba(248,250,252,.94) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.98);box-shadow:0 14px 28px rgba(37,99,235,.11),inset 0 2px 0 rgba(255,255,255,.95);z-index:3;overflow:hidden;transition:transform .3s ease}
           .pv-fcard:hover .pv-folder-front{transform:translateY(2px)}
-          .pv-folder-gloss{position:absolute;left:12px;right:12px;bottom:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.55)}
+          .pv-folder-gloss{position:absolute;left:12px;right:12px;bottom:10px;height:9px;border-radius:999px;background:rgba(219,234,254,.7)}
           .pv-sticker{position:absolute;z-index:4;transition:transform .3s ease}
-          .pv-sticker-l{left:22px;top:24px}
-          .pv-sticker-r{right:22px;top:38px}
+          .pv-sticker-l{left:20px;top:22px}
+          .pv-sticker-r{right:18px;top:34px}
           .pv-fcard:hover .pv-sticker-l{transform:scale(1.06) rotate(-4deg)}
           .pv-fcard:hover .pv-sticker-r{transform:scale(1.06) rotate(4deg)}
-          .pv-folder-empty .pv-folder-back{background:transparent;border:2px dashed #93c5fd;box-shadow:none}
-          .pv-folder-empty .pv-folder-tab{background:transparent;border-top:2px dashed #93c5fd;border-left:2px dashed #93c5fd;border-right:2px dashed #93c5fd;top:-20px;height:22px}
-          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #38bdf8;box-shadow:0 10px 24px rgba(2,132,199,.08);display:flex;align-items:center;justify-content:center}
+          .pv-folder-empty .pv-folder-back{background:transparent;border:2px dashed #93C5FD;box-shadow:none}
+          .pv-folder-empty .pv-folder-tab{background:transparent;border-top:2px dashed #93C5FD;border-left:2px dashed #93C5FD;border-right:2px dashed #93C5FD;top:-18px;height:20px}
+          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.72);border:2px dashed #60A5FA;box-shadow:0 10px 22px rgba(37,99,235,.07);display:flex;align-items:center;justify-content:center}
         </style>
 
-        <!-- Sticky Top Bar -->
-        <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-            </span>
-            <span class="font-display font-extrabold text-sm text-ink">Pinvara</span>
-            
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openAccountCard()" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-softpill hover:bg-hairline transition">
-              <span class="w-7 h-7 rounded-full overflow-hidden block bg-white">${avatarSvg(savedAv)}</span>
-              <span class="text-xs font-display font-bold text-ink max-w-[100px] truncate hidden sm:inline">${esc(displayName)}</span>
-            </button>
-            <button type="button" onclick="signOutUser()" class="px-3.5 py-2 rounded-full bg-white border border-hairline hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-xs font-display font-bold text-ink transition">
-              Sign Out
-            </button>
-          </div>
-        </header>
+        <div class="max-w-5xl mx-auto px-4 sm:px-8 py-5 sm:py-8 space-y-6">
 
-        <main class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-8">
-          <!-- Postcard Welcome Banner -->
-          <section class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_18px_50px_rgba(15,23,42,0.10)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
-            <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
-            <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1.5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Welcome Back
-                </span>
-                <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Hi, ${esc(displayName)}!</h1>
-                <p class="text-xs sm:text-sm text-muted max-w-xl">
-                  ${planners.length
-                    ? `You have <b>${planners.length}</b> trip folder${planners.length === 1 ? '' : 's'} ready to go. Open one below or start a new adventure.`
-                    : `Your trip desk is fresh and ready! Tap the empty folder below to create your very first trip planner.`}
-                </p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-center shadow-sm">
-                  <span class="block font-display font-extrabold text-xl text-[#0284C7] leading-none">${planners.length}</span>
-                  <span class="block text-[10px] font-bold text-muted uppercase tracking-wider mt-1">Trip${planners.length === 1 ? '' : 's'}</span>
-                </div>
+          <!-- TOP NAVBAR: Profile Icon (Left) + Brand Pill + Settings & Sign Out (Right) -->
+          <header class="flex items-center justify-between gap-3">
+            <button type="button" onclick="openAccountCard()" title="My Profile" aria-label="My Profile"
+              class="flex items-center gap-2.5 p-1 pr-3.5 rounded-full bg-white/90 hover:bg-white shadow-[0_6px_20px_rgba(37,99,235,0.10)] border border-white transition">
+              <span class="w-10 h-10 rounded-full overflow-hidden block bg-[#DBEAFE] ring-2 ring-white">${avatarSvg(savedAv)}</span>
+              <span class="text-xs font-extrabold text-[#0F172A] hidden sm:inline">${esc(displayName)}</span>
+            </button>
 
-              </div>
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white shadow-xs">
+              <span class="w-6 h-6 rounded-full bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center overflow-hidden">
+                <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+              </span>
+              <span class="font-extrabold text-xs text-[#0F172A] tracking-tight">Pinvara</span>
             </div>
-          </section>
 
-          <!-- User Trip Folders Grid -->
-          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(2,132,199,0.08)] p-6 sm:p-10">
-            <div class="flex items-center justify-between mb-6 px-2">
-              <h2 class="font-display font-extrabold text-lg text-ink">My Trip Folders</h2>
-              <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-3.5 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Trip
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAccountCard()" title="Account & Settings" aria-label="Settings"
+                class="w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#0F172A] shadow-[0_6px_20px_rgba(37,99,235,0.10)] border border-white flex items-center justify-center transition">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="signOutUser()" title="Sign Out"
+                class="px-3.5 h-10 rounded-full bg-white/90 hover:bg-red-50 text-[#0F172A] hover:text-red-600 shadow-[0_6px_20px_rgba(37,99,235,0.10)] border border-white text-xs font-bold transition">
+                Sign Out
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-6 items-start">
-              ${folderCardsHtml}
+          </header>
 
-              <!-- Empty Folder -> Create New Trip -->
-              <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="pv-fcard pv-folder-empty group focus:outline-none">
-                <div class="pv-folder-stage">
-                  <div class="pv-folder-back">
-                    <div class="pv-folder-tab"></div>
-                  </div>
-                  <div class="pv-folder-front">
-                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#0284C7] text-[#0284C7] group-hover:text-white flex items-center justify-center shadow-sm transition">
-                      <i data-lucide="plus" class="w-6 h-6"></i>
+          <!-- WELCOME GREETING -->
+          <div class="space-y-1 pt-1">
+            <h1 class="font-extrabold text-[26px] sm:text-4xl text-[#0F172A] tracking-tight leading-[1.15]">
+              Welcome ${esc(displayName)},<br/>let's plan your trip!
+            </h1>
+            <p class="font-sans text-xs sm:text-sm text-[#64748B]">
+              ${enriched.length
+                ? `You have ${enriched.length} active trip folder${enriched.length === 1 ? '' : 's'} synced to your account.`
+                : `Your travel workspace is ready — create your first trip folder below.`}
+            </p>
+          </div>
+
+          <!-- WHITE SEARCH PILL BAR (Inspired by Reference UI) -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="uh-trip-search" type="text" placeholder="Search your trips, countries, or cities..."
+              oninput="filterUserHomeFolders(this.value)"
+              class="w-full pl-11 pr-12 py-3.5 rounded-full bg-white/95 text-sm font-sans text-[#0F172A] placeholder-[#94A3B8] shadow-[0_8px_24px_rgba(37,99,235,0.08)] border border-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/30" />
+            <button type="button" onclick="openTemplateChoiceModal(currentUser)" title="Create New Trip"
+              class="w-8 h-8 rounded-full bg-[#EFF6FF] hover:bg-[#3B82F6] text-[#2563EB] hover:text-white flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- SOFT PERIWINKLE STATUS BANNER PILL (Inspired by "You have 2 claims in progress" Banner) -->
+          <button type="button" onclick="${nextTrip ? `openUserTripById('${esc(nextTrip.id)}')` : `openTemplateChoiceModal(currentUser)`}"
+            class="w-full text-left rounded-[24px] px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(59,130,246,0.14)] border border-white/80 transition hover:scale-[1.005] active:scale-[0.995]"
+            style="background: linear-gradient(90deg, rgba(191,219,254,0.85) 0%, rgba(219,234,254,0.92) 55%, rgba(147,197,253,0.75) 100%);">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-[#3B82F6] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="${nextTrip ? 'plane-takeoff' : 'sparkles'}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <span class="block font-extrabold text-xs sm:text-sm text-[#0F172A] truncate">
+                  ${nextTrip
+                    ? (nextTrip.daysLeft !== null && nextTrip.daysLeft >= 0
+                        ? `${nextTrip.name} departs in ${nextTrip.daysLeft} day${nextTrip.daysLeft === 1 ? '' : 's'}`
+                        : `Continue planning ${nextTrip.name}`)
+                    : `No trips planned yet — start your first itinerary`}
+                </span>
+                <span class="block font-sans text-[11px] text-[#334155] truncate">
+                  ${nextTrip
+                    ? `${nextTrip.daysCount} day${nextTrip.daysCount === 1 ? '' : 's'} · ${nextTrip.actsCount} activit${nextTrip.actsCount === 1 ? 'y' : 'ies'}${nextTrip.pendingBookings ? ` · ${nextTrip.pendingBookings} booking${nextTrip.pendingBookings === 1 ? '' : 's'} pending` : ''}`
+                    : `Tap here to pick a country, cities & travel dates`}
+                </span>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-white/75 text-[#2563EB] flex items-center justify-center shrink-0">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </span>
+          </button>
+
+          <!-- TRIP SUMMARY CARD + TRAVEL STATS (Inspired by the White Hero Card in Reference UI) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left / Primary Summary Card -->
+            <div class="lg:col-span-7 rounded-[28px] bg-white/95 p-5 sm:p-6 shadow-[0_14px_36px_rgba(37,99,235,0.09)] border border-white flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#3B82F6] block">
+                    ${nextTrip ? 'Next Trip Summary' : 'Travel Overview'}
+                  </span>
+                  <h2 class="font-extrabold text-lg sm:text-xl text-[#0F172A] truncate">
+                    ${nextTrip ? esc(nextTrip.name) : 'Ready for Takeoff'}
+                  </h2>
+                  <p class="font-sans text-xs text-[#64748B] flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-[#3B82F6] shrink-0"></i>
+                    <span>
+                      ${nextTrip
+                        ? `${nextTrip.dateBadge || 'Dates flexible'}${nextTrip.durationText ? ` · ${nextTrip.durationText}` : ''}`
+                        : 'Create a folder to track flights, stays & daily plans'}
                     </span>
-                  </div>
+                  </p>
                 </div>
-                <div class="mt-4 text-center space-y-1">
-                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition">${planners.length ? 'Add Another Trip' : 'Empty Folder'}</h3>
-                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369A1]">
-                    Tap to start planning
+                <div class="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center shrink-0 overflow-hidden">
+                  ${nextTrip && nextTrip.countryCode
+                    ? `<img src="https://flagcdn.com/w80/${esc(nextTrip.countryCode)}.png" alt="${esc(nextTrip.country)}" class="w-8 h-6 object-cover rounded-[3px] shadow-2xs" />`
+                    : `<i data-lucide="luggage" class="w-6 h-6 text-[#3B82F6]"></i>`}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F1F5F9]">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block">
+                    ${nextTrip ? 'Estimated Group Budget' : 'Total Trips Saved'}
+                  </span>
+                  <span class="font-extrabold text-2xl text-[#0F172A] tracking-tight">
+                    ${nextTrip
+                      ? `${esc(nextTrip.currency)} ${nextTrip.totalBudget.toLocaleString()}`
+                      : `${enriched.length} Trips`}
                   </span>
                 </div>
+                <button type="button" onclick="${nextTrip ? `openUserTripById('${esc(nextTrip.id)}')` : `openTemplateChoiceModal(currentUser)`}"
+                  class="px-5 py-2.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white font-bold text-xs shadow-[0_8px_20px_rgba(59,130,246,0.30)] transition">
+                  ${nextTrip ? 'Open Planner' : 'Start Planning'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Right / Travel Passport Metrics Card -->
+            <div class="lg:col-span-5 rounded-[28px] bg-white/95 p-5 sm:p-6 shadow-[0_14px_36px_rgba(37,99,235,0.09)] border border-white flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-[#0F172A]">Travel Snapshot</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[10px] font-extrabold">2027</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-[#F4F7FC] p-3 text-center border border-[#E2E8F0]/60">
+                  <span class="block font-extrabold text-xl text-[#0F172A] leading-none">${enriched.length}</span>
+                  <span class="block font-sans text-[10px] font-semibold text-[#64748B] mt-1.5">Trips</span>
+                </div>
+                <div class="rounded-2xl bg-[#EFF6FF] p-3 text-center border border-[#DBEAFE]">
+                  <span class="block font-extrabold text-xl text-[#2563EB] leading-none">${uniqCountries.size || (enriched.length ? 1 : 0)}</span>
+                  <span class="block font-sans text-[10px] font-semibold text-[#64748B] mt-1.5">Countries</span>
+                </div>
+                <div class="rounded-2xl bg-[#F4F7FC] p-3 text-center border border-[#E2E8F0]/60">
+                  <span class="block font-extrabold text-xl text-[#0F172A] leading-none">${totalCities || totalDaysPlanned}</span>
+                  <span class="block font-sans text-[10px] font-semibold text-[#64748B] mt-1.5">${totalCities ? 'Cities' : 'Days'}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-sans text-[#64748B] pt-1">
+                <span>Cloud sync active</span>
+                <button type="button" onclick="openPlannersModal()" class="font-display font-bold text-[#2563EB] hover:underline">Manage all →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK TOOLS / SERVICES PILLS (Inspired by the Pastel Service Pills in Reference UI) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="font-extrabold text-sm text-[#0F172A]">Quick Actions</h2>
+            </div>
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              <button type="button" onclick="openTemplateChoiceModal(currentUser)"
+                class="shrink-0 flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white hover:bg-[#EFF6FF] shadow-xs border border-white transition">
+                <span class="w-7 h-7 rounded-full bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
+                  <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="font-bold text-xs text-[#0F172A]">New Trip</span>
+              </button>
+
+              ${nextTrip ? `
+              <button type="button" onclick="openUserTripById('${esc(nextTrip.id)}')"
+                class="shrink-0 flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white hover:bg-[#DCFCE7]/50 shadow-xs border border-white transition">
+                <span class="w-7 h-7 rounded-full bg-[#DCFCE7] text-[#15803D] flex items-center justify-center">
+                  <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="font-bold text-xs text-[#0F172A]">Latest Itinerary</span>
+              </button>` : ''}
+
+              <button type="button" onclick="openPlannersModal()"
+                class="shrink-0 flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white hover:bg-[#F3E8FF]/60 shadow-xs border border-white transition">
+                <span class="w-7 h-7 rounded-full bg-[#F3E8FF] text-[#7E22CE] flex items-center justify-center">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="font-bold text-xs text-[#0F172A]">Rename / Organize</span>
+              </button>
+
+              <button type="button" onclick="openExploreFolders()"
+                class="shrink-0 flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white hover:bg-[#FEF3C7]/60 shadow-xs border border-white transition">
+                <span class="w-7 h-7 rounded-full bg-[#FEF3C7] text-[#B45309] flex items-center justify-center">
+                  <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="font-bold text-xs text-[#0F172A]">Sample Trips</span>
               </button>
             </div>
+          </div>
+
+          <!-- USER TRIP FOLDERS GRID -->
+          <section class="rounded-[30px] bg-white/80 backdrop-blur-md border border-white shadow-[0_18px_50px_rgba(37,99,235,0.08)] p-5 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div>
+                <h2 class="font-extrabold text-base sm:text-lg text-[#0F172A]">My Trip Folders</h2>
+                <p class="font-sans text-[11px] text-[#64748B]">Tap a folder to open its full itinerary, flights, stays &amp; budget</p>
+              </div>
+              <button type="button" onclick="openTemplateChoiceModal(currentUser)"
+                class="px-4 py-2 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>New Trip</span>
+              </button>
+            </div>
+
+            <div id="uh-folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-6 items-start pt-2">
+              ${renderFolderCards(enriched)}
+            </div>
           </section>
-        </main>
+
+        </div>
       `;
 
       document.body.appendChild(el);
       if (window.lucide) lucide.createIcons();
+    }
+
+    function filterUserHomeFolders(q) {
+      const term = String(q || '').trim().toLowerCase();
+      document.querySelectorAll('#uh-folders-grid [data-trip-search]').forEach(card => {
+        const hay = card.getAttribute('data-trip-search') || '';
+        card.style.display = (!term || hay.includes(term)) ? '' : 'none';
+      });
     }
 
     function openUserTripById(tripId) {

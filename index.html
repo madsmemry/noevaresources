@@ -275,7 +275,7 @@
     </footer>
   </div>
 
-  <div id="app-shell" class="min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
+  <div id="app-shell" class="hidden min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
     <!-- TOP NAVIGATION BAR (STICKY) -->
     <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-4 mb-6 sm:mb-8 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
@@ -2446,7 +2446,7 @@
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Document Type</label>
               <select id="f-doc-type" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
-                ${['Passport', 'Visa / ETA', 'Travel Insurance', 'Driver's License / IDP', 'Vaccination / Health', 'Other'].map(tp =>
+                ${['Passport', 'Visa / ETA', 'Travel Insurance', "Driver's License / IDP", 'Vaccination / Health', 'Other'].map(tp =>
                   `<option value="${tp}" ${existing?.type === tp ? 'selected' : ''}>${tp}</option>`
                 ).join('')}
               </select>

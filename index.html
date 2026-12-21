@@ -283,7 +283,7 @@
         <!-- Left cluster: Brand + Back button -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
           <div class="flex items-center gap-2 pr-3 pl-1 py-1 rounded-full bg-card border border-hairline shrink-0 select-none">
-            <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
+            <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
             <span id="brand-name-display" class="font-display font-extrabold text-xs sm:text-sm text-ink tracking-tight">Pinvara</span>
           </div>
           <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" class="hidden items-center gap-1.5 w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 justify-center rounded-full bg-softpill hover:bg-hairline text-xs font-display font-bold text-ink transition shrink-0" title="Back to Sample Folders">
@@ -2345,14 +2345,14 @@
           <header class="flex items-center justify-between gap-2 shrink-0">
             <!-- Left: Borderless Logo -->
             <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-2 shrink-0">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-contain" onerror="this.style.display='none'" />
+              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-cover rounded-xl" onerror="this.style.display='none'" />
               <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
             </button>
 
             <!-- Center: Dashboard & Planners -->
             <nav class="flex items-center gap-1 p-1 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-2xs">
-              <button type="button" class="tr-top-pill active" onclick="openUserTripsHome(currentUser, false)">Dashboard</button>
-              <button type="button" class="tr-top-pill" onclick="openPlannersModal()">Planners</button>
+              <button type="button" data-hub="dashboard" class="tr-top-pill active" onclick="trGo('dashboard')">Dashboard</button>
+              <button type="button" data-hub="planners" class="tr-top-pill" onclick="trGo('planners')">Planners</button>
             </nav>
 
             <!-- Right: + New Trip, Profile Icon beside Settings -->
@@ -2387,6 +2387,7 @@
       `;
 
       document.body.appendChild(el);
+      window._trPage = 'dashboard';
       renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
     }
@@ -2858,7 +2859,7 @@
 
       const el = document.createElement('div');
       el.id = 'full-world-map-screen';
-      el.className = 'fixed inset-0 z-[93] overflow-y-auto font-display bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-[#FFFFFF] text-[#0F172A]';
+      el.className = 'flex-1 min-h-0 overflow-y-auto no-scrollbar font-display text-[#0F172A]';
 
       const renderFullMap = () => {
         const filteredTrips = selectedYear === 'All' ? allTrips : allTrips.filter(t => t.year === selectedYear);
@@ -2884,7 +2885,7 @@
           <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
             <!-- Top Header -->
             <header class="flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onclick="document.getElementById('full-world-map-screen')?.remove()"
+              <button type="button" onclick="trGo('dashboard')"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE] border border-[#DCE8F5] shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span>Back to Dashboard</span>
@@ -3003,7 +3004,9 @@
         if (window.lucide) lucide.createIcons();
       };
 
-      document.body.appendChild(el);
+      const panel = document.getElementById('tr-bento-body');
+      panel.innerHTML = '<style>#full-world-map-screen>div{min-height:0;padding:0;max-width:none}</style>';
+      panel.appendChild(el);
       renderFullMap();
     }
 
@@ -3011,6 +3014,9 @@
       const list = window._uhTripList || [];
       const bodyBox = document.getElementById('tr-bento-body');
       if (!bodyBox) return;
+      bodyBox.className = 'flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5';
+      if (window._trPage === 'planners') return renderPlannersPage(bodyBox);
+      if (window._trPage === 'map') { bodyBox.className = 'flex-1 min-h-0 flex flex-col'; return openFullWorldMapPage(); }
 
       const userDocs = currentUser ? getUserDocuments(currentUser.uid) : [];
 
@@ -3158,7 +3164,7 @@
             </div>
             <div class="space-y-1.5">
               ${recentFeed.slice(0, 2).map(rf => `
-                <button type="button" onclick="openUserTripById('${esc(rf.tripId)}')" class="w-full flex items-center gap-2 text-left hover:bg-[#F8FAFC] p-1 rounded-lg transition">
+                <div class="w-full flex items-center gap-2 p-1">
                   <span class="w-6 h-6 rounded-lg ${rf.color} flex items-center justify-center shrink-0">
                     <i data-lucide="${rf.icon}" class="w-3 h-3"></i>
                   </span>
@@ -3166,7 +3172,7 @@
                     <p class="font-bold text-[10.5px] text-[#0F172A] truncate">${esc(rf.text)}</p>
                     <p class="font-sans text-[9px] text-[#64748B] truncate">${esc(rf.sub)}</p>
                   </div>
-                </button>
+                </div>
               `).join('')}
             </div>
           </div>
@@ -3179,18 +3185,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
 
             <!-- Card 1: UPCOMING TRIPS -->
-            <div class="tr-card p-3.5 flex flex-col justify-between gap-2">
+            <div class="tr-card p-3.5 flex flex-col justify-start gap-2">
               <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Upcoming Trips</h3>
-                <button type="button" onclick="openPlannersModal()" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">All (${list.length})</button>
+                <button type="button" onclick="trGo('planners')" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">All (${list.length})</button>
               </div>
 
-              <div class="space-y-1.5 max-h-[150px] overflow-y-auto no-scrollbar">
+              <div class="h-[162px] flex flex-col justify-start gap-1.5 overflow-hidden">
                 ${list.slice(0, 3).map(t => {
                   const cdText = t.isDone ? 'Completed' : (t.daysLeft !== null && t.daysLeft >= 0 ? (t.daysLeft === 0 ? 'Today' : `In ${t.daysLeft}d`) : 'TBD');
                   return `
                     <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                      class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
+                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
                       <div class="flex items-center gap-2 min-w-0">
                         <div class="w-8 h-8 rounded-lg overflow-hidden bg-[#E0F2FE] flex items-center justify-center shrink-0">
                           ${t.countryCode
@@ -3211,7 +3217,7 @@
             </div>
 
             <!-- Card 2: DOCUMENT STATUS (3 Most Urgent + View all + + Add) -->
-            <div class="tr-card p-3.5 flex flex-col justify-between gap-2 bg-white">
+            <div class="tr-card p-3.5 flex flex-col justify-start gap-2 bg-white">
               <div class="flex items-center justify-between gap-1">
                 <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Document Status</h3>
                 <div class="flex items-center gap-2">
@@ -3223,12 +3229,12 @@
                 </div>
               </div>
 
-              <div class="space-y-1.5 my-auto">
+              <div class="h-[162px] flex flex-col justify-start gap-1.5 overflow-hidden">
                 ${urgentDocs.length ? urgentDocs.slice(0, 3).map(({ doc, meta }) => {
                   const masked = maskDocNumber(doc.docNumber);
                   return `
                     <button type="button" onclick="openDocumentModal('${esc(doc.id)}')"
-                      class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
+                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                           <span class="w-1.5 h-1.5 rounded-full ${meta.dotCls} shrink-0"></span>
@@ -3258,7 +3264,7 @@
           </div>
 
           <!-- Bottom Row: SIMPLE VISITED WORLD MAP CARD (Coloured countries + "X visited" + Full Map Page trigger) -->
-          <div onclick="openFullWorldMapPage()"
+          <div onclick="trGo('map')"
             class="cursor-pointer group tr-card flex-1 min-h-[165px] p-3.5 flex flex-col justify-between gap-2 bg-white hover:border-[#BAE6FD] transition">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -3289,47 +3295,80 @@
 
         </div>
 
-        <!-- COLUMN 4 (3 Cols): ACTION NEEDED (Cross-Trip Tasks Sorted by Due Date) -->
-        <div class="tr-anim xl:col-span-3 tr-card p-3.5 flex flex-col justify-between gap-2.5 min-h-[260px] lg:h-full bg-white">
-          <div class="flex items-center justify-between gap-1 shrink-0">
-            <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Action Needed</h3>
-            <span class="px-2 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] font-extrabold text-[9.5px]">
-              ${actionTasks.length} Due
-            </span>
+        <!-- COLUMN 4: ACTION NEEDED -->
+        <div class="tr-anim xl:col-span-3 tr-card overflow-hidden flex flex-col min-h-[320px] max-h-[640px] lg:max-h-none lg:h-full">
+          <div class="p-3.5 bg-[#14171F] text-white shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm">Action Needed</h3>
+              <span class="text-[11px] font-bold text-[#7DD3FC]">${actionTasks.length} to do</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              ${[['All','All'],['Booking','Bookings'],['Payment','Payments'],['Prep','Checklist']].map(([k,l]) => `
+                <button type="button" data-af="${k}" onclick="trFilterActions('${k}')" class="py-1 rounded-lg text-center transition ${k==='All'?'bg-white text-[#14171F]':'bg-white/10'}">
+                  <b class="block text-sm leading-tight">${actionTasks.filter(t => k==='All' || trKind(t.type)===k).length}</b>
+                  <span class="block text-[8.5px] font-bold">${l}</span>
+                </button>`).join('')}
+            </div>
           </div>
-
-          <div class="flex-1 min-h-0 rounded-2xl bg-white border border-[#E5EDF6] p-2.5 flex flex-col justify-between gap-2 overflow-hidden">
-            ${actionTasks.length ? `
-              <div class="space-y-1.5 overflow-y-auto no-scrollbar pr-0.5">
-                ${actionTasks.slice(0, 6).map(tk => `
-                  <button type="button" onclick="openUserTripById('${esc(tk.tripId)}')"
-                    class="w-full text-left rounded-xl bg-white hover:bg-[#F8FAFC] p-2 shadow-2xs border border-[#E5EDF6] transition space-y-0.5">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="px-1.5 py-0.5 rounded text-[8.5px] font-extrabold uppercase ${tk.badgeCls}">${esc(tk.type)}</span>
-                      <span class="font-sans text-[9px] font-semibold text-[#64748B] truncate">${esc(tk.tripName)}</span>
-                    </div>
-                    <p class="font-extrabold text-[11px] text-[#0F172A] leading-snug line-clamp-1">${esc(tk.title)}</p>
-                    <p class="font-sans text-[9px] text-[#0369A1] font-semibold truncate">${esc(tk.dueText)}</p>
-                  </button>
-                `).join('')}
-              </div>
-            ` : `
-              <div class="my-auto text-center space-y-1 py-4">
-                <span class="w-8 h-8 rounded-full bg-white text-emerald-600 mx-auto flex items-center justify-center shadow-2xs">
-                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-2 space-y-1.5">
+            ${actionTasks.length ? actionTasks.map(tk => {
+              const k = trKind(tk.type);
+              const [icon, tone, view] = k==='Booking' ? ['ticket','bg-amber-100 text-amber-700','bookearly'] : k==='Payment' ? ['wallet','bg-rose-100 text-rose-600','budget'] : ['list-checks','bg-sky-100 text-sky-700','checklist'];
+              return `
+              <button type="button" data-kind="${k}" onclick="openUserTripById('${esc(tk.tripId)}','${view}')" class="w-full flex items-center gap-2.5 p-2 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE] text-left transition">
+                <span class="w-9 h-9 rounded-xl ${tone} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-extrabold text-[11px] leading-snug line-clamp-2">${esc(tk.title)}</span>
+                  <span class="block text-[9.5px] font-semibold text-[#0369A1] truncate">${esc(tk.dueText)}</span>
+                  <span class="block text-[9px] text-[#94A3B8] truncate">${esc(tk.tripName)}</span>
                 </span>
-                <p class="font-extrabold text-xs text-[#0F172A]">All caught up!</p>
-                <p class="font-sans text-[10px] text-[#64748B]">No pending payments, visas, or bookings.</p>
-              </div>
-            `}
-
-            <button type="button" onclick="openUserTripById('${esc(spotlight.id)}')"
-              class="w-full py-2 rounded-xl bg-[#14171F] hover:bg-[#0284C7] text-white font-extrabold text-[10.5px] shadow-2xs transition shrink-0">
-              Open ${esc(spotlight.country || 'Trip')} Planner →
-            </button>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#94A3B8] shrink-0"></i>
+              </button>`;
+            }).join('') : '<p class="text-xs text-center text-[#64748B] py-6">All caught up. Nothing to book, pay or pack.</p>'}
           </div>
         </div>
       `;
+    }
+
+    function trKind(type) { return type === 'Booking' || type === 'Payment' ? type : 'Prep'; }
+
+    function trFilterActions(kind) {
+      document.querySelectorAll('[data-af]').forEach(b => {
+        const on = b.dataset.af === kind;
+        b.classList.toggle('bg-white', on);
+        b.classList.toggle('text-[#14171F]', on);
+        b.classList.toggle('bg-white/10', !on);
+      });
+      document.querySelectorAll('[data-kind]').forEach(r => r.classList.toggle('hidden', kind !== 'All' && r.dataset.kind !== kind));
+    }
+
+    function trGo(page) {
+      window._trPage = page;
+      document.querySelectorAll('[data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === (page === 'planners' ? 'planners' : 'dashboard')));
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPlannersPage(box) {
+      const list = window._uhTripList || [];
+      box.className = 'flex-1 min-h-0 overflow-y-auto no-scrollbar';
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="font-extrabold text-xl">My Planners (${list.length})</h2>
+          <button type="button" onclick="openPlannersModal()" class="px-3.5 py-2 rounded-full border border-[#BAE6FD] text-[#0369A1] text-xs font-bold hover:bg-[#E0F2FE]">Rename or delete</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          ${list.map(t => `
+            <button type="button" onclick="openUserTripById('${esc(t.id)}')" class="tr-card overflow-hidden text-left hover:border-[#0284C7] transition">
+              <img src="${esc(t.coverImg)}" alt="" class="w-full h-36 object-cover" />
+              <span class="block p-3.5">
+                <span class="block font-extrabold text-sm truncate">${esc(t.name)}</span>
+                <span class="block text-[11px] text-[#64748B] truncate">${esc(t.dateBadge || t.country || '')}</span>
+                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold">${esc(t.status)}</span>
+              </span>
+            </button>`).join('')}
+        </div>`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function openUserSettingsPage() {
@@ -3498,9 +3537,9 @@
       }
     }
 
-    function openUserTripById(tripId) {
+    function openUserTripById(tripId, view) {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      window.location.href = `${baseUrl}?trip=${encodeURIComponent(tripId)}`;
+      window.location.href = `${baseUrl}?trip=${encodeURIComponent(tripId)}${view ? '&view=' + view : ''}`;
     }
 
     function showAppShell() {
@@ -10616,5 +10655,11 @@
       }
     })();
   </script>
+<script>
+  window.addEventListener('load', () => {
+    const v = new URLSearchParams(location.search).get('view');
+    if (['bookearly', 'budget', 'checklist'].includes(v)) setTimeout(() => switchView(v), 300);
+  });
+</script>
 </body>
 </html>

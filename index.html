@@ -6139,7 +6139,7 @@
       const el = document.createElement('div');
       el.id = 'explore-folders-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%)';
+      el.style.background = '#F4F8FD';
 
       const stampFlag = (code, alt, rot) =>
         `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
@@ -6174,115 +6174,63 @@
         }
       };
 
-      const folderCards = EXPLORE_SAMPLES.map(s => {
+      const codes = { london: 'gb', kyoto: 'jp', bali: 'id' };
+      const cards = EXPLORE_SAMPLES.map(s => {
         const st = stickerMeta[s.id] || stickerMeta.london;
         return `
-        <button type="button" onclick="openSampleFolder('${s.id}')" class="pv-fcard group focus:outline-none">
-          <div class="pv-folder-stage">
-            <!-- Folder Back -->
-            <div class="pv-folder-back">
-              <div class="pv-folder-tab"></div>
-            </div>
-            <!-- Peeking Photos -->
-            <img src="${esc(st.photos[0])}" alt="" class="pv-peek pv-peek-l" loading="lazy" />
-            <img src="${esc(st.photos[1])}" alt="" class="pv-peek pv-peek-c" loading="lazy" />
-            <img src="${esc(st.photos[2])}" alt="" class="pv-peek pv-peek-r" loading="lazy" />
-            <!-- Frosted Glass Front Pocket -->
-            <div class="pv-folder-front">
-              <div class="pv-sticker pv-sticker-l">${st.left}</div>
-              <div class="pv-sticker pv-sticker-r">${st.right}</div>
-              <div class="pv-folder-gloss"></div>
-            </div>
-          </div>
-          <div class="mt-4 text-center space-y-1.5">
-            <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition leading-snug">${esc(s.title)}</h3>
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-200/70 text-[11px] font-semibold text-muted">
-              ${esc(s.badge)} · ${esc(s.pax)}
+        <button type="button" onclick="openSampleFolder('${s.id}')" class="pv-scard group">
+          <img src="${esc(st.photos[0].replace('w=500', 'w=900'))}" alt="" class="pv-scover" />
+          <span class="pv-shade"></span>
+          <span class="relative self-start flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-[#0F172A] text-[10px] font-extrabold">
+            <img src="https://flagcdn.com/w40/${codes[s.id] || 'gb'}.png" alt="" class="w-4 h-3 object-cover rounded-[2px]" />Read-only
+          </span>
+          <span class="relative self-center px-4 py-2 rounded-full bg-white text-[#0F172A] group-hover:bg-[#0284C7] group-hover:text-white text-xs font-extrabold transition">Preview trip</span>
+          <span class="relative block text-white">
+            <span class="flex gap-1.5 mb-3">
+              ${st.photos.slice(1).map(u => `<img src="${esc(u)}" alt="" class="w-12 h-12 rounded-xl object-cover border-2 border-white" />`).join('')}
             </span>
-          </div>
+            <span class="block font-extrabold text-lg uppercase leading-tight">${esc(s.title)}</span>
+            <span class="block text-[11px] text-white/80 mt-1">${esc(s.badge)} · ${esc(s.pax)}</span>
+          </span>
         </button>`;
       }).join('');
 
       el.innerHTML = `
         <style>
-          .pv-fcard{display:flex;flex-direction:column;align-items:center;cursor:pointer;background:none;border:0;padding:12px 8px}
-          .pv-folder-stage{position:relative;width:210px;height:172px;margin:0 auto}
-          .pv-folder-back{position:absolute;left:0;right:0;bottom:0;height:132px;border-radius:20px;background:linear-gradient(180deg,#e2e8f0 0%,#cbd5e1 100%);box-shadow:0 12px 28px rgba(15,23,42,.10)}
-          .pv-folder-tab{position:absolute;top:-18px;left:0;width:82px;height:28px;border-radius:14px 14px 0 0;background:#e2e8f0}
-          .pv-peek{position:absolute;width:84px;height:96px;object-fit:cover;border-radius:14px;border:4px solid #fff;box-shadow:0 8px 20px rgba(15,23,42,.16);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-          .pv-peek-l{left:14px;bottom:48px;transform:rotate(-13deg)}
-          .pv-peek-c{left:63px;bottom:58px;transform:rotate(-1deg);z-index:1}
-          .pv-peek-r{right:14px;bottom:48px;transform:rotate(12deg)}
-          .pv-fcard:hover .pv-peek-l{transform:translate(-8px,-16px) rotate(-18deg)}
-          .pv-fcard:hover .pv-peek-c{transform:translateY(-22px) rotate(1deg)}
-          .pv-fcard:hover .pv-peek-r{transform:translate(8px,-16px) rotate(17deg)}
-          .pv-folder-front{position:absolute;left:0;right:0;bottom:0;height:122px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(241,245,249,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(2,132,199,.12),inset 0 2px 0 rgba(255,255,255,.9);z-index:3;overflow:hidden;transition:transform .3s ease}
-          .pv-fcard:hover .pv-folder-front{transform:translateY(2px)}
-          .pv-folder-gloss{position:absolute;left:12px;right:12px;bottom:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.55)}
-          .pv-sticker{position:absolute;z-index:4;transition:transform .3s ease}
-          .pv-sticker-l{left:22px;top:24px}
-          .pv-sticker-r{right:22px;top:38px}
-          .pv-fcard:hover .pv-sticker-l{transform:scale(1.06) rotate(-4deg)}
-          .pv-fcard:hover .pv-sticker-r{transform:scale(1.06) rotate(4deg)}
-          .pv-folder-empty .pv-folder-back{background:transparent;border:2px dashed #93c5fd;box-shadow:none}
-          .pv-folder-empty .pv-folder-tab{background:transparent;border-top:2px dashed #93c5fd;border-left:2px dashed #93c5fd;border-right:2px dashed #93c5fd;top:-20px;height:22px}
-          .pv-folder-empty .pv-folder-front{background:rgba(255,255,255,.65);border:2px dashed #38bdf8;box-shadow:0 10px 24px rgba(2,132,199,.08);display:flex;align-items:center;justify-content:center}
+          #explore-folders-screen .pv-scard{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:340px;padding:16px;border-radius:22px;overflow:hidden;background:#0F172A}
+          #explore-folders-screen .pv-scover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+          #explore-folders-screen .pv-scard:hover .pv-scover{transform:scale(1.05)}
+          #explore-folders-screen .pv-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95),rgba(9,13,22,.15) 60%,rgba(9,13,22,.25))}
         </style>
-
-        <!-- Sticky Top Bar -->
-        <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
-          <button type="button" onclick="closeExploreFolders()" class="inline-flex items-center gap-2 text-ink hover:text-[#0284C7] transition font-display font-bold text-xs">
-            <span class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
-            <span class="hidden sm:inline">Back to Welcome</span>
-          </button>
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-            </span>
-            <span class="font-display font-extrabold text-sm text-ink">Pinvara</span>
-          </div>
-          <button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs shadow-sm transition">
-            Sign In
-          </button>
-        </header>
-
-        <main class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 space-y-10">
-          <!-- Clean Centered Heading -->
-          <div class="text-center space-y-2 max-w-xl mx-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[10px] font-display font-extrabold uppercase tracking-widest text-[#0369A1] shadow-sm">
-              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Trip Library
-            </span>
-            <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight">Explore Sample Trips</h1>
-            <p class="text-xs sm:text-sm text-muted">Open any folder to preview a trip in read-only mode, or tap the empty folder to sign in and create your own.</p>
-          </div>
-
-          <!-- Frosted Glass Folders Grid -->
-          <section class="bg-white/70 backdrop-blur-sm rounded-[32px] border border-white shadow-[0_20px_60px_rgba(2,132,199,0.08)] p-6 sm:p-10">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-10 gap-x-8 max-w-2xl mx-auto">
-              ${folderCards}
-
-              <!-- Empty Folder -> Prompts Sign In / Sign Up -->
-              <button type="button" onclick="promptSignInFromExplore()" class="pv-fcard pv-folder-empty group focus:outline-none">
-                <div class="pv-folder-stage">
-                  <div class="pv-folder-back">
-                    <div class="pv-folder-tab"></div>
-                  </div>
-                  <div class="pv-folder-front">
-                    <span class="w-12 h-12 rounded-2xl bg-softpill group-hover:bg-[#0284C7] text-[#0284C7] group-hover:text-white flex items-center justify-center shadow-sm transition">
-                      <i data-lucide="plus" class="w-6 h-6"></i>
-                    </span>
-                  </div>
-                </div>
-                <div class="mt-4 text-center space-y-1.5">
-                  <h3 class="font-display font-extrabold text-[15px] text-ink group-hover:text-[#0284C7] transition">Create New Trip</h3>
-                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-softpill text-[11px] font-semibold text-[#0369A1]">
-                    Sign in / Sign up
-                  </span>
-                </div>
+        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-white text-[#0F172A]">
+          <header class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-xl object-cover" onerror="this.style.display='none'" />
+              <span class="font-display font-extrabold text-lg">Pinvara</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeExploreFolders()" class="px-3.5 py-2 rounded-full bg-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Back to Welcome</span></button>
+              <button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white text-xs font-bold">${currentUser ? 'My dashboard' : 'Sign In'}</button>
+            </div>
+          </header>
+          <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#E5EDF6] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">
+            <div class="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-[#EDF2F7]">
+              <div>
+                <h1 class="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-tight">Explore Sample Trips</h1>
+                <p class="text-xs text-[#64748B] mt-1">Preview a ready-made plan, or start your own.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[11px] font-extrabold">${EXPLORE_SAMPLES.length} sample trips</span>
+            </div>
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+              ${cards}
+              <button type="button" onclick="promptSignInFromExplore()" class="min-h-[340px] rounded-[22px] border-2 border-dashed border-[#7DD3FC] bg-[#F4F9FF] hover:bg-[#E0F2FE] flex flex-col items-center justify-center gap-3 p-5 text-center transition">
+                <span class="w-14 h-14 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center"><i data-lucide="plus" class="w-7 h-7"></i></span>
+                <span class="font-display font-extrabold text-base">Create New Trip</span>
+                <span class="text-xs text-[#64748B] max-w-[220px]">Plan your itinerary, checklist, bookings and budget in one place.</span>
               </button>
             </div>
-          </section>
-        </main>
+          </main>
+        </div>
       `;
 
       document.body.appendChild(el);

@@ -45,7 +45,7 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            canvas: '#E2E8F0',
+            canvas: '#F5FAFF',
             card: '#FFFFFF',
             ink: '#0F172A',
             muted: '#475569',
@@ -61,12 +61,12 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
-    body { background-color: #E2E8F0; color: #0F172A; }
+    body { background-color: #F5FAFF; color: #0F172A; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
     .card-shadow { box-shadow: 0 8px 28px rgba(2, 132, 199, 0.10); }
-    body { background: linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed; }
+    body { background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed; }
 
 
 
@@ -156,7 +156,7 @@
     <!-- ========================================================================= -->
   <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
   <!-- ========================================================================= -->
-  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed;">
+  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;">
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -2265,7 +2265,7 @@
       const el = document.createElement('div');
       el.id = 'user-home-screen';
       el.className = 'fixed inset-0 z-[85] w-full max-w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden overscroll-x-none font-display text-[#0F172A]';
-      el.style.background = 'linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
       el.style.touchAction = 'pan-y';
 
       el.innerHTML = `
@@ -3423,7 +3423,7 @@
       const el = document.createElement('div');
       el.id = 'user-settings-screen';
       el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display text-[#0F172A]';
-      el.style.background = 'linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
 
       el.innerHTML = `
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
@@ -3586,7 +3586,7 @@
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
       el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
-      el.style.background = 'linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 300px, #E2E8F0 100%)';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 300px, #F5FAFF 100%)';
 
       const stepHeader = (backJs, rightHtml = '') => `
         <header class="shrink-0 flex items-center justify-between px-4 sm:px-8 py-2.5 sm:py-3.5 bg-white/85 backdrop-blur-md border-b border-hairline/70">
@@ -5438,7 +5438,7 @@
       const el = document.createElement('div');
       el.id = 'intro-screen';
       el.className = 'fixed inset-0 z-[80] overflow-hidden font-display select-none';
-      el.style.background = 'linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
 
       const slides = [
         {
@@ -5483,7 +5483,7 @@
             width: 100%;
             height: 100%;
             padding: 14px;
-            background: linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed;
+            background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;
             display: flex;
           }
           @media (min-width: 768px) {
@@ -6152,7 +6152,7 @@
       const el = document.createElement('div');
       el.id = 'explore-folders-screen';
       el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed';
+      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
 
       const stampFlag = (code, alt, rot) =>
         `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
@@ -6215,7 +6215,7 @@
           #explore-folders-screen .pv-scard:hover .pv-scover{transform:scale(1.05)}
           #explore-folders-screen .pv-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95),rgba(9,13,22,.15) 60%,rgba(9,13,22,.25))}
         </style>
-        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 text-[#0F172A]" style="background: linear-gradient(180deg, #BAE6FD 0%, #DCE8F2 340px, #E2E8F0 100%) fixed;">
+        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 text-[#0F172A]" style="background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;">
           <header class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.style.display='none'" />

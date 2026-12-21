@@ -295,20 +295,17 @@
         <!-- Left cluster: Brand + Back button -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
           <div class="flex items-center gap-2 pr-3 pl-1 py-1 rounded-full bg-card border border-hairline shrink-0 select-none">
-            <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
+            <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
             <span id="brand-name-display" class="font-display font-extrabold text-xs sm:text-sm text-ink tracking-tight">Pinvara</span>
           </div>
-          <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" class="hidden items-center gap-1.5 w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-2 justify-center rounded-full bg-softpill hover:bg-hairline text-xs font-display font-bold text-ink transition shrink-0" title="Back to Sample Folders">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline" id="back-label">Dashboard</span>
-          </button>
+          
         </div>
 
         <!-- Desktop Nav Pills -->
         <nav id="main-nav" class="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button data-view="home" aria-label="Home" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-            <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Home</span>
+          <button data-view="home" aria-label="Trip Overview" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
+            <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Trip Overview</span>
           </button>
           <button data-view="itinerary" aria-label="Itinerary" onclick="switchView('itinerary')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
             <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
@@ -330,7 +327,7 @@
 
         <!-- Mobile-only Account / Edit & Settings Buttons -->
         <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-          <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
+          <button type="button" onclick="returnToExploreFolders()" title="Dashboard" aria-label="Dashboard" class="flex w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="home" class="w-3.5 h-3.5"></i></button><button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Admin</span>
           </button>
@@ -341,8 +338,8 @@
       <!-- Mobile-only Single-Row Horizontal Scrollable Nav Pills -->
       <nav id="main-nav-mobile" class="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
         <button data-view="home" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-          <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Home</span>
+          <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Trip Overview</span>
         </button>
         <button type="button" onclick="openMobileFlightsDrawer()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-ink text-lime hover:opacity-90 transition">
           <i data-lucide="plane" class="w-3.5 h-3.5 shrink-0"></i>
@@ -367,7 +364,7 @@
       </nav>
 
       <!-- Desktop Actions -->
-      <div class="hidden sm:flex items-center gap-2 w-full lg:w-auto justify-end">
+      <div class="hidden sm:flex items-center gap-2 w-full lg:w-auto justify-end"><button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" title="Dashboard" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-softpill text-xs font-semibold text-ink"><i data-lucide="home" class="w-3.5 h-3.5"></i><span id="back-label">Dashboard</span></button>
         <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access" data-guest-hide="1">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>Admin</span>
@@ -399,9 +396,7 @@
           <div class="flex items-center justify-between px-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
             <div class="flex items-center gap-2">
-              <button onclick="openPassFormModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-ink font-display font-bold text-[10px] hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Pass
-              </button>
+              <div class="flex items-center gap-2"><button type="button"  onclick="openPassFormModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
             </div>
           </div>
           <div id="passes-container" class="space-y-3"></div>
@@ -413,9 +408,7 @@
             <span id="stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
             <div class="flex items-center gap-2">
               <span id="stays-total-badge" class="text-[11px] font-bold text-ink"></span>
-              <button onclick="openStayModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-ink font-display font-bold text-[10px] hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Stay
-              </button>
+              <div class="flex items-center gap-2"><button type="button"  onclick="openStayModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
             </div>
           </div>
           <div id="stays-container" class="space-y-3"></div>
@@ -522,18 +515,7 @@
                 <p class="text-xs text-muted mt-0.5">Tap any day pill or use arrows to switch • Tap any train badge inside an activity to view train guides</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="downloadItineraryPdf()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-                  <span>Download PDF</span>
-                </button>
-                <button onclick="openDayFormModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-ink text-lime font-display font-bold text-xs hover:opacity-90 transition">
-                  <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Day</span>
-                </button>
-                <button onclick="openActivityModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Activity</span>
-                </button>
+                <details id="itin-add" class="relative admin-only"><summary title="Add" aria-label="Add" class="list-none cursor-pointer w-8 h-8 rounded-full bg-lime text-white flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></summary><div class="absolute right-0 top-10 z-30 w-40 p-1.5 rounded-2xl bg-white border border-hairline shadow-lg"><button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold">Add activity</button><button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold">Add day</button></div></details><button type="button" onclick="downloadItineraryPdf()" title="Download PDF" aria-label="Download PDF" class="flex w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="file-text" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
 
@@ -562,8 +544,8 @@
                 <p class="text-xs text-muted mt-0.5">Tick things off as you get ready. Your ticks are saved on this device only.</p>
               </div>
               <div class="flex items-center gap-2">
-                <button id="ck-add-btn" onclick="openChecklistModal()" class="edit-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">+ Add Item</button>
-                <button onclick="resetChecklistTicks()" class="px-3 py-1.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">Uncheck all</button>
+                <button type="button" id="ck-add-btn" onclick="openChecklistModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <div class="mt-4">
@@ -583,10 +565,7 @@
                 <p class="text-xs text-muted mt-0.5">Time-sensitive tickets, rail reservations, car rentals &amp; attractions to secure in advance</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openBookEarlyModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Booking Item</span>
-                </button>
+                <div class="flex items-center gap-2"><button type="button"  onclick="openBookEarlyModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
               </div>
             </div>
 
@@ -607,14 +586,8 @@
                 <p id="budget-subtitle-text" class="text-xs text-muted mt-0.5">Overview of group flights, stays, rail passes, food &amp; tickets</p>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="openBudgetSettingsModal()" class="edit-only items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                  <span>Currency &amp; Pax</span>
-                </button>
-                <button onclick="openExpenseModal()" class="admin-only-inline items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Expense</span>
-                </button>
+                <button type="button" onclick="openBudgetSettingsModal()" title="Budget settings" aria-label="Budget settings" class="edit-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></button>
+                <button type="button"  onclick="openExpenseModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
 
@@ -655,9 +628,7 @@
         <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
           <div class="flex items-center justify-between px-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
-            <button onclick="openPassFormModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
-              <i data-lucide="plus" class="w-3 h-3"></i> Add Pass
-            </button>
+            <div class="flex items-center gap-2"><button type="button"  onclick="openPassFormModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
           </div>
           <div id="mobile-passes-container" class="space-y-3"></div>
         </div>
@@ -668,9 +639,7 @@
             <span id="mobile-stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
             <div class="flex items-center gap-2">
               <span id="mobile-stays-total-badge" class="text-[11px] font-bold text-ink"></span>
-              <button onclick="openStayModal()" class="admin-only-inline items-center gap-1 px-2.5 py-1 rounded-full bg-lime text-white font-display font-bold text-[10px] hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Stay
-              </button>
+              <div class="flex items-center gap-2"><button type="button"  onclick="openStayModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
             </div>
           </div>
           <div id="mobile-stays-container" class="space-y-3"></div>
@@ -2346,7 +2315,7 @@
           <header class="flex items-center justify-between gap-2 shrink-0">
             <!-- Left: Borderless Logo -->
             <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-2 shrink-0">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-cover rounded-xl" onerror="this.style.display='none'" />
+              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-cover rounded-full" onerror="this.style.display='none'" />
               <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
             </button>
 
@@ -6206,12 +6175,12 @@
         <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-b from-[#BAE6FD] to-[#E0F2FE] text-[#0F172A]">
           <header class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-xl object-cover" onerror="this.style.display='none'" />
+              <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.style.display='none'" />
               <span class="font-display font-extrabold text-lg">Pinvara</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeExploreFolders()" class="px-3.5 py-2 rounded-full bg-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Back to Welcome</span></button>
-              <button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white text-xs font-bold">${currentUser ? 'My dashboard' : 'Sign In'}</button>
+              ${currentUser ? '<button type="button" onclick="promptSignInFromExplore()" class="px-4 py-2 rounded-full bg-[#0F172A] text-white text-xs font-bold">My dashboard</button>' : ''}
             </div>
           </header>
           <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">
@@ -10611,6 +10580,15 @@
   });
 </script>
 <script>
+  function pvEdit(b) {
+    const scope = b.closest(b.dataset.pen);
+    const on = scope.classList.toggle('card-editing');
+    b.classList.toggle('bg-softpill', !on);
+    b.classList.toggle('bg-ink', on);
+    b.classList.toggle('!text-white', on);
+    b.title = on ? 'Done' : 'Edit';
+    b.setAttribute('aria-label', b.title);
+  }
   (() => {
     const shell = document.getElementById('app-shell');
     const open = new Set();
@@ -10621,12 +10599,12 @@
         return;
       }
       shell.querySelectorAll('.edit-only, .edit-only-inline, .edit-only-block').forEach(el => {
-        const view = el.closest('section[id^="view-"], aside');
+        const view = el.closest('#view-home');
         if (!view) return;
         let card = null;
         for (let n = el.parentElement; n && n !== view; n = n.parentElement) if (n.classList.contains('card-shadow')) card = n;
         if (!card) { card = el; while (card.parentElement !== view) card = card.parentElement; if (card === el) card = view; }
-        if (card.querySelector(':scope > .card-edit-row')) return;
+        if (card.querySelector(':scope > .card-edit-row') || card.querySelector('[data-pen]')) return;
         const key = view.id + ':' + [...view.children].indexOf(card);
         const row = document.createElement('div');
         row.className = 'card-edit-row';
@@ -10650,7 +10628,8 @@
     #app-shell > header { top: 50%; bottom: auto; left: 14px; width: 68px; max-height: calc(100vh - 24px); transform: translateY(-50%); padding: 12px; border: 1px solid #BAE6FD; border-radius: 999px; box-shadow: 0 16px 40px rgba(15,23,42,.14); overflow: visible; backdrop-filter: none; gap: 8px; }
     #app-shell > header > div:first-child > div:first-child > div { padding: 0; border: 0; background: none; justify-content: center; }
     #app-shell #brand-name-display { display: none; }
-    #app-shell > header #main-nav { margin-top: 0; gap: 6px; }
+    #app-shell > header #main-nav { margin-top: 0; padding-top: 8px; border-top: 1px solid #BAE6FD; gap: 6px; }
+    #itin-add summary::-webkit-details-marker { display: none; }
     #app-shell > header > div:last-child { margin-top: 0; padding-top: 8px; border-top: 1px solid #BAE6FD; gap: 6px; }
     #app-shell > header button:not(.hidden) { position: relative; width: 42px !important; height: 42px !important; padding: 0 !important; justify-content: center !important; }
     #app-shell > header button svg { width: 17px; height: 17px; }

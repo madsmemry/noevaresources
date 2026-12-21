@@ -289,7 +289,7 @@
 
   <div id="app-shell" class="hidden min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
     <!-- TOP NAVIGATION BAR (STICKY) -->
-    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-4 sm:mb-5 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-4 sm:mb-5 border-b border-[#BAE6FD] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
       <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
       <div class="flex items-center justify-between lg:justify-start gap-2 min-w-0 w-full">
         <!-- Left cluster: Brand + Back button -->
@@ -1488,6 +1488,10 @@
       const unlockBtns = [document.getElementById('admin-unlock-btn'), document.getElementById('admin-unlock-btn-mobile')];
       unlockBtns.forEach(btn => {
         if (!btn) return;
+        // Sample trips never show Sign In (inline style also beats the sm:flex class on desktop)
+        const hideSignIn = !currentUser && isViewingSample;
+        btn.style.display = hideSignIn ? 'none' : '';
+        if (hideSignIn) return;
         if (currentUser) {
           btn.classList.remove('hidden');
           btn.innerHTML = accountButtonInner();

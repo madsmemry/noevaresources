@@ -298,6 +298,7 @@
             <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
             <span id="brand-name-display" class="font-display font-extrabold text-xs sm:text-sm text-ink tracking-tight">Pinvara</span>
           </div>
+          <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" title="Dashboard" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-softpill text-xs font-semibold text-ink"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span id="back-label" class="hidden sm:inline">Dashboard</span></button>
           
         </div>
 
@@ -327,7 +328,7 @@
 
         <!-- Mobile-only Account / Edit & Settings Buttons -->
         <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-          <button type="button" onclick="returnToExploreFolders()" title="Dashboard" aria-label="Dashboard" class="flex w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="home" class="w-3.5 h-3.5"></i></button><button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
+          <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Admin</span>
           </button>
@@ -364,7 +365,7 @@
       </nav>
 
       <!-- Desktop Actions -->
-      <div class="hidden sm:flex items-center gap-2 w-full lg:w-auto justify-end"><button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" title="Dashboard" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-softpill text-xs font-semibold text-ink"><i data-lucide="home" class="w-3.5 h-3.5"></i><span id="back-label">Dashboard</span></button>
+      <div class="hidden sm:flex items-center gap-2 w-full lg:w-auto justify-end">
         <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access" data-guest-hide="1">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>Admin</span>

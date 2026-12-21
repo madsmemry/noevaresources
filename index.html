@@ -289,7 +289,7 @@
 
   <div id="app-shell" class="hidden min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
     <!-- TOP NAVIGATION BAR (STICKY) -->
-    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-4 mb-6 sm:mb-8 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-3 sm:mb-5 border-b border-hairline/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
       <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
       <div class="flex items-center justify-between lg:justify-start gap-2 min-w-0 w-full">
         <!-- Left cluster: Brand + Back button -->
@@ -2260,19 +2260,26 @@
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] lg:h-screen lg:w-screen lg:overflow-hidden overflow-y-auto font-display text-[#0F172A]';
+      el.className = 'fixed inset-0 z-[85] w-full max-w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden overscroll-x-none font-display text-[#0F172A]';
       el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 340px, #F8FAFC 100%) fixed';
+      el.style.touchAction = 'pan-y';
 
       el.innerHTML = `
         <style>
           #user-home-screen .tr-top-pill {
-            padding: 7px 18px;
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #475569;
             transition: all 0.2s ease;
             white-space: nowrap;
+          }
+          @media (min-width: 640px) {
+            #user-home-screen .tr-top-pill {
+              padding: 7px 18px;
+              font-size: 12px;
+            }
           }
           #user-home-screen .tr-top-pill:hover {
             color: #0F172A;
@@ -2307,33 +2314,33 @@
         </style>
 
         <!-- UNIFIED SKY-TO-CANVAS BACKDROP + CRISP WHITE INNER DASHBOARD -->
-        <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5">
+        <div class="w-full max-w-full overflow-x-hidden min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 gap-2.5">
 
           <!-- =============================================================== -->
-          <!-- 1. TOP NAVBAR: Logo | Dashboard & Planners | Profile & Settings -->
+          <!-- 1. TOP NAVBAR: Logo | Dashboard & Planners | Profile & Logout   -->
           <!-- =============================================================== -->
-          <header class="flex items-center justify-between gap-2 shrink-0">
+          <header class="flex items-center justify-between gap-1 sm:gap-2 shrink-0 w-full min-w-0">
             <!-- Left: Borderless Logo -->
-            <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-2 shrink-0">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-cover rounded-full" onerror="this.style.display='none'" />
-              <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
+            <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <img src="./logo.png?v=2" alt="Pinvara" class="w-7 h-7 sm:w-8 sm:h-8 object-cover rounded-full" onerror="this.style.display='none'" />
+              <span class="font-extrabold text-sm sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
             </button>
 
             <!-- Center: Dashboard & Planners -->
-            <nav class="flex items-center gap-1 p-1 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-2xs">
+            <nav class="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-2xs shrink-0">
               <button type="button" data-hub="dashboard" class="tr-top-pill active" onclick="trGo('dashboard')">Dashboard</button>
               <button type="button" data-hub="planners" class="tr-top-pill" onclick="trGo('planners')">Planners</button>
             </nav>
 
-            <!-- Right: Profile Icon beside Settings -->
-            <div class="flex items-center gap-2 shrink-0">
+            <!-- Right: Profile Icon beside Log Out Icon -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
               <button type="button" id="uh-profile-btn" onclick="openAccountCard()" title="Profile" aria-label="Profile"
-                class="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#BAE6FD] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden bg-white border border-[#BAE6FD] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
                 ${avatarSvg(savedAv)}
               </button>
               <button type="button" onclick="signOutUser()" title="Log Out" aria-label="Log Out"
-                class="w-9 h-9 rounded-full bg-white/90 hover:bg-red-50 text-[#0F172A] hover:text-red-600 border border-white shadow-2xs flex items-center justify-center transition shrink-0">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-red-50 text-[#0F172A] hover:text-red-600 border border-white shadow-2xs flex items-center justify-center transition shrink-0">
+                <i data-lucide="log-out" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
               </button>
             </div>
           </header>
@@ -2897,15 +2904,20 @@
                   </div>
                   <!-- Malaysia Home Origin Marker -->
                   <div style="left:${WORLD_COUNTRIES_COORDS.my.x}%; top:${WORLD_COUNTRIES_COORDS.my.y}%;"
-                    class="tr-map-pin px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[9.5px] font-extrabold shadow-sm flex items-center gap-1">
-                    <span>🇲🇾 Malaysia</span>
+                    title="Malaysia"
+                    class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[8.5px] sm:text-[9.5px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap">
+                    <span>🇲🇾</span>
+                    <span class="sm:hidden">MY</span>
+                    <span class="hidden sm:inline">Malaysia</span>
                   </div>
                   ${pins.map(mp => `
                     <button type="button" data-map-country="${esc(mp.code)}"
+                      title="${esc(mp.label)}"
                       style="left:${mp.x}%; top:${mp.y}%;"
-                      class="tr-map-pin px-2.5 py-1 rounded-full shadow-sm border flex items-center gap-1.5 text-[10px] font-extrabold transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#BAE6FD] hover:border-[#0284C7]'}">
-                      <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
-                      <span>${esc(mp.label)}</span>
+                      class="tr-map-pin px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-sm border flex items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] font-extrabold whitespace-nowrap transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#BAE6FD] hover:border-[#0284C7]'}">
+                      <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
+                      <span class="sm:hidden">${esc(mp.code.toUpperCase())}</span>
+                      <span class="hidden sm:inline max-w-[92px] truncate">${esc(mp.label)}</span>
                     </button>
                   `).join('')}
                 </div>
@@ -3281,9 +3293,10 @@
 
               ${visitedPins.length ? visitedPins.map(mp => `
                 <div style="left:${mp.x}%; top:${mp.y}%;"
-                  class="tr-map-pin px-2 py-0.5 rounded-full bg-[#0284C7] text-white shadow-sm flex items-center gap-1 text-[9.5px] font-extrabold">
-                  <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" alt="${esc(mp.label)}" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
-                  <span class="whitespace-nowrap">${esc(mp.label)}</span>
+                  class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-[#0284C7] text-white shadow-sm flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-extrabold whitespace-nowrap">
+                  <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" alt="${esc(mp.label)}" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
+                  <span class="sm:hidden">${esc(mp.code.toUpperCase())}</span>
+                  <span class="hidden sm:inline">${esc(mp.label)}</span>
                 </div>
               `).join('') : `
                 <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -3555,18 +3568,18 @@
       document.getElementById('trip-wizard-overlay')?.remove();
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
-      el.className = 'fixed inset-0 z-[95] flex flex-col overflow-y-auto';
+      el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-hidden overscroll-none flex flex-col';
       el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 300px, #F8FAFC 100%)';
 
       const stepHeader = (backJs, rightHtml = '') => `
-        <header class="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 bg-white/80 backdrop-blur-md border-b border-hairline/70">
-          <button type="button" onclick="${backJs}" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
+        <header class="shrink-0 flex items-center justify-between px-4 sm:px-8 py-2.5 sm:py-3.5 bg-white/85 backdrop-blur-md border-b border-hairline/70">
+          <button type="button" onclick="${backJs}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
             <i data-lucide="${_wiz.step === 1 ? 'x' : 'arrow-left'}" class="w-4 h-4 text-ink"></i>
           </button>
           <div class="flex items-center gap-1.5">
             ${[1, 2, 3].map(n => `<span class="h-1.5 rounded-full transition-all ${_wiz.step === n ? 'w-7 bg-[#0284C7]' : (_wiz.step > n ? 'w-3 bg-[#0F172A]' : 'w-3 bg-hairline')}"></span>`).join('')}
           </div>
-          <div class="min-w-[36px] text-right">${rightHtml}</div>
+          <div class="min-w-[32px] text-right">${rightHtml}</div>
         </header>`;
 
       let bodyHtml = '';
@@ -3574,73 +3587,76 @@
       if (_wiz.step === 1) {
         bodyHtml = `
           ${stepHeader('closeTripWizard()', '')}
-          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-            <div class="space-y-1.5">
-              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 1 of 3</span>
-              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Where are you planning to go?</h1>
-              <p class="text-xs sm:text-sm text-muted">Search and pick a country — its name and flag will appear on your trip folder.</p>
+          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-8 flex flex-col gap-3 sm:gap-5 overflow-hidden">
+            <div class="shrink-0 space-y-1">
+              <span class="text-[10px] sm:text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 1 of 3</span>
+              <h1 class="font-display font-extrabold text-xl sm:text-3xl text-ink tracking-tight leading-tight">Where are you planning to go?</h1>
+              <p class="text-[11px] sm:text-xs text-muted">Pick a country — its name and flag will appear on your trip folder.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-4 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-3">
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
-                <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, London/UK, Bali/Indonesia)..."
+            <div class="flex-1 min-h-0 bg-white rounded-[24px] sm:rounded-[28px] p-3.5 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] flex flex-col gap-2.5 overflow-hidden">
+              <div class="relative shrink-0">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, UK, Bali)..."
                   oninput="filterWizardCountries(this.value)"
-                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-canvas border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+                  class="w-full pl-10 pr-3.5 py-2.5 sm:py-3 rounded-2xl bg-canvas border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
               </div>
-              <div id="wiz-country-list" class="max-h-[360px] overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
+              <div id="wiz-country-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
             </div>
           </main>`;
       } else if (_wiz.step === 2) {
         const c = _wiz.country;
         bodyHtml = `
           ${stepHeader('_wiz.step=1; renderTripWizard()', '')}
-          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-            <div class="space-y-1.5">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-hairline shadow-sm">
-                <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-5 h-3.5 object-cover rounded-[2px]" />
-                <span class="text-xs font-display font-bold text-ink">${esc(c.name)}</span>
+          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-7 flex flex-col gap-3 sm:gap-4 overflow-hidden">
+            <div class="shrink-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] sm:text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 2 of 3</span>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-hairline shadow-2xs">
+                  <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-4 h-3 object-cover rounded-[2px]" />
+                  <span class="text-[11px] font-display font-bold text-ink">${esc(c.name)}</span>
+                </div>
               </div>
-              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight pt-1">Cities &amp; dates</h1>
-              <p class="text-xs sm:text-sm text-muted">How many cities are you visiting in ${esc(c.name)}? Pick the dates for each city.</p>
+              <h1 class="font-display font-extrabold text-xl sm:text-3xl text-ink tracking-tight leading-tight">Cities &amp; dates</h1>
+              <p class="text-[11px] sm:text-xs text-muted">Choose how many cities in ${esc(c.name)} and set their dates.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-5">
-              <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm text-ink">Number of cities</span>
-                <div class="flex items-center gap-3">
-                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">−</button>
-                  <span class="font-display font-extrabold text-lg text-[#0284C7] w-6 text-center">${_wiz.cityCount}</span>
-                  <button type="button" onclick="adjustWizCityCount(1)" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline font-bold text-lg text-ink flex items-center justify-center">+</button>
+            <div class="flex-1 min-h-0 bg-white rounded-[24px] sm:rounded-[28px] p-3.5 sm:p-5 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] flex flex-col justify-between gap-3 overflow-hidden">
+              <div class="shrink-0 flex items-center justify-between">
+                <span class="font-display font-bold text-xs sm:text-sm text-ink">Number of cities</span>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline font-bold text-base text-ink flex items-center justify-center">−</button>
+                  <span class="font-display font-extrabold text-base text-[#0284C7] w-5 text-center">${_wiz.cityCount}</span>
+                  <button type="button" onclick="adjustWizCityCount(1)" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline font-bold text-base text-ink flex items-center justify-center">+</button>
                 </div>
               </div>
 
-              <div class="space-y-3" id="wiz-cities-list">
+              <div class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5" id="wiz-cities-list">
                 ${_wiz.cities.map((ct, idx) => `
-                  <div class="rounded-2xl bg-canvas border border-hairline p-4 space-y-3">
+                  <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
                     <div class="flex items-center justify-between">
                       <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">City ${idx + 1}</span>
                     </div>
                     <input type="text" placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'})" value="${esc(ct.name)}"
                       oninput="_wiz.cities[${idx}].name = this.value"
-                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
-                    <div class="grid grid-cols-2 gap-2.5">
-                      <div>
-                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">Start date</label>
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-[#0284C7]" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div class="min-w-0">
+                        <label class="block text-[9.5px] font-bold uppercase text-muted mb-0.5">Start date</label>
                         <input type="date" value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value"
-                          class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink" />
+                          class="w-full max-w-full min-w-0 box-border px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink appearance-none" />
                       </div>
-                      <div>
-                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">End date</label>
+                      <div class="min-w-0">
+                        <label class="block text-[9.5px] font-bold uppercase text-muted mb-0.5">End date</label>
                         <input type="date" value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value"
-                          class="w-full px-3 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink" />
+                          class="w-full max-w-full min-w-0 box-border px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink appearance-none" />
                       </div>
                     </div>
                   </div>
                 `).join('')}
               </div>
 
-              <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+              <button type="button" onclick="proceedWizToStep3()" class="shrink-0 w-full py-3 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-xs sm:text-sm transition shadow-md">
                 Continue
               </button>
             </div>
@@ -3649,28 +3665,30 @@
         const c = _wiz.country;
         bodyHtml = `
           ${stepHeader('_wiz.step=2; renderTripWizard()', '')}
-          <main class="flex-1 max-w-xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-            <div class="space-y-1.5">
-              <span class="text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 3 of 3</span>
-              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Name your trip &amp; add notes</h1>
-              <p class="text-xs sm:text-sm text-muted">Give your ${esc(c.name)} folder a fun title you'll recognize right away.</p>
+          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-8 flex flex-col justify-between gap-3 overflow-hidden">
+            <div class="shrink-0 space-y-1">
+              <span class="text-[10px] sm:text-[11px] font-display font-extrabold uppercase tracking-widest text-[#0369A1]">Step 3 of 3</span>
+              <h1 class="font-display font-extrabold text-xl sm:text-3xl text-ink tracking-tight leading-tight">Name your trip &amp; notes</h1>
+              <p class="text-[11px] sm:text-xs text-muted">Give your ${esc(c.name)} folder a title you'll recognize right away.</p>
             </div>
 
-            <div class="bg-white rounded-[28px] p-5 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] space-y-4">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-muted mb-1">Trip name</label>
-                <input id="wiz-trip-name" type="text" maxlength="60" value="${esc(_wiz.tripName || `${c.name} Adventure 2027`)}"
-                  oninput="_wiz.tripName = this.value"
-                  placeholder="e.g. ${esc(c.name)} Adventure 2027"
-                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-[#0284C7]" />
+            <div class="flex-1 min-h-0 bg-white rounded-[24px] sm:rounded-[28px] p-4 sm:p-6 border border-hairline shadow-[0_14px_36px_rgba(2,132,199,0.10)] flex flex-col justify-between gap-3">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-muted mb-1">Trip name</label>
+                  <input id="wiz-trip-name" type="text" maxlength="60" value="${esc(_wiz.tripName || `${c.name} Adventure 2027`)}"
+                    oninput="_wiz.tripName = this.value"
+                    placeholder="e.g. ${esc(c.name)} Adventure 2027"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-hairline text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:border-[#0284C7]" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-muted mb-1">Comment / notes (optional)</label>
+                  <textarea id="wiz-trip-notes" rows="2" placeholder="e.g. Family trip with kids, food & sightseeing..."
+                    oninput="_wiz.notes = this.value"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-canvas border border-hairline text-xs sm:text-sm text-ink focus:outline-none focus:border-[#0284C7]">${esc(_wiz.notes)}</textarea>
+                </div>
               </div>
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-muted mb-1">Comment / notes (optional)</label>
-                <textarea id="wiz-trip-notes" rows="3" placeholder="e.g. Family trip with kids, food & sightseeing..."
-                  oninput="_wiz.notes = this.value"
-                  class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm text-ink focus:outline-none focus:border-[#0284C7]">${esc(_wiz.notes)}</textarea>
-              </div>
-              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="shrink-0 w-full py-3 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-xs sm:text-sm transition shadow-md">
                 Save &amp; Finish
               </button>
             </div>
@@ -3685,49 +3703,49 @@
           : 'Dates flexible';
 
         bodyHtml = `
-          <main class="flex-1 max-w-lg w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
-            <div class="space-y-3">
-              <div class="w-11 h-11 rounded-full bg-ink text-[#7DD3FC] flex items-center justify-center shadow-md">
-                <i data-lucide="check" class="w-6 h-6"></i>
+          <main class="flex-1 min-h-0 max-w-lg w-full mx-auto px-4 sm:px-6 py-4 sm:py-10 flex flex-col justify-between gap-3 overflow-hidden">
+            <div class="shrink-0 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-ink text-[#7DD3FC] flex items-center justify-center shadow-sm shrink-0">
+                <i data-lucide="check" class="w-5 h-5"></i>
               </div>
-              <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight leading-tight">Nice, your trip is created!</h1>
+              <h1 class="font-display font-extrabold text-xl sm:text-3xl text-ink tracking-tight leading-tight">Nice, your trip is created!</h1>
             </div>
 
             <!-- Postcard-style Trip Ticket Card -->
-            <div class="relative rounded-[28px] bg-[#FAF6EE] border-[6px] border-white shadow-[0_20px_50px_rgba(2,132,199,0.16)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px); background-size: 16px 16px;">
-              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
-              <div class="p-7 sm:p-8 text-center space-y-4">
-                <span class="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-display font-bold text-[#0369A1] shadow-sm">${esc(dateRange)}</span>
+            <div class="relative rounded-[24px] bg-[#FAF6EE] border-[5px] border-white shadow-[0_16px_40px_rgba(2,132,199,0.16)] overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px); background-size: 16px 16px;">
+              <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+              <div class="p-4 sm:p-7 text-center space-y-2.5 sm:space-y-3.5">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-display font-bold text-[#0369A1] shadow-2xs">${esc(dateRange)}</span>
 
                 <div class="flex justify-center">
-                  <div style="width:68px;height:48px;background:#fff;border-radius:8px;padding:5px;box-shadow:0 8px 20px rgba(15,23,42,.14);transform:rotate(-4deg);border:2px dashed #bae6fd">
+                  <div style="width:56px;height:40px;background:#fff;border-radius:8px;padding:4px;box-shadow:0 6px 16px rgba(15,23,42,.14);transform:rotate(-4deg);border:2px dashed #bae6fd">
                     <img src="https://flagcdn.com/w160/${esc(c.code)}.png" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:4px" />
                   </div>
                 </div>
 
-                <div class="space-y-2">
-                  <span class="inline-block px-4 py-1.5 rounded-xl bg-ink text-white font-display font-extrabold text-xl sm:text-2xl shadow-sm">${esc(_wiz.tripName)}</span>
-                  <p class="text-xs font-semibold text-muted flex items-center justify-center gap-1 pt-1">
+                <div class="space-y-1">
+                  <span class="inline-block px-3.5 py-1 rounded-xl bg-ink text-white font-display font-extrabold text-base sm:text-xl shadow-sm">${esc(_wiz.tripName)}</span>
+                  <p class="text-[11px] font-semibold text-muted flex items-center justify-center gap-1 pt-0.5">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#0284C7]"></i>
                     <span>${esc(c.name)}${cityNames ? ` · ${esc(cityNames)}` : ''}</span>
                   </p>
                 </div>
 
                 <!-- Decorative stamp mark -->
-                <div class="pt-4 flex items-center justify-center gap-4 opacity-50">
-                  <div class="px-3 py-1 rounded-full border-2 border-[#0369A1] text-[9px] font-mono font-bold uppercase tracking-widest text-[#0369A1] -rotate-6">PINVARA APPROVED</div>
-                  <div class="px-3 py-1 rounded border border-dashed border-ink text-[9px] font-mono font-bold uppercase tracking-widest text-ink rotate-3">${esc(c.code.toUpperCase())}</div>
+                <div class="pt-2 flex items-center justify-center gap-3 opacity-50">
+                  <div class="px-2.5 py-0.5 rounded-full border-2 border-[#0369A1] text-[8.5px] font-mono font-bold uppercase tracking-widest text-[#0369A1] -rotate-6">PINVARA APPROVED</div>
+                  <div class="px-2.5 py-0.5 rounded border border-dashed border-ink text-[8.5px] font-mono font-bold uppercase tracking-widest text-ink rotate-3">${esc(c.code.toUpperCase())}</div>
                 </div>
               </div>
-              <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
+              <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 16px, #FAF6EE 16px, #FAF6EE 26px, #0F172A 26px, #0F172A 42px, #FAF6EE 42px, #FAF6EE 52px);"></div>
             </div>
 
-            <div class="space-y-2.5">
-              <button type="button" onclick="openUserTripById('${esc(_wiz.createdId)}')" class="w-full py-3.5 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-sm transition shadow-md">
+            <div class="shrink-0 space-y-2">
+              <button type="button" onclick="openUserTripById('${esc(_wiz.createdId)}')" class="w-full py-3 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-xs sm:text-sm transition shadow-md">
                 Open My Planner
               </button>
-              <button type="button" onclick="closeTripWizard(); openUserTripsHome(currentUser, false);" class="w-full py-3 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">
-                Back to My Folders
+              <button type="button" onclick="closeTripWizard(); openUserTripsHome(currentUser, false);" class="w-full py-2.5 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs transition">
+                Back to Dashboard
               </button>
             </div>
           </main>`;
@@ -4634,8 +4652,26 @@
     // =========================================================================
     function switchView(view) {
       currentView = view;
+      const sidebar = document.getElementById('desktop-flights-sidebar');
+      const mainEl = document.querySelector('#app-shell main');
+      const isStaysView = (view === 'stays');
+
+      if (sidebar) {
+        if (isStaysView) {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('block');
+        } else {
+          sidebar.classList.add('hidden');
+          sidebar.classList.remove('block');
+        }
+      }
+      if (mainEl) {
+        mainEl.classList.toggle('hidden', isStaysView);
+      }
+
       ['home', 'itinerary', 'checklist', 'bookearly', 'budget'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.toggle('hidden', isStaysView || v !== view);
       });
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.dataset.view === view;
@@ -4651,6 +4687,7 @@
       renderCurrentView();
       lucide.createIcons();
       syncBottomNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function syncBottomNav() {
@@ -4664,6 +4701,7 @@
 
     function renderCurrentView() {
       if (currentView === 'home') renderHome();
+      if (currentView === 'stays') renderSidebar();
       if (currentView === 'itinerary') renderItinerary();
       if (currentView === 'checklist') renderChecklist();
       if (currentView === 'bookearly') renderBookEarly();
@@ -4687,13 +4725,8 @@
     // 4. LEFT SIDEBAR & MOBILE DRAWER: FLIGHTS, PASSES & STAYS
     // =========================================================================
     function openMobileFlightsDrawer() {
-      const drawer = document.getElementById('mobile-flights-drawer');
-      if (!drawer) return;
-      renderSidebar();
-      drawer.classList.remove('hidden');
-      drawer.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      lucide.createIcons();
+      if (window.innerWidth >= 1024) return;
+      switchView('stays');
     }
 
     function closeMobileFlightsDrawer() {
@@ -9235,39 +9268,38 @@
       if (!p || !p.basis) return '';
       const cur = p.currency || '¥';
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
-      // big whole number, small currency + decimals
       const money = n => {
         const v = Math.round(Number(n) * 100) / 100;
         const whole = Math.trunc(v).toLocaleString();
         const dec = Math.round((v - Math.trunc(v)) * 100);
-        return `<span class="text-[11px] font-bold text-slate-400 mr-0.5">${esc(cur)}</span><span class="text-xl font-extrabold text-ink">${whole}</span>${dec ? `<span class="text-xs font-bold text-slate-400">.${String(dec).padStart(2, '0')}</span>` : ''}`;
+        return `<span class="inline-flex items-baseline whitespace-nowrap shrink-0"><span class="text-[11px] font-bold text-slate-400 mr-1">${esc(cur)}</span><span class="text-base sm:text-lg font-extrabold text-ink tracking-tight">${whole}</span>${dec ? `<span class="text-[11px] font-bold text-slate-400">.${String(dec).padStart(2, '0')}</span>` : ''}</span>`;
       };
       const tile = (icon, label, value, tint) => `
-        <div class="flex-1 min-w-[130px] rounded-2xl bg-white border border-hairline px-3 py-2.5 flex items-center gap-3">
-          <span class="w-9 h-9 rounded-full ${tint} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
-          <div class="leading-tight min-w-0">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">${label}</div>
-            <div class="font-display flex items-baseline">${value}</div>
+        <div class="w-full rounded-2xl bg-canvas/70 border border-hairline px-3 py-2.5 flex items-center justify-between gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-full ${tint} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
+            <span class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 leading-snug">${label}</span>
           </div>
+          <div class="font-display text-right shrink-0">${value}</div>
         </div>`;
       if (p.basis === 'group') {
         if (p.group == null) return '';
         const each = Math.round(p.group / pax * 100) / 100;
-        return `<div class="flex flex-wrap gap-2">
+        return `<div class="grid grid-cols-1 gap-2">
           ${tile('users', `Whole group · ${pax} pax`, money(p.group), 'bg-violet-100 text-violet-600')}
           ${tile('user', 'About per pax', money(each), 'bg-slate-100 text-slate-500')}
         </div>`;
       }
       if (p.rows) {
         const ages = r => r.from === '' ? (r.to === '' ? '' : ` (up to ${r.to})`) : (r.to === '' ? ` (${r.from}+)` : ` (${r.from}–${r.to})`);
-        return `<div class="flex flex-wrap gap-2">
+        return `<div class="grid grid-cols-1 gap-2">
           ${p.rows.map(r => tile('user', `${esc(r.type)}${esc(ages(r))} × ${r.count}`, money(r.amount), 'bg-sky-100 text-sky-600')).join('')}
         </div>`;
       }
       const tiles = [];
       if (p.adult != null) tiles.push(tile('user', 'Adult / pax', money(p.adult), 'bg-violet-100 text-violet-600'));
       if (p.child != null) tiles.push(tile('baby', 'Child / pax', money(p.child), 'bg-sky-100 text-sky-600'));
-      return tiles.length ? `<div class="flex flex-wrap gap-2">${tiles.join('')}</div>` : '';
+      return tiles.length ? `<div class="grid grid-cols-1 gap-2">${tiles.join('')}</div>` : '';
     }
 
     function toggleBePriceFields() {
@@ -10355,7 +10387,7 @@
   </script>
   <nav id="bottom-nav" class="sm:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 px-2 py-2 rounded-full bg-ink/95 backdrop-blur-md shadow-2xl border border-white/10">
     <button data-bnav="home" onclick="switchView('home')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Home</span></button>
-    <button onclick="openMobileFlightsDrawer()" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="plane" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Stays</span></button>
+    <button data-bnav="stays" onclick="switchView('stays')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="plane" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Stays</span></button>
     <button data-bnav="itinerary" onclick="switchView('itinerary')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Plan</span></button>
     <button data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[48px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">List</span></button>
     <button data-bnav="bookearly" onclick="switchView('bookearly')" class="flex flex-col items-center justify-center w-[52px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="ticket" class="w-4 h-4"></i><span class="text-[9px] font-semibold mt-0.5">Book</span></button>

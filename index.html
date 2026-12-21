@@ -2255,6 +2255,7 @@
           cities: (Array.isArray(meta.cities) && meta.cities.length ? meta.cities : p.cities) || [],
           dateBadge: meta.heroDateBadge || '',
           departureDate: dep,
+          year: dep ? dep.slice(0, 4) : String(new Date().getFullYear()),
           daysLeft,
           isDone,
           status,
@@ -2286,7 +2287,7 @@
       window._uhTripList = chronoTrips;
       window._uhSelectedIdx = 0;
 
-      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Traveler');
+      const savedAv = localStorage.getItem('pinvara_avatar_' + user.uid);
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
@@ -2320,12 +2321,12 @@
           }
           .tr-map-pin {
             position: absolute;
-            transform: translate(-50%, calc(-100% - 5px));
+            transform: translate(-50%, calc(-100% - 4px));
             transition: transform 0.2s ease;
             z-index: 15;
           }
           .tr-map-pin:hover {
-            transform: translate(-50%, calc(-100% - 8px)) scale(1.06);
+            transform: translate(-50%, calc(-100% - 7px)) scale(1.06);
             z-index: 25;
           }
           @keyframes trFadeIn {
@@ -2339,29 +2340,31 @@
         <div class="w-full min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 gap-2.5 bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-[#FFFFFF]">
 
           <!-- =============================================================== -->
-          <!-- 1. TOP NAVBAR: Logo | Dashboard & Planners | + New Trip & Settings -->
+          <!-- 1. TOP NAVBAR: Logo (No White Border) | Dashboard & Planners | + New Trip, Profile & Settings -->
           <!-- =============================================================== -->
           <header class="flex items-center justify-between gap-2 shrink-0">
-            <!-- Left: Logo -->
-            <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-2.5 shrink-0">
-              <span class="w-9 h-9 rounded-xl bg-white shadow-xs border border-[#DCE8F5] flex items-center justify-center overflow-hidden">
-                <img src="./logo.png?v=2" alt="Pinvara" class="w-6 h-6 object-cover rounded-lg" onerror="this.style.display='none'" />
-              </span>
+            <!-- Left: Borderless Logo -->
+            <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-2 shrink-0">
+              <img src="./logo.png?v=2" alt="Pinvara" class="w-8 h-8 object-contain" onerror="this.style.display='none'" />
               <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
             </button>
 
-            <!-- Center: Only Dashboard & Planners -->
+            <!-- Center: Dashboard & Planners -->
             <nav class="flex items-center gap-1 p-1 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-2xs">
               <button type="button" class="tr-top-pill active" onclick="openUserTripsHome(currentUser, false)">Dashboard</button>
               <button type="button" class="tr-top-pill" onclick="openPlannersModal()">Planners</button>
             </nav>
 
-            <!-- Right: + New Trip & Settings Button -->
+            <!-- Right: + New Trip, Profile Icon beside Settings -->
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="openTemplateChoiceModal(currentUser)"
                 class="px-3.5 py-2 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">New Trip</span>
+              </button>
+              <button type="button" onclick="openAccountCard()" title="Profile" aria-label="Profile"
+                class="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#DCE8F5] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
+                ${avatarSvg(savedAv)}
               </button>
               <button type="button" onclick="openUserSettingsPage()" title="Settings" aria-label="Settings"
                 class="w-9 h-9 rounded-full bg-white/90 hover:bg-[#E0F2FE] text-[#0F172A] hover:text-[#0284C7] border border-white shadow-2xs flex items-center justify-center transition shrink-0">
@@ -2371,23 +2374,9 @@
           </header>
 
           <!-- =============================================================== -->
-          <!-- 2. MAIN WHITE DASHBOARD CONTAINER CARD                          -->
+          <!-- 2. MAIN WHITE DASHBOARD CONTAINER CARD (Clean, No Extra Banner)  -->
           <!-- =============================================================== -->
           <div class="flex-1 min-h-0 rounded-[26px] sm:rounded-[30px] bg-white border border-[#E5EDF6] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
-
-            <!-- Greeting Header + Trip Switcher Pills (Planned Total & Savings Goal Removed) -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#EDF2F7] shrink-0">
-              <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-[#0F172A] truncate">
-                  Ready for your next adventure, ${esc(displayName)}?
-                </h1>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold shrink-0">
-                  ${chronoTrips.length} Trip${chronoTrips.length === 1 ? '' : 's'}
-                </span>
-              </div>
-
-              <div id="tr-trip-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
-            </div>
 
             <!-- 4-COLUMN BENTO DASHBOARD BODY -->
             <div id="tr-bento-body" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5"></div>
@@ -2411,7 +2400,7 @@
     }
 
     // =========================================================================
-    // USER DOCUMENTS STORAGE & MODAL (Passport, Visa, Travel Insurance, etc.)
+    // USER DOCUMENTS STORAGE, EXPIRY RULES, 6-MONTH TRIP CHECK & PRIVATE FILES
     // =========================================================================
     function getUserDocuments(uid) {
       try {
@@ -2428,31 +2417,145 @@
       try { localStorage.setItem('pinvara_user_docs_' + uid, JSON.stringify(docs)); } catch (e) {}
     }
 
-    function openDocumentModal(docId = '') {
+    function maskDocNumber(numStr) {
+      const clean = String(numStr || '').trim();
+      if (!clean) return '';
+      if (clean.length <= 4) return '••••';
+      return '•••• ' + clean.slice(-4);
+    }
+
+    function evaluateDocumentStatus(doc, trips = []) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      // Missing expiry date -> Red
+      if (!doc.expiryDate) {
+        return {
+          status: 'missing',
+          label: 'Missing Date',
+          cls: 'bg-rose-100 text-rose-700',
+          dotCls: 'bg-rose-500',
+          sub: 'Add expiry date',
+          urgency: 1
+        };
+      }
+
+      const exp = new Date(doc.expiryDate + 'T00:00:00');
+      const daysToExp = Math.ceil((exp - now) / 86400000);
+
+      // Already expired -> Red
+      if (daysToExp < 0) {
+        return {
+          status: 'expired',
+          label: 'Expired',
+          cls: 'bg-rose-100 text-rose-700',
+          dotCls: 'bg-rose-500',
+          sub: `Expired ${doc.expiryDate}`,
+          urgency: 0
+        };
+      }
+
+      // Trip validity check: flag passports with < 6 months (183 days) left on any upcoming trip departure date
+      if (doc.type === 'Passport' && Array.isArray(trips)) {
+        const upcomingTrips = trips.filter(t => !t.isDone && t.departureDate);
+        for (const t of upcomingTrips) {
+          const dep = new Date(t.departureDate + 'T00:00:00');
+          const daysLeftOnTravel = Math.ceil((exp - dep) / 86400000);
+          if (daysLeftOnTravel < 183) {
+            return {
+              status: 'trip-rule',
+              label: '<6m on Trip',
+              cls: 'bg-rose-100 text-rose-700',
+              dotCls: 'bg-rose-500',
+              sub: `Only ${Math.max(0, Math.floor(daysLeftOnTravel / 30))}m left for ${t.country || t.name}`,
+              urgency: 1
+            };
+          }
+        }
+      }
+
+      // Custom reminder timing (default 6 months, or 3m / 1m / custom date)
+      let remindDays = 180;
+      if (doc.reminderTiming === '3m') remindDays = 90;
+      else if (doc.reminderTiming === '1m') remindDays = 30;
+      else if (doc.reminderTiming === 'custom' && doc.renewDate) {
+        const ren = new Date(doc.renewDate + 'T00:00:00');
+        if (!isNaN(ren.getTime()) && ren <= now) {
+          return {
+            status: 'expiring',
+            label: 'Renew Soon',
+            cls: 'bg-amber-100 text-amber-800',
+            dotCls: 'bg-amber-500',
+            sub: `Exp: ${doc.expiryDate}`,
+            urgency: 2
+          };
+        }
+      }
+
+      if (daysToExp <= remindDays) {
+        return {
+          status: 'expiring',
+          label: 'Expiring Soon',
+          cls: 'bg-amber-100 text-amber-800',
+          dotCls: 'bg-amber-500',
+          sub: `${daysToExp}d left · Exp ${doc.expiryDate}`,
+          urgency: 2
+        };
+      }
+
+      return {
+        status: 'valid',
+        label: 'Valid',
+        cls: 'bg-emerald-100 text-emerald-800',
+        dotCls: 'bg-emerald-500',
+        sub: `Exp: ${doc.expiryDate}`,
+        urgency: 3
+      };
+    }
+
+    async function savePrivateDocFile(docId, fileObj) {
+      if (!currentUser || !fileObj) return;
+      try {
+        await IDB.set(`private_doc_${currentUser.uid}_${docId}`, fileObj);
+      } catch (e) {}
+    }
+
+    async function getPrivateDocFile(docId) {
+      if (!currentUser) return null;
+      try {
+        return await IDB.get(`private_doc_${currentUser.uid}_${docId}`);
+      } catch (e) { return null; }
+    }
+
+    async function openDocumentModal(docId = '', returnToAll = false) {
       if (!currentUser) return;
       const docs = getUserDocuments(currentUser.uid);
       const existing = docId ? docs.find(d => d.id === docId) : null;
+      const attachedFile = existing ? await getPrivateDocFile(existing.id) : null;
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">Travel Wallet</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Document' : 'Add Important Document'}</h3>
+          <div class="flex items-center gap-2">
+            ${returnToAll ? `<button type="button" onclick="openAllDocumentsModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>` : ''}
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">Private Travel Vault</span>
+              <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Document' : 'Add Document'}</h3>
+            </div>
           </div>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-        <form onsubmit="saveUserDocumentForm(event, '${existing ? esc(existing.id) : ''}')" class="space-y-3 text-xs">
+        <form onsubmit="saveUserDocumentForm(event, '${existing ? esc(existing.id) : ''}', ${returnToAll})" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Document Type</label>
               <select id="f-doc-type" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
-                ${['Passport', 'Visa / ETA', 'Travel Insurance', "Driver's License / IDP", 'Vaccination / Health', 'Other'].map(tp =>
+                ${['Passport', 'Visa / ETA', 'Travel Insurance', 'E-Ticket / Booking', "Driver's License", 'Other'].map(tp =>
                   `<option value="${tp}" ${existing?.type === tp ? 'selected' : ''}>${tp}</option>`
                 ).join('')}
               </select>
             </div>
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Document Title / Holder</label>
+              <label class="font-bold text-muted uppercase text-[10px]">Title / Holder</label>
               <input id="f-doc-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Malaysian Passport"
                 class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
@@ -2460,57 +2563,123 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Expiry Date</label>
-              <input id="f-doc-expiry" type="date" required value="${existing ? esc(existing.expiryDate) : ''}"
-                class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">Document / Passport No. (Masked)</label>
+              <div class="relative mt-1">
+                <input id="f-doc-number" type="password" value="${existing ? esc(existing.docNumber || '') : ''}" placeholder="e.g. A5928104"
+                  class="w-full pr-9 pl-3 py-2 rounded-xl bg-canvas border border-hairline font-mono" />
+                <button type="button" onclick="const i=document.getElementById('f-doc-number'); i.type = i.type==='password'?'text':'password';"
+                  title="Show / Hide Number" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">When to Renew / Reminder</label>
+              <label class="font-bold text-muted uppercase text-[10px]">Expiry Date</label>
+              <input id="f-doc-expiry" type="date" value="${existing ? esc(existing.expiryDate || '') : ''}"
+                class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Reminder Timing</label>
+              <select id="f-doc-remind-timing" onchange="document.getElementById('f-doc-custom-renew-wrap').classList.toggle('hidden', this.value !== 'custom')"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+                <option value="6m" ${(existing?.reminderTiming || '6m') === '6m' ? 'selected' : ''}>6 months before expiry</option>
+                <option value="3m" ${existing?.reminderTiming === '3m' ? 'selected' : ''}>3 months before expiry</option>
+                <option value="1m" ${existing?.reminderTiming === '1m' ? 'selected' : ''}>1 month before expiry</option>
+                <option value="custom" ${existing?.reminderTiming === 'custom' ? 'selected' : ''}>Custom date</option>
+              </select>
+            </div>
+            <div id="f-doc-custom-renew-wrap" class="${existing?.reminderTiming === 'custom' ? '' : 'hidden'}">
+              <label class="font-bold text-muted uppercase text-[10px]">Custom Reminder Date</label>
               <input id="f-doc-renew" type="date" value="${existing ? esc(existing.renewDate || '') : ''}"
                 class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
 
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Reference No. / Notes (Optional)</label>
-            <input id="f-doc-notes" value="${existing ? esc(existing.notes || '') : ''}" placeholder="e.g. Renew 6 months before Japan trip"
-              class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <!-- Private File Upload for Scans, E-Tickets & Confirmations -->
+          <div class="rounded-2xl bg-canvas border border-dashed border-hairline p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[10px] uppercase text-[#0369A1] flex items-center gap-1">
+                <i data-lucide="lock" class="w-3 h-3"></i> Private Scan / E-Ticket Upload
+              </span>
+              <label class="cursor-pointer px-3 py-1 rounded-full bg-white hover:bg-[#E0F2FE] border border-hairline font-bold text-[10.5px] text-ink transition">
+                <span>${attachedFile ? 'Replace File' : 'Choose File'}</span>
+                <input id="f-doc-file" type="file" accept="image/*,.pdf" class="hidden" onchange="handleDocFileSelect(this)" />
+              </label>
+            </div>
+            <div id="f-doc-file-status" class="text-[11px] text-muted truncate">
+              ${attachedFile ? `Attached (Private to your account): <b>${esc(attachedFile.name)}</b>` : 'No file uploaded yet (stored privately on your account)'}
+            </div>
+            ${attachedFile ? `
+              <button type="button" onclick="previewPrivateDocFile('${esc(existing.id)}')" class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0284C7] hover:underline">
+                <i data-lucide="external-link" class="w-3 h-3"></i> View Attached Scan / PDF
+              </button>
+            ` : ''}
           </div>
 
-          <div class="flex items-center gap-2 pt-2">
+          <div class="flex items-center gap-2 pt-1">
             <button type="submit" class="flex-1 py-3 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-display font-extrabold text-xs transition">
               ${existing ? 'Save Changes' : 'Save Document'}
             </button>
             ${existing ? `
-              <button type="button" onclick="deleteUserDocument('${esc(existing.id)}')" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
+              <button type="button" onclick="deleteUserDocument('${esc(existing.id)}', ${returnToAll})" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
                 Delete
               </button>
             ` : ''}
           </div>
         </form>
       `);
+      window._pendingDocUpload = null;
     }
 
-    function saveUserDocumentForm(e, docId) {
+    function handleDocFileSelect(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        window._pendingDocUpload = { name: file.name, type: file.type, dataUrl: reader.result };
+        const st = document.getElementById('f-doc-file-status');
+        if (st) st.innerHTML = `Ready to save privately: <b>${esc(file.name)}</b>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function previewPrivateDocFile(docId) {
+      const f = await getPrivateDocFile(docId);
+      if (!f || !f.dataUrl) { showToast('File not found on this device'); return; }
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-display font-extrabold text-sm text-ink truncate">${esc(f.name)}</span>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        ${f.type === 'application/pdf'
+          ? `<iframe src="${f.dataUrl}" class="w-full h-[65vh] rounded-2xl border border-hairline"></iframe>`
+          : `<img src="${f.dataUrl}" alt="${esc(f.name)}" class="w-full max-h-[65vh] object-contain rounded-2xl" />`}
+      `);
+    }
+
+    async function saveUserDocumentForm(e, docId, returnToAll = false) {
       e.preventDefault();
       if (!currentUser) return;
       const docs = getUserDocuments(currentUser.uid);
-      const expiryDate = document.getElementById('f-doc-expiry').value;
-      let renewDate = document.getElementById('f-doc-renew').value;
-      // Default renewal reminder to 6 months before expiry if user leaves "When to Renew" blank
-      if (!renewDate && expiryDate) {
-        const dt = new Date(expiryDate + 'T00:00:00');
-        dt.setMonth(dt.getMonth() - 6);
-        if (!isNaN(dt.getTime())) renewDate = dt.toISOString().slice(0, 10);
-      }
+      const id = docId || ('doc-' + Date.now());
+      const existing = docId ? docs.find(d => d.id === docId) : null;
       const obj = {
-        id: docId || ('doc-' + Date.now()),
+        id,
         type: document.getElementById('f-doc-type').value,
         title: document.getElementById('f-doc-title').value.trim(),
-        expiryDate,
-        renewDate,
-        notes: document.getElementById('f-doc-notes').value.trim()
+        docNumber: document.getElementById('f-doc-number').value.trim(),
+        expiryDate: document.getElementById('f-doc-expiry').value,
+        reminderTiming: document.getElementById('f-doc-remind-timing').value,
+        renewDate: document.getElementById('f-doc-renew')?.value || '',
+        hasFile: !!(window._pendingDocUpload || existing?.hasFile)
       };
+      if (window._pendingDocUpload) {
+        await savePrivateDocFile(id, window._pendingDocUpload);
+        window._pendingDocUpload = null;
+      }
       if (docId) {
         const idx = docs.findIndex(d => d.id === docId);
         if (idx > -1) docs[idx] = obj;
@@ -2520,38 +2689,102 @@
       saveUserDocuments(currentUser.uid, docs);
       closeModal();
       renderTripriseDashboard();
+      if (returnToAll) openAllDocumentsModal();
       if (window.lucide) lucide.createIcons();
-      showToast('Document saved!');
+      showToast('Document saved privately!');
     }
 
-    function deleteUserDocument(docId) {
+    function deleteUserDocument(docId, returnToAll = false) {
       if (!currentUser) return;
       const docs = getUserDocuments(currentUser.uid).filter(d => d.id !== docId);
       saveUserDocuments(currentUser.uid, docs);
       closeModal();
       renderTripriseDashboard();
+      if (returnToAll) openAllDocumentsModal();
       if (window.lucide) lucide.createIcons();
       showToast('Document removed');
     }
 
-    function getDocStatusMeta(doc) {
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      if (!doc.expiryDate) return { label: 'Active', cls: 'bg-emerald-100 text-emerald-800', sub: 'No expiry set' };
-      const exp = new Date(doc.expiryDate + 'T00:00:00');
-      const daysToExp = Math.ceil((exp - now) / 86400000);
-      if (daysToExp < 0) return { label: 'Expired', cls: 'bg-rose-100 text-rose-700', sub: `Expired ${doc.expiryDate}` };
-      if (doc.renewDate) {
-        const ren = new Date(doc.renewDate + 'T00:00:00');
-        const daysToRenew = Math.ceil((ren - now) / 86400000);
-        if (daysToRenew <= 0) return { label: 'Renew Now', cls: 'bg-amber-100 text-amber-800', sub: `Expires ${doc.expiryDate}` };
-      }
-      if (daysToExp <= 180) return { label: 'Renew Soon', cls: 'bg-amber-100 text-amber-800', sub: `Expires in ${daysToExp}d` };
-      return { label: 'Valid', cls: 'bg-emerald-100 text-emerald-800', sub: `Exp: ${doc.expiryDate}` };
+    function openAllDocumentsModal() {
+      if (!currentUser) return;
+      const docs = getUserDocuments(currentUser.uid);
+      const trips = window._uhTripList || [];
+      const sorted = [...docs].sort((a, b) => evaluateDocumentStatus(a, trips).urgency - evaluateDocumentStatus(b, trips).urgency);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">Private Vault (${sorted.length})</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">All Documents</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Add Doc</button>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+          ${sorted.length ? sorted.map(doc => {
+            const st = evaluateDocumentStatus(doc, trips);
+            const masked = maskDocNumber(doc.docNumber);
+            return `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-canvas border border-hairline">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[9.5px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
+                    ${masked ? `<span class="font-mono text-[10px] text-muted">${esc(masked)}</span>` : ''}
+                    ${doc.hasFile ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-slate-600"><i data-lucide="paperclip" class="w-2.5 h-2.5"></i>Scan</span>` : ''}
+                  </div>
+                  <h4 class="font-extrabold text-sm text-ink truncate">${esc(doc.title)}</h4>
+                  <p class="font-sans text-[11px] text-muted">${esc(st.sub)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${esc(st.label)}</span>
+                  ${doc.hasFile ? `<button type="button" onclick="previewPrivateDocFile('${esc(doc.id)}')" title="View Scan" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-[#E0F2FE]"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>` : ''}
+                  <button type="button" onclick="openDocumentModal('${esc(doc.id)}', true)" title="Edit" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-[#E0F2FE]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>`;
+          }).join('') : `<p class="text-xs text-muted text-center py-6">No documents added yet.</p>`}
+        </div>
+      `);
     }
 
-    // Accurate world continent silhouettes for the Visited Places World Map
-    function buildVisitedWorldMapSvg(visitedPins) {
+    // =========================================================================
+    // VISITED WORLD MAP (Simple Dashboard Card + Interactive Full Map Page)
+    // =========================================================================
+    const WORLD_COUNTRIES_COORDS = {
+      jp: { x: 84.8, y: 36.5, label: 'Japan' },
+      my: { x: 76.2, y: 55.2, label: 'Malaysia' },
+      sg: { x: 76.6, y: 56.8, label: 'Singapore' },
+      kr: { x: 82.6, y: 35.8, label: 'South Korea' },
+      th: { x: 75.4, y: 48.5, label: 'Thailand' },
+      id: { x: 79.5, y: 59.5, label: 'Indonesia' },
+      vn: { x: 77.2, y: 48.2, label: 'Vietnam' },
+      ph: { x: 81.2, y: 50.0, label: 'Philippines' },
+      tw: { x: 81.0, y: 43.2, label: 'Taiwan' },
+      cn: { x: 76.0, y: 36.0, label: 'China' },
+      hk: { x: 79.2, y: 44.2, label: 'Hong Kong' },
+      in: { x: 69.5, y: 44.5, label: 'India' },
+      gb: { x: 47.6, y: 24.5, label: 'United Kingdom' },
+      fr: { x: 48.8, y: 28.2, label: 'France' },
+      it: { x: 51.5, y: 31.0, label: 'Italy' },
+      ch: { x: 50.2, y: 28.0, label: 'Switzerland' },
+      es: { x: 47.2, y: 31.8, label: 'Spain' },
+      de: { x: 50.8, y: 25.5, label: 'Germany' },
+      nl: { x: 49.4, y: 25.0, label: 'Netherlands' },
+      tr: { x: 56.5, y: 32.5, label: 'Turkey' },
+      ae: { x: 62.5, y: 43.0, label: 'UAE' },
+      sa: { x: 60.0, y: 44.0, label: 'Saudi Arabia' },
+      eg: { x: 56.0, y: 41.5, label: 'Egypt' },
+      au: { x: 84.5, y: 71.5, label: 'Australia' },
+      nz: { x: 93.2, y: 79.5, label: 'New Zealand' },
+      us: { x: 21.5, y: 33.5, label: 'United States' },
+      ca: { x: 20.0, y: 22.0, label: 'Canada' },
+      br: { x: 32.5, y: 63.0, label: 'Brazil' },
+      mx: { x: 19.5, y: 43.5, label: 'Mexico' },
+      ma: { x: 46.2, y: 37.5, label: 'Morocco' }
+    };
+
+    function buildWorldMapBaseSvg(visitedPins, showFlightPaths = false) {
       const continents = [
         "M 75,65 L 145,55 L 220,52 L 285,68 L 305,98 L 270,132 L 285,152 L 255,185 L 225,212 L 205,245 L 182,238 L 165,205 L 135,172 L 118,125 L 72,95 Z",
         "M 315,28 L 388,22 L 402,55 L 368,85 L 325,75 Z",
@@ -2569,12 +2802,30 @@
         "M 915,382 L 934,378 L 926,412 L 908,408 Z"
       ];
 
+      // Malaysia origin coordinates (Kuala Lumpur)
+      const myX = (WORLD_COUNTRIES_COORDS.my.x / 100) * 1000;
+      const myY = (WORLD_COUNTRIES_COORDS.my.y / 100) * 460;
+
+      const flightArcs = showFlightPaths ? visitedPins.map(pin => {
+        if (pin.code === 'my') return '';
+        const dx = (pin.x / 100) * 1000;
+        const dy = (pin.y / 100) * 460;
+        const cx = (myX + dx) / 2;
+        const cy = Math.min(myY, dy) - Math.max(40, Math.abs(dx - myX) * 0.18);
+        return `
+          <path d="M ${myX},${myY} Q ${cx},${cy} ${dx},${dy}" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 5" opacity="0.75" />
+          <circle cx="${dx}" cy="${dy}" r="5" fill="#0284C7" />
+        `;
+      }).join('') : '';
+
+      const homeDot = showFlightPaths ? `<circle cx="${myX}" cy="${myY}" r="6" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" />` : '';
+
       const halos = visitedPins.map(pin => {
         const cx = (pin.x / 100) * 1000;
         const cy = (pin.y / 100) * 460;
         return `
-          <circle cx="${cx}" cy="${cy}" r="34" fill="#0284C7" opacity="0.14" />
-          <circle cx="${cx}" cy="${cy}" r="18" fill="#0284C7" opacity="0.24" />
+          <circle cx="${cx}" cy="${cy}" r="28" fill="#0284C7" opacity="0.16" />
+          <circle cx="${cx}" cy="${cy}" r="14" fill="#0284C7" opacity="0.3" />
         `;
       }).join('');
 
@@ -2585,35 +2836,185 @@
               <circle cx="5" cy="5" r="2.0" fill="#94A3B8" opacity="0.55" />
             </pattern>
           </defs>
-          <g stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.7">
-            <line x1="0" y1="115" x2="1000" y2="115" />
-            <line x1="0" y1="230" x2="1000" y2="230" />
-            <line x1="0" y1="345" x2="1000" y2="345" />
-            <line x1="250" y1="0" x2="250" y2="460" />
-            <line x1="500" y1="0" x2="500" y2="460" />
-            <line x1="750" y1="0" x2="750" y2="460" />
-          </g>
           <g>
             ${continents.map(d => `
-              <path d="${d}" fill="#E2E8F0" opacity="0.5" stroke="#CBD5E1" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="${d}" fill="#E2E8F0" opacity="0.55" stroke="#CBD5E1" stroke-width="1.3" stroke-linejoin="round" />
               <path d="${d}" fill="url(#tr-world-dots)" />
             `).join('')}
           </g>
           ${halos}
+          ${flightArcs}
+          ${homeDot}
         </svg>
       `;
     }
 
+    function openFullWorldMapPage() {
+      document.getElementById('full-world-map-screen')?.remove();
+      const allTrips = window._uhTripList || [];
+      const years = Array.from(new Set(allTrips.map(t => t.year).filter(Boolean))).sort().reverse();
+      let selectedYear = 'All';
+      let selectedCountryCode = '';
+
+      const el = document.createElement('div');
+      el.id = 'full-world-map-screen';
+      el.className = 'fixed inset-0 z-[93] overflow-y-auto font-display bg-gradient-to-b from-[#DCEBFA] via-[#F4F8FD] to-[#FFFFFF] text-[#0F172A]';
+
+      const renderFullMap = () => {
+        const filteredTrips = selectedYear === 'All' ? allTrips : allTrips.filter(t => t.year === selectedYear);
+        const byCountry = {};
+        const uniqueCities = new Set();
+        filteredTrips.forEach(t => {
+          const code = t.countryCode;
+          if (!code || !WORLD_COUNTRIES_COORDS[code]) return;
+          if (!byCountry[code]) {
+            byCountry[code] = { ...WORLD_COUNTRIES_COORDS[code], code, trips: [], totalSpent: 0, currency: t.currency || '$' };
+          }
+          byCountry[code].trips.push(t);
+          byCountry[code].totalSpent += (t.totalBudget || 0);
+          (t.cities || []).forEach(c => { if (c && c.name) uniqueCities.add(c.name.trim().toLowerCase()); });
+        });
+
+        const pins = Object.values(byCountry);
+        const worldPct = Math.max(pins.length ? 1 : 0, Math.round((pins.length / 195) * 100));
+        if (!selectedCountryCode && pins.length) selectedCountryCode = pins[0].code;
+        const activeCountry = selectedCountryCode ? byCountry[selectedCountryCode] : null;
+
+        el.innerHTML = `
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+            <!-- Top Header -->
+            <header class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="document.getElementById('full-world-map-screen')?.remove()"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E0F2FE] border border-[#DCE8F5] shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Dashboard</span>
+              </button>
+
+              <!-- Progress Counters -->
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-[#DCE8F5] text-xs font-extrabold text-[#0F172A]">
+                  🌍 ${pins.length} Countries
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-[#DCE8F5] text-xs font-extrabold text-[#0F172A]">
+                  🏙️ ${uniqueCities.size} Cities
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-xs font-extrabold">
+                  ${worldPct}% World Explored
+                </span>
+              </div>
+
+              <!-- Year Filter -->
+              <div class="flex items-center gap-1.5 bg-white p-1 rounded-full border border-[#DCE8F5]">
+                <button type="button" data-map-yr="All"
+                  class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === 'All' ? 'bg-[#14171F] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
+                  All Years
+                </button>
+                ${years.map(yr => `
+                  <button type="button" data-map-yr="${esc(yr)}"
+                    class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === yr ? 'bg-[#0284C7] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
+                    ${esc(yr)}
+                  </button>
+                `).join('')}
+              </div>
+            </header>
+
+            <!-- Interactive Map + Country Trip Details Drawer -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-8 rounded-[28px] bg-white border border-[#E5EDF6] p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold text-[#0F172A]">Flight Paths from Malaysia (KUL)</span>
+                  <span class="font-sans text-[11px] text-[#64748B]">Click any country pin to inspect trips &amp; spending</span>
+                </div>
+                <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl bg-white border border-[#E5EDF6] overflow-visible">
+                  <div class="absolute inset-0 overflow-hidden rounded-2xl">
+                    ${buildWorldMapBaseSvg(pins, true)}
+                  </div>
+                  <!-- Malaysia Home Origin Marker -->
+                  <div style="left:${WORLD_COUNTRIES_COORDS.my.x}%; top:${WORLD_COUNTRIES_COORDS.my.y}%;"
+                    class="tr-map-pin px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[9.5px] font-extrabold shadow-sm flex items-center gap-1">
+                    <span>🇲🇾 Malaysia</span>
+                  </div>
+                  ${pins.map(mp => `
+                    <button type="button" data-map-country="${esc(mp.code)}"
+                      style="left:${mp.x}%; top:${mp.y}%;"
+                      class="tr-map-pin px-2.5 py-1 rounded-full shadow-sm border flex items-center gap-1.5 text-[10px] font-extrabold transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#DCE8F5] hover:border-[#0284C7]'}">
+                      <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
+                      <span>${esc(mp.label)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Selected Country Details Panel -->
+              <div class="lg:col-span-4 rounded-[28px] bg-white border border-[#E5EDF6] p-5 shadow-xs flex flex-col justify-between gap-4">
+                ${activeCountry ? `
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF2F7]">
+                      <div class="flex items-center gap-2.5">
+                        <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs" />
+                        <div>
+                          <h3 class="font-extrabold text-base text-[#0F172A]">${esc(activeCountry.label)}</h3>
+                          <span class="font-sans text-[11px] text-[#64748B]">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <span class="block text-[9.5px] font-bold uppercase text-[#94A3B8]">Total Spent</span>
+                        <span class="font-extrabold text-sm text-[#0284C7]">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2 max-h-[290px] overflow-y-auto no-scrollbar">
+                      ${activeCountry.trips.map(t => `
+                        <button type="button" onclick="openUserTripById('${esc(t.id)}')"
+                          class="w-full text-left p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE]/60 border border-[#E5EDF6] transition space-y-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-xs text-[#0F172A] truncate">${esc(t.name)}</span>
+                            <span class="font-extrabold text-[11px] text-[#0284C7] shrink-0">${esc(t.currency)}${t.totalBudget.toLocaleString()}</span>
+                          </div>
+                          <p class="font-sans text-[10.5px] text-[#64748B]">${esc(t.dateBadge || t.departureDate || 'Flexible dates')}</p>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="my-auto text-center py-10 space-y-2">
+                    <p class="font-extrabold text-sm text-[#0F172A]">No visited countries yet</p>
+                    <p class="font-sans text-xs text-[#64748B]">Add a trip to see flight paths and country details here.</p>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.querySelectorAll('[data-map-yr]').forEach(btn => {
+          btn.onclick = () => {
+            selectedYear = btn.getAttribute('data-map-yr');
+            selectedCountryCode = '';
+            renderFullMap();
+          };
+        });
+        el.querySelectorAll('[data-map-country]').forEach(btn => {
+          btn.onclick = () => {
+            selectedCountryCode = btn.getAttribute('data-map-country');
+            renderFullMap();
+          };
+        });
+        if (window.lucide) lucide.createIcons();
+      };
+
+      document.body.appendChild(el);
+      renderFullMap();
+    }
+
     function renderTripriseDashboard() {
       const list = window._uhTripList || [];
-      const pillsBox = document.getElementById('tr-trip-pills');
       const bodyBox = document.getElementById('tr-bento-body');
-      if (!pillsBox || !bodyBox) return;
+      if (!bodyBox) return;
 
       const userDocs = currentUser ? getUserDocuments(currentUser.uid) : [];
 
       if (!list.length) {
-        pillsBox.innerHTML = `<span class="text-xs font-sans text-[#64748B]">No trips yet</span>`;
         bodyBox.innerHTML = `
           <div class="col-span-full rounded-[24px] bg-white border-2 border-dashed border-[#BAE6FD] p-8 flex flex-col items-center justify-center text-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
@@ -2621,7 +3022,7 @@
             </div>
             <div>
               <h3 class="font-extrabold text-base text-[#0F172A]">Your Travel Hub is Ready</h3>
-              <p class="font-sans text-xs text-[#64748B] mt-1 max-w-md">Create a trip to track upcoming countdowns, documents, visited places on your world map, and action items.</p>
+              <p class="font-sans text-xs text-[#64748B] mt-1 max-w-md">Create a trip to track upcoming countdowns, documents, visited countries, and action items.</p>
             </div>
             <button type="button" onclick="openTemplateChoiceModal(currentUser)" class="px-5 py-2.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Create New Trip</button>
           </div>`;
@@ -2631,18 +3032,12 @@
       const activeIdx = Math.min(window._uhSelectedIdx || 0, list.length - 1);
       const spotlight = list[activeIdx];
 
-      // 1. Top Trip Filter Pills
-      pillsBox.innerHTML = `
-        <span class="px-2.5 py-0.5 rounded-full bg-[#14171F] text-white text-[10px] font-bold shrink-0">Featured</span>
-        ${list.map((t, i) => `
-          <button type="button" onclick="selectTripriseTrip(${i})"
-            class="px-3 py-0.5 rounded-full text-[11px] font-bold transition shrink-0 ${i === activeIdx ? 'bg-[#0284C7] text-white shadow-2xs' : 'bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569]'}">
-            ${esc(t.country || t.name)}
-          </button>
-        `).join('')}
-      `;
+      // 1. Sort Documents by Urgency and show ONLY the 3 most urgent items on the dashboard card
+      const urgentDocs = [...userDocs]
+        .map(doc => ({ doc, meta: evaluateDocumentStatus(doc, list) }))
+        .sort((a, b) => a.meta.urgency - b.meta.urgency);
 
-      // 2. Aggregate "Action Needed" tasks from EVERY trip (payments, bookings, visas/docs, packing)
+      // 2. Aggregate "Action Needed" tasks from EVERY trip
       const actionTasks = [];
       list.forEach(t => {
         (t.bookEarly || []).forEach(b => {
@@ -2705,46 +3100,13 @@
         recentFeed.push({ icon: 'sparkles', color: 'text-[#0284C7] bg-[#E0F2FE]', text: `Created ${list[0].name}`, sub: 'Ready to plan', tripId: list[0].id });
       }
 
-      // 4. World Map Pins for Places User Has Visited (and completed/past trips)
-      const COUNTRY_COORDS = {
-        jp: { x: 84.8, y: 36.5, label: 'Japan' },
-        my: { x: 76.2, y: 55.2, label: 'Malaysia' },
-        sg: { x: 76.6, y: 56.8, label: 'Singapore' },
-        kr: { x: 82.6, y: 35.8, label: 'South Korea' },
-        th: { x: 75.4, y: 48.5, label: 'Thailand' },
-        id: { x: 79.5, y: 59.5, label: 'Indonesia' },
-        vn: { x: 77.2, y: 48.2, label: 'Vietnam' },
-        ph: { x: 81.2, y: 50.0, label: 'Philippines' },
-        tw: { x: 81.0, y: 43.2, label: 'Taiwan' },
-        cn: { x: 76.0, y: 36.0, label: 'China' },
-        hk: { x: 79.2, y: 44.2, label: 'Hong Kong' },
-        in: { x: 69.5, y: 44.5, label: 'India' },
-        gb: { x: 47.6, y: 24.5, label: 'United Kingdom' },
-        fr: { x: 48.8, y: 28.2, label: 'France' },
-        it: { x: 51.5, y: 31.0, label: 'Italy' },
-        ch: { x: 50.2, y: 28.0, label: 'Switzerland' },
-        es: { x: 47.2, y: 31.8, label: 'Spain' },
-        de: { x: 50.8, y: 25.5, label: 'Germany' },
-        nl: { x: 49.4, y: 25.0, label: 'Netherlands' },
-        tr: { x: 56.5, y: 32.5, label: 'Turkey' },
-        ae: { x: 62.5, y: 43.0, label: 'UAE' },
-        sa: { x: 60.0, y: 44.0, label: 'Saudi Arabia' },
-        eg: { x: 56.0, y: 41.5, label: 'Egypt' },
-        au: { x: 84.5, y: 71.5, label: 'Australia' },
-        nz: { x: 93.2, y: 79.5, label: 'New Zealand' },
-        us: { x: 21.5, y: 33.5, label: 'United States' },
-        ca: { x: 20.0, y: 22.0, label: 'Canada' },
-        br: { x: 32.5, y: 63.0, label: 'Brazil' },
-        mx: { x: 19.5, y: 43.5, label: 'Mexico' },
-        ma: { x: 46.2, y: 37.5, label: 'Morocco' }
-      };
-
+      // 4. Visited Countries Pins (No "planned" label — simple visited countries map card)
       const visitedPins = [];
       const seenPins = new Set();
       list.forEach(t => {
-        if (!t.countryCode || !COUNTRY_COORDS[t.countryCode] || seenPins.has(t.countryCode)) return;
+        if (!t.countryCode || !WORLD_COUNTRIES_COORDS[t.countryCode] || seenPins.has(t.countryCode)) return;
         seenPins.add(t.countryCode);
-        visitedPins.push({ ...COUNTRY_COORDS[t.countryCode], code: t.countryCode, visited: t.isDone, trip: t });
+        visitedPins.push({ ...WORLD_COUNTRIES_COORDS[t.countryCode], code: t.countryCode, trip: t });
       });
 
       const statusBadge = (st) => {
@@ -2753,7 +3115,7 @@
         return 'bg-sky-100 text-sky-800';
       };
 
-      // Render 4-Column Bento Grid
+      // Render Clean 4-Column Bento Grid
       bodyBox.innerHTML = `
         <!-- COLUMN 1 (3 Cols): FEATURED TRIP PORTRAIT CARD + RECENT ACTIVITY -->
         <div class="tr-anim xl:col-span-3 flex flex-col justify-between gap-3 min-h-0">
@@ -2810,10 +3172,10 @@
           </div>
         </div>
 
-        <!-- MIDDLE STACK (6 Cols): TOP = UPCOMING TRIPS + DOCUMENTS STATUS | BOTTOM = VISITED PLACES WORLD MAP -->
+        <!-- MIDDLE STACK (6 Cols): TOP = UPCOMING TRIPS + DOCUMENT STATUS | BOTTOM = SIMPLE VISITED WORLD MAP -->
         <div class="tr-anim xl:col-span-6 flex flex-col justify-between gap-3.5 min-h-0">
 
-          <!-- Top Row: Upcoming Trips + Documents Status -->
+          <!-- Top Row: Upcoming Trips + Document Status (Only 3 Most Urgent + View all) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
 
             <!-- Card 1: UPCOMING TRIPS -->
@@ -2823,7 +3185,7 @@
                 <button type="button" onclick="openPlannersModal()" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">All (${list.length})</button>
               </div>
 
-              <div class="space-y-1.5 max-h-[145px] overflow-y-auto no-scrollbar">
+              <div class="space-y-1.5 max-h-[150px] overflow-y-auto no-scrollbar">
                 ${list.slice(0, 3).map(t => {
                   const cdText = t.isDone ? 'Completed' : (t.daysLeft !== null && t.daysLeft >= 0 ? (t.daysLeft === 0 ? 'Today' : `In ${t.daysLeft}d`) : 'TBD');
                   return `
@@ -2848,42 +3210,45 @@
               </div>
             </div>
 
-            <!-- Card 2: DOCUMENTS STATUS (Replaces Travel Stats — Passport, Visa, Insurance + Add Document) -->
+            <!-- Card 2: DOCUMENT STATUS (3 Most Urgent + View all + + Add) -->
             <div class="tr-card p-3.5 flex flex-col justify-between gap-2 bg-white">
-              <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Documents Status</h3>
-                <button type="button" onclick="openDocumentModal()"
-                  class="px-2.5 py-0.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
-                  + Add Doc
-                </button>
+              <div class="flex items-center justify-between gap-1">
+                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Document Status</h3>
+                <div class="flex items-center gap-2">
+                  ${urgentDocs.length > 0 ? `<button type="button" onclick="openAllDocumentsModal()" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">View all</button>` : ''}
+                  <button type="button" onclick="openDocumentModal()"
+                    class="px-2 py-0.5 rounded-full bg-[#14171F] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
+                    + Add
+                  </button>
+                </div>
               </div>
 
-              <div class="space-y-1.5 max-h-[145px] overflow-y-auto no-scrollbar my-auto">
-                ${userDocs.length ? userDocs.map(doc => {
-                  const st = getDocStatusMeta(doc);
+              <div class="space-y-1.5 my-auto">
+                ${urgentDocs.length ? urgentDocs.slice(0, 3).map(({ doc, meta }) => {
+                  const masked = maskDocNumber(doc.docNumber);
                   return `
                     <button type="button" onclick="openDocumentModal('${esc(doc.id)}')"
                       class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#EDF2F7] text-left transition">
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
-                          <span class="text-[9px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
-                          <span class="text-[#CBD5E1]">·</span>
+                          <span class="w-1.5 h-1.5 rounded-full ${meta.dotCls} shrink-0"></span>
                           <span class="font-extrabold text-[11px] text-[#0F172A] truncate">${esc(doc.title)}</span>
+                          ${masked ? `<span class="font-mono text-[9px] text-[#94A3B8] shrink-0">${esc(masked)}</span>` : ''}
                         </div>
-                        <span class="block font-sans text-[9.5px] text-[#64748B] truncate">
-                          ${esc(st.sub)}${doc.renewDate ? ` · Renew by ${esc(doc.renewDate)}` : ''}
+                        <span class="block font-sans text-[9.5px] text-[#64748B] truncate pl-3">
+                          ${esc(doc.type)} · ${esc(meta.sub)}
                         </span>
                       </div>
-                      <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${st.cls}">
-                        ${esc(st.label)}
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${meta.cls}">
+                        ${esc(meta.label)}
                       </span>
                     </button>`;
                 }).join('') : `
                   <div class="py-4 text-center space-y-1.5">
-                    <p class="font-sans text-[10.5px] text-[#64748B]">Track passport expiry, visas &amp; travel insurance.</p>
+                    <p class="font-sans text-[10.5px] text-[#64748B]">Track passport expiry, visas &amp; e-tickets privately.</p>
                     <button type="button" onclick="openDocumentModal()"
                       class="px-3 py-1 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
-                      + Add First Document
+                      + Add Document
                     </button>
                   </div>
                 `}
@@ -2892,40 +3257,33 @@
 
           </div>
 
-          <!-- Bottom Row: WORLD MAP WITH PINS FOR PLACES VISITED (Replaces Spending Overview) -->
-          <div class="tr-card flex-1 min-h-[165px] p-3.5 flex flex-col justify-between gap-2 bg-white">
+          <!-- Bottom Row: SIMPLE VISITED WORLD MAP CARD (Coloured countries + "X visited" + Full Map Page trigger) -->
+          <div onclick="openFullWorldMapPage()"
+            class="cursor-pointer group tr-card flex-1 min-h-[165px] p-3.5 flex flex-col justify-between gap-2 bg-white hover:border-[#BAE6FD] transition">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Visited &amp; Planned World Map</h3>
-                <p class="font-sans text-[10px] text-[#64748B]">Pins for places you've visited and upcoming destinations</p>
+              <div class="flex items-center gap-2">
+                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Visited World Map</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold">
+                  ${visitedPins.length} visited
+                </span>
               </div>
-              <div class="flex items-center gap-3 text-[9.5px] font-bold text-[#64748B] shrink-0">
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Visited</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0284C7]"></span> Planned</span>
-              </div>
+              <span class="text-[10.5px] font-bold text-[#0284C7] group-hover:underline flex items-center gap-1">
+                Full Map <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              </span>
             </div>
 
             <div class="relative flex-1 min-h-[115px] w-full rounded-2xl bg-white border border-[#E5EDF6] overflow-visible select-none">
               <div class="absolute inset-0 overflow-hidden rounded-2xl">
-                ${buildVisitedWorldMapSvg(visitedPins)}
+                ${buildWorldMapBaseSvg(visitedPins, false)}
               </div>
 
-              ${visitedPins.length ? visitedPins.map(mp => `
-                <button type="button" onclick="openUserTripById('${esc(mp.trip.id)}')"
-                  style="left:${mp.x}%; top:${mp.y}%;"
-                  title="${esc(mp.label)} (${mp.visited ? 'Visited' : 'Planned'})"
-                  class="tr-map-pin px-2 py-0.5 rounded-full bg-white shadow-sm border border-[#DCE8F5] flex items-center gap-1 text-[9.5px] font-extrabold text-[#0F172A]">
-                  <span class="w-2 h-2 rounded-full ${mp.visited ? 'bg-emerald-500' : 'bg-[#0284C7]'}"></span>
+              ${visitedPins.map(mp => `
+                <div style="left:${mp.x}%; top:${mp.y}%;"
+                  class="tr-map-pin px-2 py-0.5 rounded-full bg-[#0284C7] text-white shadow-sm flex items-center gap-1 text-[9.5px] font-extrabold">
                   <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" alt="${esc(mp.label)}" class="w-3.5 h-2.5 object-cover rounded-[2px]" />
                   <span class="whitespace-nowrap">${esc(mp.label)}</span>
-                </button>
-              `).join('') : `
-                <div class="absolute inset-0 flex items-center justify-center">
-                  <span class="px-3 py-1 rounded-full bg-white border border-[#E5EDF6] text-[10px] font-bold text-[#64748B]">
-                    Add trips to drop pins on your world map
-                  </span>
                 </div>
-              `}
+              `).join('')}
             </div>
           </div>
 
@@ -2982,6 +3340,7 @@
       const savedAv = localStorage.getItem('pinvara_avatar_' + currentUser.uid);
       const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
       const userDocs = getUserDocuments(currentUser.uid);
+      const trips = window._uhTripList || [];
 
       const el = document.createElement('div');
       el.id = 'user-settings-screen';
@@ -3062,12 +3421,12 @@
             </form>
           </section>
 
-          <!-- Important Travel Documents Manager -->
+          <!-- Private Travel Vault Manager -->
           <section class="rounded-[26px] bg-white border border-[#E5EDF6] p-5 sm:p-6 shadow-xs space-y-3 text-xs">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="font-extrabold text-sm text-[#0F172A]">Travel Documents &amp; Renewal Dates</h3>
-                <p class="font-sans text-[11px] text-[#64748B]">Manage passports, visas, and insurance policies shown on your dashboard</p>
+                <h3 class="font-extrabold text-sm text-[#0F172A]">Private Travel Vault</h3>
+                <p class="font-sans text-[11px] text-[#64748B]">Passports, visas, e-tickets &amp; scans stored privately on your account</p>
               </div>
               <button type="button" onclick="openDocumentModal()" class="px-3.5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs transition">
                 + Add Document
@@ -3075,13 +3434,17 @@
             </div>
             <div class="space-y-2">
               ${userDocs.length ? userDocs.map(doc => {
-                const st = getDocStatusMeta(doc);
+                const st = evaluateDocumentStatus(doc, trips);
+                const masked = maskDocNumber(doc.docNumber);
                 return `
                   <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#E5EDF6]">
                     <div class="min-w-0">
-                      <span class="text-[10px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
+                        ${masked ? `<span class="font-mono text-[10px] text-[#64748B]">${esc(masked)}</span>` : ''}
+                      </div>
                       <h4 class="font-extrabold text-sm text-[#0F172A] truncate">${esc(doc.title)}</h4>
-                      <p class="font-sans text-[11px] text-[#64748B]">Expiry: ${esc(doc.expiryDate || '—')} ${doc.renewDate ? `· Renew by: ${esc(doc.renewDate)}` : ''}</p>
+                      <p class="font-sans text-[11px] text-[#64748B]">${esc(st.sub)}</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${esc(st.label)}</span>

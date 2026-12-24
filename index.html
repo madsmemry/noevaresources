@@ -9531,19 +9531,14 @@
               <i data-lucide="clock" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
               <span>${esc(m.durText)}</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 whitespace-nowrap" ${m.hasFare && m.pax > 1 ? `title="Group (${m.pax} pax): ${esc(m.fareGroup)}"` : ''}>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
               <i data-lucide="wallet" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
               <span>${esc(m.fareText)}</span>
             </span>
           </div>
 
-          ${(m.hasFare && m.pax > 1) || actionsHtml ? `
-            <div class="flex flex-wrap items-center justify-between gap-2 ${m.hasFare && m.pax > 1 ? 'pt-1' : ''}">
-              ${m.hasFare && m.pax > 1
-                ? `<span class="text-[11px] text-white/65 font-medium">Group total (${m.pax} pax): <strong class="text-white/90">${esc(m.fareGroup)}</strong></span>`
-                : '<span></span>'}
-              ${actionsHtml ? `<div class="flex items-center gap-2">${actionsHtml}</div>` : ''}
-            </div>
+          ${actionsHtml ? `
+            <div class="edit-only flex-wrap items-center justify-end gap-2 pt-1">${actionsHtml}</div>
           ` : ''}
         </div>`;
     }

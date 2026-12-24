@@ -92,6 +92,39 @@
     }
 
     .modal-backdrop { background: rgba(19, 30, 24, 0.56); backdrop-filter: blur(5px); }
+    #modal-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    #modal-root select,
+    #modal-root textarea,
+    #trip-wizard-overlay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    #trip-wizard-overlay select,
+    #trip-wizard-overlay textarea {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+    }
+    #modal-root input[type="time"],
+    #modal-root input[type="date"],
+    #modal-root select,
+    #trip-wizard-overlay input[type="time"],
+    #trip-wizard-overlay input[type="date"],
+    #trip-wizard-overlay select {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 40px;
+      line-height: 1.25;
+      background-color: #F5F8F2;
+    }
+    #modal-root select,
+    #trip-wizard-overlay select {
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23131E18' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 14px 14px;
+    }
     .bg-lime { background-color: #D2F24A !important; color: #131E18 !important; }
     .bg-lime:hover, .hover\:bg-lime:hover { background-color: #C4E738 !important; color: #131E18 !important; }
     .text-lime { color: #D2F24A !important; }
@@ -676,7 +709,7 @@
       </div>
     </section>
 
-    <!-- VIEW 3: ITINERARY + SAVED TRAIN ROUTE MAPS PAGE -->
+    <!-- VIEW 3: ITINERARY PAGE -->
     <section id="view-itinerary" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -689,29 +722,25 @@
               <h1 id="itin-page-title" class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Itinerary</h1>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openTrainModal()" class="admin-only pv-sec-pill">
-              <i data-lucide="train-front" class="w-4 h-4"></i><span>+ Train Map</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openMapLibraryModal()" title="Upload Train Maps" aria-label="Upload Train Maps" class="admin-only pv-back-btn">
+              <i data-lucide="map" class="w-4 h-4"></i>
             </button>
-            <button type="button" onclick="openMapLibraryModal()" title="Map Library" class="admin-only pv-sec-pill">
-              <i data-lucide="images" class="w-4 h-4"></i><span class="hidden sm:inline">Map Library</span>
-            </button>
-            <details id="itin-add" class="relative admin-only">
-              <summary title="Add" aria-label="Add" class="list-none pv-add-pill">
-                <i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>
-              </summary>
-              <div class="absolute right-0 top-12 z-30 w-44 p-1.5 rounded-2xl bg-white border border-hairline shadow-xl">
-                <button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Activity</button>
-                <button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Day</button>
-                <button type="button" onclick="this.closest('details').open=false; openTrainModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Train Route / Map</button>
-              </div>
-            </details>
-            <button type="button" onclick="downloadItineraryPdf()" title="Download PDF" aria-label="Download PDF" class="pv-back-btn">
+            <button type="button" onclick="downloadItineraryPdf()" title="Download Itinerary PDF" aria-label="Download Itinerary PDF" class="pv-back-btn">
               <i data-lucide="file-text" class="w-4 h-4"></i>
             </button>
             <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
+            <details id="itin-add" class="relative admin-only">
+              <summary title="Add" aria-label="Add" class="list-none pv-add-pill">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>
+              </summary>
+              <div class="absolute right-0 top-12 z-30 w-40 p-1.5 rounded-2xl bg-white border border-hairline shadow-xl">
+                <button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Activity</button>
+                <button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Day</button>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -728,20 +757,6 @@
         </div>
 
         <div id="day-detail-container" class="space-y-3"></div>
-
-        <!-- Saved Train Route Maps Section inside Itinerary -->
-        <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display font-extrabold text-base sm:text-lg text-ink">Saved Train Route Maps</h2>
-              <p class="text-xs text-muted mt-0.5">Save station &amp; transit maps for train routes • Tap any route to view its map &amp; transfer guide</p>
-            </div>
-            <button type="button" onclick="openTrainModal()" class="admin-only pv-sec-pill" style="height:34px;font-size:0.74rem;">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Save Route Map</span>
-            </button>
-          </div>
-          <div id="itin-train-maps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
       </div>
     </section>
 
@@ -6407,7 +6422,7 @@
             </div>`).join('') : '<div class="text-center text-xs text-muted py-6">No maps yet. Upload your first one below.</div>'}
         </div>
         <div class="flex items-center justify-between gap-2">
-          <button onclick="openBackupModal()" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">Back</button>
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">Done</button>
           <label class="cursor-pointer inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload Maps</span>
             <input type="file" multiple class="hidden" onchange="addMapsToLibrary(this)" />
@@ -7836,14 +7851,14 @@
             <div id="act-cal-grid" class="grid grid-cols-7 gap-1"></div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Time</label>
-              <input id="f-act-time" type="time" required value="${esc(timeInputVal)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label class="block font-bold text-muted uppercase text-[10px]">Time</label>
+              <input id="f-act-time" type="time" required value="${esc(timeInputVal)}" class="block w-full min-w-0 max-w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink appearance-none" />
             </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
-              <select id="f-act-cat" onchange="onActCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+            <div class="min-w-0">
+              <label class="block font-bold text-muted uppercase text-[10px]">Category</label>
+              <select id="f-act-cat" onchange="onActCategoryChange(this)" class="block w-full min-w-0 max-w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold text-ink appearance-none">
                 ${['Sightseeing', 'Food', 'Transport', 'Shopping', 'Hotel', 'Prayer'].map(c => `<option value="${c}" ${existing?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>

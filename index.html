@@ -41,19 +41,20 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['DM Sans', 'Inter', 'sans-serif'],
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            canvas: '#F5FAFF',
+            canvas: '#F5F8F2',
             card: '#FFFFFF',
-            ink: '#0F172A',
-            muted: '#475569',
-            lime: '#0284C7',
-            'lime-dark': '#0369A1',
-            softpill: '#E0F2FE',
-            hairline: '#BAE6FD',
-            ambertag: '#0284C7',
+            ink: '#131E18',
+            forest: '#1B3B2B',
+            muted: '#65756B',
+            lime: '#D2F24A',
+            'lime-dark': '#C4E738',
+            softpill: '#EAF0E5',
+            hairline: '#E0E7DA',
+            ambertag: '#1B3B2B',
           }
         }
       }
@@ -61,96 +62,228 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
-    body { background-color: #F5FAFF; color: #0F172A; }
+    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
-    .card-shadow { box-shadow: 0 8px 28px rgba(2, 132, 199, 0.10); }
-    body { background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed; }
+    .card-shadow { box-shadow: 0 8px 24px rgba(27, 59, 43, 0.06); }
 
-
-
-
-
-
-
-
-    #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0F172A; }
+    #print-root { display: none; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #131E18; }
     #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #0284C7; font-weight: 700; }
+    #print-root .pp-kicker { font-size: 9pt; letter-spacing: .2em; color: #1B3B2B; font-weight: 700; }
     #print-root h1 { font-size: 26pt; line-height: 1.15; margin: 4pt 0; font-weight: 800; }
-    #print-root .pp-sub { font-size: 10.5pt; color: #475569; }
-    #print-root .pp-range { margin-top: 10pt; padding-top: 10pt; border-top: 2pt solid #0284C7; font-size: 10pt; color: #334155; font-weight: 600; }
+    #print-root .pp-sub { font-size: 10.5pt; color: #65756B; }
+    #print-root .pp-range { margin-top: 10pt; padding-top: 10pt; border-top: 2pt solid #1B3B2B; font-size: 10pt; color: #1B3B2B; font-weight: 600; }
     #print-root .pp-day { margin-top: 22pt; }
     #print-root .pp-dayhead { break-after: avoid; border-bottom: .6pt solid #cbd5e1; padding-bottom: 6pt; margin-bottom: 4pt; }
-    #print-root .pp-daylabel { font-size: 8.5pt; letter-spacing: .14em; font-weight: 700; color: #0284C7; text-transform: uppercase; }
+    #print-root .pp-daylabel { font-size: 8.5pt; letter-spacing: .14em; font-weight: 700; color: #1B3B2B; text-transform: uppercase; }
     #print-root .pp-daytitle { font-size: 15pt; font-weight: 800; margin-top: 2pt; }
-    #print-root .pp-fare { font-size: 8.5pt; color: #0284C7; font-weight: 600; margin-top: 3pt; }
+    #print-root .pp-fare { font-size: 8.5pt; color: #1B3B2B; font-weight: 600; margin-top: 3pt; }
     #print-root .pp-act { display: flex; gap: 12pt; padding: 7pt 0; break-inside: avoid; border-bottom: .4pt solid #e2e8f0; }
     #print-root .pp-time { width: 38pt; flex: none; font-weight: 800; font-size: 10pt; }
     #print-root .pp-title { font-weight: 700; font-size: 10.5pt; }
     #print-root .pp-cat { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-top: 1pt; }
-    #print-root .pp-notes { font-size: 9pt; color: #475569; margin-top: 2pt; line-height: 1.45; white-space: pre-line; }
-    #print-root .pp-train { font-size: 8.5pt; margin-top: 3pt; padding-left: 8pt; border-left: 1.5pt solid #0284C7; }
+    #print-root .pp-notes { font-size: 9pt; color: #65756B; margin-top: 2pt; line-height: 1.45; white-space: pre-line; }
+    #print-root .pp-train { font-size: 8.5pt; margin-top: 3pt; padding-left: 8pt; border-left: 1.5pt solid #1B3B2B; }
     @media print {
       @page { margin: 16mm 14mm; }
       body > *:not(#print-root) { display: none !important; }
-      html body,
-      #print-root { display: block !important; }
+      html body, #print-root { display: block !important; }
     }
-    @media (max-width: 639px) { #main-nav-mobile { display: none !important; } body { padding-bottom: 6.5rem; } }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px); }
-    /* High-contrast text & hover overrides for Sky Blue primary (#0284C7) */
-    .bg-lime { color: #FFFFFF !important; }
-    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #0369A1 !important; color: #FFFFFF !important; }
-    .text-lime { color: #7DD3FC !important; }
-    .bg-ink .text-lime, .bg-ink.text-lime { color: #7DD3FC !important; }
-    #edit-mode-btn.bg-ink:hover, #edit-mode-btn-mobile.bg-ink:hover,
-    #edit-mode-btn.bg-ink:hover .text-lime, #edit-mode-btn-mobile.bg-ink:hover .text-lime { color: #0F172A !important; }
+
+    .modal-backdrop { background: rgba(19, 30, 24, 0.56); backdrop-filter: blur(5px); }
+    .bg-lime { background-color: #D2F24A !important; color: #131E18 !important; }
+    .bg-lime:hover, .hover\:bg-lime:hover { background-color: #C4E738 !important; color: #131E18 !important; }
+    .text-lime { color: #D2F24A !important; }
+    .bg-ink { background-color: #1B3B2B !important; }
+    .bg-ink .text-lime, .bg-ink.text-lime { color: #D2F24A !important; }
     .edit-only, .edit-only-inline, .edit-only-block { display: none !important; }
     .card-editing .edit-only { display: flex !important; }
     .card-editing .edit-only-inline { display: inline-flex !important; }
     .card-editing .edit-only-block { display: block !important; }
     .card-edit-row { display: flex; justify-content: flex-end; }
-    .card-edit-btn { padding: 4px 12px; border-radius: 999px; background: #E0F2FE; color: #0F172A; font-size: 11px; font-weight: 700; }
-    .card-editing > .card-edit-row .card-edit-btn { background: #0F172A; color: #fff; }
-    #app-shell [id^="admin-unlock-btn"][title="Account"] { display: none !important; }
-    @media (min-width: 1024px) {
-      #app-shell { padding-left: 15rem !important; }
-      #app-shell > header { position: fixed; top: 0; bottom: 0; left: 0; right: auto; width: 13.5rem; margin: 0; padding: 20px 14px; flex-direction: column; align-items: stretch; justify-content: flex-start; background: #fff; border-right: 1px solid #BAE6FD; border-bottom: 0; overflow-y: auto; }
-      #app-shell > header > div:first-child, #app-shell > header > div:first-child > div:first-child { flex-direction: column; align-items: stretch; gap: 10px; }
-      #app-shell > header #back-to-explore-btn:not(.hidden) { width: 100%; justify-content: flex-start; }
-      #app-shell > header #main-nav { flex-direction: column; align-items: stretch; margin-top: 12px; overflow: visible; }
-      #app-shell > header > div:last-child { flex-direction: column; align-items: stretch; width: 100%; margin-top: auto; }
-      #app-shell > header > div:last-child > button:not(.hidden) { justify-content: flex-start; }
-      #app-shell > div { padding-top: 24px; }
-    }
+    .card-edit-btn { padding: 4px 12px; border-radius: 999px; background: #EAF0E5; color: #131E18; font-size: 11px; font-weight: 700; }
+    .card-editing > .card-edit-row .card-edit-btn { background: #1B3B2B; color: #D2F24A; }
     body.admin-unlocked .admin-only { display: flex !important; }
     body.admin-unlocked .admin-only-inline { display: inline-flex !important; }
     body:not(.admin-unlocked) .admin-only,
     body:not(.admin-unlocked) .admin-only-inline { display: none !important; }
-  
-    .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#0284C7 0%,#0369A1 100%);color:#FFFFFF!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,.22);border:1px solid rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
-    .booking-site-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(2,132,199,.32);background:linear-gradient(135deg,#0369A1 0%,#0F172A 100%)}
-    .booking-site-btn:active{transform:translateY(0)}
-</style>
-<style>
-@media (max-width:639px){
-  #app-shell>header{padding-left:1rem;padding-right:1rem;gap:.5rem}
-  #app-shell>header>div:first-child{gap:.375rem;flex-wrap:nowrap}
-  #app-shell>header>div:first-child>div:first-child>div:first-child{padding-right:.65rem;padding-left:.25rem}
-  #app-shell>header>div:first-child>div:last-child{gap:.375rem}
-  #app-shell>header>div:first-child>div:last-child>button#admin-unlock-btn-mobile{padding:0!important;width:2rem!important;height:2rem!important}
-}
-#bookearly-container,#budget-list-container{display:block;columns:320px;column-gap:1rem}
-#bookearly-container>*,#budget-list-container>*{break-inside:avoid;display:inline-block;width:100%;vertical-align:top;margin:0 0 1rem}
-#bookearly-container>:only-child,#budget-list-container>:only-child{column-span:all}
-#bookearly-summary-row>.grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
-#budget-summary-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
-#bookearly-container>*,#budget-list-container>*{min-width:0;overflow-wrap:anywhere}
-</style>
+    body.admin-unlocked .readonly-only { display: none !important; }
+    body:not(.admin-unlocked) .readonly-only { display: inline-flex !important; }
 
+    .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#1B3B2B;color:#D2F24A!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(27,59,43,.2);transition:transform .15s ease,background .15s ease}
+    .booking-site-btn:hover{transform:translateY(-1px);background:#254E3A}
 
+    /* NEW NAVBAR-FREE PLANNER HUB & 6 DEDICATED PAGES */
+    .pv-hub-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      min-height: 100dvh;
+      box-shadow: 0 12px 40px rgba(27, 59, 43, 0.06);
+    }
+    @media (min-width: 960px) {
+      .pv-hub-container {
+        margin: 24px auto 44px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid #E0E7DA;
+        min-height: auto;
+      }
+    }
+    .pv-hub-hero {
+      position: relative;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 20px 26px;
+      color: #FFFFFF;
+      background: #1B3B2B;
+      overflow: hidden;
+    }
+    @media (min-width: 760px) {
+      .pv-hub-hero { min-height: 360px; padding: 26px 34px 32px; }
+    }
+    .pv-hero-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(19, 30, 24, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .pv-hero-circle-btn:hover { background: rgba(27, 59, 43, 0.88); transform: translateY(-1px); }
+    .pv-share-pill-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 0;
+      background: #D2F24A;
+      color: #131E18;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .pv-share-pill-btn:hover { background: #C4E738; transform: translateY(-1px); }
+
+    .pv-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .pv-cat-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    .pv-cat-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E0E7DA;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .pv-cat-card:hover {
+      transform: translateY(-2px);
+      border-color: #1B3B2B;
+      background: #F5F8F2;
+      box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08);
+    }
+    .pv-cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pv-subpage-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+    }
+    @media (min-width: 760px) {
+      .pv-subpage-shell { padding: 26px 32px 60px; }
+    }
+    .pv-back-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid #E0E7DA;
+      background: #FFFFFF;
+      color: #131E18;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .pv-back-btn:hover { background: #EAF0E5; transform: translateX(-2px); }
+    .pv-add-pill {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 0;
+      background: #D2F24A;
+      color: #131E18;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .pv-add-pill:hover { background: #C4E738; transform: translateY(-1px); }
+    .pv-sec-pill {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #E0E7DA;
+      background: #FFFFFF;
+      color: #1B3B2B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+    .pv-sec-pill:hover { background: #EAF0E5; }
+
+    #bookearly-container,#budget-list-container{display:block;columns:320px;column-gap:1rem}
+    #bookearly-container>*,#budget-list-container>*{break-inside:avoid;display:inline-block;width:100%;vertical-align:top;margin:0 0 1rem}
+    #bookearly-container>:only-child,#budget-list-container>:only-child{column-span:all}
+    #bookearly-summary-row>.grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+    #budget-summary-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+    #bookearly-container>*,#budget-list-container>*{min-width:0;overflow-wrap:anywhere}
+    #itin-add summary::-webkit-details-marker { display: none; }
+  </style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -287,364 +420,420 @@
     </footer>
   </div>
 
-  <div id="app-shell" class="hidden min-h-screen w-full px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8">
-    <!-- TOP NAVIGATION BAR (STICKY) -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2.5 sm:pb-3.5 mb-4 sm:mb-5 border-b border-[#BAE6FD] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-      <!-- Row 1 (Mobile): Brand + Edit & Settings | Desktop: Brand + Nav Pills -->
-      <div class="flex items-center justify-between lg:justify-start gap-2 min-w-0 w-full">
-        <!-- Left cluster: Brand + Back button -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
-          <div class="flex items-center gap-2 pr-3 pl-1 py-1 rounded-full bg-card border border-hairline shrink-0 select-none">
-            <span id="brand-logo-slot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0"></span>
-            <span id="brand-name-display" class="font-display font-extrabold text-xs sm:text-sm text-ink tracking-tight">Pinvara</span>
-          </div>
-          <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" title="Dashboard" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-softpill text-xs font-semibold text-ink"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span id="back-label" class="hidden sm:inline">Dashboard</span></button>
-          
-        </div>
+  <div id="app-shell" class="hidden min-h-screen w-full bg-canvas text-ink">
 
-        <!-- Desktop Nav Pills -->
-        <nav id="main-nav" class="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <button data-view="home" aria-label="Trip Overview" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-            <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Trip Overview</span>
-          </button>
-          <button data-view="itinerary" aria-label="Itinerary" onclick="switchView('itinerary')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Itinerary</span>
-          </button>
-          <button data-view="checklist" aria-label="Checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Checklist</span>
-          </button>
-          <button data-view="bookearly" aria-label="Book Early" onclick="switchView('bookearly')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Book Early</span>
-          </button>
-          <button data-view="budget" aria-label="Budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-            <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Budget</span>
-          </button>
-        </nav>
+    <!-- VIEW 0: TRIP PLANNER HUB (Trip Details + 6 Separate Category Pages) -->
+    <section id="view-home" class="w-full">
+      <div class="pv-hub-container">
+        <div class="pv-hub-hero">
+          <img id="hero-banner-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80"
+               alt="Destination Hero Banner"
+               onerror="this.style.display='none'"
+               class="absolute inset-0 w-full h-full object-cover object-center" />
+          <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.42) 0%, rgba(19,30,24,0.22) 38%, rgba(19,30,24,0.88) 84%, rgba(19,30,24,0.96) 100%);"></div>
 
-        <!-- Mobile-only Account / Edit & Settings Buttons -->
-        <div class="flex sm:hidden items-center gap-1.5 shrink-0">
-          <button id="admin-unlock-btn-mobile" onclick="openAdminAuthModal()" class="flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-            <span>Admin</span>
-          </button>
-          <button type="button" onclick="copyViewerShareLink()" title="Share" class="admin-only items-center gap-2 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink shrink-0"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button><button type="button" onclick="openMapLibraryModal()" title="Map" class="admin-only items-center gap-2 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink shrink-0"><i data-lucide="map" class="w-3.5 h-3.5"></i><span>Map</span></button>
-        </div>
-      </div>
-
-      <!-- Mobile-only Single-Row Horizontal Scrollable Nav Pills -->
-      <nav id="main-nav-mobile" class="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
-        <button data-view="home" onclick="switchView('home')" class="nav-pill active shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-lime text-white hover:bg-lime-dark transition">
-          <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Trip Overview</span>
-        </button>
-        <button type="button" onclick="openMobileFlightsDrawer()" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-ink text-lime hover:opacity-90 transition">
-          <i data-lucide="plane" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Flights &amp; Stays</span>
-        </button>
-        <button data-view="itinerary" onclick="switchView('itinerary')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Itinerary</span>
-        </button>
-        <button data-view="checklist" onclick="switchView('checklist')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Checklist</span>
-        </button>
-        <button data-view="bookearly" onclick="switchView('bookearly')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="ticket" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Book Early</span>
-        </button>
-        <button data-view="budget" onclick="switchView('budget')" class="nav-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-softpill text-ink hover:bg-hairline transition">
-          <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Budget</span>
-        </button>
-      </nav>
-
-      <!-- Desktop Actions -->
-      <div class="hidden sm:flex items-center gap-2 w-full lg:w-auto justify-end">
-        <button id="admin-unlock-btn" onclick="openAdminAuthModal()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition shrink-0" title="Admin Access" data-guest-hide="1">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>Admin</span>
-        </button>
-        <button type="button" onclick="copyViewerShareLink()" title="Share" class="admin-only items-center gap-2 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink shrink-0"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button><button type="button" onclick="openMapLibraryModal()" title="Map" class="admin-only items-center gap-2 px-3.5 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink shrink-0"><i data-lucide="map" class="w-3.5 h-3.5"></i><span>Map</span></button>
-      </div>
-    </header>
-
-    <!-- MAIN ASYMMETRIC TWO-COLUMN DASHBOARD -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LEFT SIDEBAR: FLIGHTS, PASSES & STAYS (Hidden inline on mobile; accessible via top pill / slide-over drawer) -->
-      <aside id="desktop-flights-sidebar" class="hidden lg:block lg:col-span-4 lg:order-1 space-y-5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-lime flex items-center justify-center">
-              <i data-lucide="compass" class="w-4 h-4 text-white"></i>
-            </div>
-            <div>
-              <h2 class="font-display font-bold text-sm leading-tight">Flights &amp; Stays</h2>
-              <p class="text-[11px] text-muted">Tickets, intercity rail &amp; stays</p>
-            </div>
-          </div>
-          <span id="countdown-pill" class="px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold">60 Days Left</span>
-        </div>
-
-        <!-- Flight & Transit Passes -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
+          <!-- Top Bar: Left Back to Dashboard | Right Edit Banner + Share View-Only Link -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <div class="flex items-center gap-2"><button type="button"  onclick="openPassFormModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+              <button id="back-to-explore-btn" type="button" onclick="returnToExploreFolders()" aria-label="Back to Dashboard" title="Back to Dashboard" class="hidden pv-hero-circle-btn">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <span class="readonly-only items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-display font-bold text-[#D2F24A]">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> View Only
+              </span>
             </div>
-          </div>
-          <div id="passes-container" class="space-y-3"></div>
-        </div>
 
-        <!-- Accommodations Card -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span id="stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
             <div class="flex items-center gap-2">
-              <span id="stays-total-badge" class="text-[11px] font-bold text-ink"></span>
-              <div class="flex items-center gap-2"><button type="button"  onclick="openStayModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+              <button type="button" onclick="openHeroEditModal()" title="Edit Trip Details" aria-label="Edit Trip Details" class="admin-only pv-hero-circle-btn">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="copyViewerShareLink()" title="Copy Family View-Only Link" class="pv-share-pill-btn">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span>Share</span>
+              </button>
             </div>
           </div>
-          <div id="stays-container" class="space-y-3"></div>
+
+          <!-- Centered Trip Title, Traveler Cluster & Key Details -->
+          <div class="relative z-10 text-center flex flex-col items-center mt-8">
+            <span id="home-countdown-big" class="px-3 py-1 rounded-full text-[11px] font-display font-bold tracking-wide mb-2.5" style="background:rgba(210,242,74,0.2);border:1px solid rgba(210,242,74,0.45);color:#D2F24A;">60 Days Until Departure</span>
+            <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white drop-shadow">Osaka &amp; Tokyo Family Adventure</h1>
+
+            <div id="hero-pax-cluster" class="inline-flex items-center mt-3"></div>
+
+            <div class="mt-4 pt-3.5 border-t border-white/15 w-full max-w-xl flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-white/90">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-subtitle-text">Kuala Lumpur → Osaka → Tokyo</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-date-badge">23 JAN – 5 FEB 2027</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-duration-text">14 Days • 13 Nights</span></span>
+            </div>
+
+            <span id="hero-pax-text" class="hidden"></span>
+            <span id="hero-m1-label" class="hidden"></span>
+            <span id="hero-m1-val" class="hidden"></span>
+            <span id="hero-m2-label" class="hidden"></span>
+            <span id="hero-m2-val" class="hidden"></span>
+            <span id="countdown-pill" class="hidden"></span>
+          </div>
         </div>
-      </aside>
 
-      <!-- RIGHT MAIN PANEL (Appears FIRST on mobile) -->
-      <main class="order-1 lg:order-2 lg:col-span-8">
-
-        <!-- VIEW 0: HOMEPAGE OVERVIEW -->
-        <section id="view-home" class="space-y-5">
-
-          <!-- Hero Scenic Picture Banner + Date & Countdown -->
-          <div class="relative rounded-[28px] overflow-hidden text-white p-6 sm:p-7 card-shadow min-h-[260px] flex flex-col justify-between bg-ink">
-            <img id="hero-banner-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80"
-                 alt="Destination Hero Banner"
-                 onerror="this.style.display='none'"
-                 class="absolute inset-0 w-full h-full object-cover object-center opacity-65" />
-            <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/55 to-ink/35"></div>
-
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <span id="hero-date-badge" class="px-3.5 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs shadow-sm">23 JAN – 5 FEB 2027</span>
-              <div class="flex items-center gap-2">
-                <span id="home-countdown-big" class="px-3.5 py-1.5 rounded-full bg-ink/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">60 Days Until Departure</span>
-                <button type="button" onclick="openHeroEditModal()" title="Edit banner" aria-label="Edit banner" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-white text-[#0F172A] shadow"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              </div>
+        <!-- Lower White Sheet: 6 Pages Grid + Pin Board + Local Cards -->
+        <div class="bg-white px-5 sm:px-8 py-6 sm:py-8 space-y-7">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-bold text-base sm:text-lg text-ink tracking-tight">Planner Sections</h2>
+              <span class="readonly-only items-center gap-1 px-2.5 py-1 rounded-full bg-softpill text-forest text-[11px] font-display font-bold">
+                <i data-lucide="lock" class="w-3 h-3"></i> Read-Only Link
+              </span>
             </div>
 
-            <div class="relative z-10 mt-6">
-              <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight drop-shadow-sm">Osaka &amp; Tokyo Family Adventure</h1>
-              <p id="hero-subtitle-text" class="text-white/85 text-xs sm:text-sm mt-1">Kuala Lumpur (KUL) → Osaka Kansai (KIX) → Tokyo → Haneda (HND) → KUL</p>
+            <!-- 6 Separate Pages Grid -->
+            <div class="pv-cat-grid">
+              <button type="button" class="pv-cat-card" onclick="switchView('flight')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#D2F24A;color:#131E18;"><i data-lucide="plane" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Flight</div>
+                    <div id="hub-count-flight" class="text-xs text-muted mt-0.5 truncate">0 passes</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/20">
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block">Group Size</span>
-                  <span id="hero-pax-text" class="font-display font-extrabold text-base text-lime">12 Pax</span>
+              <button type="button" class="pv-cat-card" onclick="switchView('accommodation')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#1B3B2B;color:#D2F24A;"><i data-lucide="bed-double" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Accommodation</div>
+                    <div id="hub-count-stay" class="text-xs text-muted mt-0.5 truncate">0 stays</div>
+                  </div>
                 </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m1-label">Osaka Stay</span>
-                  <span id="hero-m1-val" class="font-display font-bold text-sm">23–28 Jan (5N)</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
+
+              <button type="button" class="pv-cat-card" onclick="switchView('itinerary')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#EAF0E5;color:#1B3B2B;"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Itinerary</div>
+                    <div id="hub-count-itin" class="text-xs text-muted mt-0.5 truncate">0 days</div>
+                  </div>
                 </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block" id="hero-m2-label">Tokyo Stay</span>
-                  <span id="hero-m2-val" class="font-display font-bold text-sm">28 Jan–5 Feb (8N)</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
+
+              <button type="button" class="pv-cat-card" onclick="switchView('checklist')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#DCFCE7;color:#166534;"><i data-lucide="list-checks" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Checklist</div>
+                    <div id="hub-count-check" class="text-xs text-muted mt-0.5 truncate">0 items</div>
+                  </div>
                 </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-white/70 block">Trip Duration</span>
-                  <span id="hero-duration-text" class="font-display font-bold text-sm">14 Days • 13 Nights</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
+
+              <button type="button" class="pv-cat-card" onclick="switchView('bookearly')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#FEF3C7;color:#92400E;"><i data-lucide="ticket" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Book Early</div>
+                    <div id="hub-count-book" class="text-xs text-muted mt-0.5 truncate">0 bookings</div>
+                  </div>
                 </div>
-              </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
+
+              <button type="button" class="pv-cat-card" onclick="switchView('budget')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="pv-cat-icon" style="background:#1B3B2B;color:#FFFFFF;"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Budget</div>
+                    <div id="hub-count-budget" class="text-xs text-muted mt-0.5 truncate">0</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
             </div>
           </div>
 
-          <!-- Pin Board -->
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
+          <!-- Group Pin Board -->
+          <div class="pt-6 border-t border-hairline space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="pin" class="w-4 h-4 text-white"></i>
+                <div class="w-9 h-9 rounded-xl bg-forest text-lime flex items-center justify-center">
+                  <i data-lucide="pin" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <h2 class="font-display font-extrabold text-base sm:text-lg leading-tight">Pin Board</h2>
+                  <h2 class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Group Pin Board</h2>
                   <p class="text-xs text-muted">Reminders &amp; notes for the whole group</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2"><button id="home-add-note-btn" onclick="openNoteModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
-              </button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+              <div class="flex items-center gap-2">
+                <button id="home-add-note-btn" type="button" onclick="openNoteModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
+                </button>
+                <button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-            <div class="rounded-[22px] p-4 sm:p-6" style="background-color:#c99a62;background-image:radial-gradient(rgba(110,66,28,.38) 1px,transparent 1.6px),radial-gradient(rgba(255,226,180,.42) 1px,transparent 1.6px),radial-gradient(rgba(84,48,18,.28) 2px,transparent 2.8px),radial-gradient(rgba(255,240,210,.22) 3px,transparent 3.6px);background-size:13px 13px,17px 17px,29px 29px,41px 41px;background-position:0 0,6px 8px,3px 14px,18px 5px;border:10px solid #8a5a2c;box-shadow:inset 0 3px 12px rgba(60,32,10,.45),0 4px 14px rgba(60,32,10,.25)">
-              <div id="pinboard-grid" class="pinboard grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-8 pt-3 pb-2"></div>
-            </div>
+            <div id="pinboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
 
           <!-- Tap-to-Show Local Phrase Cards -->
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
-            <div class="flex items-center justify-between">
+          <div class="pt-4 space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border border-hairline">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-lime flex items-center justify-center">
-                  <i data-lucide="message-square-quote" class="w-4 h-4 text-white"></i>
+                <div class="w-9 h-9 rounded-xl bg-softpill text-forest flex items-center justify-center">
+                  <i data-lucide="message-square-quote" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <h2 id="phrases-section-title" class="font-display font-extrabold text-base sm:text-lg leading-tight">Tap-to-Show Local Cards</h2>
+                  <h2 id="phrases-section-title" class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Tap-to-Show Local Cards</h2>
                   <p id="phrases-section-sub" class="text-xs text-muted">Tap any card to show full-screen to local staff</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2"><button onclick="openPhraseModal()" class="edit-only items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Card
-              </button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openPhraseModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Card
+                </button>
+                <button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
             <div id="japanese-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
-
-        </section>
-
-        <!-- VIEW 1: MULTI-DAY ITINERARY -->
-        <section id="view-itinerary" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 id="itin-page-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Day-by-Day Itinerary</h2>
-                <p class="text-xs text-muted mt-0.5">Tap any day pill or use arrows to switch • Tap any train badge inside an activity to view train guides</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <details id="itin-add" class="relative admin-only"><summary title="Add" aria-label="Add" class="list-none cursor-pointer w-8 h-8 rounded-full bg-lime text-white flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></summary><div class="absolute right-0 top-10 z-30 w-40 p-1.5 rounded-2xl bg-white border border-hairline shadow-lg"><button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold">Add activity</button><button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold">Add day</button></div></details><button type="button" onclick="downloadItineraryPdf()" title="Download PDF" aria-label="Download PDF" class="flex w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="file-text" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-
-            <!-- Day Selector Bar with Left/Right Scroll Arrows -->
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-              </button>
-              <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth pt-1.5 pb-2.5 px-0.5"></div>
-              <button type="button" onclick="scrollDayPills(260)" aria-label="Scroll days right" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Selected Day Banner + Schedule Cards -->
-          <div id="day-detail-container" class="space-y-3"></div>
-        </section>
-
-        <!-- VIEW 2: CHECKLIST -->
-        <section id="view-checklist" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Trip Checklist</h2>
-                <p class="text-xs text-muted mt-0.5">Tick things off as you get ready. Your ticks are saved on this device only.</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="ck-add-btn" onclick="openChecklistModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-            <div class="mt-4">
-              <span id="checklist-progress-label" class="text-[11px] font-bold text-ink"></span>
-              <div class="h-2 rounded-full bg-softpill overflow-hidden mt-1"><div id="checklist-progress-bar" class="h-full bg-lime transition-all" style="width:0%"></div></div>
-            </div>
-          </div>
-          <div id="checklist-container" class="columns-1 sm:columns-2 lg:columns-3 gap-4"></div>
-        </section>
-
-        <!-- VIEW 2B: BOOK EARLY -->
-        <section id="view-bookearly" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Book Early</h2>
-                <p class="text-xs text-muted mt-0.5">Time-sensitive tickets, rail reservations, car rentals &amp; attractions to secure in advance</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="flex items-center gap-2"><button type="button"  onclick="openBookEarlyModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
-              </div>
-            </div>
-
-            <!-- Summary KPIs + Filter Pills -->
-            <div id="bookearly-summary-row" class="space-y-3"></div>
-            <div id="bookearly-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          </div>
-
-          <div id="bookearly-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
-        </section>
-
-        <!-- VIEW 4: BUDGET & EXPENSE TRACKER -->
-        <section id="view-budget" class="hidden space-y-5">
-          <div class="bg-card rounded-[28px] p-5 sm:p-6 card-shadow border border-hairline/70 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Group Budget &amp; Expenses</h2>
-                <p id="budget-subtitle-text" class="text-xs text-muted mt-0.5">Overview of group flights, stays, rail passes, food &amp; tickets</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="openBudgetSettingsModal()" title="Budget settings" aria-label="Budget settings" class="edit-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></button>
-                <button type="button"  onclick="openExpenseModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-
-            <!-- Summary KPI Row -->
-            <div id="budget-summary-cards" class="space-y-3"></div>
-          </div>
-
-          <div id="budget-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
-        </section>
-
-      </main>
-    </div>
-  </div>
-
-  <!-- MOBILE SLIDE-OVER DRAWER FOR FLIGHTS & STAYS -->
-  <div id="mobile-flights-drawer" class="fixed inset-0 z-50 hidden lg:hidden modal-backdrop" onclick="if(event.target===this) closeMobileFlightsDrawer()">
-    <div class="ml-auto w-full max-w-md h-full bg-canvas shadow-2xl border-l border-hairline flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-card border-b border-hairline flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-lime flex items-center justify-center">
-            <i data-lucide="compass" class="w-4 h-4 text-white"></i>
-          </div>
-          <div>
-            <h2 class="font-display font-extrabold text-sm text-ink leading-tight">Flights &amp; Stays</h2>
-            <p class="text-[11px] text-muted">Tickets, intercity rail &amp; stays</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="mobile-drawer-countdown" class="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">60 Days Left</span>
-          <button type="button" onclick="closeMobileFlightsDrawer()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
-            <i data-lucide="x" class="w-4 h-4 text-ink"></i>
-          </button>
         </div>
       </div>
+    </section>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-5">
-        <!-- Mobile Flights & Transit Passes -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Flights &amp; Transit Passes</span>
-            <div class="flex items-center gap-2"><button type="button"  onclick="openPassFormModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
-          </div>
-          <div id="mobile-passes-container" class="space-y-3"></div>
-        </div>
-
-        <!-- Mobile Accommodations -->
-        <div class="bg-card rounded-[26px] p-4 card-shadow border border-hairline/70 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <span id="mobile-stays-header-label" class="text-[11px] font-bold uppercase tracking-wider text-muted">Accommodations</span>
-            <div class="flex items-center gap-2">
-              <span id="mobile-stays-total-badge" class="text-[11px] font-bold text-ink"></span>
-              <div class="flex items-center gap-2"><button type="button"  onclick="openStayModal()" title="Add" aria-label="Add" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-lime text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button><button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill hover:bg-hairline text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div>
+    <!-- VIEW 1: FLIGHT & RAIL PASSES PAGE -->
+    <section id="view-flight" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Flight &amp; Rail Passes</h1>
             </div>
           </div>
-          <div id="mobile-stays-container" class="space-y-3"></div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openPassFormModal()" class="admin-only pv-add-pill">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Pass</span>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="passes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACCOMMODATION PAGE -->
+    <section id="view-accommodation" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <div class="flex items-center gap-2.5">
+                <h1 id="stays-header-label" class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Accommodation</h1>
+                <span id="stays-total-badge" class="px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-xs"></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openStayModal()" class="admin-only pv-add-pill">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Stay</span>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="stays-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ITINERARY + SAVED TRAIN ROUTE MAPS PAGE -->
+    <section id="view-itinerary" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <h1 id="itin-page-title" class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Itinerary</h1>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openTrainModal()" class="admin-only pv-sec-pill">
+              <i data-lucide="train-front" class="w-4 h-4"></i><span>+ Train Map</span>
+            </button>
+            <button type="button" onclick="openMapLibraryModal()" title="Map Library" class="admin-only pv-sec-pill">
+              <i data-lucide="images" class="w-4 h-4"></i><span class="hidden sm:inline">Map Library</span>
+            </button>
+            <details id="itin-add" class="relative admin-only">
+              <summary title="Add" aria-label="Add" class="list-none pv-add-pill">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>
+              </summary>
+              <div class="absolute right-0 top-12 z-30 w-44 p-1.5 rounded-2xl bg-white border border-hairline shadow-xl">
+                <button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Activity</button>
+                <button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Day</button>
+                <button type="button" onclick="this.closest('details').open=false; openTrainModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Train Route / Map</button>
+              </div>
+            </details>
+            <button type="button" onclick="downloadItineraryPdf()" title="Download PDF" aria-label="Download PDF" class="pv-back-btn">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-card rounded-[24px] p-4 card-shadow border border-hairline">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div id="day-pills-bar" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth pt-1 pb-2 px-0.5"></div>
+            <button type="button" onclick="scrollDayPills(260)" aria-label="Scroll days right" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="day-detail-container" class="space-y-3"></div>
+
+        <!-- Saved Train Route Maps Section inside Itinerary -->
+        <div class="bg-card rounded-[26px] p-5 card-shadow border border-hairline space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-extrabold text-base sm:text-lg text-ink">Saved Train Route Maps</h2>
+              <p class="text-xs text-muted mt-0.5">Save station &amp; transit maps for train routes • Tap any route to view its map &amp; transfer guide</p>
+            </div>
+            <button type="button" onclick="openTrainModal()" class="admin-only pv-sec-pill" style="height:34px;font-size:0.74rem;">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Save Route Map</span>
+            </button>
+          </div>
+          <div id="itin-train-maps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- VIEW 4: CHECKLIST PAGE -->
+    <section id="view-checklist" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Checklist</h1>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="admin-only pv-add-pill">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-card rounded-[24px] p-5 card-shadow border border-hairline">
+          <div class="flex items-center justify-between gap-2">
+            <span id="checklist-progress-label" class="text-xs font-display font-bold text-ink"></span>
+            <span class="text-[11px] text-muted">Packing &amp; pre-departure prep</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-softpill overflow-hidden mt-2"><div id="checklist-progress-bar" class="h-full bg-forest transition-all" style="width:0%"></div></div>
+        </div>
+
+        <div id="checklist-container" class="columns-1 sm:columns-2 lg:columns-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: BOOK EARLY PAGE -->
+    <section id="view-bookearly" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Book Early</h1>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openBookEarlyModal()" class="admin-only pv-add-pill">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Booking</span>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-card rounded-[24px] p-5 card-shadow border border-hairline space-y-4">
+          <div id="bookearly-summary-row" class="space-y-3"></div>
+          <div id="bookearly-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="bookearly-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: BUDGET PAGE -->
+    <section id="view-budget" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Group Budget</h1>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openBudgetSettingsModal()" title="Budget Settings" aria-label="Budget Settings" class="edit-only pv-back-btn">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="openExpenseModal()" class="admin-only pv-add-pill">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Expense</span>
+            </button>
+            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-card rounded-[24px] p-5 card-shadow border border-hairline space-y-3">
+          <p id="budget-subtitle-text" class="text-xs text-muted">Overview of group flights, stays, rail passes, food &amp; tickets</p>
+          <div id="budget-summary-cards" class="space-y-3"></div>
+        </div>
+
+        <div id="budget-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
+      </div>
+    </section>
   </div>
 
   <!-- UNIVERSAL MODAL -->
@@ -1271,46 +1460,12 @@
         backBtnEl.classList.toggle('hidden', !showBack);
         backBtnEl.classList.toggle('inline-flex', showBack);
         backBtnEl.title = 'Back to dashboard';
-        const bl = document.getElementById('back-label'); if (bl) bl.textContent = 'Dashboard';
       }
-      const isSharedViewOnly = !currentUser && !!new URLSearchParams(window.location.search).get('trip');
-      const unlockBtns = [document.getElementById('admin-unlock-btn'), document.getElementById('admin-unlock-btn-mobile')];
-      unlockBtns.forEach(btn => {
-        if (!btn) return;
-        btn.style.display = '';
-        if (currentUser) {
-          btn.classList.remove('hidden');
-          btn.innerHTML = accountButtonInner();
-          btn.title = 'Account';
-          btn.style.padding = '0';
-          btn.style.width = '2rem';
-          btn.style.height = '2rem';
-          btn.setAttribute('aria-label', 'Account');
-        } else if (isSharedViewOnly) {
-          btn.classList.add('hidden');
-          btn.innerHTML = '';
-        } else {
-          btn.classList.remove('hidden');
-          btn.innerHTML = `<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Sign In</span>`;
-          btn.removeAttribute('title');
-          btn.style.padding = '';
-        }
-      });
       const budgetSub = document.getElementById('budget-subtitle-text');
       if (budgetSub) {
-        budgetSub.textContent = (isAdmin || isFamilyViewOnly())
+        budgetSub.textContent = isAdmin
           ? 'Track flights, stays, rail passes, food & tickets • Tap status to toggle Paid / Pending'
-          : 'Overview of group flights, stays, rail passes, food & tickets (Read-Only)';
-      }
-      const addNoteBtn = document.getElementById('home-add-note-btn');
-      if (addNoteBtn) {
-        addNoteBtn.classList.toggle('hidden', !isAdmin && !isFamilyViewOnly());
-        addNoteBtn.classList.toggle('inline-flex', !isAdmin && isFamilyViewOnly());
-      }
-      const ckAddBtn = document.getElementById('ck-add-btn');
-      if (ckAddBtn) {
-        ckAddBtn.classList.toggle('hidden', !isAdmin && !isFamilyViewOnly());
-        ckAddBtn.classList.toggle('inline-flex', !isAdmin && isFamilyViewOnly());
+          : 'Overview of group flights, stays, rail passes, food & tickets (View-Only)';
       }
     }
 
@@ -3550,7 +3705,7 @@
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
       el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 300px, #F5FAFF 100%)';
+      el.style.background = '#F5F8F2';
 
       const stepHeader = (backJs, rightHtml = '') => `
         <header class="shrink-0 flex items-center justify-between px-4 sm:px-8 py-2.5 sm:py-3.5 bg-white/85 backdrop-blur-md border-b border-hairline/70">
@@ -4541,7 +4696,7 @@
 
 
     function toggleBookEarlyStatus(id) {
-      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const it = (appState.bookEarly || []).find(x => x.id === id);
       if (!it) return;
       it.status = it.status === 'Booked' ? 'Pending' : 'Booked';
@@ -4552,7 +4707,7 @@
     }
 
     function toggleExpensePaidStatus(id) {
-      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const it = (appState.budget || []).find(x => x.id === id);
       if (!it) return;
       it.paid = !it.paid;
@@ -4634,58 +4789,23 @@
     // 2. NAVIGATION & SEARCH
     // =========================================================================
     function switchView(view) {
-      currentView = view;
-      const sidebar = document.getElementById('desktop-flights-sidebar');
-      const mainEl = document.querySelector('#app-shell main');
-      const isStaysView = (view === 'stays');
-
-      if (sidebar) {
-        if (isStaysView) {
-          sidebar.classList.remove('hidden');
-          sidebar.classList.add('block');
-        } else {
-          sidebar.classList.add('hidden');
-          sidebar.classList.remove('block');
-        }
-      }
-      if (mainEl) {
-        mainEl.classList.toggle('hidden', isStaysView);
-      }
-
-      ['home', 'itinerary', 'checklist', 'bookearly', 'budget'].forEach(v => {
+      const normalized = view === 'stays' ? 'accommodation' : view;
+      currentView = normalized;
+      ['home', 'flight', 'accommodation', 'itinerary', 'checklist', 'bookearly', 'budget'].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
-        if (sec) sec.classList.toggle('hidden', isStaysView || v !== view);
-      });
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        const active = btn.dataset.view === view;
-        btn.classList.toggle('bg-lime', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('hover:bg-lime-dark', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('bg-softpill', !active);
-        btn.classList.toggle('text-ink', !active);
-        btn.classList.toggle('hover:bg-hairline', !active);
-        btn.classList.toggle('font-medium', !active);
+        if (sec) sec.classList.toggle('hidden', v !== normalized);
       });
       renderCurrentView();
       lucide.createIcons();
-      syncBottomNav();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function syncBottomNav() {
-      document.querySelectorAll('#bottom-nav [data-bnav]').forEach(b => {
-        const on = b.dataset.bnav === currentView;
-        b.classList.toggle('bg-lime', on);
-        b.classList.toggle('text-white', on);
-        b.classList.toggle('text-white/70', !on);
-      });
-    }
+    function syncBottomNav() {}
 
     function renderCurrentView() {
       if (currentView === 'home') renderHome();
-      if (currentView === 'stays') renderSidebar();
-      if (currentView === 'itinerary') renderItinerary();
+      if (currentView === 'flight' || currentView === 'accommodation') renderSidebar();
+      if (currentView === 'itinerary') { renderItinerary(); renderItinTrainMaps(); }
       if (currentView === 'checklist') renderChecklist();
       if (currentView === 'bookearly') renderBookEarly();
       if (currentView === 'budget') renderBudget();
@@ -4791,8 +4911,8 @@
       appState.stays.forEach(s => { const c = s.currency || appState.meta.currency; byCur[c] = (byCur[c] || 0) + Number(s.cost || 0); });
       const staysCostText = Object.entries(byCur).map(([currency, cost]) => stayMoney({ currency, cost })).join(' + ') || money(0);
 
-      document.getElementById('stays-header-label').textContent = staysLabelText;
-      document.getElementById('stays-total-badge').textContent = staysCostText;
+      const shl = document.getElementById('stays-header-label'); if (shl) shl.textContent = staysLabelText;
+      const stb = document.getElementById('stays-total-badge'); if (stb) stb.textContent = staysCostText;
       const mHeaderLbl = document.getElementById('mobile-stays-header-label');
       const mTotalBadge = document.getElementById('mobile-stays-total-badge');
       if (mHeaderLbl) mHeaderLbl.textContent = staysLabelText;
@@ -6381,81 +6501,63 @@
 
     function renderHome() {
       const m = appState.meta;
-      document.getElementById('hero-banner-img').src = m.heroBannerUrl || '';
-      document.getElementById('hero-banner-img').style.display = m.heroBannerUrl ? 'block' : 'none';
-      document.getElementById('hero-date-badge').textContent = m.heroDateBadge;
-      document.getElementById('hero-title-text').textContent = m.heroTitle;
-      document.getElementById('hero-subtitle-text').textContent = m.heroSubtitle;
-      document.getElementById('hero-pax-text').textContent = (Number(m.paxCount) > 0) ? `${m.paxCount} Pax` : '? Pax';
-      document.getElementById('hero-m1-label').textContent = m.metric1Label;
-      document.getElementById('hero-m1-val').textContent = m.metric1Value;
-      document.getElementById('hero-m2-label').textContent = m.metric2Label;
-      document.getElementById('hero-m2-val').textContent = m.metric2Value;
-      document.getElementById('hero-duration-text').textContent = m.durationText;
-      document.getElementById('phrases-section-title').textContent = m.phrasesTitle;
-      document.getElementById('phrases-section-sub').textContent = m.phrasesSub;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const bannerEl = document.getElementById('hero-banner-img');
+      if (bannerEl) {
+        bannerEl.src = m.heroBannerUrl || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85';
+        bannerEl.style.display = 'block';
+      }
+      setTxt('hero-date-badge', m.heroDateBadge || 'Dates TBD');
+      setTxt('hero-title-text', m.heroTitle || 'My Trip');
+      setTxt('hero-subtitle-text', m.heroSubtitle || m.country || 'Custom Trip');
+      setTxt('hero-pax-text', (Number(m.paxCount) > 0) ? `${m.paxCount} Pax` : '? Pax');
+      setTxt('hero-m1-label', m.metric1Label || '');
+      setTxt('hero-m1-val', m.metric1Value || '');
+      setTxt('hero-m2-label', m.metric2Label || '');
+      setTxt('hero-m2-val', m.metric2Value || '');
+      setTxt('hero-duration-text', m.durationText || `${(appState.days || []).length} Days`);
+      setTxt('phrases-section-title', m.phrasesTitle || 'Tap-to-Show Local Cards');
+      setTxt('phrases-section-sub', m.phrasesSub || 'Tap any card to show full-screen to local staff');
+      document.querySelectorAll('.subpage-trip-kicker').forEach(el => { el.textContent = m.heroTitle || 'Trip Planner'; });
+
+      const paxBox = document.getElementById('hero-pax-cluster');
+      if (paxBox) {
+        const pax = Math.max(1, Number(m.paxCount || 1));
+        const bgs = ['#D2F24A', '#EAF0E5', '#A7F3D0', '#FDE68A'];
+        const showN = Math.min(pax, 4);
+        const extra = pax - showN;
+        let html = '';
+        for (let i = 0; i < showN; i++) {
+          html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] flex items-center justify-center font-display font-extrabold text-[11px] text-[#131E18] ${i > 0 ? '-ml-2' : ''}" style="background:${bgs[i % bgs.length]}"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>`;
+        }
+        if (extra > 0) {
+          html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center font-display font-extrabold text-[11px] bg-[#1B3B2B] text-[#D2F24A]">+${extra}</span>`;
+        } else {
+          html += `<span class="ml-2 text-xs font-display font-bold text-white/85">${pax} Traveler${pax === 1 ? '' : 's'}</span>`;
+        }
+        paxBox.innerHTML = html;
+      }
+
+      const passesCount = (appState.passes || []).length;
+      const staysCount = (appState.stays || []).length;
+      const daysCount = (appState.days || []).length;
+      const mapsCount = (appState.trains || []).length;
+      const ckItems = appState.checklist || [];
+      const ckDoneMap = typeof getChecklistDone === 'function' ? getChecklistDone() : {};
+      const ckDone = ckItems.filter(i => ckDoneMap[i.id]).length;
+      const bookCount = (appState.bookEarly || []).length;
+      const budgetTotal = (appState.budget || []).reduce((sum, b) => sum + (typeof budgetTotalOf === 'function' ? budgetTotalOf(b) : Number(b.amount || 0)), 0);
+
+      setTxt('hub-count-flight', `${passesCount} pass${passesCount === 1 ? '' : 'es'}`);
+      setTxt('hub-count-stay', `${staysCount} stay${staysCount === 1 ? '' : 's'}`);
+      setTxt('hub-count-itin', `${daysCount} day${daysCount === 1 ? '' : 's'} • ${mapsCount} route${mapsCount === 1 ? '' : 's'}`);
+      setTxt('hub-count-check', ckItems.length ? `${ckDone} / ${ckItems.length} packed` : '0 items');
+      setTxt('hub-count-book', `${bookCount} booking${bookCount === 1 ? '' : 's'}`);
+      setTxt('hub-count-budget', money(budgetTotal));
+
       updateCountdown();
 
       renderPinBoard();
-
-      // Show a clean Getting Started guide if the planner is empty
-      const existingGuide = document.getElementById('empty-planner-guide');
-      const isEmptyPlanner = (!appState.passes?.length && !appState.stays?.length && !appState.days?.some(d => (d.activities || []).length));
-      if (isEmptyPlanner) {
-        if (!existingGuide) {
-          const heroCard = document.getElementById('hero-banner-img')?.parentElement;
-          if (heroCard) {
-            const g = document.createElement('div');
-            g.id = 'empty-planner-guide';
-            g.className = 'bg-white rounded-[26px] p-5 sm:p-6 border border-[#BAE6FD] shadow-[0_10px_28px_rgba(2,132,199,0.08)] space-y-4';
-            g.innerHTML = `
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-[#0369A1]">
-                    <i data-lucide="sparkles" class="w-3 h-3"></i> Getting Started
-                  </span>
-                  <h3 class="font-display font-extrabold text-lg text-ink mt-1.5">Your new planner is ready!</h3>
-                  <p class="text-xs text-muted mt-0.5">Tap any step below to start filling in your trip details.</p>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="button" onclick="openPassFormModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="plane" class="w-4 h-4"></i></span>
-                  <div class="min-w-0">
-                    <span class="block font-display font-bold text-xs text-ink">1. Add flights &amp; passes</span>
-                    <span class="block text-[11px] text-muted truncate">Flights, trains or bus tickets</span>
-                  </div>
-                </button>
-                <button type="button" onclick="openStayModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
-                  <div class="min-w-0">
-                    <span class="block font-display font-bold text-xs text-ink">2. Add your stays</span>
-                    <span class="block text-[11px] text-muted truncate">Hotels, Airbnbs &amp; check-in dates</span>
-                  </div>
-                </button>
-                <button type="button" onclick="switchView('itinerary')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
-                  <div class="min-w-0">
-                    <span class="block font-display font-bold text-xs text-ink">3. Plan your itinerary</span>
-                    <span class="block text-[11px] text-muted truncate">Add daily activities &amp; maps</span>
-                  </div>
-                </button>
-                <button type="button" onclick="switchView('budget')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-canvas hover:bg-softpill border border-hairline text-left transition">
-                  <span class="w-9 h-9 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-                  <div class="min-w-0">
-                    <span class="block font-display font-bold text-xs text-ink">4. Track your budget</span>
-                    <span class="block text-[11px] text-muted truncate">Group expenses &amp; per-pax split</span>
-                  </div>
-                </button>
-              </div>
-            `;
-            heroCard.insertAdjacentElement('afterend', g);
-            if (window.lucide) lucide.createIcons();
-          }
-        }
-      } else if (existingGuide) {
-        existingGuide.remove();
-      }
 
       const pGrid = document.getElementById('japanese-cards-grid');
       pGrid.innerHTML = appState.phrases.map(ph => `
@@ -6491,33 +6593,24 @@
       if (!grid) return;
       const notes = appState.notes || [];
       if (!notes.length) {
-        grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-amber-50 py-8">No notes pinned yet. Tap “Add Note” to pin the first one.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-muted py-8">No notes pinned yet.</div>';
         return;
       }
-      grid.innerHTML = notes.map((n, i) => {
-        const c = NOTE_COLORS[n.color] || NOTE_COLORS.orange;
-        const tilt = NOTE_TILTS[i % NOTE_TILTS.length];
-        const lift = (i % 3 === 1) ? 'sm:mt-5' : '';
-        return `
-          <div class="relative ${lift}" style="transform:rotate(${tilt}deg)">
-            <span class="absolute left-1/2 -top-3 -translate-x-1/2 z-10 w-6 h-6 rounded-full" style="background:${c.pin};box-shadow:0 6px 12px ${c.glow}, inset 0 -2px 3px rgba(0,0,0,.25)"></span>
-            <div class="rounded-[26px] bg-white p-3 pt-5 border border-slate-200" style="box-shadow:0 16px 28px rgba(15,23,42,.18)">
-              <div class="rounded-[18px] p-4 min-h-[140px] relative" style="background:${c.bg};border:1px solid rgba(255,255,255,.8)">
-                <button onclick="openNoteModal('${n.id}')" class="edit-only absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-white/80 hover:bg-white items-center justify-center" title="Edit note">
-                  <i data-lucide="pencil" class="w-3 h-3 text-ink"></i>
-                </button>
-                <span class="font-display font-extrabold text-lg" style="color:${c.ink}">${String(i + 1).padStart(2, '0')}</span>
-                <h3 class="font-display font-extrabold text-base text-ink leading-snug mt-1">${esc(n.title)}</h3>
-                <p class="text-xs text-slate-600 leading-relaxed mt-1.5 whitespace-pre-line">${esc(n.text)}</p>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
+      grid.innerHTML = notes.map((n, i) => `
+          <div class="relative rounded-[20px] bg-white p-4 border border-hairline shadow-sm">
+            <button onclick="openNoteModal('${n.id}')" class="edit-only absolute top-3 right-3 w-7 h-7 rounded-full bg-softpill hover:bg-lime items-center justify-center transition" title="Edit note">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
+            </button>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-extrabold text-[10px]">${String(i + 1).padStart(2, '0')}</span>
+            <h3 class="font-display font-bold text-sm text-ink leading-snug mt-2 pr-6">${esc(n.title)}</h3>
+            <p class="text-xs text-muted leading-relaxed mt-1.5 whitespace-pre-line">${esc(n.text)}</p>
+          </div>`
+      ).join('');
       lucide.createIcons();
     }
 
     function openNoteModal(noteId = '') {
-      if (!isAdmin && !(isFamilyViewOnly() && !noteId)) { if (!requireAdmin()) return; }
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const existing = noteId ? (appState.notes || []).find(n => n.id === noteId) : null;
       const cur = existing?.color || 'orange';
       openModal(`
@@ -6559,8 +6652,8 @@
 
     function saveNoteForm(e, noteId) {
       e.preventDefault();
-      const allowFamily = !isAdmin && isFamilyViewOnly() && !noteId;
-      if (!isAdmin && !allowFamily) { if (!requireAdmin()) return; }
+      const allowFamily = false;
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       if (!appState.notes) appState.notes = [];
       const obj = {
         id: noteId || ('note-' + Date.now()),
@@ -6863,6 +6956,51 @@
     function scrollDayPills(offset) {
       const bar = document.getElementById('day-pills-bar');
       if (bar) bar.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+
+    function renderItinTrainMaps() {
+      const grid = document.getElementById('itin-train-maps-grid');
+      if (!grid) return;
+      const routes = appState.trains || [];
+      if (!routes.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-6 px-4 rounded-2xl bg-canvas border border-dashed border-hairline text-xs text-muted">
+            No train route maps saved yet.${isAdmin ? ' Tap <b>+ Train Map</b> above to add routes and upload station maps.' : ''}
+          </div>`;
+        return;
+      }
+      grid.innerHTML = routes.map(tr => {
+        const hasImg = tr.mapFile && tr.mapFile.dataUrl && /^image\//.test(tr.mapFile.type || '');
+        const hasMap = !!tr.mapFile;
+        const clickFn = (tr.transferSteps && tr.transferSteps.length) ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
+        return `
+          <div onclick="${clickFn}" class="cursor-pointer group rounded-[20px] bg-canvas hover:bg-softpill/60 border border-hairline overflow-hidden transition flex flex-col justify-between">
+            ${hasImg ? `<img src="${esc(tr.mapFile.dataUrl)}" alt="${esc(tr.from)} to ${esc(tr.to)}" class="w-full h-32 object-cover border-b border-hairline" />` : ''}
+            <div class="p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-softpill text-forest text-[10px] font-display font-bold mb-1">${esc(tr.city || 'Transit')}</span>
+                  <h4 class="font-display font-extrabold text-sm text-ink leading-snug">${esc(tr.from)} → ${esc(tr.to)}</h4>
+                  <p class="text-xs text-muted mt-0.5 truncate">${esc(tr.line || '')}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openTrainModal('${tr.id}')" class="edit-only w-7 h-7 rounded-full bg-white border border-hairline hover:bg-lime items-center justify-center transition" title="Edit Route / Map">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-hairline text-[11px]">
+                <span class="text-muted font-medium">${esc(tr.duration || '')}${tr.fare ? ` • <b class="text-forest">${esc(tr.fare)}</b>` : ''}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${hasMap ? 'bg-forest text-lime' : 'bg-white border border-hairline text-ink'} font-display font-bold text-[10px]">
+                  <i data-lucide="map" class="w-3 h-3"></i>
+                  ${hasMap ? 'View Map' : (isAdmin ? 'Add Map' : 'Details')}
+                </span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderItinerary(searchFilter = '') {
@@ -7902,6 +8040,7 @@
     // 7. TRAIN GUIDE VIEW
     // =========================================================================
     function renderTrains() {
+      renderItinTrainMaps();
       if (!document.getElementById('trains-list-container')) return; // Train Guide page was removed
       const cities = ['All', ...new Set(appState.trains.map(t => t.city))];
       document.getElementById('train-city-filters').innerHTML = cities.map(c => `
@@ -8588,7 +8727,7 @@
                     <i data-lucide="check" class="w-3 h-3"></i>
                   </button>
                   <span class="flex-1 text-sm leading-snug ${done[i.id] ? 'line-through text-muted' : 'text-ink'}">${esc(i.text)}</span>
-                  <button onclick="openChecklistModal('${i.id}')" class="${isFamilyViewOnly() ? 'flex' : 'edit-only'} w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                  <button onclick="openChecklistModal('${i.id}')" class="edit-only w-6 h-6 rounded-full bg-softpill hover:bg-lime items-center justify-center shrink-0"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                 </li>`).join('')}
             </ul>
           </div>`;
@@ -8597,6 +8736,7 @@
     }
 
     function toggleChecklistItem(id) {
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const done = getChecklistDone();
       if (done[id]) delete done[id]; else done[id] = true;
       setChecklistDone(done);
@@ -8609,7 +8749,7 @@
     }
 
     function openChecklistModal(id = '') {
-      if (!isAdmin && !isFamilyViewOnly()) { if (!requireAdmin()) return; }
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const existing = id ? (appState.checklist || []).find(i => i.id === id) : null;
       const used = (appState.checklist || []).map(i => i.group).filter(Boolean);
       const groups = [...new Set(['Documents', 'Money', 'Health', 'Electronics', 'Clothing', 'Toiletries', 'Other', ...used])];
@@ -8641,6 +8781,7 @@
 
     function saveChecklistItem(e, id) {
       e.preventDefault();
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       const text = document.getElementById('f-ck-text').value.trim();
       const group = (document.getElementById('f-ck-newgroup').value.trim() || document.getElementById('f-ck-group').value).trim() || 'Other';
       if (!text) return;
@@ -8658,6 +8799,7 @@
     }
 
     function deleteChecklistItem(id) {
+      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
       appState.checklist = (appState.checklist || []).filter(i => i.id !== id);
       if (isAdmin) persist(); else persistFamily();
       renderChecklist();
@@ -9898,7 +10040,9 @@
       syncRoleUI();
       renderBrand();
       renderSidebar();
-      renderCurrentView();
+      renderHome();
+      renderItinTrainMaps();
+      if (currentView !== 'home') renderCurrentView();
       lucide.createIcons();
     }
 
@@ -10207,14 +10351,6 @@
       }
     });
   </script>
-  <nav id="bottom-nav" class="sm:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 px-2 py-2 rounded-full bg-ink/95 backdrop-blur-md shadow-2xl border border-white/10">
-    <button aria-label="Home" data-bnav="home" onclick="switchView('home')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="home" class="w-5 h-5"></i></button>
-    <button aria-label="Stays" data-bnav="stays" onclick="switchView('stays')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="plane" class="w-5 h-5"></i></button>
-    <button aria-label="Plan" data-bnav="itinerary" onclick="switchView('itinerary')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="calendar-days" class="w-5 h-5"></i></button>
-    <button aria-label="List" data-bnav="checklist" onclick="switchView('checklist')" class="flex flex-col items-center justify-center w-[48px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="list-checks" class="w-5 h-5"></i></button>
-    <button aria-label="Book" data-bnav="bookearly" onclick="switchView('bookearly')" class="flex flex-col items-center justify-center w-[52px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="ticket" class="w-5 h-5"></i></button>
-    <button aria-label="Budget" data-bnav="budget" onclick="switchView('budget')" class="flex flex-col items-center justify-center w-[54px] h-[46px] rounded-full text-white/70 transition"><i data-lucide="wallet" class="w-5 h-5"></i></button>
-  </nav>
   <div id="print-root"></div>
 
 
@@ -10269,7 +10405,7 @@
       inset: 0;
       z-index: 9999;
       pointer-events: none;
-      background: linear-gradient(135deg, #bae6fd 0%, #e2e8f0 60%, #bae6fd 100%);
+      background: linear-gradient(135deg, #F5F8F2 0%, #EAF0E5 60%, #F5F8F2 100%);
       opacity: 0;
       transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -10317,9 +10453,9 @@
 
       // Smoothly animate opening a trip planner URL (?trip=...)
       if (typeof window.openUserTripById === 'function') {
-        window.openUserTripById = function (tripId) {
+        window.openUserTripById = function (tripId, view) {
           const baseUrl = window.location.href.split('#')[0].split('?')[0];
-          const nextUrl = `${baseUrl}?trip=${encodeURIComponent(tripId)}`;
+          const nextUrl = `${baseUrl}?trip=${encodeURIComponent(tripId)}${view ? '&view=' + encodeURIComponent(view) : ''}`;
           if (curtain) curtain.classList.add('active');
           setTimeout(function () {
             window.location.href = nextUrl;
@@ -10421,7 +10557,7 @@
 <script>
   window.addEventListener('load', () => {
     const v = new URLSearchParams(location.search).get('view');
-    if (['bookearly', 'budget', 'checklist'].includes(v)) setTimeout(() => switchView(v), 300);
+    if (['flight', 'accommodation', 'itinerary', 'bookearly', 'budget', 'checklist'].includes(v)) setTimeout(() => switchView(v), 300);
   });
 </script>
 <script>
@@ -10467,20 +10603,5 @@
     addEditButtons();
   })();
 </script>
-<style>
-  @media (min-width: 1024px) {
-    #app-shell { padding-left: 6.5rem !important; }
-    #app-shell > header { position: fixed !important; z-index: 50 !important; top: 50%; bottom: auto; left: 14px; width: 68px; max-height: calc(100vh - 24px); transform: translateY(-50%); padding: 12px; border: 1px solid #BAE6FD; border-radius: 999px; box-shadow: 0 16px 40px rgba(15,23,42,.14); overflow: visible; backdrop-filter: none; gap: 8px; }
-    #app-shell > header > div:first-child > div:first-child > div { padding: 0; border: 0; background: none; justify-content: center; }
-    #app-shell #brand-name-display { display: none; }
-    #app-shell > header #main-nav { margin-top: 0; padding-top: 8px; border-top: 1px solid #BAE6FD; gap: 6px; }
-    #itin-add summary::-webkit-details-marker { display: none; }
-    #app-shell > header > div:last-child { margin-top: 0; padding-top: 8px; border-top: 1px solid #BAE6FD; gap: 6px; }
-    #app-shell > header button:not(.hidden) { position: relative; width: 42px !important; height: 42px !important; padding: 0 !important; justify-content: center !important; }
-    #app-shell > header button svg { width: 17px; height: 17px; }
-    #app-shell > header button > span { display: block; position: absolute; left: calc(100% + 16px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: #0F172A; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; z-index: 50; }
-    #app-shell > header button:hover > span, #app-shell > header button:focus-visible > span, #app-shell > header button:active > span { opacity: 1; visibility: visible; }
-  }
-</style>
 </body>
 </html>

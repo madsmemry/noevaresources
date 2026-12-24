@@ -35,7 +35,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -6259,26 +6259,33 @@
             background-size: 22px 22px;
           }
 
-          /* PAGE 1: LANDING (Forest Green Folder + Electric Lime Stamp on Sage-White) */
-          #intro-screen #pv-page-landing { display: flex; flex-direction: column; }
+          /* PAGE 1: EDITORIAL MANILA FOLDER LANDING ON GRAPH-PAPER CANVAS */
+          #intro-screen #pv-page-landing {
+            display: flex; flex-direction: column;
+            background-color: #F7F8F5;
+            background-image:
+              linear-gradient(to right, rgba(27, 59, 43, 0.055) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(27, 59, 43, 0.055) 1px, transparent 1px);
+            background-size: 28px 28px;
+          }
           #intro-screen .landing-shell {
-            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1220px;
-            margin: 0 auto; padding: clamp(16px, 2.8vh, 30px) clamp(18px, 4vw, 52px) clamp(20px, 3vh, 34px);
+            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1200px;
+            margin: 0 auto; padding: clamp(14px, 2.4vh, 28px) clamp(16px, 4vw, 48px) clamp(20px, 3vh, 32px);
             display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
           }
           #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
           #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; }
           #intro-screen .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest); }
-          #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.35rem, 2.6vw, 1.6rem); letter-spacing: -0.03em; line-height: 1; }
+          #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.5vw, 1.55rem); letter-spacing: -0.03em; line-height: 1; }
           #intro-screen .brand-tag { display: none; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--border); }
           #intro-screen .nav-actions { display: flex; align-items: center; gap: 8px; }
           #intro-screen .nav-btn-ghost {
-            padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border);
-            background: var(--surface); color: var(--ink);
+            padding: 9px 18px; border-radius: 999px; border: 1px solid #D7D2C5;
+            background: rgba(255, 255, 255, 0.92); color: var(--ink);
             font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
             transition: background 0.18s ease, transform 0.18s ease;
           }
-          #intro-screen .nav-btn-ghost:hover { background: var(--surface-sage); transform: translateY(-1px); }
+          #intro-screen .nav-btn-ghost:hover { background: #EFE9DC; transform: translateY(-1px); }
           #intro-screen .nav-btn-solid {
             padding: 9px 20px; border-radius: 999px; border: 0;
             background: var(--forest); color: #FFFFFF;
@@ -6286,89 +6293,370 @@
             transition: background 0.18s ease, transform 0.18s ease;
           }
           #intro-screen .nav-btn-solid:hover { background: var(--forest-mid); transform: translateY(-1px); }
-          #intro-screen .landing-grid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 6px 0; }
+
+          #intro-screen .landing-grid {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 24px; padding: 14px 0 6px;
+          }
           #intro-screen .editorial-copy { display: none; }
-          #intro-screen .mobile-cta-wrap { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; }
+          #intro-screen .mobile-cta-wrap { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
           #intro-screen .cta-primary {
             width: 100%; height: 54px; border-radius: 999px; border: 0;
-            background: var(--lime); color: var(--ink);
+            background: var(--forest); color: #FFFFFF;
             font-family: var(--font-display); font-weight: 800; font-size: 0.96rem; cursor: pointer; position: relative;
             display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 12px 26px rgba(27, 59, 43, 0.14); transition: transform 0.2s ease, background 0.2s ease;
+            box-shadow: 0 14px 28px rgba(27, 59, 43, 0.2); transition: transform 0.2s ease, background 0.2s ease;
           }
-          #intro-screen .cta-primary:hover { background: var(--lime-hover); transform: translateY(-2px); }
+          #intro-screen .cta-primary:hover { background: var(--forest-mid); transform: translateY(-2px); }
           #intro-screen .cta-arrow-badge {
             position: absolute; right: 7px; width: 40px; height: 40px; border-radius: 50%;
-            background: var(--forest); color: var(--lime); display: flex; align-items: center; justify-content: center;
+            background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center;
             transition: transform 0.2s ease;
           }
           #intro-screen .cta-primary:hover .cta-arrow-badge { transform: translateX(2px); }
 
-          /* STATIC FOREST-GREEN FOLDER */
-          #intro-screen .folder-assembly {
-            position: relative; display: flex; align-items: stretch; width: min(92vw, 430px);
-            filter: drop-shadow(0 22px 40px rgba(27, 59, 43, 0.18)); user-select: none;
+          #intro-screen .landing-footer-sig {
+            text-align: center; user-select: none; display: inline-flex; align-items: baseline; justify-content: center; gap: 5px;
+            color: #1B3B2B; opacity: 0.82;
           }
-          #intro-screen .stamp-sticker {
-            position: absolute; top: -28px; left: -22px; width: clamp(92px, 22vw, 118px); height: clamp(106px, 25vw, 134px);
-            z-index: 12; transform: rotate(-11deg); filter: drop-shadow(0 8px 14px rgba(27, 59, 43, 0.22)); pointer-events: none;
+          #intro-screen .sig-script { font-family: 'Pinyon Script', cursive; font-size: 1.55rem; line-height: 1; }
+          #intro-screen .sig-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 0.92rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+          /* REALISTIC MANILA FILE FOLDER ASSEMBLY */
+          #intro-screen .manila-stage {
+            position: relative;
+            width: min(88vw, 430px);
+            padding: 20px 38px 14px 10px;
+            user-select: none;
           }
-          #intro-screen .folder-body {
-            position: relative; z-index: 6; flex: 1; min-width: 0;
-            background: linear-gradient(160deg, #1E4230 0%, #153123 100%);
-            border-radius: 24px 8px 8px 24px;
-            padding: clamp(18px, 3vw, 24px) clamp(18px, 3vw, 24px) clamp(24px, 3.6vw, 30px);
-            display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(450px, 58vh, 520px);
+          #intro-screen .manila-assembly {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 0.78 / 1;
+            min-height: 410px;
+            transform: rotate(-2.4deg);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
           }
-          #intro-screen .folder-photo-frame {
-            position: relative; width: 100%; aspect-ratio: 4 / 3.2; border-radius: 14px;
-            overflow: hidden; background: #0E2318; border: 2px solid rgba(255, 255, 255, 0.12);
+          #intro-screen .manila-assembly:hover { transform: rotate(-1.2deg) translateY(-3px); }
+
+          /* Back tilted photo sheet peeking out on the right (like the reference) */
+          #intro-screen .peek-photo-sheet {
+            position: absolute;
+            top: 2.5%;
+            right: -34px;
+            width: 58%;
+            height: 94%;
+            background: #FFFFFF;
+            border-radius: 4px;
+            padding: 9px 9px 12px;
+            box-shadow: 0 14px 30px rgba(26, 22, 15, 0.14), 0 2px 6px rgba(26, 22, 15, 0.08);
+            transform: rotate(5.6deg);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
           }
-          #intro-screen .folder-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-          #intro-screen .folder-copy { padding: 22px 6px 6px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-          #intro-screen .folder-heading { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.45rem, 4.6vw, 1.85rem); line-height: 1.15; letter-spacing: -0.025em; color: #FFFFFF; }
-          #intro-screen .folder-heading span { color: var(--lime); }
-          #intro-screen .folder-desc { margin-top: 10px; font-size: clamp(0.82rem, 2.1vw, 0.88rem); line-height: 1.55; color: rgba(255, 255, 255, 0.76); max-width: 295px; margin-inline: auto; }
-          #intro-screen .folder-tabs { position: relative; z-index: 5; width: 40px; display: flex; flex-direction: column; padding: 14px 0; gap: 4px; margin-left: -1px; pointer-events: none; }
-          #intro-screen .v-tab {
-            position: relative; width: 40px; border-radius: 0 13px 13px 0; background: var(--surface-sage);
-            border: 1px solid var(--border); border-left: 0; color: var(--forest);
-            display: flex; align-items: center; justify-content: center; padding: 8px 0;
+          #intro-screen .peek-photo-sheet .ps-img {
+            flex: 1; min-height: 0; width: 100%; border-radius: 2px; overflow: hidden; background: #EAE6DC;
           }
-          #intro-screen .v-tab.tab-flight { flex: 0.92; background: var(--lime); border-color: var(--lime); color: var(--ink); }
-          #intro-screen .v-tab.tab-accommodation { flex: 1.65; }
-          #intro-screen .v-tab.tab-itinerary { flex: 1.15; }
-          #intro-screen .v-tab.tab-checklist { flex: 1.12; }
-          #intro-screen .v-tab.tab-budget { flex: 0.92; }
-          #intro-screen .v-tab span { writing-mode: vertical-rl; text-orientation: mixed; font-family: var(--font-display); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+          #intro-screen .peek-photo-sheet img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+          /* Blue-tinted graph-paper itinerary sheet peeking along the right edge */
+          #intro-screen .peek-grid-sheet {
+            position: absolute;
+            top: 1.5%;
+            right: -13px;
+            width: 48%;
+            height: 95%;
+            background-color: #EDF3F9;
+            background-image:
+              linear-gradient(to right, rgba(61, 102, 148, 0.22) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(61, 102, 148, 0.22) 1px, transparent 1px);
+            background-size: 9px 9px;
+            border: 1px solid rgba(61, 102, 148, 0.26);
+            border-radius: 3px;
+            box-shadow: 0 10px 22px rgba(26, 22, 15, 0.12);
+            transform: rotate(1.8deg);
+            z-index: 2;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: flex-start;
+            padding: 18px 6px;
+            gap: 14px;
+          }
+          #intro-screen .peek-grid-code {
+            writing-mode: vertical-rl;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.56rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: rgba(34, 62, 96, 0.72);
+            text-transform: uppercase;
+          }
+
+          /* Back flap of manila folder (slightly deeper kraft shadow) */
+          #intro-screen .manila-back-flap {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(155deg, #DAC9AA 0%, #CEBA96 100%);
+            border-radius: 6px 14px 12px 6px;
+            transform: translate(3px, 4px);
+            z-index: 3;
+            box-shadow: 0 22px 44px rgba(34, 27, 15, 0.18), 0 6px 14px rgba(34, 27, 15, 0.1);
+          }
+
+          /* Section Index Tabs along the right edge of the folder */
+          #intro-screen .manila-tabs {
+            position: absolute;
+            top: 26%;
+            bottom: 8%;
+            right: -28px;
+            width: 32px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+          }
+          #intro-screen .m-tab {
+            flex: 1;
+            border-radius: 0 10px 10px 0;
+            border: 1px solid rgba(110, 88, 52, 0.25);
+            border-left: 0;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 3px 3px 8px rgba(34, 27, 15, 0.12), inset 2px 0 4px rgba(110, 88, 52, 0.08);
+            padding: 4px 0;
+          }
+          #intro-screen .m-tab span {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-family: var(--font-display);
+            font-size: 0.56rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #2B2418;
+            white-space: nowrap;
+          }
+          #intro-screen .m-tab.t-flight { background: linear-gradient(180deg, #EDE1C9 0%, #E1D1B3 100%); }
+          #intro-screen .m-tab.t-stay { background: linear-gradient(180deg, #E3EBDD 0%, #D4E1CC 100%); }
+          #intro-screen .m-tab.t-itin { background: linear-gradient(180deg, #DCE7F2 0%, #CBDBEB 100%); }
+          #intro-screen .m-tab.t-check { background: linear-gradient(180deg, #F0E4C8 0%, #E4D3AE 100%); }
+          #intro-screen .m-tab.t-budget { background: linear-gradient(180deg, #E2F2A8 0%, #D2E87C 100%); }
+
+          /* Main Manila Folder Front Cover */
+          #intro-screen .manila-front {
+            position: relative;
+            z-index: 6;
+            width: 100%;
+            height: 100%;
+            border-radius: 5px 14px 12px 5px;
+            background:
+              radial-gradient(circle at 22% 18%, rgba(255, 252, 244, 0.45) 0%, transparent 55%),
+              linear-gradient(148deg, #EFE5D1 0%, #E6D8BE 48%, #DCCAA9 100%);
+            border: 1px solid rgba(145, 119, 76, 0.28);
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.65),
+              inset -2px 0 8px rgba(130, 104, 62, 0.14),
+              0 12px 26px rgba(34, 27, 15, 0.12);
+            padding: 20px 26px 22px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: visible;
+          }
+          /* Realistic Left Spine Double Fold Creases */
+          #intro-screen .manila-spine {
+            position: absolute;
+            top: 0; bottom: 0; left: 0; width: 22px;
+            border-radius: 5px 0 0 5px;
+            background: linear-gradient(90deg,
+              rgba(130, 104, 62, 0.22) 0%,
+              rgba(255, 252, 244, 0.35) 28%,
+              rgba(130, 104, 62, 0.16) 52%,
+              rgba(255, 252, 244, 0.25) 74%,
+              rgba(130, 104, 62, 0.15) 92%,
+              transparent 100%);
+            pointer-events: none;
+          }
+          /* Sculpted Top-Right Manila Tab Extension with Handwritten Label */
+          #intro-screen .manila-top-tab {
+            position: absolute;
+            top: 0;
+            right: -18px;
+            width: 34px;
+            height: 36%;
+            min-height: 122px;
+            background: linear-gradient(180deg, #EEE3CE 0%, #E5D7BC 100%);
+            border: 1px solid rgba(145, 119, 76, 0.28);
+            border-left: 0;
+            border-radius: 0 14px 16px 0;
+            box-shadow: 4px 4px 12px rgba(34, 27, 15, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 0;
+            z-index: 7;
+          }
+          #intro-screen .manila-top-tab span {
+            writing-mode: vertical-rl;
+            font-family: 'Caveat', cursive;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: #1F2E27;
+            white-space: nowrap;
+          }
+
+          /* Top-Left Clipped Polaroid Photo + Silver Binder Clip */
+          #intro-screen .clipped-polaroid {
+            position: absolute;
+            top: 10px;
+            left: 16px;
+            width: clamp(92px, 24vw, 118px);
+            background: #FFFFFF;
+            padding: 6px 6px 20px;
+            border-radius: 2px;
+            box-shadow: 0 10px 22px rgba(26, 22, 15, 0.22), 0 2px 5px rgba(26, 22, 15, 0.12);
+            transform: rotate(2.6deg);
+            z-index: 12;
+          }
+          #intro-screen .clipped-polaroid img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            border-radius: 1px;
+          }
+          #intro-screen .clipped-polaroid-cap {
+            position: absolute;
+            left: 0; right: 0; bottom: 3px;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #4A4337;
+          }
+          #intro-screen .binder-clip-svg {
+            position: absolute;
+            top: -31px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            width: 44px;
+            height: 44px;
+            z-index: 14;
+            filter: drop-shadow(0 4px 5px rgba(20, 18, 14, 0.25));
+            pointer-events: none;
+          }
+
+          /* Cover Editorial Typography (Directly Inspired by Attached Pic) */
+          #intro-screen .manila-cover-content {
+            position: relative;
+            z-index: 8;
+            width: 100%;
+            margin-top: clamp(74px, 14vw, 96px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 6px;
+          }
+          #intro-screen .cover-script-word {
+            font-family: 'Pinyon Script', cursive;
+            font-size: clamp(2.15rem, 7vw, 2.9rem);
+            line-height: 0.82;
+            color: #1B3B2B;
+            font-weight: 400;
+            margin-bottom: -4px;
+          }
+          #intro-screen .cover-serif-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 700;
+            font-size: clamp(1.95rem, 6.4vw, 2.65rem);
+            line-height: 0.98;
+            letter-spacing: -0.02em;
+            color: #183226;
+          }
+          #intro-screen .cover-dotted-label {
+            margin-top: 16px;
+            padding: 7px 14px;
+            background: #FFFFFF;
+            border: 1.5px dotted #2B4538;
+            box-shadow: 0 3px 10px rgba(34, 27, 15, 0.08);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: clamp(0.62rem, 1.9vw, 0.74rem);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #183226;
+            white-space: nowrap;
+          }
+          #intro-screen .cover-blurb {
+            margin-top: 14px;
+            max-width: 245px;
+            font-family: var(--font-sans);
+            font-size: clamp(0.73rem, 2vw, 0.82rem);
+            line-height: 1.5;
+            color: #3A352B;
+            font-weight: 500;
+          }
+
+          /* Bottom-Right Circular Rubber Stamp */
+          #intro-screen .manila-stamp {
+            position: absolute;
+            right: 16px;
+            bottom: 14px;
+            width: clamp(64px, 16vw, 76px);
+            height: clamp(64px, 16vw, 76px);
+            z-index: 9;
+            opacity: 0.76;
+            transform: rotate(-10deg);
+            pointer-events: none;
+          }
 
           @media (min-width: 960px) {
             #intro-screen .brand-tag { display: inline-block; }
-            #intro-screen .landing-grid { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(36px, 5vw, 76px); padding: 12px 0 24px; }
+            #intro-screen .landing-grid {
+              display: grid; grid-template-columns: 0.96fr 1.04fr; align-items: center;
+              gap: clamp(32px, 5vw, 72px); padding: 6px 0 18px;
+            }
             #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
             #intro-screen .editorial-kicker {
-              display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
-              background: var(--lime); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
-              letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin-bottom: 18px;
+              display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+              background: #EAE0CC; border: 1px solid rgba(145, 119, 76, 0.28);
+              font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
+              letter-spacing: 0.08em; text-transform: uppercase; color: #1B3B2B; margin-bottom: 18px;
             }
-            #intro-screen .editorial-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.65rem, 4.4vw, 3.7rem); line-height: 1.06; letter-spacing: -0.035em; color: var(--ink); }
-            #intro-screen .editorial-title span { color: var(--forest); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 6px; text-underline-offset: 6px; }
-            #intro-screen .editorial-lead { margin-top: 18px; max-width: 430px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
-            #intro-screen .desktop-cta-row { margin-top: 30px; display: flex; align-items: center; gap: 14px; }
+            #intro-screen .editorial-title {
+              font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;
+              font-size: clamp(2.85rem, 4.6vw, 4rem); line-height: 1.02; letter-spacing: -0.025em; color: #131E18;
+            }
+            #intro-screen .editorial-title em {
+              font-family: 'Pinyon Script', cursive; font-style: normal; font-weight: 400;
+              color: #1B3B2B; font-size: 1.15em; padding-right: 4px;
+            }
+            #intro-screen .editorial-lead { margin-top: 16px; max-width: 430px; font-size: 0.98rem; line-height: 1.62; color: var(--muted); }
+            #intro-screen .desktop-cta-row { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
             #intro-screen .desktop-cta-row .cta-primary { width: 244px; padding-right: 32px; }
             #intro-screen .mobile-cta-wrap { display: none; }
-            #intro-screen .folder-assembly { width: 100%; max-width: 460px; margin-left: auto; }
-            #intro-screen .folder-body { min-height: 530px; }
-            #intro-screen .folder-tabs { width: 44px; }
-            #intro-screen .v-tab { width: 44px; }
-            #intro-screen .v-tab span { font-size: 0.66rem; }
+            #intro-screen .manila-stage { width: 100%; max-width: 465px; margin-left: auto; padding: 24px 44px 16px 12px; }
+            #intro-screen .manila-assembly { min-height: 475px; }
+            #intro-screen .clipped-polaroid { width: 124px; top: 12px; left: 20px; }
+            #intro-screen .manila-cover-content { margin-top: 102px; }
+            #intro-screen .manila-tabs { right: -30px; width: 34px; }
+            #intro-screen .m-tab span { font-size: 0.6rem; }
           }
           @media (max-width: 420px) {
-            #intro-screen .stamp-sticker { top: -22px; left: -12px; width: 84px; height: 96px; }
-            #intro-screen .folder-tabs { width: 35px; }
-            #intro-screen .v-tab { width: 35px; }
-            #intro-screen .v-tab span { font-size: 0.56rem; }
-            #intro-screen .folder-body { min-height: 430px; }
+            #intro-screen .manila-stage { width: min(92vw, 370px); padding: 18px 32px 10px 6px; }
+            #intro-screen .manila-assembly { min-height: 378px; }
+            #intro-screen .peek-photo-sheet { right: -26px; width: 54%; padding: 7px 7px 10px; }
+            #intro-screen .manila-tabs { right: -24px; width: 28px; }
+            #intro-screen .manila-top-tab { right: -15px; width: 30px; min-height: 108px; }
+            #intro-screen .manila-top-tab span { font-size: 0.94rem; }
+            #intro-screen .manila-front { padding: 16px 20px 18px 28px; }
           }
 
           /* PAGE 2: INTRO */
@@ -6490,7 +6778,7 @@
         </style>
 
         <!-- PAGE 1: LANDING PAGE -->
-        <section id="pv-page-landing" class="pv-page sage-canvas active" aria-label="Landing Page">
+        <section id="pv-page-landing" class="pv-page active" aria-label="Landing Page">
           <div class="landing-shell">
             <header class="landing-nav">
               <div class="brand-mark">
@@ -6506,14 +6794,14 @@
 
             <main class="landing-grid">
               <div class="editorial-copy">
-                <span class="editorial-kicker">All-in-One Travel Planner</span>
+                <span class="editorial-kicker">All-in-One Trip Dossier</span>
                 <h1 class="editorial-title">
                   Every chapter of<br />
-                  your trip, <span>beautifully</span><br />
-                  organized.
+                  <em>your trip,</em> neatly<br />
+                  filed in one place.
                 </h1>
                 <p class="editorial-lead">
-                  From boarding passes and stays to day-by-day itineraries, packing checklists, and shared group budgets—keep every detail in one calm place.
+                  Keep boarding passes, stays, day-by-day itineraries, packing checklists, and shared group budgets organized inside one live link for your whole crew.
                 </p>
                 <div class="desktop-cta-row">
                   <button type="button" class="cta-primary" onclick="pvGoPage('pv-page-intro')">
@@ -6527,58 +6815,91 @@
                 </div>
               </div>
 
-              <div class="folder-assembly" aria-label="Pinvara Travel Folder">
-                <!-- Scalloped Electric-Lime Postage Stamp Sticker -->
-                <svg class="stamp-sticker" viewBox="0 0 116 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <defs>
-                    <mask id="pv-stamp-perf">
-                      <rect x="6" y="6" width="104" height="120" rx="4" fill="white" />
-                      <circle cx="18" cy="6" r="5" fill="black"/><circle cx="34" cy="6" r="5" fill="black"/>
-                      <circle cx="50" cy="6" r="5" fill="black"/><circle cx="66" cy="6" r="5" fill="black"/>
-                      <circle cx="82" cy="6" r="5" fill="black"/><circle cx="98" cy="6" r="5" fill="black"/>
-                      <circle cx="18" cy="126" r="5" fill="black"/><circle cx="34" cy="126" r="5" fill="black"/>
-                      <circle cx="50" cy="126" r="5" fill="black"/><circle cx="66" cy="126" r="5" fill="black"/>
-                      <circle cx="82" cy="126" r="5" fill="black"/><circle cx="98" cy="126" r="5" fill="black"/>
-                      <circle cx="6" cy="22" r="5" fill="black"/><circle cx="6" cy="39" r="5" fill="black"/>
-                      <circle cx="6" cy="56" r="5" fill="black"/><circle cx="6" cy="73" r="5" fill="black"/>
-                      <circle cx="6" cy="90" r="5" fill="black"/><circle cx="6" cy="107" r="5" fill="black"/>
-                      <circle cx="110" cy="22" r="5" fill="black"/><circle cx="110" cy="39" r="5" fill="black"/>
-                      <circle cx="110" cy="56" r="5" fill="black"/><circle cx="110" cy="73" r="5" fill="black"/>
-                      <circle cx="110" cy="90" r="5" fill="black"/><circle cx="110" cy="107" r="5" fill="black"/>
-                    </mask>
-                  </defs>
-                  <rect x="6" y="6" width="104" height="120" fill="#D2F24A" mask="url(#pv-stamp-perf)" />
-                  <g opacity="0.92">
-                    <circle cx="82" cy="67" r="5.5" stroke="#1B3B2B" stroke-width="2" />
-                    <path d="M82 56V58.5M82 75.5V78M71 67H73.5M90.5 67H93M74.5 59.5L76.3 61.3M87.7 72.7L89.5 74.5M89.5 59.5L87.7 61.3M76.3 72.7L74.5 74.5" stroke="#1B3B2B" stroke-width="1.6" stroke-linecap="round"/>
-                    <path d="M52 94C53 77 56 60 61 44" stroke="#1B3B2B" stroke-width="5.5" stroke-linecap="round"/>
-                    <path d="M60 44C47 38 35 42 29 52C40 48 51 47 60 44Z" fill="#1B3B2B"/>
-                    <path d="M60 44C49 30 37 26 30 31C41 33 50 38 60 44Z" fill="#1B3B2B"/>
-                    <path d="M60 44C58 29 64 19 72 17C69 27 65 36 60 44Z" fill="#1B3B2B"/>
-                    <path d="M60 44C72 34 84 34 92 41C81 41 70 42 60 44Z" fill="#1B3B2B"/>
-                    <path d="M60 44C73 45 84 52 88 61C77 55 69 49 60 44Z" fill="#1B3B2B"/>
-                    <path d="M60 44C46 49 37 58 34 68C43 60 51 52 60 44Z" fill="#1B3B2B"/>
-                    <path d="M27 98C41 91 65 92 84 103C66 104 42 103 27 98Z" fill="#1B3B2B"/>
-                    <path d="M31 84H47M65 81H89M69 89H91" stroke="#1B3B2B" stroke-width="2.2" stroke-linecap="round"/>
-                  </g>
-                </svg>
-
-                <article class="folder-body">
-                  <div class="folder-photo-frame">
-                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85" alt="Travel journal, map, and essentials ready for a trip" />
+              <!-- REALISTIC MANILA FOLDER WITH PEEKING PHOTOS, CLIPPED POLAROID & TABS -->
+              <div class="manila-stage" aria-label="Pinvara Travel Planner Folder">
+                <div class="manila-assembly">
+                  <!-- Peeking White Travel Photo Contact Sheet (Right Behind) -->
+                  <div class="peek-photo-sheet" aria-hidden="true">
+                    <div class="ps-img"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80" alt="" /></div>
+                    <div class="ps-img"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=500&q=80" alt="" /></div>
+                    <div class="ps-img"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=500&q=80" alt="" /></div>
                   </div>
-                  <div class="folder-copy">
-                    <h2 class="folder-heading">Your next trip,<br /><span>all in one place</span></h2>
-                    <p class="folder-desc">Travel is about enjoying the moment—not hunting through chats for flight times, hotel addresses, or daily plans.</p>
-                  </div>
-                </article>
 
-                <div class="folder-tabs" aria-hidden="true">
-                  <div class="v-tab tab-flight"><span>Flight</span></div>
-                  <div class="v-tab tab-accommodation"><span>Accommodation</span></div>
-                  <div class="v-tab tab-itinerary"><span>Itinerary</span></div>
-                  <div class="v-tab tab-checklist"><span>Checklist</span></div>
-                  <div class="v-tab tab-budget"><span>Budget</span></div>
+                  <!-- Peeking Blue Graph-Paper Itinerary Sheet -->
+                  <div class="peek-grid-sheet" aria-hidden="true">
+                    <span class="peek-grid-code">DAY 01 · KIX → OSAKA</span>
+                    <span class="peek-grid-code">09:30 CHECK-IN · JR PASS</span>
+                  </div>
+
+                  <!-- Manila Back Flap -->
+                  <div class="manila-back-flap" aria-hidden="true"></div>
+
+                  <!-- Right-Edge Cardstock Section Tabs -->
+                  <div class="manila-tabs" aria-hidden="true">
+                    <div class="m-tab t-flight"><span>Flight</span></div>
+                    <div class="m-tab t-stay"><span>Stay</span></div>
+                    <div class="m-tab t-itin"><span>Itinerary</span></div>
+                    <div class="m-tab t-check"><span>Checklist</span></div>
+                    <div class="m-tab t-budget"><span>Budget</span></div>
+                  </div>
+
+                  <!-- Main Manila Front Cover -->
+                  <article class="manila-front">
+                    <div class="manila-spine" aria-hidden="true"></div>
+
+                    <!-- Sculpted Top-Right Manila Tab with Handwritten Label -->
+                    <div class="manila-top-tab" aria-hidden="true">
+                      <span>Travel Dossier</span>
+                    </div>
+
+                    <!-- Top-Left Polaroid Clipped with Silver Binder Clip -->
+                    <div class="clipped-polaroid" aria-hidden="true">
+                      <svg class="binder-clip-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Metallic wire handles -->
+                        <path d="M25 28 C21 15, 22 6, 32 6 C42 6, 43 15, 39 28" stroke="#9EA4AA" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        <path d="M27 28 C24 17, 25 9, 32 9 C39 9, 40 17, 37 28" stroke="#D7DCE0" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+                        <!-- Binder clip metal body -->
+                        <path d="M12 31 L52 31 L55 51 C55 53, 53 55, 51 55 L13 55 C11 55, 9 53, 9 51 Z" fill="url(#pvClipMetal)" stroke="#686F76" stroke-width="1.2"/>
+                        <rect x="13" y="47" width="38" height="4" rx="2" fill="#ECEFF2" opacity="0.72"/>
+                        <circle cx="24" cy="34" r="2.2" fill="#5D646B"/>
+                        <circle cx="40" cy="34" r="2.2" fill="#5D646B"/>
+                        <defs>
+                          <linearGradient id="pvClipMetal" x1="12" y1="31" x2="52" y2="55" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#D7DCE0"/>
+                            <stop offset="45%" stop-color="#AEB5BC"/>
+                            <stop offset="100%" stop-color="#7B828A"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=420&q=80" alt="" />
+                      <span class="clipped-polaroid-cap">Next Stop ✈</span>
+                    </div>
+
+                    <!-- Cover Editorial Copy -->
+                    <div class="manila-cover-content">
+                      <span class="cover-script-word">Pinvara</span>
+                      <h2 class="cover-serif-title">Group Travel<br />Planner</h2>
+                      <div class="cover-dotted-label">Flights · Stays · Itinerary · Budget</div>
+                      <p class="cover-blurb">
+                        Everything your crew needs for a smooth trip — boarding passes, stays, daily plans, checklists, and shared expenses in one live link.
+                      </p>
+                    </div>
+
+                    <!-- Bottom-Right Circular Rubber Stamp -->
+                    <svg class="manila-stamp" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <defs>
+                        <path id="pvStampRing" d="M 55,55 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+                      </defs>
+                      <circle cx="55" cy="55" r="48" stroke="#1B3B2B" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.55" />
+                      <circle cx="55" cy="55" r="26" stroke="#1B3B2B" stroke-width="1" opacity="0.45" />
+                      <text fill="#1B3B2B" font-family="'Plus Jakarta Sans', sans-serif" font-size="8.6" font-weight="800" letter-spacing="2.3">
+                        <textPath href="#pvStampRing" startOffset="0%">PINVARA • TRAVEL PLANNER •</textPath>
+                      </text>
+                      <!-- Center pin / compass mark -->
+                      <path d="M55 41 C49.5 41 45.5 45 45.5 50.2 C45.5 56.8 55 66 55 66 C55 66 64.5 56.8 64.5 50.2 C64.5 45 60.5 41 55 41 Z" stroke="#1B3B2B" stroke-width="2" fill="none"/>
+                      <circle cx="55" cy="50" r="3" fill="#1B3B2B"/>
+                    </svg>
+                  </article>
                 </div>
               </div>
 
@@ -6591,6 +6912,10 @@
                     </svg>
                   </span>
                 </button>
+                <div class="landing-footer-sig" aria-hidden="true">
+                  <span class="sig-script">Pinvara</span>
+                  <span class="sig-serif">Travel Planner</span>
+                </div>
               </div>
             </main>
           </div>

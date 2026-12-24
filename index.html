@@ -8000,11 +8000,21 @@
             <div>
               <div class="flex items-center justify-between gap-1">
                 <label class="font-bold text-muted uppercase text-[10px]">Select Date</label>
-                <span id="f-day-date-preview" class="text-[10px] font-display font-extrabold text-sky-700">${esc(previewLabel)}</span>
+                <span id="f-day-date-preview" class="text-[10px] font-display font-extrabold text-forest">${esc(previewLabel)}</span>
               </div>
               <input id="f-day-iso" type="date" required value="${esc(defaultIso)}"
                 oninput="document.getElementById('f-day-date-preview').textContent = this.value ? formatDisplayDateFromIso(this.value) : ''"
                 class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2 min-w-0">
+                <label class="font-bold text-muted uppercase text-[10px]">Day Title (Optional)</label>
+                <input id="f-day-title" value="${existing ? esc(existing.title || '') : ''}" placeholder="e.g. Scenic Views / Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
+              <div class="min-w-0">
+                <label class="font-bold text-muted uppercase text-[10px]">Temp (Opt.)</label>
+                <input id="f-day-temp" value="${existing ? esc(existing.temp || '') : ''}" placeholder="e.g. 12°" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
             </div>
           </div>
           <div>
@@ -8023,11 +8033,15 @@
       e.preventDefault();
       const isoVal = document.getElementById('f-day-iso').value;
       const formattedDate = isoVal ? formatDisplayDateFromIso(isoVal) : '';
+      const dayTitleVal = (document.getElementById('f-day-title')?.value || '').trim();
+      const dayTempVal = (document.getElementById('f-day-temp')?.value || '').trim();
       if (dayId) {
         const d = appState.days.find(x => x.id === dayId);
         if (d) {
           if (isoVal) d.isoDate = isoVal;
           d.date = formattedDate || d.date;
+          d.title = dayTitleVal;
+          d.temp = dayTempVal;
           d.photos = parsePhotoLines(document.getElementById('f-day-photos').value);
           d.cover = '';
         }
@@ -8037,6 +8051,8 @@
           dayNum: appState.days.length + 1,
           date: formattedDate,
           isoDate: isoVal,
+          title: dayTitleVal,
+          temp: dayTempVal,
           photos: parsePhotoLines(document.getElementById('f-day-photos').value),
           activities: []
         };
@@ -8270,14 +8286,18 @@
             </div>
           </div>
           <div id="f-tr-direct-fields" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="min-w-0">
               <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
               <input id="f-tr-stops" required value="${existing ? esc(existing.stops) : ''}" placeholder="1 stop" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
               <input id="f-tr-dur" required value="${existing ? esc(existing.duration) : ''}" placeholder="6 min" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div class="min-w-0">
+              <label class="font-bold text-muted uppercase text-[10px]">Distance (KM)</label>
+              <input id="f-tr-km" value="${existing ? esc(existing.km || '') : ''}" placeholder="e.g. 8.5 km" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -8341,7 +8361,7 @@
     // Old saved steps used station / toLine / getOff / note — map them onto the new fields
     function normalizeXferStep(x = {}) {
       const hasNew = x.line !== undefined || x.from !== undefined || x.to !== undefined || x.stops !== undefined || x.duration !== undefined || x.fare !== undefined;
-      if (hasNew) return { line: x.line || '', from: x.from || '', to: x.to || '', stops: x.stops || '', duration: x.duration || '', fare: x.fare || '', mapFile: x.mapFile || null };
+      if (hasNew) return { line: x.line || '', from: x.from || '', to: x.to || '', stops: x.stops || '', duration: x.duration || '', km: x.km || '', fare: x.fare || '', mapFile: x.mapFile || null };
       return { line: x.toLine || '', from: x.station || '', to: x.getOff || '', stops: '', duration: '', fare: '', mapFile: x.mapFile || null };
     }
 
@@ -8374,14 +8394,18 @@
             <input data-xf="to" required value="${esc(v.to)}" placeholder="Namba" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">No. of Stops</label>
-            <input data-xf="stops" required value="${esc(v.stops)}" placeholder="3 stops" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="min-w-0">
+            <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
+            <input data-xf="stops" required value="${esc(v.stops)}" placeholder="3 stops" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
-            <input data-xf="duration" required value="${esc(v.duration)}" placeholder="8 min" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input data-xf="duration" required value="${esc(v.duration)}" placeholder="8 min" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div class="min-w-0">
+            <label class="font-bold text-muted uppercase text-[10px]">KM (Opt.)</label>
+            <input data-xf="km" value="${esc(v.km || '')}" placeholder="4.2 km" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
         <div>
@@ -8497,6 +8521,7 @@
           to: g('to'),
           stops: g('stops'),
           duration: g('duration'),
+          km: g('km'),
           fare: amt ? (amt.startsWith(cur) ? amt : `${cur}${cur.length > 1 ? ' ' : ''}${amt}`) : '',
           mapFile: r._mapFile || null
         };
@@ -8613,6 +8638,7 @@
         to: toStation,
         stops: yes ? sumTransferStops(steps) : document.getElementById('f-tr-stops').value.trim(),
         duration: yes ? sumTransferDuration(steps) : document.getElementById('f-tr-dur').value.trim(),
+        km: yes ? sumTransferKm(steps) : (document.getElementById('f-tr-km')?.value.trim() || ''),
         fare: yes ? sumTransferFare(steps) : formattedFare,
         transfers: formatTransferText(steps),
         transferSteps: steps,
@@ -9364,40 +9390,161 @@
       return { icon: 'map-pin', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
     }
 
-    // Estimated transit fare for one day: every linked train ride, per person and for the whole group.
+    // Parse a duration string like "1h 25m", "1 hr 10 min", "45 min", or "30" into minutes.
+    function parseDurationMins(raw) {
+      const str = String(raw || '').trim();
+      if (!str) return 0;
+      const h = str.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/i);
+      const m = str.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)\b/i);
+      if (h || m) {
+        return Math.round((h ? parseFloat(h[1]) * 60 : 0) + (m ? parseFloat(m[1]) : 0));
+      }
+      const bare = str.match(/^(\d+(?:\.\d+)?)$/);
+      return bare ? Math.round(parseFloat(bare[1])) : 0;
+    }
+
+    function formatDurationShort(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins || 0));
+      if (!mins) return '0m';
+      const hh = Math.floor(mins / 60);
+      const mm = mins % 60;
+      return hh ? (mm ? `${hh}h ${mm}m` : `${hh}h`) : `${mm}m`;
+    }
+
+    function parseKmVal(raw) {
+      const m = String(raw || '').trim().match(/([\d,]+(?:\.\d+)?)/);
+      if (!m) return NaN;
+      return parseFloat(m[1].replace(/,/g, ''));
+    }
+
+    function sumTransferKm(steps) {
+      let total = 0, any = false;
+      for (const x of steps) {
+        const v = parseKmVal(x.km);
+        if (!isNaN(v) && v > 0) { total += v; any = true; }
+      }
+      return any ? `${Math.round(total * 10) / 10} km` : '';
+    }
+
+    // Calculate total KM, Duration, and Fare for one day from all linked train routes.
+    function dayTrainMetrics(day) {
+      const fareTotals = {};
+      let totalMins = 0;
+      let totalKm = 0;
+      let kmEstimated = false;
+      let rides = 0;
+
+      (day.activities || []).forEach(a => (a.trainIds || []).forEach(tid => {
+        const tr = (appState.trains || []).find(t => t.id === tid);
+        if (!tr) return;
+        rides++;
+
+        // 1. Duration
+        const routeMins = parseDurationMins(tr.duration);
+        totalMins += routeMins;
+
+        // 2. Distance (KM) — uses explicit km if saved, otherwise estimates from train duration & type
+        const explicitKm = parseKmVal(tr.km);
+        if (!isNaN(explicitKm) && explicitKm > 0) {
+          totalKm += explicitKm;
+        } else if (Array.isArray(tr.transferSteps) && tr.transferSteps.some(s => !isNaN(parseKmVal(s.km)) && parseKmVal(s.km) > 0)) {
+          tr.transferSteps.forEach(s => {
+            const sk = parseKmVal(s.km);
+            if (!isNaN(sk) && sk > 0) totalKm += sk;
+          });
+        } else if (routeMins > 0) {
+          const lineStr = `${tr.line || ''} ${tr.from || ''} ${tr.to || ''}`;
+          const rate = /shinkansen|nozomi|hikari|kodama|bullet|eurostar|tgv/i.test(lineStr)
+            ? 3.4
+            : (/express|rapid|rapi:t|haruka|skyliner|nex|narita|airport|elizabeth/i.test(lineStr) ? 1.05 : 0.55);
+          totalKm += routeMins * rate;
+          kmEstimated = true;
+        }
+
+        // 3. Fare
+        const fm = String(tr.fare || '').trim().match(/^(¥|RM|USD|SGD|KRW|EUR|GBP|THB|₩|\$|€|£)?\s*([\d,]+(?:\.\d+)?)/);
+        if (fm) {
+          const amt = parseFloat(fm[2].replace(/,/g, ''));
+          if (isFinite(amt)) {
+            const cur = fm[1] || '';
+            fareTotals[cur] = (fareTotals[cur] || 0) + amt;
+          }
+        }
+      }));
+
+      const pax = Math.max(1, Number(appState.meta.paxCount || 1));
+      const fmtMoney = (cur, v) => `${cur}${cur.length > 1 ? ' ' : ''}${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const fareKeys = Object.keys(fareTotals);
+      const fallbackCur = appState.meta.currency || '$';
+      const farePerPax = fareKeys.length
+        ? fareKeys.map(c => fmtMoney(c, fareTotals[c])).join(' + ')
+        : fmtMoney(fallbackCur, 0);
+      const fareGroup = fareKeys.length
+        ? fareKeys.map(c => fmtMoney(c, fareTotals[c] * pax)).join(' + ')
+        : '';
+
+      const kmRounded = Math.round(totalKm * 10) / 10;
+      const kmText = kmRounded > 0
+        ? `${kmEstimated ? '~' : ''}${kmRounded.toLocaleString(undefined, { maximumFractionDigits: 1 })} KM Total`
+        : '0 KM Total';
+      const durText = `${formatDurationShort(totalMins)} Duration`;
+      const fareText = fareKeys.length ? `${farePerPax} est.` : `${farePerPax} est.`;
+
+      return { kmText, durText, fareText, farePerPax, fareGroup, pax, rides, hasFare: fareKeys.length > 0 };
+    }
+
+    // Forest-green Itinerary Day Summary Banner (below date pills)
     function dayFareTicketHtml(day, actionsHtml = '') {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = dayFareHtml(day);
-      const spans = tmp.querySelectorAll('span');
-      if (spans.length < 2) return '';
-      const left = spans[0].textContent.trim();          // "Est. transit fare ¥580 / pax"
-      const right = spans[1].textContent.trim();         // "¥7,540 for 13 pax • 2 rides"
-      const m = left.match(/^Est\. transit fare\s+(.*?)\s*\/\s*pax$/);
-      const perPax = m ? m[1] : left;
-      const rm = right.match(/^(.*?)\s+for\s+(\d+)\s+pax\s*•\s*(\d+)\s+rides?$/);
-      const group = rm ? rm[1] : right;
-      const paxN = rm ? rm[2] : '';
-      const rides = rm ? rm[3] : '';
+      const m = dayTrainMetrics(day);
+      const actCount = (day.activities || []).length;
+      const heading = day.title && day.title.trim()
+        ? `Day ${day.dayNum}: ${day.title.trim()}`
+        : `Day ${day.dayNum}`;
+      const tempVal = (day.temp || '').trim();
+      const rightBadge = tempVal
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold text-[#D2F24A] shrink-0" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.12);"><i data-lucide="cloud-sun" class="w-4 h-4"></i><span>${esc(tempVal)}</span></span>`
+        : (m.rides > 0
+          ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-display font-bold text-[#D2F24A] shrink-0" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.12);"><i data-lucide="train-front" class="w-3.5 h-3.5"></i><span>${m.rides} Ride${m.rides === 1 ? '' : 's'}</span></span>`
+          : '');
+
       return `
-        <div class="rounded-[20px] bg-emerald-100 border border-emerald-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i data-lucide="train-front" class="w-3.5 h-3.5"></i></span>
-              <div class="leading-tight">
-                <div class="text-[10px] font-semibold text-emerald-800">Est. transit fare</div>
-                <div class="font-display font-bold text-sm text-emerald-950">${esc(perPax)} <span class="text-[11px] font-semibold text-emerald-800">/ pax</span></div>
-              </div>
+        <div class="rounded-[24px] p-4 sm:p-5 text-white shadow-[0_14px_32px_rgba(27,59,43,0.2)] space-y-3.5" style="background:linear-gradient(155deg,#1E4230 0%,#153123 100%);">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="font-display font-extrabold text-lg sm:text-xl text-[#D2F24A] leading-tight truncate">${esc(heading)}</h3>
+              <p class="text-xs sm:text-[13px] text-white/80 font-medium mt-1">${esc(day.date)} • ${actCount} Activit${actCount === 1 ? 'y' : 'ies'}</p>
             </div>
-            <div class="leading-tight">
-              <div class="text-[10px] font-semibold text-emerald-800">Group${paxN ? ` · ${esc(paxN)} pax` : ''}</div>
-              <div class="font-display font-bold text-sm text-emerald-950">${esc(group)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${rightBadge}
+              <button type="button" onclick="openDayFormModal('${day.id}')" title="Edit Day Banner" aria-label="Edit Day Banner" class="edit-only w-8 h-8 rounded-full items-center justify-center bg-white/15 hover:bg-[#D2F24A] hover:text-[#131E18] text-white transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            ${rides ? `<div class="leading-tight">
-              <div class="text-[10px] font-semibold text-emerald-800">Rides</div>
-              <div class="font-display font-bold text-sm text-emerald-950">${esc(rides)}</div>
-            </div>` : ''}
           </div>
-          ${actionsHtml ? `<div class="flex items-center gap-2">${actionsHtml}</div>` : ''}
+
+          <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-[13px] font-display font-semibold text-white/95">
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="map" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
+              <span>${esc(m.kmText)}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="clock" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
+              <span>${esc(m.durText)}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap" ${m.hasFare && m.pax > 1 ? `title="Group (${m.pax} pax): ${esc(m.fareGroup)}"` : ''}>
+              <i data-lucide="wallet" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
+              <span>${esc(m.fareText)}</span>
+            </span>
+          </div>
+
+          ${(m.hasFare && m.pax > 1) || actionsHtml ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 ${m.hasFare && m.pax > 1 ? 'pt-1' : ''}">
+              ${m.hasFare && m.pax > 1
+                ? `<span class="text-[11px] text-white/65 font-medium">Group total (${m.pax} pax): <strong class="text-white/90">${esc(m.fareGroup)}</strong></span>`
+                : '<span></span>'}
+              ${actionsHtml ? `<div class="flex items-center gap-2">${actionsHtml}</div>` : ''}
+            </div>
+          ` : ''}
         </div>`;
     }
 

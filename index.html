@@ -2517,95 +2517,212 @@
             #user-home-screen .dash-shell { padding: 30px 44px 64px; max-width: 1440px; }
           }
 
-          /* Mobile Top Bar with Collapsible Menu Trigger (<768px) */
-          #user-home-screen .mobile-top-nav {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            margin-bottom: 16px; padding: 8px 10px 8px 14px; border-radius: 999px;
-            background: var(--surface); border: 1px solid var(--border);
-            box-shadow: 0 6px 18px rgba(27, 59, 43, 0.05);
-          }
-          #user-home-screen .m-brand {
-            font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 4vw, 1.15rem);
-            letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
-            display: inline-flex; align-items: center; gap: 7px; background: none; border: 0;
-          }
-          #user-home-screen .m-brand-dot {
-            width: 9px; height: 9px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest);
-          }
-          #user-home-screen .m-top-actions { display: flex; align-items: center; gap: 6px; }
-          #user-home-screen .m-menu-btn {
-            width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
-            background: var(--surface-soft); color: var(--ink);
-            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-          }
-          #user-home-screen .m-add-pill {
-            height: 38px; padding: 0 12px; border-radius: 999px; border: 0;
-            background: var(--forest); color: #FFFFFF;
-            font-family: var(--font-display); font-size: 0.74rem; font-weight: 700;
-            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
-          }
-          @media (min-width: 768px) {
-            #user-home-screen .mobile-top-nav { display: none; }
-          }
-
-          /* Horizontal Navbar on Tablet & Desktop (>=768px) */
+          /* Centered Floating Icon-Only Navbar on Desktop (>=768px) — Text Reveals on Hover */
           #user-home-screen .desktop-nav { display: none; }
           @media (min-width: 768px) {
             #user-home-screen .desktop-nav {
-              display: flex; align-items: center; justify-content: space-between; gap: 12px;
-              margin-bottom: 26px; padding: 10px 12px 10px 20px; border-radius: 999px;
+              display: flex; align-items: center; justify-content: center;
+              width: fit-content; margin: 0 auto 24px; padding: 7px 10px; border-radius: 999px;
               background: var(--surface); border: 1px solid var(--border);
-              box-shadow: 0 8px 24px rgba(27, 59, 43, 0.05);
+              box-shadow: 0 10px 28px rgba(27, 59, 43, 0.08);
             }
-            #user-home-screen .d-brand {
-              font-family: var(--font-display); font-weight: 800; font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-              letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
-              display: inline-flex; align-items: center; gap: 8px; user-select: none;
-              background: none; border: 0; flex-shrink: 0;
-            }
-            #user-home-screen .d-brand-dot {
-              width: 10px; height: 10px; border-radius: 50%;
-              background: var(--lime); border: 2px solid var(--forest);
-            }
-            #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 4px; }
+            #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 6px; }
             #user-home-screen .d-pill {
-              padding: 8px 14px; border-radius: 999px; border: 0; background: transparent;
-              color: var(--muted); font-family: var(--font-display); font-size: 0.82rem; font-weight: 600;
-              cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.18s ease; white-space: nowrap;
+              height: 44px; padding: 0 13px; border-radius: 999px; border: 0; background: transparent;
+              color: var(--muted); font-family: var(--font-display); font-size: 0.84rem; font-weight: 700;
+              cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+              transition: background 0.2s ease, color 0.2s ease, padding 0.22s ease; white-space: nowrap;
             }
-            #user-home-screen .d-pill:hover { color: var(--ink); background: var(--surface-soft); }
-            #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
-            #user-home-screen .btn-new-trip {
-              padding: 9px 16px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF;
-              font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; cursor: pointer;
-              display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s ease, transform 0.18s ease; white-space: nowrap; flex-shrink: 0;
+            #user-home-screen .d-pill .nav-lbl {
+              display: inline-block; max-width: 0; opacity: 0; overflow: hidden; margin-left: 0;
+              transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin-left 0.22s ease;
             }
-            #user-home-screen .btn-new-trip:hover { background: var(--forest-mid); transform: translateY(-1px); }
-          }
-          @media (min-width: 1024px) {
-            #user-home-screen .d-nav-pills { gap: 8px; }
-            #user-home-screen .d-pill { padding: 9px 18px; font-size: 0.86rem; }
-            #user-home-screen .btn-new-trip { padding: 10px 20px; font-size: 0.84rem; }
+            #user-home-screen .d-pill:hover, #user-home-screen .d-pill:focus-visible {
+              color: var(--ink); background: var(--surface-soft); padding: 0 16px;
+            }
+            #user-home-screen .d-pill:hover .nav-lbl, #user-home-screen .d-pill:focus-visible .nav-lbl {
+              max-width: 90px; opacity: 1; margin-left: 7px;
+            }
+            #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); }
+            #user-home-screen .d-pill.active:hover { background: var(--lime-hover); }
           }
 
-          /* Mobile Floating Bottom Pill Navbar (<768px, safe down to 320px) */
+          /* Mobile Floating Bottom Pill Navbar (<768px) — Icons Only, Text Reveals on Hover */
           #user-home-screen .mobile-bottom-nav {
-            position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 10px; right: 10px; z-index: 40;
-            max-width: 390px; margin: 0 auto; padding: 6px 8px; border-radius: 999px;
+            position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 40;
+            width: fit-content; max-width: calc(100vw - 24px); padding: 6px 8px; border-radius: 999px;
             background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             box-shadow: 0 12px 32px rgba(27, 59, 43, 0.14);
-            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
+            display: flex; align-items: center; justify-content: center; gap: 4px;
           }
           @media (min-width: 768px) {
             #user-home-screen .mobile-bottom-nav { display: none; }
           }
           #user-home-screen .m-nav-btn {
-            height: 44px; min-width: 0; padding: 0 4px; border-radius: 999px; border: 0; background: transparent;
-            color: var(--muted); font-family: var(--font-display); font-size: clamp(0.64rem, 2.5vw, 0.74rem); font-weight: 600; white-space: nowrap;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s ease; overflow: hidden;
+            height: 44px; padding: 0 13px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: 0.76rem; font-weight: 700; white-space: nowrap;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease, padding 0.22s ease;
           }
-          #user-home-screen .m-nav-btn.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+          #user-home-screen .m-nav-btn .nav-lbl {
+            display: inline-block; max-width: 0; opacity: 0; overflow: hidden; margin-left: 0;
+            transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin-left 0.22s ease;
+          }
+          #user-home-screen .m-nav-btn:hover, #user-home-screen .m-nav-btn:focus-visible {
+            padding: 0 15px; color: var(--ink);
+          }
+          #user-home-screen .m-nav-btn:hover .nav-lbl, #user-home-screen .m-nav-btn:focus-visible .nav-lbl {
+            max-width: 72px; opacity: 1; margin-left: 6px;
+          }
+          #user-home-screen .m-nav-btn.active { background: var(--lime); color: var(--ink); }
+
+          /* CUSTOMIZABLE SUITCASE / LUGGAGE CARD (HOME PAGE) */
+          #user-home-screen .luggage-card {
+            margin-top: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 20px 18px 22px;
+            box-shadow: 0 10px 28px rgba(27, 59, 43, 0.06);
+          }
+          #user-home-screen .luggage-stage {
+            position: relative;
+            width: min(100%, 260px);
+            margin: 18px auto 14px;
+            display: flex; flex-direction: column; align-items: center;
+          }
+          #user-home-screen .luggage-handle {
+            width: 86px; height: 22px;
+            border: 5px solid #9CA3AF; border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: -2px;
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.6);
+          }
+          #user-home-screen .luggage-body {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 0.72 / 1;
+            min-height: 310px;
+            border-radius: 26px;
+            background: var(--lug-bg, linear-gradient(155deg, #ECEEF1 0%, #D9DDE3 55%, #C7CDD6 100%));
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            box-shadow:
+              inset 0 2px 6px rgba(255,255,255,0.75),
+              inset 0 -8px 18px rgba(15,23,42,0.12),
+              0 18px 36px rgba(15, 23, 42, 0.16);
+            overflow: hidden;
+          }
+          #user-home-screen .luggage-ribs {
+            position: absolute; inset: 14px 0;
+            background: repeating-linear-gradient(
+              180deg,
+              rgba(255,255,255,0.34) 0px,
+              rgba(255,255,255,0.34) 5px,
+              rgba(15,23,42,0.06) 5px,
+              rgba(15,23,42,0.06) 9px,
+              transparent 9px,
+              transparent 24px
+            );
+            pointer-events: none;
+          }
+          #user-home-screen .luggage-wheels {
+            width: 78%; display: flex; justify-content: space-between; margin-top: -4px; padding: 0 6px;
+          }
+          #user-home-screen .luggage-wheel {
+            width: 24px; height: 18px; border-radius: 0 0 10px 10px;
+            background: linear-gradient(180deg, #374151 0%, #111827 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.22);
+          }
+          #user-home-screen .lug-sticker {
+            position: absolute;
+            transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+            background: #FFFFFF;
+            padding: 4px 8px;
+            border-radius: 9px;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 6px 14px rgba(15,23,42,0.22);
+            display: inline-flex; align-items: center; gap: 5px;
+            font-family: var(--font-display); font-size: 0.7rem; font-weight: 800; color: #131E18;
+            cursor: pointer; z-index: 6;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+          }
+          #user-home-screen .lug-sticker:hover {
+            transform: translate(-50%, -50%) rotate(0deg) scale(1.1);
+            box-shadow: 0 10px 20px rgba(15,23,42,0.28);
+            z-index: 12;
+          }
+          #user-home-screen .lug-color-row {
+            display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+          }
+          #user-home-screen .lug-color-dot {
+            width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.7), 0 2px 6px rgba(0,0,0,0.12);
+            transition: transform 0.16s ease, border-color 0.16s ease;
+          }
+          #user-home-screen .lug-color-dot.on { border-color: #1B3B2B; transform: scale(1.16); }
+
+          /* DARK MATTE STEPPED FOLDER CARD (TRIPS PAGE — INSPIRED BY PIC 3) */
+          #user-home-screen .pv-dark-folder {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.05 / 1;
+            min-height: 210px;
+            border-radius: 26px;
+            background: #0D0D0F;
+            border: 4px solid #09090B;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: left;
+            padding: 0;
+            box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            display: flex; flex-direction: column;
+          }
+          #user-home-screen .pv-dark-folder:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 22px 42px rgba(15, 23, 42, 0.24);
+          }
+          #user-home-screen .pv-df-gradient {
+            position: absolute; top: 0; left: 0; right: 0; height: 48%;
+            background: var(--df-grad, linear-gradient(135deg, #FB923C 0%, #F472B6 55%, #C084FC 100%));
+            z-index: 1;
+          }
+          #user-home-screen .pv-df-front {
+            position: relative; z-index: 3; margin-top: auto;
+            width: 100%; height: 68%;
+            background: #18181B;
+            border-radius: 0 18px 22px 22px;
+            padding: 18px 18px 16px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            color: #FFFFFF;
+          }
+          #user-home-screen .pv-df-notch {
+            position: absolute; top: -18px; left: 0;
+            width: 46%; height: 22px;
+            background: #18181B;
+            border-radius: 16px 20px 0 0;
+          }
+          #user-home-screen .pv-df-notch::after {
+            content: '';
+            position: absolute; right: -16px; bottom: 0;
+            width: 18px; height: 18px;
+            background: radial-gradient(circle at 100% 0, transparent 17px, #18181B 18px);
+          }
+          #user-home-screen .pv-df-stickers {
+            position: absolute; top: 10px; right: 12px; z-index: 5;
+            display: flex; align-items: center; gap: 6px;
+            pointer-events: none;
+          }
+          #user-home-screen .pv-df-sticker {
+            background: #FFFFFF;
+            padding: 3px 7px;
+            border-radius: 8px;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+            display: inline-flex; align-items: center; gap: 4px;
+            font-family: var(--font-display); font-size: 0.68rem; font-weight: 800; color: #131E18;
+          }
 
           #user-home-screen .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
           #user-home-screen .sec-title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; color: var(--ink); }
@@ -2622,14 +2739,8 @@
           #user-home-screen .icon-circle-btn:hover { background: var(--surface-sage); }
           #user-home-screen .notif-dot { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1.5px solid var(--forest); }
 
-          #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; }
+          #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; max-width: 760px; margin: 0 auto; }
           #user-home-screen .home-grid > * { min-width: 0; max-width: 100%; }
-          @media (min-width: 768px) {
-            #user-home-screen .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px; }
-          }
-          @media (min-width: 1024px) {
-            #user-home-screen .home-grid { grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.85fr); gap: 28px; }
-          }
 
           /* HOME COVER CARD (Pic 2 Photo Cover Style) */
           #user-home-screen .trip-cover-hero {
@@ -3023,37 +3134,14 @@
 
         <div class="dash-scroll">
         <div class="dash-shell">
-          <!-- MOBILE TOP BAR WITH COLLAPSIBLE MENU DRAWER TRIGGER (<768px) -->
-          <header class="mobile-top-nav">
-            <button type="button" class="m-brand" onclick="trGo('home')">
-              <span class="m-brand-dot"></span>
-              <span>Pinvara</span>
-            </button>
-            <div class="m-top-actions">
-              <button type="button" class="m-add-pill" onclick="openTemplateChoiceModal(currentUser)">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New</span>
-              </button>
-              <button type="button" class="m-menu-btn" aria-label="Open menu" onclick="toggleDashMobileDrawer()">
-                <i data-lucide="menu" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </header>
-
-          <!-- HORIZONTAL TOP NAVBAR (TABLET & DESKTOP >=768px) -->
+          <!-- CENTERED ICON-ONLY HORIZONTAL NAVBAR (TABLET & DESKTOP >=768px) -->
           <header class="desktop-nav">
-            <button type="button" class="d-brand" onclick="trGo('home')">
-              <span class="d-brand-dot"></span>
-              <span>Pinvara</span>
-            </button>
             <nav class="d-nav-pills" aria-label="Primary Navigation">
-              <button type="button" class="d-pill active" data-hub="home" onclick="trGo('home')"><i data-lucide="home" class="w-4 h-4"></i>Home</button>
-              <button type="button" class="d-pill" data-hub="trips" onclick="trGo('trips')"><i data-lucide="folder" class="w-4 h-4"></i>Trips</button>
-              <button type="button" class="d-pill" data-hub="task" onclick="trGo('task')"><i data-lucide="check-square" class="w-4 h-4"></i>Task</button>
-              <button type="button" class="d-pill" data-hub="profile" onclick="trGo('profile')"><i data-lucide="user" class="w-4 h-4"></i>Profile</button>
+              <button type="button" class="d-pill active" data-hub="home" onclick="trGo('home')" aria-label="Home"><i data-lucide="home" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Home</span></button>
+              <button type="button" class="d-pill" data-hub="trips" onclick="trGo('trips')" aria-label="Trips"><i data-lucide="folder" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Trips</span></button>
+              <button type="button" class="d-pill" data-hub="task" onclick="trGo('task')" aria-label="Task"><i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Task</span></button>
+              <button type="button" class="d-pill" data-hub="profile" onclick="trGo('profile')" aria-label="Profile"><i data-lucide="user" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Profile</span></button>
             </nav>
-            <button type="button" class="btn-new-trip" onclick="openTemplateChoiceModal(currentUser)">
-              <i data-lucide="plus" class="w-4 h-4"></i>New Trip
-            </button>
           </header>
 
           <!-- DYNAMIC TAB BODY -->
@@ -3061,62 +3149,19 @@
         </div>
         </div>
 
-        <!-- DASHBOARD COLLAPSIBLE MOBILE DRAWER (<768px) -->
-        <div id="dash-drawer-backdrop" class="pv-drawer-backdrop" onclick="toggleDashMobileDrawer(false)"></div>
-        <aside id="dash-mobile-drawer" class="pv-drawer-panel" aria-label="Dashboard navigation menu">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#D2F24A] border-2 border-[#1B3B2B]"></span>
-              <span class="font-display font-extrabold text-base text-forest">Pinvara</span>
-            </div>
-            <button type="button" onclick="toggleDashMobileDrawer(false)" aria-label="Close menu" class="w-9 h-9 rounded-full bg-softpill text-ink flex items-center justify-center">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <div class="flex flex-col gap-2 pt-1">
-            <button type="button" data-hub="home" onclick="toggleDashMobileDrawer(false); trGo('home');" class="pv-drawer-link active">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i>Home</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </button>
-            <button type="button" data-hub="trips" onclick="toggleDashMobileDrawer(false); trGo('trips');" class="pv-drawer-link">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="folder" class="w-4 h-4"></i>Trips</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </button>
-            <button type="button" data-hub="task" onclick="toggleDashMobileDrawer(false); trGo('task');" class="pv-drawer-link">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4"></i>Task</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </button>
-            <button type="button" data-hub="profile" onclick="toggleDashMobileDrawer(false); trGo('profile');" class="pv-drawer-link">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="user" class="w-4 h-4"></i>Profile</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </button>
-            <button type="button" onclick="toggleDashMobileDrawer(false); trGo('map');" class="pv-drawer-link">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="globe" class="w-4 h-4"></i>Visited World Map</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </button>
-            <div class="my-1 border-t border-hairline"></div>
-            <button type="button" onclick="toggleDashMobileDrawer(false); openTemplateChoiceModal(currentUser);" class="pv-drawer-link" style="background:#1B3B2B;color:#FFFFFF;">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="plus" class="w-4 h-4 text-[#D2F24A]"></i>New Trip</span>
-            </button>
-            <button type="button" onclick="toggleDashMobileDrawer(false); signOutUser();" class="pv-drawer-link" style="color:#B91C1C;">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
-            </button>
-          </div>
-        </aside>
-
-        <!-- MOBILE FLOATING BOTTOM NAVBAR -->
+        <!-- MOBILE FLOATING ICON-ONLY BOTTOM NAVBAR -->
         <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-          <button type="button" class="m-nav-btn active" data-hub="home" onclick="trGo('home')">
-            <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
+          <button type="button" class="m-nav-btn active" data-hub="home" onclick="trGo('home')" aria-label="Home">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Home</span>
           </button>
-          <button type="button" class="m-nav-btn" data-hub="trips" onclick="trGo('trips')">
-            <i data-lucide="folder" class="w-4 h-4"></i><span>Trips</span>
+          <button type="button" class="m-nav-btn" data-hub="trips" onclick="trGo('trips')" aria-label="Trips">
+            <i data-lucide="folder" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Trips</span>
           </button>
-          <button type="button" class="m-nav-btn" data-hub="task" onclick="trGo('task')">
-            <i data-lucide="check-square" class="w-4 h-4"></i><span>Task</span>
+          <button type="button" class="m-nav-btn" data-hub="task" onclick="trGo('task')" aria-label="Task">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Task</span>
           </button>
-          <button type="button" class="m-nav-btn" data-hub="profile" onclick="trGo('profile')">
-            <i data-lucide="user" class="w-4 h-4"></i><span>Profile</span>
+          <button type="button" class="m-nav-btn" data-hub="profile" onclick="trGo('profile')" aria-label="Profile">
+            <i data-lucide="user" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Profile</span>
           </button>
         </nav>
       `;
@@ -3764,6 +3809,178 @@
       renderFullMap();
     }
 
+    // =========================================================================
+    // CUSTOMIZABLE LUGGAGE, COUNTRY AUTO-STICKERS & PROFILE PHOTO UPLOAD
+    // =========================================================================
+    const COUNTRY_ICON_STICKERS = {
+      jp: { emoji: '🍜', label: 'Tokyo Ramen' },
+      my: { emoji: '🏙️', label: 'KLCC' },
+      sg: { emoji: '🦁', label: 'Merlion' },
+      kr: { emoji: '🏯', label: 'Seoul' },
+      th: { emoji: '🛺', label: 'Tuk-Tuk' },
+      id: { emoji: '🌴', label: 'Bali Palm' },
+      vn: { emoji: '🍲', label: 'Pho Bowl' },
+      ph: { emoji: '🏝️', label: 'Island' },
+      tw: { emoji: '🧋', label: 'Boba Tea' },
+      cn: { emoji: '🐼', label: 'Panda' },
+      hk: { emoji: '🥟', label: 'Dim Sum' },
+      in: { emoji: '🕌', label: 'Taj Mahal' },
+      gb: { emoji: '☎️', label: 'London' },
+      fr: { emoji: '🗼', label: 'Eiffel' },
+      it: { emoji: '🍕', label: 'Pizza' },
+      ch: { emoji: '🏔️', label: 'Alps' },
+      es: { emoji: '💃', label: 'Madrid' },
+      de: { emoji: '🥨', label: 'Pretzel' },
+      nl: { emoji: '🌷', label: 'Tulip' },
+      tr: { emoji: '🎈', label: 'Cappadocia' },
+      ae: { emoji: '🐪', label: 'Dubai' },
+      sa: { emoji: '🕌', label: 'Riyadh' },
+      eg: { emoji: '🐪', label: 'Pyramids' },
+      au: { emoji: '🦘', label: 'Sydney' },
+      nz: { emoji: '🥝', label: 'Kiwi' },
+      us: { emoji: '🚕', label: 'NYC Taxi' },
+      ca: { emoji: '🍁', label: 'Maple' },
+      br: { emoji: '🏖️', label: 'Rio' },
+      mx: { emoji: '🌮', label: 'Taco' },
+      ma: { emoji: '🏺', label: 'Marrakech' }
+    };
+
+    const LUGGAGE_COLORS = [
+      { id: 'silver', name: 'Silver', bg: 'linear-gradient(155deg,#ECEEF1 0%,#D8DCE2 55%,#C5CBD4 100%)', dot: '#D8DCE2' },
+      { id: 'rose', name: 'Rose', bg: 'linear-gradient(155deg,#F7D4D8 0%,#E8AEB7 55%,#D9909C 100%)', dot: '#E8AEB7' },
+      { id: 'navy', name: 'Navy', bg: 'linear-gradient(155deg,#334155 0%,#1E293B 55%,#0F172A 100%)', dot: '#1E293B' },
+      { id: 'charcoal', name: 'Charcoal', bg: 'linear-gradient(155deg,#4B5563 0%,#374151 55%,#1F2937 100%)', dot: '#374151' },
+      { id: 'sage', name: 'Sage', bg: 'linear-gradient(155deg,#D9E4D4 0%,#C0D2B8 55%,#A4BC9B 100%)', dot: '#B6C9AE' },
+      { id: 'butter', name: 'Butter', bg: 'linear-gradient(155deg,#FEF3C7 0%,#FDE68A 55%,#F5D061 100%)', dot: '#FDE68A' },
+      { id: 'sky', name: 'Sky', bg: 'linear-gradient(155deg,#DBEAFE 0%,#BFDBFE 55%,#93C5FD 100%)', dot: '#BFDBFE' }
+    ];
+
+    const LUGGAGE_CATALOG = [
+      { id: 'flag-jp', kind: 'flag', code: 'jp', label: 'Japan' },
+      { id: 'flag-gb', kind: 'flag', code: 'gb', label: 'UK' },
+      { id: 'flag-fr', kind: 'flag', code: 'fr', label: 'France' },
+      { id: 'flag-it', kind: 'flag', code: 'it', label: 'Italy' },
+      { id: 'flag-kr', kind: 'flag', code: 'kr', label: 'Korea' },
+      { id: 'flag-my', kind: 'flag', code: 'my', label: 'Malaysia' },
+      { id: 'flag-id', kind: 'flag', code: 'id', label: 'Indonesia' },
+      { id: 'flag-th', kind: 'flag', code: 'th', label: 'Thailand' },
+      { id: 'flag-us', kind: 'flag', code: 'us', label: 'USA' },
+      { id: 'flag-ch', kind: 'flag', code: 'ch', label: 'Switzerland' },
+      { id: 'flag-au', kind: 'flag', code: 'au', label: 'Australia' },
+      { id: 'flag-sg', kind: 'flag', code: 'sg', label: 'Singapore' },
+      { id: 'ic-ramen', kind: 'icon', code: 'jp', emoji: '🍜', label: 'Ramen' },
+      { id: 'ic-train', kind: 'icon', code: 'jp', emoji: '🚅', label: 'Shinkansen' },
+      { id: 'ic-torii', kind: 'icon', code: 'jp', emoji: '⛩️', label: 'Tokyo' },
+      { id: 'ic-onigiri', kind: 'icon', code: 'jp', emoji: '🍙', label: 'Onigiri' },
+      { id: 'ic-london', kind: 'icon', code: 'gb', emoji: '☎️', label: 'London' },
+      { id: 'ic-eiffel', kind: 'icon', code: 'fr', emoji: '🗼', label: 'Paris' },
+      { id: 'ic-pizza', kind: 'icon', code: 'it', emoji: '🍕', label: 'Pizza' },
+      { id: 'ic-taxi', kind: 'icon', code: 'us', emoji: '🚕', label: 'NYC' },
+      { id: 'ic-palm', kind: 'icon', code: 'id', emoji: '🌴', label: 'Bali' },
+      { id: 'ic-alps', kind: 'icon', code: 'ch', emoji: '🏔️', label: 'Alps' }
+    ];
+
+    const LUGGAGE_SLOTS = [
+      { x: 28, y: 20, rot: -6 }, { x: 72, y: 24, rot: 7 },
+      { x: 30, y: 40, rot: 4 },  { x: 70, y: 44, rot: -5 },
+      { x: 26, y: 60, rot: -7 }, { x: 72, y: 63, rot: 6 },
+      { x: 32, y: 80, rot: 5 },  { x: 68, y: 82, rot: -4 },
+      { x: 50, y: 31, rot: -2 }, { x: 50, y: 52, rot: 3 },
+      { x: 50, y: 72, rot: -3 }, { x: 50, y: 15, rot: 2 }
+    ];
+
+    function getCountryAutoStickers(countryCode, countryName = '') {
+      const code = String(countryCode || '').toLowerCase();
+      const icon = COUNTRY_ICON_STICKERS[code] || { emoji: '✈️', label: countryName || 'Travel' };
+      return [
+        { type: 'flag', code: code || 'un', label: (code || 'TRIP').toUpperCase() },
+        { type: 'icon', emoji: icon.emoji, label: icon.label }
+      ];
+    }
+
+    function getUserLuggage(uid) {
+      if (!uid) return { color: 'silver', stickers: [] };
+      try {
+        const raw = localStorage.getItem('pinvara_luggage_' + uid);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.stickers)) return parsed;
+        }
+      } catch (e) {}
+      return { color: 'silver', stickers: [] };
+    }
+
+    function saveUserLuggage(uid, data) {
+      if (!uid) return;
+      try { localStorage.setItem('pinvara_luggage_' + uid, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function setLuggageColor(colorId) {
+      if (!currentUser) return;
+      const lug = getUserLuggage(currentUser.uid);
+      lug.color = colorId;
+      saveUserLuggage(currentUser.uid, lug);
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLuggageSticker(stickerId) {
+      if (!currentUser) return;
+      const lug = getUserLuggage(currentUser.uid);
+      const exists = lug.stickers.includes(stickerId);
+      lug.stickers = exists ? lug.stickers.filter(s => s !== stickerId) : [...lug.stickers, stickerId];
+      saveUserLuggage(currentUser.uid, lug);
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleLuggagePicker() {
+      window._lugPickerOpen = !window._lugPickerOpen;
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getUserPhoto(uid) {
+      if (!uid) return null;
+      try { return localStorage.getItem('pinvara_photo_' + uid) || null; } catch (e) { return null; }
+    }
+
+    function renderUserPhotoHtml(uid, textCls = 'text-base') {
+      const photo = getUserPhoto(uid);
+      if (photo) {
+        return `<img src="${esc(photo)}" alt="Profile" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;" />`;
+      }
+      const initial = (currentUser?.displayName || currentUser?.email || 'T').charAt(0).toUpperCase();
+      return `<span class="w-full h-full flex items-center justify-center rounded-full bg-forest text-lime font-display font-extrabold ${textCls}">${esc(initial)}</span>`;
+    }
+
+    function handleProfilePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const size = 240;
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          const m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
+          try { localStorage.setItem('pinvara_photo_' + currentUser.uid, dataUrl); } catch (err) {}
+          try { await getUserPlannerPath(currentUser.uid).set({ photoDataUrl: dataUrl }, { merge: true }); } catch (err) {}
+          const av = document.getElementById('account-avatar');
+          if (av) av.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+          renderTripriseDashboard();
+          if (window.lucide) lucide.createIcons();
+          showToast('Profile picture updated!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderTripriseDashboard() {
       const list = window._uhTripList || [];
       const bodyBox = document.getElementById('tr-bento-body');
@@ -3816,13 +4033,12 @@
 
       // ---- TAB 1: HOME ----
       if (page === 'home' || page === 'dashboard') {
-        const nextStops = list.slice(1, 3);
-        const uniqCountries = new Set(list.map(t => (t.countryCode || t.country || '').trim()).filter(Boolean));
-        const visitedPins = Array.from(new Set(list.map(t => t.countryCode).filter(c => c && WORLD_COUNTRIES_COORDS[c])))
-          .map(code => ({ code, ...WORLD_COUNTRIES_COORDS[code] }));
-        const worldPct = Math.max(uniqCountries.size ? 1 : 0, Math.round((uniqCountries.size / 195) * 100));
+        const lug = getUserLuggage(currentUser?.uid);
+        const lugColorObj = LUGGAGE_COLORS.find(c => c.id === lug.color) || LUGGAGE_COLORS[0];
+        const lugCountrySet = new Set(
+          lug.stickers.map(id => LUGGAGE_CATALOG.find(x => x.id === id)?.code).filter(Boolean)
+        );
 
-        // Build spotlight cover card details (Pic 2 aesthetic)
         let spotlightHtml = '';
         if (spotlight) {
           const isOngoing = spotlight.daysLeft !== null && spotlight.daysLeft <= 0 && !spotlight.isDone;
@@ -3832,16 +4048,6 @@
                 ? `${spotlight.daysLeft} Days Left`
                 : esc(spotlight.status || 'Upcoming'));
           const locText = spotlight.subtitle || spotlight.country || 'Custom Destination';
-          const fallbackThumbs = [
-            spotlight.coverImg,
-            'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=300&q=75',
-            'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=300&q=75'
-          ];
-          const rawThumbs = [spotlight.coverImg, ...(spotlight.gallery || [])].filter(Boolean);
-          const uniqueThumbs = [...new Set(rawThumbs)];
-          const showThumbs = (uniqueThumbs.length >= 2 ? uniqueThumbs : [...new Set([...uniqueThumbs, ...fallbackThumbs])]).slice(0, 3);
-          const extraCount = Math.max(0, (spotlight.daysCount || 0) - showThumbs.length);
-          const pendingForSpot = actionTasks.filter(a => a.tripId === spotlight.id).length;
 
           spotlightHtml = `
             <article class="trip-cover-hero">
@@ -3871,18 +4077,6 @@
                     ${spotlight.dateBadge ? `<span class="cover-chip"><i data-lucide="calendar" class="w-3 h-3 text-[#D2F24A]"></i>${esc(spotlight.dateBadge)}</span>` : ''}
                     ${spotlight.daysCount ? `<span class="cover-chip">${spotlight.daysCount} Days</span>` : ''}
                     ${spotlight.paxCount ? `<span class="cover-chip"><i data-lucide="users" class="w-3 h-3 text-[#D2F24A]"></i>${spotlight.paxCount} Pax</span>` : ''}
-                    ${pendingForSpot ? `<span class="cover-chip">${pendingForSpot} Pending</span>` : ''}
-                  </div>
-                </div>
-
-                <div class="cover-bottom-row">
-                  <div class="cover-thumbs">
-                    ${showThumbs.map(u => `<div class="cover-thumb"><img src="${esc(u)}" alt="" onerror="this.parentElement.style.display='none'" /></div>`).join('')}
-                    ${extraCount > 0 ? `<div class="cover-thumb-more">+${extraCount}</div>` : ''}
-                  </div>
-                  <div class="cover-activity-stat">
-                    <i data-lucide="route" class="w-5 h-5 text-[#D2F24A]"></i>
-                    <span>${spotlight.actsCount || 0} ${spotlight.actsCount === 1 ? 'Activity' : 'Activities'}</span>
                   </div>
                 </div>
               </div>
@@ -3908,10 +4102,25 @@
             </article>`;
         }
 
+        const placedStickersHtml = lug.stickers.map((sid, i) => {
+          const item = LUGGAGE_CATALOG.find(x => x.id === sid);
+          if (!item) return '';
+          const slot = LUGGAGE_SLOTS[i % LUGGAGE_SLOTS.length];
+          return `
+            <button type="button" class="lug-sticker" title="Tap to remove ${esc(item.label)}"
+              style="left:${slot.x}%; top:${slot.y}%; --rot:${slot.rot}deg;"
+              onclick="toggleLuggageSticker('${esc(item.id)}')">
+              ${item.kind === 'flag'
+                ? `<img src="https://flagcdn.com/w40/${esc(item.code)}.png" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;"/>`
+                : `<span style="font-size:0.95rem;line-height:1;">${item.emoji}</span>`}
+              <span>${esc(item.label)}</span>
+            </button>`;
+        }).join('');
+
         bodyBox.innerHTML = `
-          <div class="home-top-row">
+          <div class="home-top-row" style="max-width:760px;margin:0 auto 18px;">
             <div class="user-greet">
-              <div id="uh-profile-btn" class="avatar-sm" onclick="trGo('profile')" style="cursor:pointer;">${avatarSvg(savedAv)}</div>
+              <div id="uh-profile-btn" class="avatar-sm" onclick="trGo('profile')" style="cursor:pointer;">${renderUserPhotoHtml(currentUser?.uid, 'text-base')}</div>
               <div>
                 <div class="greet-sub">Welcome back,</div>
                 <div class="greet-name">${esc(who)}</div>
@@ -3927,88 +4136,80 @@
             <div>
               ${spotlightHtml}
 
-              <!-- Visited World Map (Moved from Profile Page) -->
-              <div class="home-map-card" onclick="trGo('map')">
-                <div class="home-map-head">
-                  <div class="pb-left">
-                    <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center shrink-0">
-                      <i data-lucide="globe" class="w-5 h-5 text-[#D2F24A]"></i>
-                    </div>
-                    <div style="min-width:0;">
-                      <div class="pb-title">Visited World Map</div>
-                      <div class="pb-sub">${uniqCountries.size} countr${uniqCountries.size === 1 ? 'y' : 'ies'} pinned • ${worldPct}% of the world</div>
-                    </div>
+              <!-- CUSTOMIZABLE EMPTY LUGGAGE BELOW PLANNER COVER -->
+              <section class="luggage-card" aria-label="Your Suitcase">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div>
+                    <h2 class="sec-title" style="margin:0;">Your Suitcase</h2>
+                    <p style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+                      ${lugCountrySet.size} countr${lugCountrySet.size === 1 ? 'y' : 'ies'} travelled • ${lug.stickers.length} sticker${lug.stickers.length === 1 ? '' : 's'}
+                    </p>
                   </div>
-                  <button type="button" class="pb-btn" onclick="event.stopPropagation(); trGo('map')">View Map</button>
+                  <button type="button" class="filter-pill ${window._lugPickerOpen ? 'active' : ''}" onclick="toggleLuggagePicker()">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>${window._lugPickerOpen ? 'Done' : 'Decorate'}</span>
+                  </button>
                 </div>
-                <div class="home-map-preview">
-                  ${buildWorldMapBaseSvg(visitedPins, false)}
-                  ${visitedPins.map(pin => `<span class="home-map-pin-dot" title="${esc(pin.label)}" style="left:${pin.x}%; top:${pin.y}%;"></span>`).join('')}
-                </div>
-              </div>
 
-              ${nextStops.length ? `
-                <div class="sec-head" style="margin-top:22px;">
-                  <h2 class="sec-title">Your Next Stops</h2>
-                  <button type="button" class="see-all-btn" onclick="trGo('trips')">See all</button>
-                </div>
-                <div class="highlights-strip">
-                  ${nextStops.map(t => `
-                    <button type="button" class="dest-mini-card" onclick="openUserTripById('${esc(t.id)}')">
-                      <img src="${esc(t.coverImg)}" alt="${esc(t.name)}" />
-                      <div class="dest-mini-foot">
-                        <div style="min-width:0;">
-                          <div class="dest-mini-title truncate">${esc(t.name)}</div>
-                          <div class="dest-mini-sub truncate">${esc(t.dateBadge || t.durationText)}</div>
-                        </div>
-                        <span class="lime-arrow-sm"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                <div class="luggage-stage">
+                  <div class="luggage-handle" aria-hidden="true"></div>
+                  <div class="luggage-body" style="--lug-bg:${lugColorObj.bg};">
+                    <div class="luggage-ribs" aria-hidden="true"></div>
+                    ${lug.stickers.length ? placedStickersHtml : `
+                      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:rgba(19,30,24,0.5);">
+                        <i data-lucide="luggage" class="w-8 h-8 mb-2 opacity-60"></i>
+                        <span style="font-family:var(--font-display);font-weight:700;font-size:0.82rem;">Your suitcase is empty</span>
+                        <span style="font-size:0.72rem;margin-top:3px;">Tap Decorate to paste flags &amp; country stickers</span>
                       </div>
-                    </button>
+                    `}
+                  </div>
+                  <div class="luggage-wheels" aria-hidden="true">
+                    <span class="luggage-wheel"></span>
+                    <span class="luggage-wheel"></span>
+                  </div>
+                </div>
+
+                <div class="lug-color-row" aria-label="Suitcase colour">
+                  ${LUGGAGE_COLORS.map(c => `
+                    <button type="button" class="lug-color-dot ${lug.color === c.id ? 'on' : ''}"
+                      style="background:${c.dot};" title="${esc(c.name)}" aria-label="${esc(c.name)}"
+                      onclick="setLuggageColor('${c.id}')"></button>
                   `).join('')}
                 </div>
-              ` : ''}
-            </div>
 
-            <!-- Right Panel: Action Needed Preview -->
-            <div class="pv-card home-panel">
-              <div class="sec-head">
-                <h2 class="sec-title">Action Needed</h2>
-                <button type="button" class="see-all-btn" onclick="trGo('task')">See all</button>
-              </div>
-              <div class="mini-task-list">
-                ${actionTasks.length ? actionTasks.slice(0, 4).map(tk => {
-                  const k = trKind(tk.type);
-                  const [icon, cls, view] = k === 'Booking' ? ['ticket', 'ti-book', 'bookearly'] : k === 'Payment' ? ['wallet', 'ti-pay', 'budget'] : ['list-checks', 'ti-prep', 'checklist'];
-                  return `
-                    <button type="button" class="mini-task-item" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">
-                      <div class="task-left">
-                        <div class="task-icon-box ${cls}"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
-                        <div style="min-width:0;">
-                          <div class="task-title truncate">${esc(tk.title)}</div>
-                          <div class="task-meta truncate">${esc(tk.dueText)} • ${esc(tk.tripName)}</div>
-                        </div>
-                      </div>
-                      <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B] shrink-0"></i>
-                    </button>`;
-                }).join('') : `
-                  <div style="padding:20px 8px; text-align:center; color:var(--muted); font-size:0.82rem;">
-                    ${hasTrips ? 'All caught up! No pending bookings, payments, or packing tasks.' : 'Tasks from Book Early, Budget, and Checklist will appear here.'}
+                ${window._lugPickerOpen ? `
+                  <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                    <div style="font-family:var(--font-display);font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:10px;">
+                      Tap stickers to paste or remove
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                      ${LUGGAGE_CATALOG.map(st => {
+                        const on = lug.stickers.includes(st.id);
+                        return `
+                          <button type="button" onclick="toggleLuggageSticker('${esc(st.id)}')"
+                            class="filter-pill ${on ? 'active' : ''}" style="padding:6px 11px;font-size:0.74rem;">
+                            ${st.kind === 'flag'
+                              ? `<img src="https://flagcdn.com/w40/${esc(st.code)}.png" alt="" style="width:16px;height:12px;object-fit:cover;border-radius:2px;"/>`
+                              : `<span>${st.emoji}</span>`}
+                            <span>${esc(st.label)}</span>
+                          </button>`;
+                      }).join('')}
+                    </div>
                   </div>
-                `}
-              </div>
+                ` : ''}
+              </section>
             </div>
           </div>
         `;
       }
 
-      // ---- TAB 2: TRIPS (Prettier Tactile Folder Grid) ----
+      // ---- TAB 2: TRIPS (DARK MATTE STEPPED FOLDER INSPIRED BY PIC 3 + 2 AUTO STICKERS) ----
       else if (page === 'trips' || page === 'planners') {
-        const folderThemes = ['f-forest', 'f-lime', 'f-sage', 'f-white'];
-        const peekPool = [
-          'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=320&q=75',
-          'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=320&q=75',
-          'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=320&q=75',
-          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=320&q=75'
+        const folderGrads = [
+          'linear-gradient(135deg, #FDBA74 0%, #FB7185 52%, #C084FC 100%)',
+          'linear-gradient(135deg, #D2F24A 0%, #34D399 55%, #0D9488 100%)',
+          'linear-gradient(135deg, #93C5FD 0%, #818CF8 55%, #C084FC 100%)',
+          'linear-gradient(135deg, #FDE047 0%, #FB923C 55%, #F43F5E 100%)'
         ];
         bodyBox.innerHTML = `
           <div class="page-header">
@@ -4025,40 +4226,41 @@
           ${list.length ? `
             <div class="folders-grid">
               ${list.map((t, idx) => {
-                const th = folderThemes[idx % folderThemes.length];
-                const g = t.gallery || [];
-                const p2 = t.coverImg || peekPool[(idx + 1) % peekPool.length];
-                const p1 = g[0] && g[0] !== p2 ? g[0] : peekPool[idx % peekPool.length];
-                const p3 = g[1] && g[1] !== p2 ? g[1] : peekPool[(idx + 2) % peekPool.length];
-                const badgeTxt = (t.daysLeft !== null && t.daysLeft > 0)
-                  ? `${t.daysLeft}d left`
-                  : (t.daysCount ? `${t.daysCount} Days` : esc(t.status || 'Trip'));
+                const grad = folderGrads[idx % folderGrads.length];
+                const stickers = (Array.isArray(t.stickers) && t.stickers.length >= 2)
+                  ? t.stickers
+                  : getCountryAutoStickers(t.countryCode, t.country || t.name);
+                const s1 = stickers[0];
+                const s2 = stickers[1];
+                const daysStr = String(t.daysCount || 0).padStart(2, '0');
                 return `
-                  <button type="button" class="trip-folder ${th}" onclick="openUserTripById('${esc(t.id)}')">
-                    <div class="folder-back"></div>
-                    <div class="folder-peeks">
-                      <div class="peek-card p1"><img src="${esc(p1)}" alt="" /></div>
-                      <div class="peek-card p2"><img src="${esc(p2)}" alt="" /></div>
-                      <div class="peek-card p3"><img src="${esc(p3)}" alt="" /></div>
+                  <button type="button" class="pv-dark-folder" onclick="openUserTripById('${esc(t.id)}')">
+                    <div class="pv-df-gradient" style="--df-grad:${grad};"></div>
+
+                    <div class="pv-df-stickers" aria-hidden="true">
+                      <span class="pv-df-sticker" style="transform:rotate(-5deg);">
+                        ${s1?.code && s1.code !== 'un'
+                          ? `<img src="https://flagcdn.com/w40/${esc(s1.code)}.png" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;"/>`
+                          : `<span>🌍</span>`}
+                      </span>
+                      <span class="pv-df-sticker" style="transform:rotate(5deg);">
+                        <span>${s2?.emoji || '✈️'}</span>
+                        <span>${esc(s2?.label || '')}</span>
+                      </span>
                     </div>
-                    <div class="folder-front">
-                      <div class="folder-front-top">
-                        <span class="folder-pill">${esc(badgeTxt)}</span>
-                        <span class="folder-flag">
-                          ${t.countryCode ? `<img src="https://flagcdn.com/w80/${esc(t.countryCode)}.png" alt="" />` : `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>`}
-                        </span>
-                      </div>
+
+                    <div class="pv-df-front">
+                      <div class="pv-df-notch" aria-hidden="true"></div>
                       <div>
-                        <div class="folder-name truncate">${esc(t.name)}</div>
-                        <div class="folder-meta-row">
-                          <span class="folder-sub truncate">
-                            <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
-                            <span class="truncate">${esc(t.dateBadge || t.durationText)}</span>
-                          </span>
-                          <span class="folder-open-dot">
-                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                          </span>
+                        <div style="font-family:var(--font-display);font-weight:800;font-size:1.05rem;line-height:1.2;color:#FFFFFF;" class="truncate">${esc(t.name)}</div>
+                        <div style="font-size:0.76rem;color:rgba(255,255,255,0.58);margin-top:4px;" class="truncate">${esc(t.dateBadge || t.country || t.durationText)}</div>
+                      </div>
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px;">
+                        <div style="display:inline-flex;align-items:baseline;gap:5px;">
+                          <span style="font-family:var(--font-display);font-weight:800;font-size:1.4rem;line-height:1;color:#FFFFFF;">${daysStr}</span>
+                          <span style="font-size:0.74rem;color:rgba(255,255,255,0.72);font-weight:600;">Days</span>
                         </div>
+                        <span style="font-size:0.74rem;color:rgba(255,255,255,0.72);font-weight:600;">${t.actsCount || 0} Stops</span>
                       </div>
                     </div>
                   </button>`;
@@ -4218,11 +4420,24 @@
             </div>
 
             <div class="profile-hero-wrap">
-              <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">${avatarSvg(savedAv)}</div>
+              <label class="profile-avatar-lg" style="cursor:pointer;position:absolute;" title="Upload profile picture">
+                ${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}
+                <span style="position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:#1B3B2B;color:#D2F24A;border:2px solid #F5F8F2;display:flex;align-items:center;justify-content:center;">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                </span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+              </label>
               <div class="pv-card profile-card">
                 <div class="profile-name truncate">${esc(who)}</div>
                 <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
-                <span class="organizer-pill"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
+                <div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                  <span class="organizer-pill" style="margin-top:0;"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
+                  <label class="filter-pill" style="cursor:pointer;padding:6px 12px;font-size:0.72rem;">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>Upload Photo</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -4787,6 +5002,7 @@
           phrasesSub: 'Tap any card to show full-screen to local staff',
           country: c.name,
           countryCode: c.code,
+          stickers: getCountryAutoStickers(c.code, c.name),
           cities: citiesClean
         },
         notes: _wiz.notes ? [{ id: 'note-wiz-1', title: 'Trip Notes', text: _wiz.notes, color: 'blue' }] : [],
@@ -4991,13 +5207,14 @@
             </div>
 
             <div class="flex items-center gap-4">
-              <button type="button" onclick="document.getElementById('avatar-picker').classList.toggle('hidden')" aria-label="Change avatar"
-                class="relative w-[76px] h-[76px] rounded-2xl p-1 bg-white border-2 border-[#0284C7] shadow-sm shrink-0 hover:scale-105 transition">
-                <span id="account-avatar" class="block w-full h-full rounded-xl overflow-hidden">${avatarSvg(saved())}</span>
-                <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0F172A] text-[#7DD3FC] flex items-center justify-center shadow">
+              <label aria-label="Upload profile photo"
+                class="relative w-[76px] h-[76px] rounded-2xl p-1 bg-white border-2 border-[#1B3B2B] shadow-sm shrink-0 hover:scale-105 transition cursor-pointer">
+                <span id="account-avatar" class="block w-full h-full rounded-xl overflow-hidden">${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}</span>
+                <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#1B3B2B] text-[#D2F24A] flex items-center justify-center shadow">
                   <i data-lucide="camera" class="w-3 h-3"></i>
                 </span>
-              </button>
+                <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+              </label>
 
               <div class="min-w-0 flex-1">
                 <h3 id="profile-card-name" class="font-display font-extrabold text-xl text-ink leading-tight break-words">${esc(who)}</h3>
@@ -5009,10 +5226,7 @@
               </div>
             </div>
 
-            <!-- Avatar Picker Grid -->
-            <div id="avatar-picker" class="hidden grid grid-cols-4 sm:grid-cols-8 gap-2 mt-4 p-2.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              ${Object.keys(AVATARS).map(k => `<button type="button" onclick="chooseAvatar('${k}')" aria-label="${k} avatar" class="w-11 h-11 mx-auto rounded-full hover:scale-110 active:scale-95 transition">${avatarSvg(k)}</button>`).join('')}
-            </div>
+
           </div>
 
           <!-- Perforated Boarding Pass Divider -->
@@ -5095,7 +5309,7 @@
         set('account-countries', uniqCountries.size || (list.length ? 1 : 0));
         set('account-cities', totalCities);
         const av = document.getElementById('account-avatar');
-        if (av) av.innerHTML = avatarSvg(saved());
+        if (av) av.innerHTML = renderUserPhotoHtml(currentUser?.uid, 'text-2xl');
       }).catch(() => {});
     }
 
@@ -6609,9 +6823,10 @@
             background-size: 22px 22px;
           }
 
-          /* PAGE 1: EDITORIAL MANILA FOLDER LANDING ON GRAPH-PAPER CANVAS */
+          /* PAGE 1: EDITORIAL MANILA FOLDER LANDING ON GRAPH-PAPER CANVAS (SINGLE VIEWPORT, NO SCROLL) */
           #intro-screen #pv-page-landing {
             display: flex; flex-direction: column;
+            height: 100dvh; max-height: 100dvh; overflow: hidden !important;
             background-color: #F7F8F5;
             background-image:
               linear-gradient(to right, rgba(27, 59, 43, 0.055) 1px, transparent 1px),
@@ -6619,10 +6834,10 @@
             background-size: 28px 28px;
           }
           #intro-screen .landing-shell {
-            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1400px;
-            margin: 0 auto; padding: clamp(12px, 2.4vh, 28px) clamp(12px, 4vw, 48px) clamp(20px, 3vh, 36px);
-            display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-            overflow-x: hidden;
+            position: relative; z-index: 5; width: 100%; height: 100dvh; max-height: 100dvh; max-width: 1400px;
+            margin: 0 auto; padding: clamp(10px, 2vh, 22px) clamp(14px, 4vw, 48px) clamp(12px, 2.2vh, 24px);
+            display: flex; flex-direction: column; justify-content: space-between; gap: clamp(8px, 1.6vh, 16px);
+            overflow: hidden;
           }
           #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
           #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; min-width: 0; }
@@ -6661,8 +6876,8 @@
           #intro-screen .nav-btn-solid:hover { background: var(--forest-mid); transform: translateY(-1px); }
 
           #intro-screen .landing-grid {
-            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 24px; padding: 14px 0 6px;
+            flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: clamp(12px, 2.2vh, 20px); padding: 4px 0;
           }
           #intro-screen .editorial-copy { display: none; }
           #intro-screen .mobile-cta-wrap { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -6688,19 +6903,20 @@
           #intro-screen .sig-script { font-family: 'Pinyon Script', cursive; font-size: 1.55rem; line-height: 1; }
           #intro-screen .sig-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 0.92rem; letter-spacing: 0.14em; text-transform: uppercase; }
 
-          /* REALISTIC MANILA FILE FOLDER ASSEMBLY */
+          /* REALISTIC MANILA FILE FOLDER ASSEMBLY (SIZED TO FIT 100dvh WITHOUT SCROLL) */
           #intro-screen .manila-stage {
             position: relative;
-            width: min(88vw, 430px);
-            padding: 20px 38px 14px 10px;
+            width: min(74vw, 290px);
+            padding: 14px 28px 8px 6px;
             user-select: none;
+            flex-shrink: 0;
           }
           #intro-screen .manila-assembly {
             position: relative;
             width: 100%;
             aspect-ratio: 0.78 / 1;
-            min-height: 410px;
-            transform: rotate(-2.4deg);
+            max-height: 52vh;
+            transform: rotate(-2.2deg);
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
           }
           #intro-screen .manila-assembly:hover { transform: rotate(-1.2deg) translateY(-3px); }
@@ -7009,21 +7225,21 @@
             #intro-screen .desktop-cta-row { margin-top: 26px; display: flex; align-items: center; gap: 14px; }
             #intro-screen .desktop-cta-row .cta-primary { width: 244px; padding-right: 32px; }
             #intro-screen .mobile-cta-wrap { display: none; }
-            #intro-screen .manila-stage { width: 100%; max-width: 440px; margin-left: auto; padding: 22px 42px 16px 12px; }
-            #intro-screen .manila-assembly { min-height: 440px; }
+            #intro-screen .manila-stage { width: 100%; max-width: min(400px, 46vh); margin-left: auto; padding: 18px 38px 12px 10px; }
+            #intro-screen .manila-assembly { max-height: 68vh; }
           }
           @media (min-width: 1024px) {
             #intro-screen .landing-grid { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr); gap: clamp(40px, 5vw, 84px); }
-            #intro-screen .manila-stage { max-width: 480px; padding: 24px 46px 16px 12px; }
-            #intro-screen .manila-assembly { min-height: 485px; }
+            #intro-screen .manila-stage { max-width: min(440px, 52vh); padding: 20px 42px 12px 12px; }
+            #intro-screen .manila-assembly { max-height: 72vh; }
             #intro-screen .clipped-polaroid { width: 124px; top: 12px; left: 20px; }
             #intro-screen .manila-cover-content { margin-top: 102px; }
             #intro-screen .manila-tabs { right: -30px; width: 34px; }
             #intro-screen .m-tab span { font-size: 0.6rem; }
           }
           @media (max-width: 420px) {
-            #intro-screen .manila-stage { width: 100%; max-width: 340px; padding: 16px 28px 10px 4px; }
-            #intro-screen .manila-assembly { min-height: 340px; transform: rotate(-1.5deg); }
+            #intro-screen .manila-stage { width: min(74vw, 268px); padding: 12px 24px 6px 4px; }
+            #intro-screen .manila-assembly { max-height: 48vh; transform: rotate(-1.5deg); }
             #intro-screen .peek-photo-sheet { right: -22px; width: 52%; padding: 6px 6px 8px; }
             #intro-screen .peek-grid-sheet { right: -10px; }
             #intro-screen .manila-tabs { right: -22px; width: 26px; }
@@ -7048,6 +7264,20 @@
           #intro-screen .intro-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px 0; }
           #intro-screen .intro-visual-box { width: 100%; height: min(44vh, 320px); display: flex; align-items: center; justify-content: center; transition: opacity 0.25s ease, transform 0.25s ease; }
           #intro-screen .intro-visual-box.fading { opacity: 0; transform: translateY(10px) scale(0.97); }
+          /* Animated Intro Feature Graphics */
+          @keyframes pvFloatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+          @keyframes pvFloatSlow { 0%, 100% { transform: translateY(0px) rotate(var(--r, 0deg)); } 50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 2deg)); } }
+          @keyframes pvDashFlow { to { stroke-dashoffset: -48; } }
+          @keyframes pvPlaneGlide { 0%, 100% { transform: translate(0, 0) rotate(6deg); } 50% { transform: translate(12px, -8px) rotate(12deg); } }
+          @keyframes pvCheckPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+          #intro-screen .pv-anim-float { animation: pvFloatY 3.4s ease-in-out infinite; }
+          #intro-screen .pv-anim-float-d1 { animation: pvFloatY 3.6s ease-in-out 0.5s infinite; }
+          #intro-screen .pv-anim-float-d2 { animation: pvFloatY 3.8s ease-in-out 1s infinite; }
+          #intro-screen .pv-anim-tilt { animation: pvFloatSlow 4.2s ease-in-out infinite; }
+          #intro-screen .pv-anim-dash { stroke-dasharray: 6 6; animation: pvDashFlow 1.6s linear infinite; }
+          #intro-screen .pv-anim-plane { animation: pvPlaneGlide 3.2s ease-in-out infinite; }
+          #intro-screen .pv-anim-pop { animation: pvCheckPop 2.4s ease-in-out infinite; }
+
           #intro-screen .v-card-forest { width: 266px; height: 236px; border-radius: 28px; background: linear-gradient(155deg, #1E4230 0%, #153123 100%); color: #FFFFFF; box-shadow: 0 20px 44px rgba(27, 59, 43, 0.22); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
           #intro-screen .v-alert-wrap { position: relative; width: 284px; height: 224px; display: flex; align-items: center; justify-content: center; }
           #intro-screen .v-phone-ghost { width: 224px; height: 172px; border-radius: 26px; background: var(--forest); padding-top: 22px; text-align: center; color: #FFFFFF; box-shadow: 0 18px 34px rgba(27, 59, 43, 0.18); }
@@ -7100,56 +7330,149 @@
             #intro-screen .intro-cta { width: 240px; }
           }
 
-          /* PAGE 3: SIGN IN / SIGN UP */
-          #intro-screen #pv-page-auth { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-          #intro-screen .auth-top-back { position: fixed; top: clamp(16px, 2.8vh, 26px); left: clamp(16px, 3vw, 28px); z-index: 25; }
-          #intro-screen .auth-visual-pane { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
-          #intro-screen .bento-backdrop { position: absolute; top: -34px; left: 50%; transform: translateX(-50%) rotate(-7deg); width: min(124vw, 560px); height: 52vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-          #intro-screen .bento-card { position: relative; border-radius: 16px; overflow: hidden; background: var(--surface-sage); border: 3px solid #FFFFFF; box-shadow: 0 8px 20px rgba(27, 59, 43, 0.12); }
-          #intro-screen .bento-card.desktop-only { display: none; }
-          #intro-screen .bento-card img { width: 100%; height: 100%; object-fit: cover; }
-          #intro-screen .bento-card-label { position: absolute; left: 8px; bottom: 8px; right: 8px; display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 0.66rem; font-weight: 700; color: #FFFFFF; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72); }
-          #intro-screen .bento-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); margin-left: 4px; vertical-align: middle; }
-          #intro-screen .bento-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(245,248,242,0.08) 0%, rgba(245,248,242,0.35) 26%, rgba(245,248,242,0.94) 46%, #F5F8F2 56%, #F5F8F2 100%); }
-          #intro-screen .bento-desktop-caption { display: none; }
-          #intro-screen .auth-form-pane { position: relative; z-index: 6; width: 100%; display: flex; justify-content: center; align-items: flex-end; }
-          #intro-screen .auth-shell { width: 100%; max-width: 400px; padding: 0 22px clamp(22px, 4vh, 36px); display: flex; flex-direction: column; align-items: center; text-align: center; }
-          #intro-screen .auth-emblem { width: 48px; height: 48px; border-radius: 14px; background: var(--forest); color: var(--lime); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: 0 10px 22px rgba(27, 59, 43, 0.2); }
-          #intro-screen .auth-heading { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.65rem, 6vw, 2rem); letter-spacing: -0.03em; color: var(--ink); }
-          #intro-screen .auth-subtitle { margin-top: 6px; font-size: 0.86rem; line-height: 1.48; color: var(--muted); max-width: 310px; margin-bottom: 18px; }
-          #intro-screen .auth-form { width: 100%; display: flex; flex-direction: column; gap: 11px; }
-          #intro-screen .pv-input-wrap { position: relative; width: 100%; }
-          #intro-screen .pv-input { width: 100%; height: 52px; padding: 0 18px; border-radius: 15px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 0.92rem; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-          #intro-screen .pv-input::placeholder { color: #8A9A90; }
-          #intro-screen .pv-input:focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.1); }
-          #intro-screen .pv-pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .pv-pw-toggle:hover { color: var(--forest); }
-          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 0 2px; }
-          #intro-screen .auth-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-          #intro-screen .auth-row input[type="checkbox"] { accent-color: var(--forest); }
-          #intro-screen .auth-forgot { background: none; border: 0; color: var(--forest); font-weight: 600; font-size: 0.78rem; cursor: pointer; }
-          #intro-screen .auth-forgot:hover { text-decoration: underline; }
-          #intro-screen .auth-primary-btn { margin-top: 2px; width: 100%; height: 54px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px rgba(27, 59, 43, 0.14); transition: transform 0.18s ease, background 0.18s ease; }
-          #intro-screen .auth-primary-btn:hover:not(:disabled) { background: var(--lime-hover); transform: translateY(-1px); }
-          #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
-          #intro-screen .auth-feedback { min-height: 18px; font-size: 0.78rem; color: #DC2626; font-weight: 600; margin-top: 2px; }
-          #intro-screen .auth-feedback.ok { color: var(--forest); }
-          #intro-screen .auth-mode-switch { margin-top: 8px; font-size: 0.84rem; color: var(--muted); }
-          #intro-screen .auth-mode-switch button { background: none; border: 0; color: var(--forest); font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
-          #intro-screen .auth-terms { margin-top: 12px; font-size: 0.72rem; line-height: 1.48; color: var(--muted); max-width: 300px; }
-          #intro-screen .auth-terms span { color: var(--ink); font-weight: 700; }
+          /* PAGE 3: SIGN IN / SIGN UP (6-RING LEATHER BINDER INSPIRED BY PIC 1) */
+          #intro-screen #pv-page-auth {
+            display: flex; align-items: center; justify-content: center;
+            background: #141414;
+            padding: clamp(12px, 2.5vh, 28px) clamp(10px, 3vw, 24px);
+          }
+          #intro-screen .auth-top-back {
+            position: fixed; top: clamp(12px, 2.4vh, 22px); left: clamp(12px, 2.8vw, 24px); z-index: 30;
+            background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); color: #FFFFFF;
+            backdrop-filter: blur(8px);
+          }
+          #intro-screen .auth-top-back:hover { background: rgba(255,255,255,0.22); }
 
-          @media (min-width: 768px) {
-            #intro-screen #pv-page-auth { display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: stretch; justify-content: stretch; }
-            #intro-screen .auth-visual-pane { position: relative; height: 100dvh; background: var(--forest); border-right: 1px solid var(--border); }
-            #intro-screen .bento-backdrop { top: -8%; left: -6%; transform: rotate(-7deg); width: 112%; height: 118%; gap: 14px; }
-            #intro-screen .bento-card.desktop-only { display: block; }
-            #intro-screen .bento-fade { background: linear-gradient(90deg, rgba(27,59,43,0.12) 0%, rgba(27,59,43,0.3) 68%, rgba(27,59,43,0.92) 100%), linear-gradient(180deg, rgba(27,59,43,0.2) 0%, rgba(27,59,43,0.08) 45%, rgba(27,59,43,0.92) 100%); }
-            #intro-screen .bento-desktop-caption { display: block; position: absolute; left: 44px; bottom: 42px; z-index: 4; max-width: 380px; }
-            #intro-screen .bento-desktop-caption .cap-brand { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; color: #FFFFFF; }
-            #intro-screen .bento-desktop-caption p { margin-top: 6px; font-size: 0.9rem; line-height: 1.52; color: rgba(255, 255, 255, 0.8); }
-            #intro-screen .auth-form-pane { height: 100dvh; align-items: center; justify-content: center; background: var(--bg); }
-            #intro-screen .auth-shell { max-width: 410px; padding: 32px; }
+          #intro-screen .binder-cover {
+            position: relative;
+            width: min(96vw, 600px);
+            max-height: 92dvh;
+            background:
+              radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04) 0%, transparent 45%),
+              linear-gradient(145deg, #242424 0%, #161616 55%, #0F0F0F 100%);
+            border-radius: 22px;
+            padding: clamp(12px, 2.2vw, 20px) clamp(14px, 2.6vw, 24px) clamp(12px, 2.2vw, 20px) clamp(10px, 2vw, 18px);
+            box-shadow: 0 32px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: stretch;
+          }
+          #intro-screen .binder-cover::before {
+            content: '';
+            position: absolute; inset: 7px;
+            border-radius: 16px;
+            border: 1px dashed rgba(255,255,255,0.14);
+            pointer-events: none;
+          }
+          #intro-screen .binder-spine {
+            position: relative;
+            width: clamp(32px, 7vw, 48px);
+            flex-shrink: 0;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 26px 0;
+            z-index: 6;
+          }
+          #intro-screen .binder-rail {
+            position: absolute; top: 8px; bottom: 8px; left: 50%; transform: translateX(-50%);
+            width: 10px; border-radius: 999px;
+            background: linear-gradient(90deg, #52525B 0%, #E4E4E7 42%, #71717A 75%, #27272A 100%);
+            box-shadow: 2px 0 8px rgba(0,0,0,0.45);
+          }
+          #intro-screen .binder-ring-group {
+            position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(16px, 3vh, 26px);
+          }
+          #intro-screen .binder-ring {
+            width: clamp(36px, 8vw, 52px); height: 10px; border-radius: 999px;
+            background: linear-gradient(180deg, #F4F4F5 0%, #A1A1AA 48%, #3F3F46 100%);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.85);
+            margin-left: 6px;
+          }
+          #intro-screen .binder-sheet-wrap {
+            position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch;
+          }
+          #intro-screen .binder-paper {
+            position: relative; z-index: 4; flex: 1; min-width: 0;
+            background: linear-gradient(165deg, #FAF8F3 0%, #F3EFE6 100%);
+            border-radius: 6px 10px 10px 6px;
+            padding: clamp(20px, 3.2vh, 32px) clamp(18px, 3.5vw, 34px) clamp(16px, 2.4vh, 24px);
+            box-shadow: -4px 0 12px rgba(0,0,0,0.22), 0 10px 24px rgba(0,0,0,0.28);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            overflow-y: auto; max-height: calc(92dvh - 32px);
+          }
+          #intro-screen .binder-corner-stamp {
+            position: absolute; top: -4px; right: 16px;
+            width: 46px; height: 50px;
+            background: #EAE5D9; border-radius: 3px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+            display: flex; align-items: center; justify-content: center;
+            transform: rotate(-3deg);
+            color: #18181B;
+          }
+          #intro-screen .binder-kicker {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+            font-weight: 700; color: #27272A; margin-top: 4px;
+          }
+          #intro-screen .auth-heading {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 700; font-size: clamp(2rem, 6vw, 2.85rem);
+            letter-spacing: 0.04em; text-transform: uppercase; line-height: 0.98;
+            color: #18181B; margin-top: 2px;
+          }
+          #intro-screen .auth-subtitle {
+            margin-top: 6px; font-size: 0.8rem; line-height: 1.45; color: #52525B; max-width: 300px; margin-bottom: 16px;
+          }
+          #intro-screen .auth-form { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 10px; }
+          #intro-screen .pv-input-wrap { position: relative; width: 100%; }
+          #intro-screen .pv-input {
+            width: 100%; height: 46px; padding: 0 15px; border-radius: 10px;
+            border: 1.5px solid #D6D1C4; background: #FFFFFF; color: #18181B;
+            font-size: 0.88rem; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          }
+          #intro-screen .pv-input::placeholder { color: #8C887E; }
+          #intro-screen .pv-input:focus { border-color: #18181B; box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08); }
+          #intro-screen .pv-pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #71717A; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem; color: #52525B; padding: 0 2px; }
+          #intro-screen .auth-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+          #intro-screen .auth-row input[type="checkbox"] { accent-color: #18181B; }
+          #intro-screen .auth-forgot { background: none; border: 0; color: #18181B; font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+          #intro-screen .auth-forgot:hover { text-decoration: underline; }
+          #intro-screen .auth-primary-btn {
+            margin-top: 2px; width: 100%; height: 48px; border-radius: 10px; border: 0;
+            background: #18181B; color: #FAF8F3;
+            font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; letter-spacing: 0.02em;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18); transition: transform 0.18s ease, background 0.18s ease;
+          }
+          #intro-screen .auth-primary-btn:hover:not(:disabled) { background: #1B3B2B; transform: translateY(-1px); }
+          #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
+          #intro-screen .auth-feedback { min-height: 16px; font-size: 0.76rem; color: #DC2626; font-weight: 600; }
+          #intro-screen .auth-feedback.ok { color: #1B3B2B; }
+          #intro-screen .auth-mode-switch { margin-top: 6px; font-size: 0.8rem; color: #52525B; }
+          #intro-screen .auth-mode-switch button { background: none; border: 0; color: #18181B; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
+          #intro-screen .binder-footer-url {
+            margin-top: auto; padding-top: 14px;
+            font-family: var(--font-display); font-size: 0.65rem; font-weight: 700;
+            letter-spacing: 0.18em; text-transform: uppercase; color: #52525B;
+          }
+          #intro-screen .binder-tabs {
+            width: clamp(24px, 5vw, 32px); flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 4px; padding: 10px 0;
+            margin-left: -2px; z-index: 3;
+          }
+          #intro-screen .binder-tab {
+            flex: 1; border: 0; border-radius: 0 8px 8px 0;
+            background: #E8E3D7; color: #3F3F46;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 3px 2px 6px rgba(0,0,0,0.25);
+            cursor: default; padding: 4px 0; transition: background 0.18s ease, color 0.18s ease;
+          }
+          #intro-screen .binder-tab.interactive { cursor: pointer; }
+          #intro-screen .binder-tab.active { background: #FAF8F3; color: #18181B; font-weight: 800; z-index: 5; }
+          #intro-screen .binder-tab span {
+            writing-mode: vertical-rl; font-family: var(--font-display);
+            font-size: clamp(0.5rem, 1.4vw, 0.58rem); font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
           }
         </style>
 
@@ -7164,7 +7487,6 @@
               </div>
               <!-- Horizontal Nav Bar (>=768px) -->
               <nav class="nav-actions" aria-label="Landing Navigation">
-                <button type="button" class="nav-link-text" onclick="pvGoPage('pv-page-intro')">Features</button>
                 <button type="button" class="nav-btn-ghost" onclick="pvShowAuth('login')">Sign In</button>
                 <button type="button" class="nav-btn-solid" onclick="pvShowAuth('signup')">Sign Up</button>
               </nav>
@@ -7186,9 +7508,6 @@
                 </button>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;padding-top:6px;">
-                <button type="button" class="pv-drawer-link" onclick="pvToggleLandingDrawer(false); pvGoPage('pv-page-intro');">
-                  <span>Explore Features</span><span>&rsaquo;</span>
-                </button>
                 <button type="button" class="pv-drawer-link" onclick="pvToggleLandingDrawer(false); pvShowAuth('login');">
                   <span>Sign In</span><span>&rsaquo;</span>
                 </button>
@@ -7318,10 +7637,6 @@
                     </svg>
                   </span>
                 </button>
-                <div class="landing-footer-sig" aria-hidden="true">
-                  <span class="sig-script">Pinvara</span>
-                  <span class="sig-serif">Travel Planner</span>
-                </div>
               </div>
             </main>
           </div>
@@ -7372,76 +7687,82 @@
           </div>
         </section>
 
-        <!-- PAGE 3: SIGN IN / SIGN UP PAGE -->
-        <section id="pv-page-auth" class="pv-page sage-canvas" aria-label="Sign In or Sign Up">
+        <!-- PAGE 3: SIGN IN / SIGN UP PAGE (6-RING LEATHER BINDER) -->
+        <section id="pv-page-auth" class="pv-page" aria-label="Sign In or Sign Up">
           <button type="button" class="circle-icon-btn auth-top-back" aria-label="Back" onclick="pvGoPage('pv-page-landing')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m15 18-6-6 6-6"/>
             </svg>
           </button>
 
-          <div class="auth-visual-pane" aria-hidden="true">
-            <div class="bento-backdrop">
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Kyoto<i class="bento-dot"></i></span><span>5D</span></div></div>
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>London<i class="bento-dot"></i></span><span>7D</span></div></div>
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Bali<i class="bento-dot"></i></span><span>5D</span></div></div>
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Swiss Alps<i class="bento-dot"></i></span><span>8D</span></div></div>
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Tokyo<i class="bento-dot"></i></span><span>6D</span></div></div>
-              <div class="bento-card"><img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Venice<i class="bento-dot"></i></span><span>4D</span></div></div>
-              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Santorini<i class="bento-dot"></i></span><span>4D</span></div></div>
-              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Seoul<i class="bento-dot"></i></span><span>6D</span></div></div>
-              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Iceland<i class="bento-dot"></i></span><span>7D</span></div></div>
+          <div class="binder-cover">
+            <div class="binder-spine" aria-hidden="true">
+              <div class="binder-rail"></div>
+              <div class="binder-ring-group">
+                <div class="binder-ring"></div>
+                <div class="binder-ring"></div>
+                <div class="binder-ring"></div>
+              </div>
+              <div class="binder-ring-group">
+                <div class="binder-ring"></div>
+                <div class="binder-ring"></div>
+                <div class="binder-ring"></div>
+              </div>
             </div>
-            <div class="bento-fade"></div>
-            <div class="bento-desktop-caption">
-              <div class="cap-brand">Pinvara</div>
-              <p>Every flight, hotel, daily stop, and shared expense synced in one place for your whole group.</p>
-            </div>
-          </div>
 
-          <div class="auth-form-pane">
-            <div class="auth-shell">
-              <div class="auth-emblem" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-                </svg>
+            <div class="binder-sheet-wrap">
+              <div class="binder-paper">
+                <div class="binder-corner-stamp" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>
+                  </svg>
+                </div>
+
+                <div class="binder-kicker">Pinvara Travel</div>
+                <h2 class="auth-heading" id="pv-auth-heading">SIGN UP</h2>
+                <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
+
+                <form class="auth-form" onsubmit="pvAuthSubmit(event)">
+                  <div class="pv-input-wrap" id="pv-name-wrap">
+                    <input id="pv-name" class="pv-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
+                  </div>
+                  <div class="pv-input-wrap">
+                    <input id="pv-email" class="pv-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
+                  </div>
+                  <div class="pv-input-wrap">
+                    <input id="pv-pass" class="pv-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 44px;" />
+                    <button type="button" class="pv-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="auth-row">
+                    <label><input type="checkbox" id="pv-rem" checked /> Remember me</label>
+                    <button type="button" id="pv-forgot-btn" class="auth-forgot" style="display:none;" onclick="pvForgot()">Forgot password?</button>
+                  </div>
+                  <div class="auth-feedback" id="pv-err" role="alert"></div>
+                  <button type="submit" class="auth-primary-btn" id="pv-submit">
+                    <span>Create account</span><span aria-hidden="true">&rsaquo;</span>
+                  </button>
+                </form>
+
+                <p class="auth-mode-switch" id="pv-mode-switch">
+                  Already have an account?
+                  <button type="button" onclick="pvShowAuth('login')">Sign in</button>
+                </p>
+
+                <div class="binder-footer-url">PINVARA.APP</div>
               </div>
 
-              <h2 class="auth-heading" id="pv-auth-heading">Let's Get Started</h2>
-              <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
-
-              <form class="auth-form" onsubmit="pvAuthSubmit(event)">
-                <div class="pv-input-wrap" id="pv-name-wrap">
-                  <input id="pv-name" class="pv-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
-                </div>
-                <div class="pv-input-wrap">
-                  <input id="pv-email" class="pv-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
-                </div>
-                <div class="pv-input-wrap">
-                  <input id="pv-pass" class="pv-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 46px;" />
-                  <button type="button" class="pv-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
-                </div>
-                <div class="auth-row">
-                  <label><input type="checkbox" id="pv-rem" checked /> Remember me</label>
-                  <button type="button" id="pv-forgot-btn" class="auth-forgot" style="display:none;" onclick="pvForgot()">Forgot password?</button>
-                </div>
-                <div class="auth-feedback" id="pv-err" role="alert"></div>
-                <button type="submit" class="auth-primary-btn" id="pv-submit">
-                  <span>Create account</span><span aria-hidden="true">&rsaquo;</span>
-                </button>
-              </form>
-
-              <p class="auth-mode-switch" id="pv-mode-switch">
-                Already have an account?
-                <button type="button" onclick="pvShowAuth('login')">Sign in</button>
-              </p>
-              <p class="auth-terms">
-                By continuing, you are creating a Pinvara account and agree to our <span>Terms</span> and <span>Privacy Policy</span>.
-              </p>
+              <div class="binder-tabs">
+                <button type="button" id="pv-btab-login" class="binder-tab interactive" onclick="pvShowAuth('login')"><span>Sign In</span></button>
+                <button type="button" id="pv-btab-signup" class="binder-tab interactive active" onclick="pvShowAuth('signup')"><span>Sign Up</span></button>
+                <div class="binder-tab" aria-hidden="true"><span>Flights</span></div>
+                <div class="binder-tab" aria-hidden="true"><span>Itinerary</span></div>
+                <div class="binder-tab" aria-hidden="true"><span>Budget</span></div>
+              </div>
             </div>
           </div>
         </section>`;
@@ -7476,23 +7797,32 @@
           title: 'Day-by-Day Itineraries',
           desc: 'Map every activity, meal, and train transfer on one clean timeline.',
           visual: `
-            <div class="v-card-forest">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:2rem; line-height:1;">14</div>
-                  <div style="font-size:0.72rem; color:rgba(255,255,255,0.72); margin-top:4px;">Days Planned</div>
+            <div style="position:relative;width:285px;height:245px;display:flex;align-items:center;justify-content:center;">
+              <div class="pv-anim-float" style="width:265px;border-radius:26px;background:linear-gradient(155deg,#1E4230 0%,#132B1F 100%);padding:18px;color:#fff;box-shadow:0 22px 46px rgba(27,59,43,0.26);border:1px solid rgba(255,255,255,0.12);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:0.78rem;letter-spacing:0.06em;color:#D2F24A;">DAY 02 · KYOTO</span>
+                  <span style="padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.12);font-size:0.65rem;font-weight:700;">4 Stops</span>
                 </div>
-                <span style="padding:5px 10px; border-radius:999px; background:#D2F24A; color:#131E18; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.64rem; font-weight:800;">TOKYO · OSAKA</span>
-              </div>
-              <svg viewBox="0 0 220 92" fill="none" style="width:100%; height:92px;">
-                <defs><linearGradient id="pvLimeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D2F24A" stop-opacity="0.45"/><stop offset="100%" stop-color="#D2F24A" stop-opacity="0"/></linearGradient></defs>
-                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64 L 214 92 L 6 92 Z" fill="url(#pvLimeFill)"/>
-                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64" stroke="#D2F24A" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="136" cy="30" r="5" fill="#FFFFFF" stroke="#D2F24A" stroke-width="2.6"/>
-              </svg>
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:rgba(255,255,255,0.8); font-weight:600;">
-                <span>09:30 Fushimi Inari</span>
-                <span style="color:#D2F24A;">JR Nara Line →</span>
+                <div style="position:relative;padding-left:22px;display:flex;flex-direction:column;gap:10px;">
+                  <svg style="position:absolute;left:5px;top:8px;width:12px;height:112px;" viewBox="0 0 12 112" fill="none">
+                    <path class="pv-anim-dash" d="M6 4 V108" stroke="#D2F24A" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                  <div style="position:relative;background:rgba(255,255,255,0.1);border-radius:14px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:#D2F24A;box-shadow:0 0 0 4px rgba(210,242,74,0.25);"></span>
+                    <div style="text-align:left;"><div style="font-weight:700;font-size:0.78rem;">Fushimi Inari</div><div style="font-size:0.64rem;opacity:0.7;">09:00 · JR Nara Line</div></div>
+                    <span style="font-size:0.85rem;">⛩️</span>
+                  </div>
+                  <div style="position:relative;background:rgba(255,255,255,0.1);border-radius:14px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:#FFFFFF;"></span>
+                    <div style="text-align:left;"><div style="font-weight:700;font-size:0.78rem;">Nishiki Market</div><div style="font-size:0.64rem;opacity:0.7;">12:30 · Street Food</div></div>
+                    <span style="font-size:0.85rem;">🍜</span>
+                  </div>
+                  <div style="position:relative;background:rgba(210,242,74,0.18);border:1px solid rgba(210,242,74,0.45);border-radius:14px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:#D2F24A;"></span>
+                    <div style="text-align:left;"><div style="font-weight:700;font-size:0.78rem;color:#D2F24A;">Arashiyama Grove</div><div style="font-size:0.64rem;opacity:0.85;">16:00 · Golden Hour</div></div>
+                    <span style="font-size:0.85rem;">🎋</span>
+                  </div>
+                </div>
               </div>
             </div>`
         },
@@ -7500,17 +7830,30 @@
           title: 'Flights, Stays & Alerts',
           desc: 'Keep boarding passes, check-in times, and early booking reminders ready.',
           visual: `
-            <div class="v-alert-wrap">
-              <div class="v-phone-ghost">
-                <div style="font-size:0.7rem; opacity:0.75;">Wed, 12 May</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:2.1rem; line-height:1.1;">09:30</div>
-              </div>
-              <div class="v-notif-card">
-                <div style="width:38px; height:38px; border-radius:12px; background:#D2F24A; display:flex; align-items:center; justify-content:center; color:#131E18; flex-shrink:0; font-size:1rem;">✈</div>
-                <div style="flex:1; text-align:left;">
-                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:0.82rem; color:#131E18; display:flex; justify-content:space-between;"><span>Pinvara</span><span style="font-size:0.66rem; color:#65756B; font-weight:500;">Just now</span></div>
-                  <div style="font-size:0.74rem; color:#65756B; margin-top:3px; line-height:1.35;">Flight BA12 to Heathrow boards at Terminal 5. Boarding pass ready.</div>
+            <div style="position:relative;width:290px;height:240px;display:flex;align-items:center;justify-content:center;">
+              <div class="pv-anim-float" style="width:268px;border-radius:24px;background:linear-gradient(155deg,#1B3B2B 0%,#10251A 100%);padding:18px;color:#fff;box-shadow:0 20px 44px rgba(27,59,43,0.24);">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.65rem;font-weight:800;letter-spacing:0.08em;color:#D2F24A;">
+                  <span>BOARDING PASS</span><span>GATE B14</span>
                 </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;">
+                  <div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.55rem;line-height:1;">KUL</div><div style="font-size:0.65rem;opacity:0.7;margin-top:3px;">09:30</div></div>
+                  <div style="flex:1;padding:0 10px;position:relative;">
+                    <svg viewBox="0 0 110 34" fill="none" style="width:100%;height:34px;overflow:visible;">
+                      <path class="pv-anim-dash" d="M4 26 Q55 -4 106 26" stroke="#D2F24A" stroke-width="2" stroke-linecap="round"/>
+                      <g class="pv-anim-plane" transform="translate(46, 2)">
+                        <text x="0" y="14" font-size="16">✈️</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <div style="text-align:right;"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.55rem;line-height:1;">KIX</div><div style="font-size:0.65rem;opacity:0.7;margin-top:3px;">17:10</div></div>
+                </div>
+                <div style="border-top:1.5px dashed rgba(255,255,255,0.2);padding-top:10px;display:flex;justify-content:space-between;font-size:0.7rem;color:rgba(255,255,255,0.85);">
+                  <span>MH052 · Direct</span><span style="color:#D2F24A;font-weight:800;">Seat 14A</span>
+                </div>
+              </div>
+              <div class="pv-anim-float-d1" style="position:absolute;bottom:4px;right:2px;background:#FFFFFF;border:1.5px solid #E0E7DA;border-radius:16px;padding:9px 12px;box-shadow:0 12px 26px rgba(27,59,43,0.16);display:flex;align-items:center;gap:8px;">
+                <span style="width:28px;height:28px;border-radius:10px;background:#D2F24A;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">🏨</span>
+                <div style="text-align:left;"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:0.72rem;color:#131E18;">Check-in 15:00</div><div style="font-size:0.62rem;color:#65756B;">Namba Townhouse</div></div>
               </div>
             </div>`
         },
@@ -7518,31 +7861,40 @@
           title: 'Checklists & Shared Budget',
           desc: 'Track packing lists, bookings, and per-person expenses effortlessly.',
           visual: `
-            <div class="v-orbit-wrap">
-              <div class="v-orbit-ring" style="width:130px; height:130px;"></div>
-              <div class="v-orbit-ring" style="width:205px; height:205px;"></div>
-              <svg viewBox="0 0 180 140" fill="none" style="width:170px; height:132px; margin-top:64px;">
-                <defs><linearGradient id="pvForestPeak" x1="90" y1="20" x2="90" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2D6147"/><stop offset="65%" stop-color="#1B3B2B"/><stop offset="100%" stop-color="#131E18"/></linearGradient></defs>
-                <path d="M90 12 V38" stroke="#1B3B2B" stroke-width="2" stroke-linecap="round"/>
-                <path d="M90 12 L110 20 L90 27 Z" fill="#D2F24A" stroke="#1B3B2B" stroke-width="1.2"/>
-                <path d="M18 140 L90 36 L162 140 Z" fill="url(#pvForestPeak)"/>
-              </svg>
-              <div class="v-orbit-badge top">✓</div>
-              <div class="v-orbit-badge left">$</div>
-              <div class="v-orbit-badge right">🎟</div>
+            <div style="position:relative;width:290px;height:240px;display:flex;align-items:center;justify-content:center;">
+              <div class="pv-anim-float" style="width:248px;border-radius:24px;background:#FFFFFF;border:1.5px solid #E0E7DA;padding:16px;box-shadow:0 18px 40px rgba(27,59,43,0.14);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                  <div style="text-align:left;"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:0.86rem;color:#131E18;">Trip Prep</div><div style="font-size:0.66rem;color:#65756B;">3 of 4 packed</div></div>
+                  <div class="pv-anim-pop" style="width:36px;height:36px;border-radius:50%;background:#D2F24A;color:#131E18;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:0.72rem;display:flex;align-items:center;justify-content:center;">75%</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px;font-size:0.74rem;font-weight:600;color:#131E18;">
+                  <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:#F5F8F2;"><span style="color:#1B3B2B;font-weight:800;">✓</span><span>Passports &amp; Suica Card</span></div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:#F5F8F2;"><span style="color:#1B3B2B;font-weight:800;">✓</span><span>Shinkansen Tickets</span></div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:#EAF0E5;"><span style="color:#1B3B2B;font-weight:800;">✓</span><span>Universal Power Adapter</span></div>
+                </div>
+              </div>
+              <div class="pv-anim-float-d2" style="position:absolute;top:4px;right:4px;background:#1B3B2B;color:#D2F24A;border-radius:14px;padding:7px 11px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:0.72rem;box-shadow:0 10px 22px rgba(27,59,43,0.22);">
+                RM 1,450 / pax
+              </div>
             </div>`
         },
         {
           title: 'One Link For Your Crew',
           desc: 'Organize every destination and share a live read-only link with family & friends.',
           visual: `
-            <div class="v-collage-wrap">
-              <div class="v-tile t1"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=300&q=70" alt="" /></div>
-              <div class="v-tile t2"><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=300&q=70" alt="" /></div>
-              <div class="v-tile t3"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=300&q=70" alt="" /></div>
-              <div class="v-tile t4"><img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=300&q=70" alt="" /></div>
-              <div class="v-tile center">
-                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80" alt="" />
+            <div style="position:relative;width:290px;height:240px;display:flex;align-items:center;justify-content:center;">
+              <div class="pv-anim-tilt" style="--r:-8deg;position:absolute;left:18px;top:24px;width:96px;background:#fff;padding:5px 5px 16px;border-radius:6px;box-shadow:0 12px 24px rgba(27,59,43,0.16);">
+                <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=300&q=70" alt="" style="width:100%;height:74px;object-fit:cover;border-radius:3px;display:block;"/>
+              </div>
+              <div class="pv-anim-tilt" style="--r:9deg;position:absolute;right:18px;top:22px;width:96px;background:#fff;padding:5px 5px 16px;border-radius:6px;box-shadow:0 12px 24px rgba(27,59,43,0.16);animation-delay:0.6s;">
+                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=300&q=70" alt="" style="width:100%;height:74px;object-fit:cover;border-radius:3px;display:block;"/>
+              </div>
+              <div class="pv-anim-float" style="position:relative;z-index:4;width:136px;background:#fff;padding:6px 6px 20px;border-radius:10px;border:2px solid #D2F24A;box-shadow:0 20px 40px rgba(27,59,43,0.22);">
+                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=420&q=80" alt="" style="width:100%;height:112px;object-fit:cover;border-radius:6px;display:block;"/>
+              </div>
+              <div class="pv-anim-float-d1" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;background:#1B3B2B;color:#fff;padding:7px 14px;border-radius:999px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.72rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 12px 24px rgba(27,59,43,0.26);white-space:nowrap;">
+                <span style="width:8px;height:8px;border-radius:50%;background:#D2F24A;box-shadow:0 0 8px #D2F24A;"></span>
+                <span>Live Link · 4 Travelers</span>
               </div>
             </div>`
         }
@@ -7589,7 +7941,9 @@
       window.pvShowAuth = (mode = 'login') => {
         window._pvMode = mode;
         const isSignup = mode === 'signup';
-        $pv('pv-auth-heading').textContent = isSignup ? "Let's Get Started" : 'Welcome Back';
+        $pv('pv-auth-heading').textContent = isSignup ? 'SIGN UP' : 'SIGN IN';
+        $pv('pv-btab-signup')?.classList.toggle('active', isSignup);
+        $pv('pv-btab-login')?.classList.toggle('active', !isSignup);
         $pv('pv-auth-subtitle').textContent = isSignup
           ? 'Create your free Pinvara account and start planning with your crew'
           : 'Sign in to open your saved trips and itineraries';

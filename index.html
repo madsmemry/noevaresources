@@ -932,14 +932,18 @@
           id: 'stay-ldn-1',
           city: 'London • 6 Nights',
           checkIn: '12 May 2027',
+          checkInTime: '15:00',
           checkOut: '18 May 2027',
+          checkOutTime: '11:00',
           dates: '12–18 May 2027',
           name: 'South Kensington Townhouse',
           location: 'South Kensington, London SW7',
+          address: '14 Harrington Road, South Kensington, London SW7 3ES, United Kingdom',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=South+Kensington+London+SW7',
+          stayUrl: 'https://www.airbnb.com',
           guests: '4 Pax',
           cost: 1680,
-          notes: 'Steps away from South Kensington Tube (Piccadilly, Circle & District Lines) and Hyde Park.'
+          notes: '14 Harrington Road, South Kensington, London SW7 3ES, United Kingdom'
         }
       ],
       days: [
@@ -1252,18 +1256,26 @@
         (t.transferSteps || []).forEach((x, i) => { if (x && x.mapFile) fn(x, x.mapFile, 'map-' + t.id + '-' + i); });
       });
     }
+    function eachStayImg(state, fn) {
+      (state.stays || []).forEach(s => {
+        if (s && s.imageFile) fn(s, s.imageFile, 'stay-' + s.id);
+      });
+    }
     function mapStoreKey(key) { return STORAGE_KEY + '::' + key; }
     function idbSaveMaps(state) {
-      eachMap(state, (o, f, key) => {
+      const saveFile = (o, f, key) => {
         if (!f.dataUrl) return;
         const sig = (f.name || '') + ':' + f.dataUrl.length;
         if (_idbSig[key] === sig) return;
         IDB.set(mapStoreKey(key), { name: f.name, type: f.type, dataUrl: f.dataUrl }).then(() => { _idbSig[key] = sig; }).catch(() => {});
-      });
+      };
+      eachMap(state, saveFile);
+      eachStayImg(state, saveFile);
     }
     function localSerialize(state) {
       const lite = JSON.parse(JSON.stringify(state));
       eachMap(lite, (o, f, key) => { o.mapFile = { name: f.name, type: f.type, cloudKey: key }; });
+      eachStayImg(lite, (s, f, key) => { s.imageFile = { name: f.name, type: f.type, cloudKey: key }; });
       return JSON.stringify(lite);
     }
     function saveLocal(state) {
@@ -1271,20 +1283,19 @@
       try { localStorage.setItem(STORAGE_KEY, localSerialize(state)); return true; } catch (e) { return false; }
     }
     // Get a map's picture: the organizer's own device first, the cloud first for everyone else (so they see the latest).
-    async function loadMapData(owner, key) {
-      const f = owner.mapFile;
-      if (!f) return false;
-      if (f.dataUrl) return true;
+    async function loadFileData(fileObj, key) {
+      if (!fileObj) return false;
+      if (fileObj.dataUrl) return true;
       const fromIdb = async () => {
-        try { const hit = await IDB.get(mapStoreKey(key)); if (hit && hit.dataUrl) { f.dataUrl = hit.dataUrl; return true; } } catch (e) {}
+        try { const hit = await IDB.get(mapStoreKey(key)); if (hit && hit.dataUrl) { fileObj.dataUrl = hit.dataUrl; return true; } } catch (e) {}
         return false;
       };
       const fromCloud = async () => {
         if (typeof cloudRef === 'undefined' || !cloudRef) return false;
         const d = await cloudRef.collection('files').doc(key).get();
         if (d.exists && d.data().dataUrl) {
-          f.dataUrl = d.data().dataUrl;
-          IDB.set(mapStoreKey(key), { name: f.name, type: f.type || d.data().type, dataUrl: f.dataUrl }).catch(() => {});
+          fileObj.dataUrl = d.data().dataUrl;
+          IDB.set(mapStoreKey(key), { name: fileObj.name, type: fileObj.type || d.data().type, dataUrl: fileObj.dataUrl }).catch(() => {});
           return true;
         }
         return false;
@@ -1293,8 +1304,21 @@
       try { if (await fromCloud()) return true; } catch (e) { if (await fromIdb()) return true; throw e; }
       return fromIdb();
     }
-    // Organizer: bring maps back from this device's file store after a reload.
+    async function loadMapData(owner, key) {
+      return loadFileData(owner && owner.mapFile, key);
+    }
+    async function hydrateStayImages() {
+      let changed = false;
+      const jobs = [];
+      eachStayImg(appState, (s, f, key) => {
+        if (!f.dataUrl) jobs.push(loadFileData(f, key).then(ok => { if (ok) changed = true; }).catch(() => {}));
+      });
+      await Promise.all(jobs);
+      if (changed) { renderSidebar(); lucide.createIcons(); }
+    }
+    // Organizer: bring maps & stay images back from this device's file store after a reload.
     async function hydrateMaps() {
+      hydrateStayImages();
       if (typeof isAdmin === 'undefined' || !isAdmin) return;
       let changed = false;
       const jobs = [];
@@ -1352,6 +1376,7 @@
       const lite = cloneObj(stateObj);
       lite.passes.forEach(p => { delete p.ticketFile; });
       lite.trains.forEach(t => { t.mapFile = null; (t.transferSteps || []).forEach(x => { x.mapFile = null; }); });
+      (lite.stays || []).forEach(s => { delete s.imageFile; });
       if (lite.meta.heroBannerUrl && lite.meta.heroBannerUrl.startsWith('data:')) {
         lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
       }
@@ -4715,19 +4740,74 @@
       return `${esc(s.currency || appState.meta.currency || 'RM')} ${Number(s.cost || 0).toLocaleString()}`;
     }
 
+    const DEFAULT_STAY_IMAGES = [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80'
+    ];
+
+    function getStayImageSrc(s, idx = 0) {
+      if (s?.imageFile?.dataUrl) return s.imageFile.dataUrl;
+      if (s?.imageUrl && String(s.imageUrl).trim()) return String(s.imageUrl).trim();
+      return DEFAULT_STAY_IMAGES[Math.abs(idx) % DEFAULT_STAY_IMAGES.length];
+    }
+
     function getStayCheckInOut(s) {
-      if (s.checkIn && s.checkOut) return { checkIn: s.checkIn, checkOut: s.checkOut };
       const parts = (s.dates || '').split(/–|-/).map(x => x.trim());
+      const checkIn = (s.checkIn || parts[0] || s.dates || 'TBD').trim();
+      const checkOut = (s.checkOut || parts[1] || 'TBD').trim();
+      const checkInTime = String(s.checkInTime || '').trim();
+      const checkOutTime = String(s.checkOutTime || '').trim();
       return {
-        checkIn: s.checkIn || parts[0] || s.dates || 'TBD',
-        checkOut: s.checkOut || parts[1] || 'TBD'
+        checkIn,
+        checkOut,
+        checkInTime,
+        checkOutTime,
+        checkInFull: checkInTime ? `${checkIn} · ${checkInTime}` : checkIn,
+        checkOutFull: checkOutTime ? `${checkOut} · ${checkOutTime}` : checkOut
       };
+    }
+
+    function getStayFullAddress(s) {
+      return String(s.address || s.notes || '').trim();
     }
 
     function getStayMapsHref(s) {
       if (s.mapUrl && s.mapUrl.trim()) return s.mapUrl.trim();
-      const q = encodeURIComponent(s.location || s.name || s.city || '');
+      const q = encodeURIComponent(getStayFullAddress(s) || s.location || s.name || s.city || '');
       return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    }
+
+    function compressStayPhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1100;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const encode = (sc, q) => {
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * sc));
+              c.height = Math.max(1, Math.round(img.height * sc));
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              return c.toDataURL('image/jpeg', q);
+            };
+            let out = encode(scale, 0.8);
+            if (out.length > 450000) out = encode(scale * 0.75, 0.72);
+            resolve({ name: file.name || 'stay-photo.jpg', type: 'image/jpeg', dataUrl: out });
+          };
+          img.onerror = () => resolve({ name: file.name || 'stay-photo', type: file.type || 'image/jpeg', dataUrl });
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function toggleEditMode() {
@@ -4923,68 +5003,44 @@
       if (mTotalBadge) mTotalBadge.textContent = staysCostText;
 
       const staysHtml = appState.stays.length ? appState.stays.map((s, idx) => {
-        const { checkIn, checkOut } = getStayCheckInOut(s);
-        const mapsHref = getStayMapsHref(s);
-        const locationLabel = s.location || s.city || 'View on Google Maps';
-        const iconName = idx % 2 === 0 ? 'bed-double' : 'home';
+        const { checkInFull, checkOutFull } = getStayCheckInOut(s);
+        const locationLabel = s.location || s.city || 'Location TBD';
+        const imgSrc = getStayImageSrc(s, idx);
 
         return `
-          <div onclick="openStayDetailModal('${s.id}')" class="cursor-pointer group rounded-[24px] bg-white hover:border-forest border border-hairline overflow-hidden transition-all duration-200 hover:-translate-y-0.5 shadow-[0_6px_20px_rgba(27,59,43,0.05)] hover:shadow-[0_12px_28px_rgba(27,59,43,0.1)]">
-            <div class="p-4 sm:p-5 space-y-3.5">
-              <!-- Top Row: Forest Icon + Stay Name & Nights Pill + Cost -->
-              <div class="flex items-start justify-between gap-2.5">
-                <div class="flex items-start gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-2xl bg-forest text-lime flex items-center justify-center shrink-0">
-                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
+          <div onclick="openStayDetailModal('${s.id}')"
+               class="cursor-pointer group relative rounded-[28px] overflow-hidden min-h-[300px] sm:min-h-[320px] flex flex-col justify-end p-3 bg-forest border border-hairline/80 shadow-[0_12px_30px_rgba(27,59,43,0.12)] hover:shadow-[0_18px_38px_rgba(27,59,43,0.18)] transition-all duration-200 hover:-translate-y-0.5">
+            <img src="${esc(imgSrc)}" alt="${esc(s.name)}"
+                 onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
+                 class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10 pointer-events-none"></div>
+
+            <button type="button" onclick="event.stopPropagation(); openStayModal('${s.id}')"
+                    class="edit-only absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/95 hover:bg-lime text-ink items-center justify-center shadow-md transition"
+                    title="Edit Stay" aria-label="Edit Stay">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <div class="relative z-10 rounded-[22px] bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(19,30,24,0.14)]">
+              <h4 class="font-display font-extrabold text-[15px] sm:text-base text-ink leading-snug truncate">${esc(s.name)}</h4>
+              <p class="text-xs text-muted mt-0.5 truncate">${esc(locationLabel)}</p>
+
+              <div class="mt-3 pt-2.5 border-t border-hairline/60 flex items-end justify-between gap-2.5">
+                <div class="min-w-0 space-y-1 text-[11px] font-medium text-ink">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5 text-forest shrink-0"></i>
+                    <span class="truncate"><span class="text-muted font-semibold">In:</span> ${esc(checkInFull)}</span>
                   </div>
-                  <div class="min-w-0">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-softpill text-forest text-[10px] font-display font-bold mb-1">${esc(s.city)}</span>
-                    <h4 class="font-display font-extrabold text-[15px] text-ink leading-snug">${esc(s.name)}</h4>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5 text-forest shrink-0"></i>
+                    <span class="truncate"><span class="text-muted font-semibold">Out:</span> ${esc(checkOutFull)}</span>
                   </div>
                 </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-3 py-1 rounded-full bg-forest text-lime font-display font-extrabold text-[11px]">${stayMoney(s)}</span>
-                  <button onclick="event.stopPropagation(); openStayModal('${s.id}')" class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center transition" title="Edit Stay">
-                    <i data-lucide="pencil" class="w-3 h-3"></i>
-                  </button>
+                <div class="text-right shrink-0 pl-1">
+                  <span class="font-display font-extrabold text-base sm:text-lg text-ink leading-none block">${stayMoney(s)}</span>
+                  <span class="text-[10px] font-medium text-muted block mt-0.5">total</span>
                 </div>
               </div>
-
-              <!-- Check-In -> Check-Out Timeline Strip (Matching Flight Route Aesthetic) -->
-              <div class="rounded-2xl bg-canvas border border-hairline/90 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[9.5px] uppercase font-bold text-muted tracking-wider block leading-none">Check-In</span>
-                  <span class="font-display font-extrabold text-xs text-ink mt-1 block truncate">${esc(checkIn)}</span>
-                </div>
-
-                <div class="flex-1 flex items-center gap-1.5 px-1 min-w-[44px]">
-                  <span class="w-1.5 h-1.5 rounded-full bg-forest/50 shrink-0"></span>
-                  <div class="flex-1 border-t border-dashed border-forest/25"></div>
-                  <span class="w-6 h-6 rounded-full bg-lime text-ink flex items-center justify-center shrink-0">
-                    <i data-lucide="moon" class="w-3 h-3"></i>
-                  </span>
-                  <div class="flex-1 border-t border-dashed border-forest/25"></div>
-                  <span class="w-1.5 h-1.5 rounded-full bg-forest/50 shrink-0"></span>
-                </div>
-
-                <div class="text-right min-w-0">
-                  <span class="text-[9.5px] uppercase font-bold text-muted tracking-wider block leading-none">Check-Out</span>
-                  <span class="font-display font-extrabold text-xs text-ink mt-1 block truncate">${esc(checkOut)}</span>
-                </div>
-              </div>
-
-              <!-- Location & Google Maps Action Bar -->
-              <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-                 class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-softpill/80 hover:bg-lime text-forest hover:text-ink text-[11px] font-display font-bold transition group/map">
-                <span class="flex items-center gap-1.5 min-w-0">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="truncate font-sans font-semibold text-ink">${esc(locationLabel)}</span>
-                </span>
-                <span class="inline-flex items-center gap-0.5 text-[10px] font-display font-extrabold uppercase tracking-wider shrink-0">
-                  Maps <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-                </span>
-              </a>
             </div>
           </div>
         `;
@@ -4997,71 +5053,151 @@
     }
 
     function openStayDetailModal(stayId) {
-      const s = appState.stays.find(x => x.id === stayId);
+      const idx = appState.stays.findIndex(x => x.id === stayId);
+      const s = idx > -1 ? appState.stays[idx] : null;
       if (!s) return;
-      const { checkIn, checkOut } = getStayCheckInOut(s);
+      const { checkIn, checkOut, checkInTime, checkOutTime } = getStayCheckInOut(s);
       const mapsHref = getStayMapsHref(s);
+      const stayHref = safeWebUrl(s.stayUrl || s.bookingUrl || '');
+      const locationLabel = s.location || s.city || 'Location TBD';
+      const fullAddress = getStayFullAddress(s);
+      const imgSrc = getStayImageSrc(s, idx);
 
       openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Accommodation Details</span>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
-            <i data-lucide="x" class="w-4 h-4 text-ink"></i>
-          </button>
-        </div>
+        <div class="relative w-full bg-[#F2F5F0] overflow-hidden">
+          <!-- Hero Image Top Section -->
+          <div class="relative h-64 sm:h-72 w-full bg-forest overflow-hidden">
+            <img id="stay-detail-hero-img" src="${esc(imgSrc)}" alt="${esc(s.name)}"
+                 onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
+                 class="w-full h-full object-cover object-center" />
+            <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/20 pointer-events-none"></div>
 
-        <div class="rounded-[24px] bg-canvas border border-hairline p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(s.city)}</span>
-            <span class="font-display font-extrabold text-base text-ink">${stayMoney(s)}</span>
-          </div>
+            <!-- Top Floating Controls -->
+            <div class="absolute top-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+              <button type="button" onclick="closeModal()" aria-label="Close"
+                      class="w-10 h-10 rounded-full bg-white/95 hover:bg-white text-ink flex items-center justify-center shadow-md transition">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
 
-          <div>
-            <h3 class="font-display font-extrabold text-xl text-ink leading-snug">${esc(s.name)}</h3>
-            <p class="text-xs text-muted mt-1 flex items-center gap-1">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-ink"></i>
-              <span>${esc(s.location || s.city)}</span>
-            </p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-dashed border-hairline">
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Check-In</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkIn)}</span>
-            </div>
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Check-Out</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(checkOut)}</span>
-            </div>
-            <div class="rounded-2xl bg-card p-3 border border-hairline">
-              <span class="text-[10px] uppercase font-bold text-muted block">Group</span>
-              <span class="font-display font-extrabold text-xs text-ink mt-0.5 block">${esc(s.guests || `${appState.meta.paxCount} Pax`)}</span>
+              ${isAdmin ? `
+                <div class="flex items-center gap-2">
+                  <label title="Upload Stay Photo" aria-label="Upload Stay Photo"
+                         class="cursor-pointer w-10 h-10 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <input type="file" accept="image/*" class="hidden" onchange="quickUploadStayPhoto(event, '${s.id}')" />
+                  </label>
+                  <button type="button" onclick="openStayModal('${s.id}')" title="Edit Stay" aria-label="Edit Stay"
+                          class="w-10 h-10 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
 
-          ${s.notes ? `
-            <div class="rounded-2xl bg-card border border-hairline p-3.5 flex items-start gap-2.5 text-xs text-ink">
-              <span class="w-5 h-5 rounded-full bg-lime text-ink flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="key-round" class="w-3 h-3"></i>
+          <!-- Overlapping Floating White Details Sheet -->
+          <div class="-mt-8 relative z-10 mx-3 rounded-[26px] bg-white p-5 shadow-[0_14px_34px_rgba(19,30,24,0.12)] border border-hairline/70 space-y-4">
+            <!-- Name, Location & Total Price -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink leading-snug">${esc(s.name)}</h3>
+                <p class="text-xs text-muted mt-0.5">${esc(locationLabel)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-ink leading-none block">${stayMoney(s)}</span>
+                <span class="text-[11px] font-medium text-muted block mt-0.5">total</span>
+              </div>
+            </div>
+
+            <!-- Check-In & Check-Out Pills -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3.5 py-2.5 flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
+                  <i data-lucide="log-in" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-muted block leading-none">Check-In</span>
+                  <span class="font-display font-bold text-xs text-ink block truncate mt-1">${esc(checkIn)}</span>
+                  ${checkInTime ? `<span class="text-[11px] font-semibold text-forest block truncate">${esc(checkInTime)}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3.5 py-2.5 flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-muted block leading-none">Check-Out</span>
+                  <span class="font-display font-bold text-xs text-ink block truncate mt-1">${esc(checkOut)}</span>
+                  ${checkOutTime ? `<span class="text-[11px] font-semibold text-forest block truncate">${esc(checkOutTime)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Full Address -->
+            <div>
+              <h4 class="font-display font-bold text-[13px] text-ink">Full Address</h4>
+              <p class="text-xs text-muted leading-relaxed mt-1 whitespace-pre-line">${esc(fullAddress || 'No full address added yet.')}</p>
+            </div>
+
+            <!-- Links: Google Maps & Hotel / Airbnb -->
+            <div class="space-y-2 pt-1">
+              <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer"
+                 class="w-full py-3 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>Open Google Maps</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+
+              ${stayHref ? `
+                <a href="${esc(stayHref)}" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-4 rounded-full bg-[#131E18] hover:bg-forest text-white font-display font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>Open Hotel / Airbnb Link</span>
+                </a>
+              ` : (isAdmin ? `
+                <button type="button" onclick="openStayModal('${s.id}')"
+                        class="w-full py-3 px-4 rounded-full border border-dashed border-hairline hover:border-forest bg-canvas text-muted hover:text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>+ Add Hotel / Airbnb Link</span>
+                </button>
+              ` : '')}
+            </div>
+          </div>
+
+          <!-- Bottom Dark Close Pill (matching reference) -->
+          <div class="py-4 flex justify-center">
+            <button type="button" onclick="closeModal()"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#131E18] hover:bg-forest text-white font-display font-bold text-xs shadow-lg transition">
+              <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center">
+                <i data-lucide="x" class="w-3 h-3"></i>
               </span>
-              <span class="leading-relaxed">${esc(s.notes)}</span>
-            </div>
-          ` : ''}
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer" class="${isAdmin ? '' : 'col-span-2'} py-3 rounded-full bg-ink hover:opacity-90 text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-            <span>Open Google Maps</span>
-          </a>
-          ${isAdmin ? `
-            <button onclick="openStayModal('${s.id}')" class="py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              <span>Edit Stay</span>
+              <span>Close</span>
             </button>
-          ` : ''}
+          </div>
         </div>
-      `);
+      `, { frameless: true });
+    }
+
+    async function quickUploadStayPhoto(e, stayId) {
+      if (!requireAdmin()) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const stay = appState.stays.find(x => x.id === stayId);
+      if (!stay) return;
+      try {
+        const compressed = await compressStayPhotoFile(file);
+        stay.imageFile = compressed;
+        stay.imageUrl = '';
+        persist();
+        renderSidebar();
+        const hero = document.getElementById('stay-detail-hero-img');
+        if (hero) hero.src = compressed.dataUrl;
+        lucide.createIcons();
+        showToast('Stay photo updated!');
+      } catch (err) {
+        showToast('Could not load photo');
+      }
     }
 
     // =========================================================================
@@ -5317,54 +5453,106 @@
       showToast('Pass removed');
     }
 
+    let _pendingStayImageFile = null;
+    let _clearStayImageFile = false;
+
     function openStayModal(stayId = '') {
       if (!requireAdmin()) return;
-      const existing = stayId ? appState.stays.find(s => s.id === stayId) : null;
-      const parsed = existing ? getStayCheckInOut(existing) : { checkIn: '', checkOut: '' };
+      const idx = stayId ? appState.stays.findIndex(s => s.id === stayId) : -1;
+      const existing = idx > -1 ? appState.stays[idx] : null;
+      const parsed = existing ? getStayCheckInOut(existing) : { checkIn: '', checkOut: '', checkInTime: '', checkOutTime: '' };
+      const previewSrc = existing ? getStayImageSrc(existing, idx) : DEFAULT_STAY_IMAGES[0];
+      const existingAddr = existing ? getStayFullAddress(existing) : '';
+      const existingStayUrl = existing ? (existing.stayUrl || existing.bookingUrl || '') : '';
+      _pendingStayImageFile = null;
+      _clearStayImageFile = false;
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Accommodation' : 'Add Accommodation'}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveStayForm(event, '${existing ? existing.id : ''}')" class="space-y-3 text-xs">
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Hotel / Airbnb Name</label>
-            <input id="f-stay-name" required value="${existing ? esc(existing.name) : ''}" placeholder="Dotonbori Family Stay" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <!-- Stay Image Upload & Preview -->
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 flex items-center gap-3">
+            <img id="f-stay-img-preview" src="${esc(previewSrc)}" alt="Stay photo preview"
+                 onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
+                 class="w-16 h-16 rounded-xl object-cover shrink-0 border border-hairline bg-white" />
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forest text-lime hover:opacity-90 font-display font-bold text-[11px] transition">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>Upload Image</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleStayImgUpload(event)" />
+                </label>
+                ${(existing?.imageFile || existing?.imageUrl) ? `
+                  <button type="button" onclick="clearStayPhotoInput()" class="px-2.5 py-1.5 rounded-full bg-white border border-hairline text-muted hover:text-ink font-display font-bold text-[10.5px] transition">
+                    Reset
+                  </button>
+                ` : ''}
+              </div>
+              <input id="f-stay-imgurl" value="${existing ? esc(existing.imageUrl || '') : ''}"
+                     oninput="if(this.value.trim()){ _pendingStayImageFile=null; _clearStayImageFile=true; const p=document.getElementById('f-stay-img-preview'); if(p) p.src=this.value.trim(); }"
+                     placeholder="Or paste image URL (optional)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-hairline text-[11px]" />
+            </div>
           </div>
+
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Accommodation Name</label>
+            <input id="f-stay-name" required value="${existing ? esc(existing.name) : ''}" placeholder="e.g. Aurora Luxe Villa" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Location</label>
+              <input id="f-stay-loc" required value="${existing ? esc(existing.location || existing.city || '') : ''}" placeholder="e.g. Dotonbori, Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Total Price</label>
+              <div class="flex gap-1.5">
+                <select id="f-stay-cur" aria-label="Currency" class="mt-1 px-2 py-2 rounded-xl bg-canvas border border-hairline">${[...new Set([appState.meta.currency,'RM','JPY','USD','SGD','EUR','GBP','IDR','THB','AUD','CNY','KRW'])].map(c => `<option ${c === (existing?.currency || appState.meta.currency) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+                <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" step="any" placeholder="3737" class="w-full min-w-0 mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Check-In Date</label>
               <input id="f-stay-checkin" required value="${esc(parsed.checkIn)}" placeholder="23 Jan 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Check-In Time</label>
+              <input id="f-stay-checkin-time" value="${esc(parsed.checkInTime)}" placeholder="e.g. 15:00" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
               <label class="font-bold text-muted uppercase text-[10px]">Check-Out Date</label>
               <input id="f-stay-checkout" required value="${esc(parsed.checkOut)}" placeholder="28 Jan 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">No. of Days &amp; Nights</label>
-              <input id="f-stay-city" required value="${existing ? esc(existing.city) : ''}" placeholder="5 days, 4 nights" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Total Cost</label>
-              <div class="flex gap-1.5"><select id="f-stay-cur" aria-label="Currency" class="mt-1 px-2 py-2 rounded-xl bg-canvas border border-hairline">${[...new Set([appState.meta.currency,'RM','JPY','USD','SGD','EUR','GBP','IDR','THB','AUD','CNY','KRW'])].map(c => `<option ${c === (existing?.currency || appState.meta.currency) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-              <input id="f-stay-cost" type="number" required value="${existing ? existing.cost : ''}" step="any" placeholder="3737" class="w-full min-w-0 mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" /></div>
+              <label class="font-bold text-muted uppercase text-[10px]">Check-Out Time</label>
+              <input id="f-stay-checkout-time" value="${esc(parsed.checkOutTime)}" placeholder="e.g. 11:00" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
+
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Location / Address (Displayed on Front Card)</label>
-            <input id="f-stay-loc" required value="${existing ? esc(existing.location || '') : ''}" placeholder="Dotonbori, Chuo Ward, Osaka" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <label class="font-bold text-muted uppercase text-[10px]">Full Address</label>
+            <textarea id="f-stay-address" rows="2" placeholder="Full street address, building & postal code" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${esc(existingAddr)}</textarea>
           </div>
+
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional — Auto-generated from Location if blank)</label>
+            <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
             <input id="f-stay-mapurl" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
+
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Address</label>
-            <textarea id="f-stay-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
+            <label class="font-bold text-muted uppercase text-[10px]">Hotel / Airbnb Link (Optional)</label>
+            <input id="f-stay-url" value="${esc(existingStayUrl)}" placeholder="https://www.airbnb.com/... or hotel booking URL" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
+
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Stay' : 'Add Stay'}</button>
             ${existing ? `<button type="button" onclick="deleteStay('${existing.id}')" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">Delete</button>` : ''}
@@ -5373,26 +5561,71 @@
       `);
     }
 
+    async function handleStayImgUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressStayPhotoFile(file);
+        _pendingStayImageFile = compressed;
+        _clearStayImageFile = false;
+        const preview = document.getElementById('f-stay-img-preview');
+        if (preview) preview.src = compressed.dataUrl;
+        const urlInp = document.getElementById('f-stay-imgurl');
+        if (urlInp) urlInp.value = '';
+        showToast('Stay photo ready — tap Save!');
+      } catch (err) {
+        showToast('Could not load image');
+      }
+    }
+
+    function clearStayPhotoInput() {
+      _pendingStayImageFile = null;
+      _clearStayImageFile = true;
+      const urlInp = document.getElementById('f-stay-imgurl');
+      if (urlInp) urlInp.value = '';
+      const preview = document.getElementById('f-stay-img-preview');
+      if (preview) preview.src = DEFAULT_STAY_IMAGES[0];
+    }
+
     function saveStayForm(e, stayId) {
       e.preventDefault();
+      const existing = stayId ? appState.stays.find(s => s.id === stayId) : null;
       const checkIn = document.getElementById('f-stay-checkin').value.trim();
+      const checkInTime = document.getElementById('f-stay-checkin-time').value.trim();
       const checkOut = document.getElementById('f-stay-checkout').value.trim();
+      const checkOutTime = document.getElementById('f-stay-checkout-time').value.trim();
       const loc = document.getElementById('f-stay-loc').value.trim();
+      const address = document.getElementById('f-stay-address').value.trim();
       const rawMapUrl = document.getElementById('f-stay-mapurl').value.trim();
+      const stayUrl = document.getElementById('f-stay-url').value.trim();
+      const imageUrl = document.getElementById('f-stay-imgurl').value.trim();
+
+      let imageFile = existing?.imageFile || null;
+      if (_pendingStayImageFile) {
+        imageFile = _pendingStayImageFile;
+      } else if (_clearStayImageFile || imageUrl) {
+        imageFile = null;
+      }
 
       const obj = {
         id: stayId || ('stay-' + Date.now()),
-        city: document.getElementById('f-stay-city').value.trim(),
+        city: existing?.city || loc,
         checkIn,
+        checkInTime,
         checkOut,
+        checkOutTime,
         dates: `${checkIn} – ${checkOut}`,
         name: document.getElementById('f-stay-name').value.trim(),
         location: loc,
-        mapUrl: rawMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}`,
+        address,
+        notes: address,
+        mapUrl: rawMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || loc)}`,
+        stayUrl,
+        imageUrl,
+        imageFile,
         cost: Number(document.getElementById('f-stay-cost').value || 0),
         currency: document.getElementById('f-stay-cur').value,
-        guests: `${appState.meta.paxCount} Pax`,
-        notes: document.getElementById('f-stay-notes').value.trim()
+        guests: existing?.guests || `${appState.meta.paxCount} Pax`
       };
       if (stayId) {
         const idx = appState.stays.findIndex(s => s.id === stayId);
@@ -5400,6 +5633,8 @@
       } else {
         appState.stays.push(obj);
       }
+      _pendingStayImageFile = null;
+      _clearStayImageFile = false;
       persist();
       renderSidebar();
       lucide.createIcons();
@@ -9434,13 +9669,11 @@
 
       // Filter Pills (matching Checklist pills with count badges)
       const cats = [...new Set(items.map(i => i.category || 'Other'))];
-      const filters = ['All', 'To Book', 'Booked', ...cats];
+      const filters = ['All', ...cats];
       if (!filters.includes(selectedBookEarlyFilter)) selectedBookEarlyFilter = 'All';
 
       const countFor = (f) => {
         if (f === 'All') return items.length;
-        if (f === 'To Book') return pendingCount;
-        if (f === 'Booked') return bookedCount;
         return items.filter(i => (i.category || 'Other') === f).length;
       };
 
@@ -9461,8 +9694,6 @@
 
       const filtered = items.filter(it => {
         if (selectedBookEarlyFilter === 'All') return true;
-        if (selectedBookEarlyFilter === 'To Book') return it.status !== 'Booked';
-        if (selectedBookEarlyFilter === 'Booked') return it.status === 'Booked';
         return (it.category || 'Other') === selectedBookEarlyFilter;
       });
 
@@ -10367,13 +10598,11 @@
 
       // Filter Pills (matching Checklist pills with count badges)
       const cats = [...new Set(items.map(b => b.category || 'Other'))];
-      const filters = ['All', 'Pending', 'Paid', ...cats];
+      const filters = ['All', ...cats];
       if (!filters.includes(selectedBudgetFilter)) selectedBudgetFilter = 'All';
 
       const countFor = (f) => {
         if (f === 'All') return items.length;
-        if (f === 'Pending') return items.filter(b => !b.paid).length;
-        if (f === 'Paid') return items.filter(b => b.paid).length;
         return items.filter(b => (b.category || 'Other') === f).length;
       };
 
@@ -10394,8 +10623,6 @@
 
       const filtered = items.filter(b => {
         if (selectedBudgetFilter === 'All') return true;
-        if (selectedBudgetFilter === 'Pending') return !b.paid;
-        if (selectedBudgetFilter === 'Paid') return !!b.paid;
         return (b.category || 'Other') === selectedBudgetFilter;
       });
 
@@ -10613,9 +10840,12 @@
     // =========================================================================
     // 11. MODAL & BOOTSTRAP
     // =========================================================================
-    function openModal(html) {
+    function openModal(html, opts = {}) {
       const root = document.getElementById('modal-root');
       const box = document.getElementById('modal-box');
+      box.className = opts.frameless
+        ? 'bg-[#F2F5F0] rounded-[32px] max-w-[430px] w-full p-0 shadow-2xl border border-white/60 max-h-[92vh] overflow-y-auto overflow-x-hidden'
+        : 'bg-card rounded-[28px] max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto';
       box.innerHTML = html;
       root.classList.remove('hidden');
       root.classList.add('flex');
@@ -10683,6 +10913,9 @@
         t.mapFile = marker(t.mapFile, 'map-' + t.id);
         (t.transferSteps || []).forEach((x, i) => { x.mapFile = marker(x.mapFile, 'map-' + t.id + '-' + i); });
       });
+      (lite.stays || []).forEach(s => {
+        if (s.imageFile) s.imageFile = marker(s.imageFile, 'stay-' + s.id);
+      });
       if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
         lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
       }
@@ -10698,6 +10931,9 @@
         (t.transferSteps || []).forEach((x, i) => {
           if (x.mapFile && x.mapFile.dataUrl) out.push({ key: 'map-' + t.id + '-' + i, file: x.mapFile });
         });
+      });
+      (state.stays || []).forEach(s => {
+        if (s.imageFile && s.imageFile.dataUrl) out.push({ key: 'stay-' + s.id, file: s.imageFile });
       });
       return out;
     }
@@ -10901,6 +11137,7 @@
       if (hasTripParam) {
         if (appShellEl) appShellEl.classList.remove('hidden');
         renderAll();
+        hydrateStayImages();
         initCloud();
         syncBottomNav();
       } else if (lastScreen === 'folders_home') {

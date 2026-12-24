@@ -35,7 +35,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -2048,106 +2048,287 @@
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] w-full max-w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden overscroll-x-none font-display text-[#0F172A]';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
+      el.className = 'fixed inset-0 z-[85] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-x-none';
       el.style.touchAction = 'pan-y';
 
       el.innerHTML = `
         <style>
-          #user-home-screen .tr-top-pill {
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #475569;
-            transition: all 0.2s ease;
-            white-space: nowrap;
+          #user-home-screen {
+            --bg: #F5F8F2;
+            --surface: #FFFFFF;
+            --surface-sage: #EAF0E5;
+            --surface-soft: #F0F4EC;
+            --border: #E0E7DA;
+            --forest: #1B3B2B;
+            --forest-mid: #254E3A;
+            --forest-tile: rgba(255, 255, 255, 0.11);
+            --lime: #D2F24A;
+            --lime-hover: #C4E738;
+            --ink: #131E18;
+            --muted: #65756B;
+            --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--ink);
           }
-          @media (min-width: 640px) {
-            #user-home-screen .tr-top-pill {
-              padding: 7px 18px;
-              font-size: 12px;
+          #user-home-screen *, #user-home-screen *::before, #user-home-screen *::after { box-sizing: border-box; }
+          #user-home-screen button, #user-home-screen input { font-family: inherit; }
+
+          #user-home-screen .dash-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 18px 18px 104px;
+            min-height: 100dvh;
+          }
+          @media (min-width: 860px) {
+            #user-home-screen .dash-shell { padding: 24px 36px 52px; }
+          }
+
+          /* Desktop Top Navbar */
+          #user-home-screen .desktop-nav { display: none; }
+          @media (min-width: 860px) {
+            #user-home-screen .desktop-nav {
+              display: flex; align-items: center; justify-content: space-between;
+              margin-bottom: 28px; padding: 10px 14px 10px 22px; border-radius: 999px;
+              background: var(--surface); border: 1px solid var(--border);
+              box-shadow: 0 8px 24px rgba(27, 59, 43, 0.05);
             }
+            #user-home-screen .d-brand {
+              font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+              letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
+              display: inline-flex; align-items: center; gap: 8px; user-select: none;
+              background: none; border: 0;
+            }
+            #user-home-screen .d-brand-dot {
+              width: 10px; height: 10px; border-radius: 50%;
+              background: var(--lime); border: 2px solid var(--forest);
+            }
+            #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 6px; }
+            #user-home-screen .d-pill {
+              padding: 9px 18px; border-radius: 999px; border: 0; background: transparent;
+              color: var(--muted); font-family: var(--font-display); font-size: 0.84rem; font-weight: 600;
+              cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.18s ease;
+            }
+            #user-home-screen .d-pill:hover { color: var(--ink); background: var(--surface-soft); }
+            #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+            #user-home-screen .btn-new-trip {
+              padding: 10px 18px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF;
+              font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+              display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s ease, transform 0.18s ease;
+            }
+            #user-home-screen .btn-new-trip:hover { background: var(--forest-mid); transform: translateY(-1px); }
           }
-          #user-home-screen .tr-top-pill:hover {
-            color: #0F172A;
-            background: rgba(255, 255, 255, 0.75);
+
+          /* Mobile Floating Bottom Pill Navbar */
+          #user-home-screen .mobile-bottom-nav {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40;
+            width: min(92vw, 390px); padding: 8px 10px; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border);
+            box-shadow: 0 12px 32px rgba(27, 59, 43, 0.12);
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
           }
-          #user-home-screen .tr-top-pill.active {
-            background: #0F172A;
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+          @media (min-width: 860px) {
+            #user-home-screen .mobile-bottom-nav { display: none; }
           }
-          .tr-card {
-            background: #FFFFFF;
-            border-radius: 22px;
-            border: 1px solid #BAE6FD;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
+          #user-home-screen .m-nav-btn {
+            height: 46px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: 0.72rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s ease;
           }
-          .tr-map-pin {
-            position: absolute;
-            transform: translate(-50%, calc(-100% - 4px));
-            transition: transform 0.2s ease;
-            z-index: 15;
+          #user-home-screen .m-nav-btn.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+
+          #user-home-screen .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+          #user-home-screen .sec-title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; color: var(--ink); }
+          #user-home-screen .see-all-btn { background: none; border: 0; color: var(--forest); font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+          #user-home-screen .see-all-btn:hover { text-decoration: underline; }
+          #user-home-screen .pv-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 6px 20px rgba(27, 59, 43, 0.04); }
+
+          #user-home-screen .home-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+          #user-home-screen .user-greet { display: flex; align-items: center; gap: 12px; }
+          #user-home-screen .avatar-sm { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--border); }
+          #user-home-screen .greet-sub { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+          #user-home-screen .greet-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); letter-spacing: -0.02em; }
+          #user-home-screen .icon-circle-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: background 0.18s ease; }
+          #user-home-screen .icon-circle-btn:hover { background: var(--surface-sage); }
+          #user-home-screen .notif-dot { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1.5px solid var(--forest); }
+
+          #user-home-screen .home-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+          @media (min-width: 860px) {
+            #user-home-screen .home-grid { grid-template-columns: 1.25fr 0.75fr; align-items: start; gap: 24px; }
           }
-          .tr-map-pin:hover {
-            transform: translate(-50%, calc(-100% - 7px)) scale(1.06);
-            z-index: 25;
+
+          #user-home-screen .planner-hero-card {
+            background: linear-gradient(155deg, #1E4230 0%, #163325 100%); color: #FFFFFF;
+            border-radius: 28px; padding: 22px; box-shadow: 0 18px 40px rgba(27, 59, 43, 0.22);
+            display: flex; flex-direction: column; gap: 16px; cursor: pointer; transition: transform 0.2s ease;
           }
-          @keyframes trFadeIn {
-            from { opacity: 0.4; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+          #user-home-screen .planner-hero-card:hover { transform: translateY(-2px); }
+          #user-home-screen .planner-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+          #user-home-screen .planner-kicker { font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; color: rgba(255, 255, 255, 0.75); }
+          #user-home-screen .lime-badge { padding: 6px 12px; border-radius: 999px; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; }
+          #user-home-screen .planner-hero-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.45rem, 4.5vw, 1.85rem); line-height: 1.18; letter-spacing: -0.025em; color: #FFFFFF; }
+          #user-home-screen .planner-hero-sub { font-size: 0.84rem; color: rgba(255, 255, 255, 0.72); margin-top: 6px; line-height: 1.45; }
+          #user-home-screen .progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+          #user-home-screen .progress-fill { height: 100%; border-radius: 999px; background: var(--lime); }
+          #user-home-screen .forest-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+          #user-home-screen .f-tile { padding: 12px 10px; border-radius: 16px; background: var(--forest-tile); border: 1px solid rgba(255, 255, 255, 0.08); }
+          #user-home-screen .f-tile-val { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: #FFFFFF; }
+          #user-home-screen .f-tile-lbl { font-size: 0.72rem; color: rgba(255, 255, 255, 0.68); margin-top: 3px; }
+          #user-home-screen .planner-cta-btn {
+            width: 100%; height: 48px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink);
+            font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.18s ease, transform 0.18s ease;
           }
-          .tr-anim { animation: trFadeIn 0.22s ease both; }
+          #user-home-screen .planner-cta-btn:hover { background: var(--lime-hover); transform: translateY(-1px); }
+
+          #user-home-screen .highlights-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+          #user-home-screen .dest-mini-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; text-align: left; }
+          #user-home-screen .dest-mini-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08); }
+          #user-home-screen .dest-mini-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block; }
+          #user-home-screen .dest-mini-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 0 4px; }
+          #user-home-screen .dest-mini-title { font-family: var(--font-display); font-weight: 700; font-size: 0.86rem; color: var(--ink); }
+          #user-home-screen .dest-mini-sub { font-size: 0.72rem; color: var(--muted); }
+          #user-home-screen .lime-arrow-sm { width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+          #user-home-screen .home-panel { padding: 18px; }
+          #user-home-screen .mini-task-list { display: flex; flex-direction: column; gap: 10px; }
+          #user-home-screen .mini-task-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 16px; background: var(--surface-soft); border: 1px solid transparent; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease; text-align: left; width: 100%; }
+          #user-home-screen .mini-task-item:hover { border-color: var(--forest); background: var(--surface-sage); }
+          #user-home-screen .task-icon-box { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+          #user-home-screen .ti-book { background: var(--lime); color: var(--ink); }
+          #user-home-screen .ti-pay { background: var(--forest); color: var(--lime); }
+          #user-home-screen .ti-prep { background: var(--surface-sage); color: var(--forest); }
+
+          /* TRIPS FOLDERS */
+          #user-home-screen .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; }
+          #user-home-screen .page-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.75rem, 5vw, 2.2rem); letter-spacing: -0.03em; color: var(--ink); }
+          #user-home-screen .trips-meta-right { display: flex; align-items: center; gap: 10px; }
+          #user-home-screen .folder-count { font-family: var(--font-display); font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+          #user-home-screen .add-folder-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(27, 59, 43, 0.12); transition: transform 0.18s ease, background 0.18s ease; }
+          #user-home-screen .add-folder-btn:hover { transform: scale(1.06); background: var(--lime-hover); }
+          #user-home-screen .folders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+          @media (min-width: 720px) { #user-home-screen .folders-grid { grid-template-columns: repeat(3, 1fr); gap: 28px 22px; } }
+          @media (min-width: 1024px) { #user-home-screen .folders-grid { grid-template-columns: repeat(4, 1fr); } }
+          #user-home-screen .trip-folder { position: relative; padding-top: 34px; cursor: pointer; transition: transform 0.22s ease; text-align: left; background: none; border: 0; width: 100%; }
+          #user-home-screen .trip-folder:hover { transform: translateY(-4px); }
+          #user-home-screen .folder-back { position: absolute; top: 14px; left: 0; right: 0; height: 62px; border-radius: 16px 16px 0 0; background: var(--f-back); }
+          #user-home-screen .folder-back::before { content: ''; position: absolute; top: -12px; left: 0; width: 44%; height: 18px; border-radius: 12px 14px 0 0; background: var(--f-back); }
+          #user-home-screen .folder-peeks { position: absolute; top: 2px; left: 12px; right: 12px; height: 58px; z-index: 2; pointer-events: none; }
+          #user-home-screen .peek-photo { position: absolute; width: 54px; height: 54px; border-radius: 11px; object-fit: cover; border: 2.5px solid #FFFFFF; box-shadow: 0 6px 14px rgba(27, 59, 43, 0.18); transition: transform 0.25s ease; }
+          #user-home-screen .peek-photo.p1 { left: 6px; top: 6px; transform: rotate(-9deg); }
+          #user-home-screen .peek-photo.p2 { left: 50%; top: 0; transform: translateX(-50%) rotate(2deg); z-index: 2; width: 60px; height: 58px; }
+          #user-home-screen .peek-photo.p3 { right: 6px; top: 7px; transform: rotate(9deg); }
+          #user-home-screen .trip-folder:hover .peek-photo.p1 { transform: translateY(-4px) rotate(-12deg); }
+          #user-home-screen .trip-folder:hover .peek-photo.p2 { transform: translateX(-50%) translateY(-6px) rotate(1deg); }
+          #user-home-screen .trip-folder:hover .peek-photo.p3 { transform: translateY(-4px) rotate(12deg); }
+          #user-home-screen .folder-front { position: relative; z-index: 3; border-radius: 16px 20px 18px 18px; padding: 18px 15px 15px; min-height: 110px; background: var(--f-front); border: 1px solid var(--f-border, transparent); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.1); display: flex; flex-direction: column; justify-content: space-between; }
+          #user-home-screen .folder-name { font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; color: var(--f-ink); line-height: 1.2; }
+          #user-home-screen .folder-foot { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          #user-home-screen .folder-sub { font-size: 0.74rem; color: var(--f-sub); font-weight: 500; }
+          #user-home-screen .folder-flag { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 2px solid #FFFFFF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--surface-soft); }
+          #user-home-screen .folder-flag img { width: 100%; height: 100%; object-fit: cover; }
+          #user-home-screen .f-forest { --f-back: #132C1F; --f-front: #1B3B2B; --f-ink: #FFFFFF; --f-sub: rgba(255,255,255,0.72); }
+          #user-home-screen .f-lime { --f-back: #B6D835; --f-front: #D2F24A; --f-ink: #131E18; --f-sub: rgba(19,30,24,0.7); }
+          #user-home-screen .f-sage { --f-back: #CAD8C1; --f-front: #E2ECDC; --f-ink: #131E18; --f-sub: #54665B; }
+          #user-home-screen .f-white { --f-back: #D8E2D2; --f-front: #FFFFFF; --f-ink: #131E18; --f-sub: #65756B; --f-border: #E0E7DA; }
+
+          /* TASK PAGE */
+          #user-home-screen .task-filter-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
+          #user-home-screen .filter-pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.18s ease; }
+          #user-home-screen .filter-pill.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+          #user-home-screen .task-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+          @media (min-width: 860px) { #user-home-screen .task-list { grid-template-columns: repeat(2, 1fr); } }
+          #user-home-screen .task-card { padding: 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; transition: border-color 0.2s ease; }
+          #user-home-screen .task-card:hover { border-color: var(--forest); }
+          #user-home-screen .task-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+          #user-home-screen .task-title { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+          #user-home-screen .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+          #user-home-screen .task-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; margin-right: 6px; }
+          #user-home-screen .tag-book { background: var(--lime); color: var(--ink); }
+          #user-home-screen .tag-pay { background: var(--forest); color: #FFFFFF; }
+          #user-home-screen .tag-prep { background: var(--surface-sage); color: var(--forest); }
+          #user-home-screen .task-action-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); font-family: var(--font-display); font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; transition: all 0.18s ease; }
+          #user-home-screen .task-action-btn:hover { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
+
+          /* PROFILE PAGE */
+          #user-home-screen .profile-wrap { max-width: 560px; margin: 0 auto; }
+          #user-home-screen .profile-hero-wrap { position: relative; padding-top: 44px; margin-bottom: 18px; }
+          #user-home-screen .profile-avatar-lg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 4; width: 90px; height: 90px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-weight: 800; font-size: 2rem; display: flex; align-items: center; justify-content: center; border: 4px solid var(--bg); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.16); }
+          #user-home-screen .profile-card { padding: 58px 22px 22px; }
+          #user-home-screen .profile-id-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+          #user-home-screen .profile-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--ink); }
+          #user-home-screen .profile-handle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+          #user-home-screen .organizer-pill { padding: 6px 13px; border-radius: 999px; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+          #user-home-screen .profile-stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+          #user-home-screen .p-stat-tile { padding: 14px 10px; border-radius: 18px; background: var(--surface-soft); text-align: center; }
+          #user-home-screen .p-stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--ink); line-height: 1; }
+          #user-home-screen .p-stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+          #user-home-screen .profile-banner { padding: 14px 16px; border-radius: 18px; background: var(--forest); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+          #user-home-screen .pb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+          #user-home-screen .pb-title { font-family: var(--font-display); font-weight: 700; font-size: 0.86rem; }
+          #user-home-screen .pb-sub { font-size: 0.72rem; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
+          #user-home-screen .pb-btn { padding: 8px 14px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 0.74rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+          #user-home-screen .docs-card { padding: 18px; margin-bottom: 18px; }
+          #user-home-screen .doc-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; cursor: pointer; text-align: left; }
+          #user-home-screen .doc-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+          #user-home-screen .doc-title { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+          #user-home-screen .doc-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+          #user-home-screen .status-pill { padding: 5px 11px; border-radius: 999px; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+          #user-home-screen .st-valid { background: var(--surface-sage); color: var(--forest); }
+          #user-home-screen .st-warn { background: var(--lime); color: var(--ink); }
+          #user-home-screen .st-alert { background: #FEE2E2; color: #B91C1C; }
+          #user-home-screen .menu-card { padding: 6px 18px; }
+          #user-home-screen .menu-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 15px 2px; color: var(--ink); font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: color 0.18s ease; }
+          #user-home-screen .menu-row:last-child { border-bottom: 0; }
+          #user-home-screen .menu-row:hover { color: var(--forest); }
+          #user-home-screen .menu-row-left { display: flex; align-items: center; gap: 12px; }
+          #user-home-screen .tr-map-pin { position: absolute; transform: translate(-50%, calc(-100% - 4px)); transition: transform 0.2s ease; z-index: 15; }
+          #user-home-screen .tr-map-pin:hover { transform: translate(-50%, calc(-100% - 7px)) scale(1.06); z-index: 25; }
         </style>
 
-        <!-- UNIFIED SKY-TO-CANVAS BACKDROP + CRISP WHITE INNER DASHBOARD -->
-        <div class="w-full max-w-full overflow-x-hidden min-h-screen lg:h-screen flex flex-col justify-between px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 gap-2.5">
-
-          <!-- =============================================================== -->
-          <!-- 1. TOP NAVBAR: Logo | Dashboard & Planners | Profile & Logout   -->
-          <!-- =============================================================== -->
-          <header class="flex items-center justify-between gap-1 sm:gap-2 shrink-0 w-full min-w-0">
-            <!-- Left: Borderless Logo -->
-            <button type="button" onclick="openUserTripsHome(currentUser, false)" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <img src="./logo.png?v=2" alt="Pinvara" class="w-7 h-7 sm:w-8 sm:h-8 object-cover rounded-full" onerror="this.style.display='none'" />
-              <span class="font-extrabold text-sm sm:text-lg tracking-tight text-[#0F172A]">Pinvara</span>
+        <div class="dash-shell">
+          <!-- DESKTOP TOP NAVBAR -->
+          <header class="desktop-nav">
+            <button type="button" class="d-brand" onclick="trGo('home')">
+              <span class="d-brand-dot"></span>
+              <span>Pinvara</span>
             </button>
-
-            <!-- Center: Dashboard & Planners -->
-            <nav class="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/85 backdrop-blur-md border border-white shadow-2xs shrink-0">
-              <button type="button" data-hub="dashboard" class="tr-top-pill active" onclick="trGo('dashboard')">Dashboard</button>
-              <button type="button" data-hub="planners" class="tr-top-pill" onclick="trGo('planners')">Planners</button>
+            <nav class="d-nav-pills" aria-label="Primary Navigation">
+              <button type="button" class="d-pill active" data-hub="home" onclick="trGo('home')"><i data-lucide="home" class="w-4 h-4"></i>Home</button>
+              <button type="button" class="d-pill" data-hub="trips" onclick="trGo('trips')"><i data-lucide="folder" class="w-4 h-4"></i>Trips</button>
+              <button type="button" class="d-pill" data-hub="task" onclick="trGo('task')"><i data-lucide="check-square" class="w-4 h-4"></i>Task</button>
+              <button type="button" class="d-pill" data-hub="profile" onclick="trGo('profile')"><i data-lucide="user" class="w-4 h-4"></i>Profile</button>
             </nav>
-
-            <!-- Right: Profile Icon beside Log Out Icon -->
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-              <button type="button" id="uh-profile-btn" onclick="openAccountCard()" title="Profile" aria-label="Profile"
-                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden bg-white border border-[#BAE6FD] shadow-2xs flex items-center justify-center hover:ring-2 hover:ring-[#0284C7] transition shrink-0">
-                ${avatarSvg(savedAv)}
-              </button>
-              <button type="button" onclick="signOutUser()" title="Log Out" aria-label="Log Out"
-                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-red-50 text-[#0F172A] hover:text-red-600 border border-white shadow-2xs flex items-center justify-center transition shrink-0">
-                <i data-lucide="log-out" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-              </button>
-            </div>
+            <button type="button" class="btn-new-trip" onclick="openTemplateChoiceModal(currentUser)">
+              <i data-lucide="plus" class="w-4 h-4"></i>New Trip
+            </button>
           </header>
 
-          <!-- =============================================================== -->
-          <!-- 2. MAIN WHITE DASHBOARD CONTAINER CARD (Clean, No Extra Banner)  -->
-          <!-- =============================================================== -->
-          <div class="flex-1 min-h-0 rounded-[26px] sm:rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
-
-            <!-- 4-COLUMN BENTO DASHBOARD BODY -->
-            <div id="tr-bento-body" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5"></div>
-
-          </div>
-
+          <!-- DYNAMIC TAB BODY -->
+          <div id="tr-bento-body"></div>
         </div>
+
+        <!-- MOBILE FLOATING BOTTOM NAVBAR -->
+        <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+          <button type="button" class="m-nav-btn active" data-hub="home" onclick="trGo('home')">
+            <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
+          </button>
+          <button type="button" class="m-nav-btn" data-hub="trips" onclick="trGo('trips')">
+            <i data-lucide="folder" class="w-4 h-4"></i><span>Trips</span>
+          </button>
+          <button type="button" class="m-nav-btn" data-hub="task" onclick="trGo('task')">
+            <i data-lucide="check-square" class="w-4 h-4"></i><span>Task</span>
+          </button>
+          <button type="button" class="m-nav-btn" data-hub="profile" onclick="trGo('profile')">
+            <i data-lucide="user" class="w-4 h-4"></i><span>Profile</span>
+          </button>
+        </nav>
       `;
 
       document.body.appendChild(el);
-      window._trPage = 'dashboard';
+      window._trPage = 'home';
+      window._trTaskFilter = 'All';
       renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
     }
@@ -2792,32 +2973,27 @@
       const list = window._uhTripList || [];
       const bodyBox = document.getElementById('tr-bento-body');
       if (!bodyBox) return;
-      bodyBox.className = 'flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5';
-      if (window._trPage === 'planners') return renderPlannersPage(bodyBox);
-      if (window._trPage === 'map') { bodyBox.className = 'flex-1 min-h-0 flex flex-col'; return openFullWorldMapPage(); }
+      const page = window._trPage || 'home';
+      if (page === 'map') {
+        bodyBox.className = 'min-h-[70vh] flex flex-col';
+        return openFullWorldMapPage();
+      }
+      bodyBox.className = '';
 
       const userDocs = currentUser ? getUserDocuments(currentUser.uid) : [];
       const hasTrips = list.length > 0;
-      const activeIdx = hasTrips ? Math.min(window._uhSelectedIdx || 0, list.length - 1) : 0;
-      const spotlight = hasTrips ? list[activeIdx] : null;
+      const spotlight = hasTrips ? list[0] : null;
+      const who = currentUser?.displayName || (currentUser?.email ? currentUser.email.split('@')[0] : 'Traveler');
+      const savedAv = currentUser ? localStorage.getItem('pinvara_avatar_' + currentUser.uid) : null;
 
-      // 1. Sort Documents by Urgency
-      const urgentDocs = [...userDocs]
-        .map(doc => ({ doc, meta: evaluateDocumentStatus(doc, list) }))
-        .sort((a, b) => a.meta.urgency - b.meta.urgency);
-
-      // 2. Aggregate "Action Needed" tasks from EVERY trip
+      // Aggregate Action Needed tasks from upcoming trips (Book Early, Budget, Checklist)
       const actionTasks = [];
       list.forEach(t => {
         (t.bookEarly || []).forEach(b => {
           if (b.status !== 'Booked') {
             actionTasks.push({
-              tripId: t.id,
-              tripName: t.country || t.name,
-              type: 'Booking',
-              badgeCls: 'bg-amber-100 text-amber-800',
-              title: b.title,
-              dueText: b.bookBy || b.forDate || 'Book soon',
+              tripId: t.id, tripName: t.name, type: 'Booking',
+              title: b.title, dueText: b.bookBy || b.forDate || 'Book soon',
               sortKey: b.forDate || '9999'
             });
           }
@@ -2825,26 +3001,17 @@
         (t.budget || []).forEach(exp => {
           if (!exp.paid) {
             actionTasks.push({
-              tripId: t.id,
-              tripName: t.country || t.name,
-              type: 'Payment',
-              badgeCls: 'bg-rose-100 text-rose-700',
-              title: `Pay ${exp.title}`,
-              dueText: `${t.currency}${Number(exp.amount || 0).toLocaleString()} due`,
+              tripId: t.id, tripName: t.name, type: 'Payment',
+              title: `Pay ${exp.title}`, dueText: `${t.currency}${Number(exp.amount || 0).toLocaleString()} pending`,
               sortKey: t.departureDate || '9999'
             });
           }
         });
         (t.checklist || []).forEach(ck => {
           if (!ck.done) {
-            const isDoc = /passport|visa|eta|insurance|doc/i.test((ck.group || '') + ' ' + (ck.text || ''));
             actionTasks.push({
-              tripId: t.id,
-              tripName: t.country || t.name,
-              type: isDoc ? 'Visa / Doc' : 'Packing',
-              badgeCls: isDoc ? 'bg-purple-100 text-purple-700' : 'bg-sky-100 text-sky-700',
-              title: ck.text,
-              dueText: t.departureDate ? `Before ${t.departureDate}` : (ck.group || 'Checklist'),
+              tripId: t.id, tripName: t.name, type: 'Prep',
+              title: ck.text, dueText: t.departureDate ? `Before ${t.departureDate}` : (ck.group || 'Checklist'),
               sortKey: t.departureDate || '9999'
             });
           }
@@ -2852,349 +3019,362 @@
       });
       actionTasks.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
 
-      // 3. Recent Activity Feed
-      const recentFeed = [];
-      list.forEach(t => {
-        (t.stays || []).forEach(s => {
-          recentFeed.push({ icon: 'home', color: 'text-[#0284C7] bg-[#E0F2FE]', text: `Added ${s.name}`, sub: t.country || t.name, tripId: t.id });
-        });
-        (t.budget || []).filter(b => b.paid).forEach(b => {
-          recentFeed.push({ icon: 'check-circle-2', color: 'text-emerald-700 bg-emerald-100', text: `Paid ${b.title}`, sub: `${t.currency}${Number(b.amount || 0).toLocaleString()} · ${t.country || t.name}`, tripId: t.id });
-        });
-        (t.bookEarly || []).filter(b => b.status === 'Booked').forEach(b => {
-          recentFeed.push({ icon: 'ticket', color: 'text-indigo-700 bg-indigo-100', text: `Booked ${b.title}`, sub: t.country || t.name, tripId: t.id });
-        });
-      });
-      if (!recentFeed.length && hasTrips) {
-        recentFeed.push({ icon: 'sparkles', color: 'text-[#0284C7] bg-[#E0F2FE]', text: `Created ${list[0].name}`, sub: 'Ready to plan', tripId: list[0].id });
+      // ---- TAB 1: HOME ----
+      if (page === 'home' || page === 'dashboard') {
+        let readyPct = 0;
+        if (spotlight) {
+          const totalItems = (spotlight.bookEarly?.length || 0) + (spotlight.budget?.length || 0) + (spotlight.checklist?.length || 0);
+          const doneItems = (spotlight.bookEarly || []).filter(b => b.status === 'Booked').length
+            + (spotlight.budget || []).filter(b => b.paid).length
+            + (spotlight.checklist || []).filter(c => c.done).length;
+          readyPct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : (spotlight.daysCount > 0 ? 40 : 15);
+        }
+        const nextStops = list.slice(1, 3);
+
+        bodyBox.innerHTML = `
+          <div class="home-top-row">
+            <div class="user-greet">
+              <div id="uh-profile-btn" class="avatar-sm" onclick="trGo('profile')" style="cursor:pointer;">${avatarSvg(savedAv)}</div>
+              <div>
+                <div class="greet-sub">Welcome back,</div>
+                <div class="greet-name">${esc(who)}</div>
+              </div>
+            </div>
+            <button type="button" class="icon-circle-btn" aria-label="Tasks" onclick="trGo('task')">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              ${actionTasks.length > 0 ? '<span class="notif-dot"></span>' : ''}
+            </button>
+          </div>
+
+          <div class="home-grid">
+            <div>
+              ${spotlight ? `
+                <article class="planner-hero-card" onclick="openUserTripById('${esc(spotlight.id)}')">
+                  <div class="planner-hero-top">
+                    <span class="planner-kicker">Upcoming Trip Planner</span>
+                    <span class="lime-badge">${spotlight.daysLeft !== null && spotlight.daysLeft >= 0 ? (spotlight.daysLeft === 0 ? 'Today!' : `${spotlight.daysLeft} Days Left`) : esc(spotlight.status)}</span>
+                  </div>
+                  <div>
+                    <h1 class="planner-hero-title">${esc(spotlight.name)} is ${readyPct}% Ready</h1>
+                    <p class="planner-hero-sub">${esc(spotlight.dateBadge || spotlight.country || 'Flexible dates')} • Stay on track with flights, stays, and daily plans in one checklist.</p>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${Math.max(8, readyPct)}%;"></div></div>
+                  <div class="forest-tiles">
+                    <div class="f-tile">
+                      <div class="f-tile-val">${actionTasks.filter(a => a.tripId === spotlight.id).length} Tasks</div>
+                      <div class="f-tile-lbl">Action Needed</div>
+                    </div>
+                    <div class="f-tile">
+                      <div class="f-tile-val">${spotlight.daysCount || 0} Days</div>
+                      <div class="f-tile-lbl">Itinerary</div>
+                    </div>
+                    <div class="f-tile">
+                      <div class="f-tile-val">${spotlight.paxCount ? `${spotlight.paxCount} Pax` : 'Flexible'}</div>
+                      <div class="f-tile-lbl">Group Size</div>
+                    </div>
+                  </div>
+                  <button type="button" class="planner-cta-btn" onclick="event.stopPropagation(); openUserTripById('${esc(spotlight.id)}')">
+                    <span>Open Trip Planner</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </article>
+              ` : `
+                <article class="planner-hero-card" onclick="openTemplateChoiceModal(currentUser)">
+                  <div class="planner-hero-top">
+                    <span class="planner-kicker">Welcome to Pinvara</span>
+                    <span class="lime-badge">Start Fresh</span>
+                  </div>
+                  <div>
+                    <h1 class="planner-hero-title">Plan your first trip together</h1>
+                    <p class="planner-hero-sub">Create a trip folder to organize flights, stays, day-by-day itineraries, checklists, and shared budgets.</p>
+                  </div>
+                  <button type="button" class="planner-cta-btn" onclick="event.stopPropagation(); openTemplateChoiceModal(currentUser)">
+                    <span>+ Create My First Trip</span>
+                  </button>
+                </article>
+              `}
+
+              ${nextStops.length ? `
+                <div class="sec-head" style="margin-top:22px;">
+                  <h2 class="sec-title">Your Next Stops</h2>
+                  <button type="button" class="see-all-btn" onclick="trGo('trips')">See all</button>
+                </div>
+                <div class="highlights-strip">
+                  ${nextStops.map(t => `
+                    <button type="button" class="dest-mini-card" onclick="openUserTripById('${esc(t.id)}')">
+                      <img src="${esc(t.coverImg)}" alt="${esc(t.name)}" />
+                      <div class="dest-mini-foot">
+                        <div style="min-width:0;">
+                          <div class="dest-mini-title truncate">${esc(t.name)}</div>
+                          <div class="dest-mini-sub truncate">${esc(t.dateBadge || t.durationText)}</div>
+                        </div>
+                        <span class="lime-arrow-sm"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Right Panel: Action Needed Preview -->
+            <div class="pv-card home-panel">
+              <div class="sec-head">
+                <h2 class="sec-title">Action Needed</h2>
+                <button type="button" class="see-all-btn" onclick="trGo('task')">See all</button>
+              </div>
+              <div class="mini-task-list">
+                ${actionTasks.length ? actionTasks.slice(0, 4).map(tk => {
+                  const k = trKind(tk.type);
+                  const [icon, cls, view] = k === 'Booking' ? ['ticket', 'ti-book', 'bookearly'] : k === 'Payment' ? ['wallet', 'ti-pay', 'budget'] : ['list-checks', 'ti-prep', 'checklist'];
+                  return `
+                    <button type="button" class="mini-task-item" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">
+                      <div class="task-left">
+                        <div class="task-icon-box ${cls}"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
+                        <div style="min-width:0;">
+                          <div class="task-title truncate">${esc(tk.title)}</div>
+                          <div class="task-meta truncate">${esc(tk.dueText)} • ${esc(tk.tripName)}</div>
+                        </div>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B] shrink-0"></i>
+                    </button>`;
+                }).join('') : `
+                  <div style="padding:20px 8px; text-align:center; color:var(--muted); font-size:0.82rem;">
+                    ${hasTrips ? 'All caught up! No pending bookings, payments, or packing tasks.' : 'Tasks from Book Early, Budget, and Checklist will appear here.'}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
       }
 
-      // 4. Visited Countries Pins
-      const visitedPins = [];
-      const seenPins = new Set();
-      list.forEach(t => {
-        if (!t.countryCode || !WORLD_COUNTRIES_COORDS[t.countryCode] || seenPins.has(t.countryCode)) return;
-        seenPins.add(t.countryCode);
-        visitedPins.push({ ...WORLD_COUNTRIES_COORDS[t.countryCode], code: t.countryCode, trip: t });
-      });
-
-      const statusBadge = (st) => {
-        if (st === 'Done') return 'bg-slate-200 text-slate-700';
-        if (st === 'Booked') return 'bg-emerald-100 text-emerald-800';
-        return 'bg-sky-100 text-sky-800';
-      };
-
-      const defaultHeroCover = 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=80';
-
-      bodyBox.innerHTML = `
-        <!-- COLUMN 1 (3 Cols): FEATURED TRIP PORTRAIT CARD + RECENT ACTIVITY -->
-        <div class="tr-anim xl:col-span-3 flex flex-col justify-between gap-3 min-h-0">
-          ${hasTrips ? `
-            <div onclick="openUserTripById('${esc(spotlight.id)}')"
-              class="cursor-pointer group relative flex-1 min-h-[195px] rounded-[22px] overflow-hidden bg-[#0F172A] shadow-[0_12px_26px_rgba(15,23,42,0.12)] flex flex-col justify-between p-3.5">
-              <img src="${esc(spotlight.coverImg)}" alt="${esc(spotlight.name)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/25 to-black/20"></div>
-
-              <div class="relative z-10 flex items-center justify-between gap-1.5">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F172A] text-[10px] font-extrabold shadow-2xs">
-                  ${spotlight.countryCode ? `<img src="https://flagcdn.com/w40/${esc(spotlight.countryCode)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px]" />` : ''}
-                  <span>${spotlight.daysLeft !== null && spotlight.daysLeft >= 0 ? `In ${spotlight.daysLeft}d` : esc(spotlight.status)}</span>
-                </span>
-                ${list.length > 1 ? `
-                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
-                    <button type="button" onclick="selectTripriseTrip(${activeIdx - 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">‹</button>
-                    <button type="button" onclick="selectTripriseTrip(${activeIdx + 1})" class="w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#0F172A] flex items-center justify-center text-xs font-bold">›</button>
-                  </div>
-                ` : ''}
-              </div>
-
-              <div class="relative z-10 my-auto flex justify-center">
-                <span class="px-4 py-1.5 rounded-full bg-white/95 group-hover:bg-[#0284C7] text-[#0F172A] group-hover:text-white font-extrabold text-[11px] shadow-md transition">
-                  Open Planner →
-                </span>
-              </div>
-
-              <div class="relative z-10 text-white">
-                <h3 class="font-extrabold text-base tracking-tight uppercase leading-tight line-clamp-1">${esc(spotlight.name)}</h3>
-                <p class="font-sans text-[10.5px] text-white/80 truncate">${esc(spotlight.dateBadge || spotlight.country || 'Custom Trip')}</p>
-              </div>
-            </div>
-          ` : `
-            <div onclick="openTemplateChoiceModal(currentUser)"
-              class="cursor-pointer group relative flex-1 min-h-[195px] rounded-[22px] overflow-hidden bg-[#0F172A] shadow-[0_12px_26px_rgba(15,23,42,0.12)] flex flex-col justify-between p-3.5">
-              <img src="${defaultHeroCover}" alt="Start your first trip" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/35 to-black/20"></div>
-
-              <div class="relative z-10 flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0369A1] text-[10px] font-extrabold shadow-2xs">
-                  <i data-lucide="sparkles" class="w-3 h-3"></i> Ready to Plan
-                </span>
-              </div>
-
-              <div class="relative z-10 my-auto flex justify-center">
-                <span class="px-4 py-2 rounded-full bg-white/95 group-hover:bg-[#0284C7] text-[#0F172A] group-hover:text-white font-extrabold text-[11px] shadow-md transition">
-                  + Create First Trip
-                </span>
-              </div>
-
-              <div class="relative z-10 text-white">
-                <h3 class="font-extrabold text-base tracking-tight uppercase leading-tight">Your Next Adventure</h3>
-                <p class="font-sans text-[10.5px] text-white/80">Tap to pick a country &amp; start planning</p>
-              </div>
-            </div>
-          `}
-
-          <!-- Compact Recent Activity Strip -->
-          <div class="tr-card p-3 space-y-1.5 shrink-0">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-[10.5px] uppercase tracking-wider text-[#0F172A]">Recent Activity</span>
-              <i data-lucide="activity" class="w-3.5 h-3.5 text-[#0284C7]"></i>
-            </div>
-            <div class="space-y-1.5">
-              ${recentFeed.length ? recentFeed.slice(0, 2).map(rf => `
-                <div class="w-full flex items-center gap-2 p-1">
-                  <span class="w-6 h-6 rounded-lg ${rf.color} flex items-center justify-center shrink-0">
-                    <i data-lucide="${rf.icon}" class="w-3 h-3"></i>
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <p class="font-bold text-[10.5px] text-[#0F172A] truncate">${esc(rf.text)}</p>
-                    <p class="font-sans text-[9px] text-[#64748B] truncate">${esc(rf.sub)}</p>
-                  </div>
-                </div>
-              `).join('') : `
-                <div class="py-2 px-1 flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center shrink-0">
-                    <i data-lucide="sparkles" class="w-3 h-3"></i>
-                  </span>
-                  <p class="font-sans text-[10px] text-[#64748B] leading-snug">No activity yet — add a trip to log stays, bookings &amp; expenses.</p>
-                </div>
-              `}
+      // ---- TAB 2: TRIPS (Folder Grid) ----
+      else if (page === 'trips' || page === 'planners') {
+        const folderThemes = ['f-forest', 'f-lime', 'f-sage', 'f-white'];
+        const peekPool = [
+          'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=260&q=75',
+          'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=260&q=75',
+          'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=260&q=75',
+          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=260&q=75'
+        ];
+        bodyBox.innerHTML = `
+          <div class="page-header">
+            <h1 class="page-title">Trips</h1>
+            <div class="trips-meta-right">
+              <span class="folder-count">${list.length} folder${list.length === 1 ? '' : 's'}</span>
+              ${list.length ? `<button type="button" class="filter-pill" onclick="openPlannersModal()">Manage</button>` : ''}
+              <button type="button" class="add-folder-btn" aria-label="Create new trip" onclick="openTemplateChoiceModal(currentUser)">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
             </div>
           </div>
-        </div>
 
-        <!-- MIDDLE STACK (6 Cols): TOP = UPCOMING TRIPS + DOCUMENT STATUS | BOTTOM = VISITED WORLD MAP -->
-        <div class="tr-anim xl:col-span-6 flex flex-col justify-between gap-3.5 min-h-0">
-
-          <!-- Top Row: Upcoming Trips + Document Status -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
-
-            <!-- Card 1: UPCOMING TRIPS (View All + + Add) -->
-            <div class="tr-card p-3.5 flex flex-col justify-start gap-2">
-              <div class="flex items-center justify-between gap-1">
-                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Upcoming Trips</h3>
-                <div class="flex items-center gap-2">
-                  ${hasTrips ? `<button type="button" onclick="trGo('planners')" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">View All</button>` : ''}
-                  <button type="button" onclick="openTemplateChoiceModal(currentUser)"
-                    class="px-2 py-0.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
-                    + Add
-                  </button>
-                </div>
-              </div>
-
-              <div class="h-[162px] flex flex-col justify-start gap-1.5 overflow-hidden">
-                ${hasTrips ? list.slice(0, 3).map(t => {
-                  const cdText = t.isDone ? 'Completed' : (t.daysLeft !== null && t.daysLeft >= 0 ? (t.daysLeft === 0 ? 'Today' : `In ${t.daysLeft}d`) : 'TBD');
-                  return `
-                    <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#E0F2FE] text-left transition">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-8 h-8 rounded-lg overflow-hidden bg-[#E0F2FE] flex items-center justify-center shrink-0">
-                          ${t.countryCode
-                            ? `<img src="https://flagcdn.com/w80/${esc(t.countryCode)}.png" class="w-full h-full object-cover" />`
-                            : `<i data-lucide="plane" class="w-3.5 h-3.5 text-[#0284C7]"></i>`}
-                        </div>
-                        <div class="min-w-0">
-                          <span class="block font-extrabold text-[11px] text-[#0F172A] truncate">${esc(t.name)}</span>
-                          <span class="block font-sans text-[9.5px] text-[#64748B] truncate">${esc(cdText)} · ${esc(t.dateBadge || t.country)}</span>
-                        </div>
-                      </div>
-                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${statusBadge(t.status)}">
-                        ${esc(t.status)}
-                      </span>
-                    </button>`;
-                }).join('') : `
-                  <div class="my-auto py-4 px-2 text-center space-y-2">
-                    <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">No upcoming trips yet. Add your first destination to start your countdown.</p>
-                    <button type="button" onclick="openTemplateChoiceModal(currentUser)"
-                      class="px-3.5 py-1.5 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
-                      + Add Trip
-                    </button>
-                  </div>
-                `}
-              </div>
-            </div>
-
-            <!-- Card 2: DOCUMENT STATUS -->
-            <div class="tr-card p-3.5 flex flex-col justify-start gap-2 bg-white">
-              <div class="flex items-center justify-between gap-1">
-                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Document Status</h3>
-                <div class="flex items-center gap-2">
-                  ${urgentDocs.length > 0 ? `<button type="button" onclick="openAllDocumentsModal()" class="text-[10.5px] font-bold text-[#0284C7] hover:underline">View all</button>` : ''}
-                  <button type="button" onclick="openDocumentModal()"
-                    class="px-2 py-0.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-[10px] transition">
-                    + Add
-                  </button>
-                </div>
-              </div>
-
-              <div class="h-[162px] flex flex-col justify-start gap-1.5 overflow-hidden">
-                ${urgentDocs.length ? urgentDocs.slice(0, 3).map(({ doc, meta }) => {
-                  const masked = maskDocNumber(doc.docNumber);
-                  return `
-                    <button type="button" onclick="openDocumentModal('${esc(doc.id)}')"
-                      class="w-full h-[50px] shrink-0 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#E0F2FE] text-left transition">
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full ${meta.dotCls} shrink-0"></span>
-                          <span class="font-extrabold text-[11px] text-[#0F172A] truncate">${esc(doc.title)}</span>
-                          ${masked ? `<span class="font-mono text-[9px] text-[#94A3B8] shrink-0">${esc(masked)}</span>` : ''}
-                        </div>
-                        <span class="block font-sans text-[9.5px] text-[#64748B] truncate pl-3">
-                          ${esc(doc.type)} · ${esc(meta.sub)}
+          ${list.length ? `
+            <div class="folders-grid">
+              ${list.map((t, idx) => {
+                const th = folderThemes[idx % folderThemes.length];
+                const p1 = peekPool[idx % peekPool.length];
+                const p2 = t.coverImg || peekPool[(idx + 1) % peekPool.length];
+                const p3 = peekPool[(idx + 2) % peekPool.length];
+                return `
+                  <button type="button" class="trip-folder ${th}" onclick="openUserTripById('${esc(t.id)}')">
+                    <div class="folder-back"></div>
+                    <div class="folder-peeks">
+                      <img class="peek-photo p1" src="${esc(p1)}" alt="" />
+                      <img class="peek-photo p2" src="${esc(p2)}" alt="" />
+                      <img class="peek-photo p3" src="${esc(p3)}" alt="" />
+                    </div>
+                    <div class="folder-front">
+                      <div class="folder-name truncate">${esc(t.name)}</div>
+                      <div class="folder-foot">
+                        <span class="folder-sub truncate">${esc(t.dateBadge || t.durationText)}</span>
+                        <span class="folder-flag">
+                          ${t.countryCode ? `<img src="https://flagcdn.com/w80/${esc(t.countryCode)}.png" alt="" />` : `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>`}
                         </span>
                       </div>
-                      <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${meta.cls}">
-                        ${esc(meta.label)}
-                      </span>
-                    </button>`;
-                }).join('') : `
-                  <div class="my-auto py-4 px-2 text-center space-y-2">
-                    <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">Add passports, visas &amp; e-tickets to track expiry alerts privately.</p>
-                    <button type="button" onclick="openDocumentModal()"
-                      class="px-3.5 py-1.5 rounded-full bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white font-bold text-[10px] transition">
-                      + Add Document
-                    </button>
-                  </div>
-                `}
-              </div>
+                    </div>
+                  </button>`;
+              }).join('')}
             </div>
+          ` : `
+            <div class="pv-card" style="padding:48px 24px; text-align:center;">
+              <h3 style="font-family:var(--font-display); font-weight:700; font-size:1.15rem;">No trip folders yet</h3>
+              <p style="font-size:0.84rem; color:var(--muted); margin:6px 0 18px;">Create your first trip folder to start planning.</p>
+              <button type="button" class="planner-cta-btn" style="max-width:240px;" onclick="openTemplateChoiceModal(currentUser)">+ Create First Trip</button>
+            </div>
+          `}
+        `;
+      }
 
+      // ---- TAB 3: TASK (Action Needed) ----
+      else if (page === 'task') {
+        const curFilter = window._trTaskFilter || 'All';
+        const visible = curFilter === 'All' ? actionTasks : actionTasks.filter(t => trKind(t.type) === curFilter);
+        bodyBox.innerHTML = `
+          <div class="page-header" style="margin-bottom:16px;">
+            <h1 class="page-title">Action Needed</h1>
+            <span class="folder-count">${actionTasks.length} pending</span>
           </div>
+          <div class="task-filter-bar">
+            ${[['All','All'],['Booking','Book Early'],['Payment','Budget'],['Prep','Checklist']].map(([k, lbl]) => `
+              <button type="button" class="filter-pill ${curFilter === k ? 'active' : ''}" onclick="trFilterActions('${k}')">${lbl}</button>
+            `).join('')}
+          </div>
+          ${visible.length ? `
+            <div class="task-list">
+              ${visible.map(tk => {
+                const k = trKind(tk.type);
+                const [icon, iconCls, tagCls, tagLbl, view, btnLbl] = k === 'Booking'
+                  ? ['ticket', 'ti-book', 'tag-book', 'Book Early', 'bookearly', 'Open']
+                  : k === 'Payment'
+                  ? ['wallet', 'ti-pay', 'tag-pay', 'Budget', 'budget', 'Review']
+                  : ['list-checks', 'ti-prep', 'tag-prep', 'Checklist', 'checklist', 'Open'];
+                return `
+                  <div class="task-card">
+                    <div class="task-left">
+                      <div class="task-icon-box ${iconCls}"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
+                      <div style="min-width:0;">
+                        <div class="task-title truncate">${esc(tk.title)}</div>
+                        <div class="task-meta truncate">
+                          <span class="task-tag ${tagCls}">${tagLbl}</span>
+                          ${esc(tk.dueText)} • ${esc(tk.tripName)}
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="task-action-btn" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">${btnLbl}</button>
+                  </div>`;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="pv-card" style="padding:44px 20px; text-align:center; color:var(--muted); font-size:0.86rem;">
+              Nothing pending in this category!
+            </div>
+          `}
+        `;
+      }
 
-          <!-- Bottom Row: VISITED WORLD MAP CARD -->
-          <div onclick="trGo('map')"
-            class="cursor-pointer group tr-card flex-1 min-h-[165px] p-3.5 flex flex-col justify-between gap-2 bg-white hover:border-[#BAE6FD] transition">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h3 class="font-extrabold text-xs uppercase tracking-wider text-[#0F172A]">Visited World Map</h3>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold">
-                  ${visitedPins.length} visited
-                </span>
-              </div>
-              <span class="text-[10.5px] font-bold text-[#0284C7] group-hover:underline flex items-center gap-1">
-                Full Map <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-              </span>
+      // ---- TAB 4: PROFILE (With Important Documents & Status) ----
+      else if (page === 'profile') {
+        const urgentDocs = [...userDocs]
+          .map(doc => ({ doc, meta: evaluateDocumentStatus(doc, list) }))
+          .sort((a, b) => a.meta.urgency - b.meta.urgency);
+        const uniqCountries = new Set(list.map(t => (t.countryCode || t.country || '').trim()).filter(Boolean));
+        const totalCities = list.reduce((sum, t) => sum + (Array.isArray(t.cities) ? t.cities.filter(x => x && x.name).length : 0), 0);
+        const worldPct = Math.max(uniqCountries.size ? 1 : 0, Math.round((uniqCountries.size / 195) * 100));
+
+        bodyBox.innerHTML = `
+          <div class="profile-wrap">
+            <div class="page-header" style="margin-bottom:12px;">
+              <h1 class="page-title">Profile</h1>
+              <button type="button" class="icon-circle-btn" aria-label="Log Out" onclick="signOutUser()">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
             </div>
 
-            <div class="relative flex-1 min-h-[115px] w-full rounded-2xl bg-white border border-[#BAE6FD] overflow-visible select-none">
-              <div class="absolute inset-0 overflow-hidden rounded-2xl">
-                ${buildWorldMapBaseSvg(visitedPins, false)}
-              </div>
-
-              ${visitedPins.length ? visitedPins.map(mp => `
-                <div style="left:${mp.x}%; top:${mp.y}%;"
-                  class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-[#0284C7] text-white shadow-sm flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-extrabold whitespace-nowrap">
-                  <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" alt="${esc(mp.label)}" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
-                  <span class="sm:hidden">${esc(mp.code.toUpperCase())}</span>
-                  <span class="hidden sm:inline">${esc(mp.label)}</span>
+            <div class="profile-hero-wrap">
+              <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">${avatarSvg(savedAv)}</div>
+              <div class="pv-card profile-card">
+                <div class="profile-id-row">
+                  <div style="min-width:0;">
+                    <div class="profile-name truncate">${esc(who)}</div>
+                    <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
+                  </div>
+                  <span class="organizer-pill"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
                 </div>
-              `).join('') : `
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <span class="px-3 py-1 rounded-full bg-white/95 border border-[#BAE6FD] shadow-2xs font-sans text-[10.5px] font-semibold text-[#475569]">
-                    Add a trip to pin countries on your world map
-                  </span>
+
+                <div class="profile-stats-3">
+                  <div class="p-stat-tile">
+                    <div class="p-stat-num">${list.length}</div>
+                    <div class="p-stat-lbl">Trips</div>
+                  </div>
+                  <div class="p-stat-tile">
+                    <div class="p-stat-num">${uniqCountries.size}</div>
+                    <div class="p-stat-lbl">Countries</div>
+                  </div>
+                  <div class="p-stat-tile">
+                    <div class="p-stat-num">${totalCities}</div>
+                    <div class="p-stat-lbl">Cities</div>
+                  </div>
+                </div>
+
+                <div class="profile-banner">
+                  <div class="pb-left">
+                    <i data-lucide="globe" class="w-5 h-5 text-[#D2F24A] shrink-0"></i>
+                    <div style="min-width:0;">
+                      <div class="pb-title">Visited World Map</div>
+                      <div class="pb-sub">${uniqCountries.size} countr${uniqCountries.size === 1 ? 'y' : 'ies'} pinned • ${worldPct}% of the world</div>
+                    </div>
+                  </div>
+                  <button type="button" class="pb-btn" onclick="trGo('map')">View Map</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Important Documents & Status -->
+            <div class="pv-card docs-card">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <h2 class="sec-title">Important Documents</h2>
+                <button type="button" class="see-all-btn" onclick="openDocumentModal()">+ Add Doc</button>
+              </div>
+              ${urgentDocs.length ? urgentDocs.map(({ doc, meta }) => {
+                const masked = maskDocNumber(doc.docNumber);
+                const pillCls = meta.status === 'valid' ? 'st-valid' : (meta.status === 'expiring' ? 'st-warn' : 'st-alert');
+                return `
+                  <button type="button" class="doc-row" onclick="openDocumentModal('${esc(doc.id)}')">
+                    <div style="min-width:0;">
+                      <div class="doc-title truncate">${esc(doc.title)} ${masked ? `<span style="font-family:monospace;font-size:0.75rem;color:var(--muted);font-weight:400;">${esc(masked)}</span>` : ''}</div>
+                      <div class="doc-sub truncate">${esc(doc.type)} • ${esc(meta.sub)}</div>
+                    </div>
+                    <span class="status-pill ${pillCls}">${esc(meta.label)}</span>
+                  </button>`;
+              }).join('') : `
+                <div style="padding:16px 0 6px; font-size:0.82rem; color:var(--muted);">
+                  No documents added yet. Add passports, visas, or travel insurance to track expiry dates privately.
                 </div>
               `}
             </div>
-          </div>
 
-        </div>
-
-        <!-- COLUMN 4: ACTION NEEDED -->
-        <div class="tr-anim xl:col-span-3 tr-card overflow-hidden flex flex-col min-h-[320px] max-h-[640px] lg:max-h-none lg:h-full">
-          <div class="p-3.5 bg-[#0F172A] text-white shrink-0 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-sm">Action Needed</h3>
-              <span class="text-[11px] font-bold text-[#7DD3FC]">${actionTasks.length} to do</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1">
-              ${[['All','All'],['Booking','Bookings'],['Payment','Payments'],['Prep','Checklist']].map(([k,l]) => `
-                <button type="button" data-af="${k}" onclick="trFilterActions('${k}')" class="py-1 rounded-lg text-center transition ${k==='All'?'bg-white text-[#0F172A]':'bg-white/10'}">
-                  <b class="block text-sm leading-tight">${actionTasks.filter(t => k==='All' || trKind(t.type)===k).length}</b>
-                  <span class="block text-[8.5px] font-bold">${l}</span>
-                </button>`).join('')}
+            <!-- Grouped Settings Menu -->
+            <div class="pv-card menu-card">
+              <button type="button" class="menu-row" onclick="openAccountCard()">
+                <span class="menu-row-left"><i data-lucide="user-pen" class="w-4 h-4 text-[#1B3B2B]"></i>Edit Profile</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+              </button>
+              <button type="button" class="menu-row" onclick="openAllDocumentsModal()">
+                <span class="menu-row-left"><i data-lucide="shield-check" class="w-4 h-4 text-[#1B3B2B]"></i>Private Document Vault</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+              </button>
+              <button type="button" class="menu-row" onclick="openPlannersModal()">
+                <span class="menu-row-left"><i data-lucide="folder-cog" class="w-4 h-4 text-[#1B3B2B]"></i>Manage Trip Planners</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+              </button>
+              <button type="button" class="menu-row" onclick="signOutUser()" style="color:#B91C1C;">
+                <span class="menu-row-left"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
-          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-2 space-y-1.5">
-            ${actionTasks.length ? actionTasks.map(tk => {
-              const k = trKind(tk.type);
-              const [icon, tone, view] = k==='Booking' ? ['ticket','bg-amber-100 text-amber-700','bookearly'] : k==='Payment' ? ['wallet','bg-rose-100 text-rose-600','budget'] : ['list-checks','bg-sky-100 text-sky-700','checklist'];
-              return `
-              <button type="button" data-kind="${k}" onclick="openUserTripById('${esc(tk.tripId)}','${view}')" class="w-full flex items-center gap-2.5 p-2 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE] text-left transition">
-                <span class="w-9 h-9 rounded-xl ${tone} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
-                <span class="min-w-0 flex-1">
-                  <span class="block font-extrabold text-[11px] leading-snug line-clamp-2">${esc(tk.title)}</span>
-                  <span class="block text-[9.5px] font-semibold text-[#0369A1] truncate">${esc(tk.dueText)}</span>
-                  <span class="block text-[9px] text-[#94A3B8] truncate">${esc(tk.tripName)}</span>
-                </span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#94A3B8] shrink-0"></i>
-              </button>`;
-            }).join('') : `
-              <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8 space-y-2">
-                <div class="w-10 h-10 rounded-2xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center">
-                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                </div>
-                <p class="font-bold text-xs text-[#0F172A]">${hasTrips ? 'All caught up!' : 'No tasks yet'}</p>
-                <p class="font-sans text-[10.5px] text-[#64748B] leading-relaxed">
-                  ${hasTrips ? 'Nothing left to book, pay, or pack right now.' : 'Create a trip and add bookings, expenses, or packing items to track them here.'}
-                </p>
-              </div>
-            `}
-          </div>
-        </div>
-      `;
+        `;
+      }
     }
 
     function trKind(type) { return type === 'Booking' || type === 'Payment' ? type : 'Prep'; }
 
     function trFilterActions(kind) {
-      document.querySelectorAll('[data-af]').forEach(b => {
-        const on = b.dataset.af === kind;
-        b.classList.toggle('bg-white', on);
-        b.classList.toggle('text-[#0F172A]', on);
-        b.classList.toggle('bg-white/10', !on);
-      });
-      document.querySelectorAll('[data-kind]').forEach(r => r.classList.toggle('hidden', kind !== 'All' && r.dataset.kind !== kind));
-    }
-
-    function trGo(page) {
-      window._trPage = page;
-      document.querySelectorAll('[data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === (page === 'planners' ? 'planners' : 'dashboard')));
+      window._trTaskFilter = kind;
       renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
     }
 
-    function renderPlannersPage(box) {
-      const list = window._uhTripList || [];
-      box.className = 'flex-1 min-h-0 overflow-y-auto no-scrollbar';
-      box.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <h2 class="font-extrabold text-xl">My Planners (${list.length})</h2>
-          <button type="button" onclick="openPlannersModal()" class="px-3.5 py-2 rounded-full border border-[#BAE6FD] text-[#0369A1] text-xs font-bold hover:bg-[#E0F2FE]">Rename or delete</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          ${list.map(t => `
-            <button type="button" onclick="openUserTripById('${esc(t.id)}')" class="tr-card overflow-hidden text-left hover:border-[#0284C7] transition">
-              <img src="${esc(t.coverImg)}" alt="" class="w-full h-36 object-cover" />
-              <span class="block p-3.5">
-                <span class="block font-extrabold text-sm truncate">${esc(t.name)}</span>
-                <span class="block text-[11px] text-[#64748B] truncate">${esc(t.dateBadge || t.country || '')}</span>
-                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[10px] font-extrabold">${esc(t.status)}</span>
-              </span>
-            </button>`).join('')}
-        </div>`;
+    function trGo(page) {
+      const normalized = page === 'dashboard' ? 'home' : (page === 'planners' ? 'trips' : page);
+      window._trPage = normalized;
+      const navKey = normalized === 'map' ? 'profile' : normalized;
+      document.querySelectorAll('#user-home-screen [data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === navKey));
+      renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
+      const scr = document.getElementById('user-home-screen');
+      if (scr) scr.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openUserSettingsPage() {
@@ -5226,69 +5406,42 @@
       el.innerHTML = `
         <style>
           #intro-screen {
-            --petrol: #1D323A;
-            --petrol-dark: #15252B;
-            --teal: #0B4B5B;
-            --ochre: #A97D19;
-            --ochre-bright: #C99A32;
-            --cognac: #86551B;
-            --charcoal: #1D1E1B;
-            --charcoal-deep: #131514;
-            --ivory: #F4EFE6;
-            --mist: #A7B5B9;
-            --border-dark: rgba(244, 239, 230, 0.11);
-            --border-gold: rgba(169, 125, 25, 0.42);
-            --font-serif: 'Cormorant Garamond', Georgia, serif;
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-ui: 'Plus Jakarta Sans', sans-serif;
+            --bg: #F5F8F2;
+            --surface: #FFFFFF;
+            --surface-sage: #EAF0E5;
+            --surface-soft: #F0F4EC;
+            --border: #E0E7DA;
+            --forest: #1B3B2B;
+            --forest-mid: #254E3A;
+            --lime: #D2F24A;
+            --lime-hover: #C4E738;
+            --ink: #131E18;
+            --muted: #65756B;
+            --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-family: var(--font-sans);
-            background-color: var(--charcoal-deep);
-            color: var(--ivory);
+            background-color: var(--bg);
+            color: var(--ink);
           }
           #intro-screen *, #intro-screen *::before, #intro-screen *::after { box-sizing: border-box; }
           #intro-screen button, #intro-screen input { font-family: inherit; }
 
           #intro-screen .pv-page {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100dvh;
-            opacity: 0;
-            pointer-events: none;
-            transform: translateX(22px);
-            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-            overflow-y: auto;
-            overflow-x: hidden;
+            position: fixed; inset: 0; width: 100%; height: 100dvh;
+            opacity: 0; pointer-events: none; transform: translateX(22px);
+            transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto; overflow-x: hidden;
           }
-          #intro-screen .pv-page.active {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translateX(0);
-            z-index: 10;
-          }
-          #intro-screen .pv-page.exit-left {
-            opacity: 0;
-            transform: translateX(-22px);
-            pointer-events: none;
+          #intro-screen .pv-page.active { opacity: 1; pointer-events: auto; transform: translateX(0); z-index: 10; }
+          #intro-screen .pv-page.exit-left { opacity: 0; transform: translateX(-22px); pointer-events: none; }
+
+          #intro-screen .sage-canvas {
+            background-color: var(--bg);
+            background-image: radial-gradient(rgba(27, 59, 43, 0.06) 1px, transparent 1px);
+            background-size: 22px 22px;
           }
 
-          #intro-screen .dark-canvas {
-            background:
-              radial-gradient(ellipse 70% 55% at 82% 18%, rgba(11, 75, 91, 0.36) 0%, transparent 62%),
-              radial-gradient(ellipse 55% 48% at 14% 86%, rgba(134, 85, 27, 0.20) 0%, transparent 60%),
-              linear-gradient(155deg, #16242A 0%, #1D1E1B 52%, #131514 100%);
-          }
-          #intro-screen .dark-canvas::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: radial-gradient(rgba(244, 239, 230, 0.04) 1px, transparent 1px);
-            background-size: 24px 24px;
-            pointer-events: none;
-            z-index: 0;
-          }
-
-          /* PAGE 1: LANDING */
+          /* PAGE 1: LANDING (Forest Green Folder + Electric Lime Stamp on Sage-White) */
           #intro-screen #pv-page-landing { display: flex; flex-direction: column; }
           #intro-screen .landing-shell {
             position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1220px;
@@ -5296,81 +5449,80 @@
             display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
           }
           #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-          #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--ivory); user-select: none; }
-          #intro-screen .brand-word { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.85rem, 3vw, 2.25rem); letter-spacing: 0.01em; line-height: 1; }
-          #intro-screen .brand-tag { display: none; font-family: var(--font-ui); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); padding-left: 10px; border-left: 1px solid rgba(244, 239, 230, 0.22); }
+          #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; }
+          #intro-screen .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest); }
+          #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.35rem, 2.6vw, 1.6rem); letter-spacing: -0.03em; line-height: 1; }
+          #intro-screen .brand-tag { display: none; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--border); }
           #intro-screen .nav-actions { display: flex; align-items: center; gap: 8px; }
           #intro-screen .nav-btn-ghost {
-            padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(244, 239, 230, 0.24);
-            background: rgba(29, 50, 58, 0.45); backdrop-filter: blur(10px); color: var(--ivory);
-            font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+            padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--ink);
+            font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
           }
-          #intro-screen .nav-btn-ghost:hover { background: rgba(11, 75, 91, 0.55); border-color: rgba(244, 239, 230, 0.48); transform: translateY(-1px); }
+          #intro-screen .nav-btn-ghost:hover { background: var(--surface-sage); transform: translateY(-1px); }
           #intro-screen .nav-btn-solid {
-            padding: 9px 20px; border-radius: 999px; border: 1px solid var(--ochre-bright);
-            background: linear-gradient(135deg, #BA8B22 0%, #8E5F1B 100%); color: #131514;
-            font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; cursor: pointer;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); transition: filter 0.2s ease, transform 0.18s ease;
+            padding: 9px 20px; border-radius: 999px; border: 0;
+            background: var(--forest); color: #FFFFFF;
+            font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
           }
-          #intro-screen .nav-btn-solid:hover { filter: brightness(1.08); transform: translateY(-1px); }
+          #intro-screen .nav-btn-solid:hover { background: var(--forest-mid); transform: translateY(-1px); }
           #intro-screen .landing-grid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 6px 0; }
           #intro-screen .editorial-copy { display: none; }
           #intro-screen .mobile-cta-wrap { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; }
           #intro-screen .cta-primary {
-            width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(201, 154, 50, 0.5);
-            background: linear-gradient(135deg, #BA8B22 0%, #996A1A 55%, #86551B 100%); color: #131514;
-            font-family: var(--font-ui); font-weight: 700; font-size: 0.96rem; cursor: pointer; position: relative;
+            width: 100%; height: 54px; border-radius: 999px; border: 0;
+            background: var(--lime); color: var(--ink);
+            font-family: var(--font-display); font-weight: 800; font-size: 0.96rem; cursor: pointer; position: relative;
             display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 179, 0.35);
-            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 12px 26px rgba(27, 59, 43, 0.14); transition: transform 0.2s ease, background 0.2s ease;
           }
-          #intro-screen .cta-primary:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 18px 38px rgba(169, 125, 25, 0.26); }
+          #intro-screen .cta-primary:hover { background: var(--lime-hover); transform: translateY(-2px); }
           #intro-screen .cta-arrow-badge {
             position: absolute; right: 7px; width: 40px; height: 40px; border-radius: 50%;
-            background: var(--charcoal); color: var(--ivory); display: flex; align-items: center; justify-content: center;
+            background: var(--forest); color: var(--lime); display: flex; align-items: center; justify-content: center;
             transition: transform 0.2s ease;
           }
           #intro-screen .cta-primary:hover .cta-arrow-badge { transform: translateX(2px); }
 
-          /* STATIC DARK FOLDER */
+          /* STATIC FOREST-GREEN FOLDER */
           #intro-screen .folder-assembly {
             position: relative; display: flex; align-items: stretch; width: min(92vw, 430px);
-            filter: drop-shadow(0 26px 52px rgba(0, 0, 0, 0.62)); user-select: none;
+            filter: drop-shadow(0 22px 40px rgba(27, 59, 43, 0.18)); user-select: none;
           }
           #intro-screen .stamp-sticker {
             position: absolute; top: -28px; left: -22px; width: clamp(92px, 22vw, 118px); height: clamp(106px, 25vw, 134px);
-            z-index: 12; transform: rotate(-11deg); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); pointer-events: none;
+            z-index: 12; transform: rotate(-11deg); filter: drop-shadow(0 8px 14px rgba(27, 59, 43, 0.22)); pointer-events: none;
           }
           #intro-screen .folder-body {
             position: relative; z-index: 6; flex: 1; min-width: 0;
-            background: linear-gradient(170deg, #1E343D 0%, #17272E 58%, #152126 100%);
-            border: 1px solid rgba(244, 239, 230, 0.12); border-right: 0; border-radius: 20px 6px 6px 20px;
+            background: linear-gradient(160deg, #1E4230 0%, #153123 100%);
+            border-radius: 24px 8px 8px 24px;
             padding: clamp(18px, 3vw, 24px) clamp(18px, 3vw, 24px) clamp(24px, 3.6vw, 30px);
-            display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(460px, 60vh, 540px);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(450px, 58vh, 520px);
           }
           #intro-screen .folder-photo-frame {
-            position: relative; width: 100%; aspect-ratio: 4 / 3.25; border-radius: 8px;
-            overflow: hidden; background: var(--charcoal); border: 1px solid rgba(201, 154, 50, 0.25);
+            position: relative; width: 100%; aspect-ratio: 4 / 3.2; border-radius: 14px;
+            overflow: hidden; background: #0E2318; border: 2px solid rgba(255, 255, 255, 0.12);
           }
-          #intro-screen .folder-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) brightness(0.92); }
+          #intro-screen .folder-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
           #intro-screen .folder-copy { padding: 22px 6px 6px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-          #intro-screen .folder-heading { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.78rem, 5.4vw, 2.3rem); line-height: 1.12; color: var(--ivory); letter-spacing: -0.01em; }
-          #intro-screen .folder-heading em { font-style: italic; font-weight: 600; color: var(--ochre-bright); }
-          #intro-screen .folder-desc { margin-top: 12px; font-size: clamp(0.82rem, 2.1vw, 0.9rem); line-height: 1.58; color: var(--mist); max-width: 295px; margin-left: auto; margin-right: auto; }
-          #intro-screen .folder-tabs { position: relative; z-index: 5; width: 40px; display: flex; flex-direction: column; padding: 12px 0; gap: 4px; margin-left: -1px; pointer-events: none; }
+          #intro-screen .folder-heading { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.45rem, 4.6vw, 1.85rem); line-height: 1.15; letter-spacing: -0.025em; color: #FFFFFF; }
+          #intro-screen .folder-heading span { color: var(--lime); }
+          #intro-screen .folder-desc { margin-top: 10px; font-size: clamp(0.82rem, 2.1vw, 0.88rem); line-height: 1.55; color: rgba(255, 255, 255, 0.76); max-width: 295px; margin-inline: auto; }
+          #intro-screen .folder-tabs { position: relative; z-index: 5; width: 40px; display: flex; flex-direction: column; padding: 14px 0; gap: 4px; margin-left: -1px; pointer-events: none; }
           #intro-screen .v-tab {
-            position: relative; width: 40px; border-radius: 0 13px 13px 0; background: #132228;
-            border: 1px solid rgba(244, 239, 230, 0.1); border-left: 0; color: #8BA0A6;
+            position: relative; width: 40px; border-radius: 0 13px 13px 0; background: var(--surface-sage);
+            border: 1px solid var(--border); border-left: 0; color: var(--forest);
             display: flex; align-items: center; justify-content: center; padding: 8px 0;
-            box-shadow: inset 5px 0 10px rgba(0, 0, 0, 0.32);
           }
-          #intro-screen .v-tab.tab-flight { flex: 0.92; background: var(--teal); border-color: rgba(244, 239, 230, 0.18); color: var(--ivory); box-shadow: none; }
+          #intro-screen .v-tab.tab-flight { flex: 0.92; background: var(--lime); border-color: var(--lime); color: var(--ink); }
           #intro-screen .v-tab.tab-accommodation { flex: 1.65; }
           #intro-screen .v-tab.tab-itinerary { flex: 1.15; }
           #intro-screen .v-tab.tab-checklist { flex: 1.12; }
           #intro-screen .v-tab.tab-budget { flex: 0.92; }
-          #intro-screen .v-tab span { writing-mode: vertical-rl; text-orientation: mixed; font-family: var(--font-ui); font-size: 0.63rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; white-space: nowrap; }
+          #intro-screen .v-tab span { writing-mode: vertical-rl; text-orientation: mixed; font-family: var(--font-display); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 
           @media (min-width: 960px) {
             #intro-screen .brand-tag { display: inline-block; }
@@ -5378,152 +5530,153 @@
             #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
             #intro-screen .editorial-kicker {
               display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
-              background: rgba(11, 75, 91, 0.36); border: 1px solid rgba(169, 125, 25, 0.45);
-              font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); margin-bottom: 20px;
+              background: var(--lime); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
+              letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin-bottom: 18px;
             }
-            #intro-screen .editorial-title { font-family: var(--font-serif); font-weight: 500; font-size: clamp(3.2rem, 4.8vw, 4.5rem); line-height: 1.04; letter-spacing: -0.015em; color: var(--ivory); }
-            #intro-screen .editorial-title em { font-style: italic; color: var(--ochre-bright); }
-            #intro-screen .editorial-lead { margin-top: 18px; max-width: 430px; font-size: 1rem; line-height: 1.62; color: var(--mist); }
-            #intro-screen .desktop-cta-row { margin-top: 32px; display: flex; align-items: center; gap: 14px; }
+            #intro-screen .editorial-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.65rem, 4.4vw, 3.7rem); line-height: 1.06; letter-spacing: -0.035em; color: var(--ink); }
+            #intro-screen .editorial-title span { color: var(--forest); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 6px; text-underline-offset: 6px; }
+            #intro-screen .editorial-lead { margin-top: 18px; max-width: 430px; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+            #intro-screen .desktop-cta-row { margin-top: 30px; display: flex; align-items: center; gap: 14px; }
             #intro-screen .desktop-cta-row .cta-primary { width: 244px; padding-right: 32px; }
             #intro-screen .mobile-cta-wrap { display: none; }
-            #intro-screen .folder-assembly { width: 100%; max-width: 470px; margin-left: auto; }
-            #intro-screen .folder-body { min-height: 550px; }
+            #intro-screen .folder-assembly { width: 100%; max-width: 460px; margin-left: auto; }
+            #intro-screen .folder-body { min-height: 530px; }
             #intro-screen .folder-tabs { width: 44px; }
             #intro-screen .v-tab { width: 44px; }
-            #intro-screen .v-tab span { font-size: 0.67rem; }
+            #intro-screen .v-tab span { font-size: 0.66rem; }
           }
           @media (max-width: 420px) {
             #intro-screen .stamp-sticker { top: -22px; left: -12px; width: 84px; height: 96px; }
             #intro-screen .folder-tabs { width: 35px; }
             #intro-screen .v-tab { width: 35px; }
-            #intro-screen .v-tab span { font-size: 0.58rem; letter-spacing: 0.08em; }
-            #intro-screen .folder-body { min-height: 440px; }
+            #intro-screen .v-tab span { font-size: 0.56rem; }
+            #intro-screen .folder-body { min-height: 430px; }
           }
 
           /* PAGE 2: INTRO */
-          #intro-screen #pv-page-intro { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ivory); }
+          #intro-screen #pv-page-intro { display: flex; flex-direction: column; align-items: center; justify-content: center; }
           #intro-screen .intro-inner { position: relative; z-index: 2; width: 100%; max-width: 430px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 3vh, 30px) 24px clamp(26px, 4.5vh, 42px); }
           #intro-screen .intro-topbar { display: flex; align-items: center; justify-content: space-between; width: 100%; }
           #intro-screen .intro-brand-desktop { display: none; }
-          #intro-screen .circle-icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.55); color: var(--ivory); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease; }
-          #intro-screen .circle-icon-btn:hover { background: var(--teal); border-color: var(--border-gold); }
-          #intro-screen .intro-skip-btn { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.55); color: var(--mist); font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
-          #intro-screen .intro-skip-btn:hover { background: var(--teal); color: var(--ivory); }
+          #intro-screen .circle-icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.18s ease; }
+          #intro-screen .circle-icon-btn:hover { background: var(--surface-sage); }
+          #intro-screen .intro-skip-btn { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+          #intro-screen .intro-skip-btn:hover { background: var(--surface-sage); color: var(--ink); }
           #intro-screen .intro-content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
           #intro-screen .intro-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px 0; }
-          #intro-screen .intro-visual-box { width: 100%; height: min(44vh, 320px); display: flex; align-items: center; justify-content: center; transition: opacity 0.28s ease, transform 0.28s ease; }
+          #intro-screen .intro-visual-box { width: 100%; height: min(44vh, 320px); display: flex; align-items: center; justify-content: center; transition: opacity 0.25s ease, transform 0.25s ease; }
           #intro-screen .intro-visual-box.fading { opacity: 0; transform: translateY(10px) scale(0.97); }
-          #intro-screen .v-card-dark { width: 262px; height: 236px; border-radius: 28px; background: linear-gradient(160deg, var(--petrol) 0%, var(--charcoal) 100%); border: 1px solid var(--border-dark); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(11, 75, 91, 0.24); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+          #intro-screen .v-card-forest { width: 266px; height: 236px; border-radius: 28px; background: linear-gradient(155deg, #1E4230 0%, #153123 100%); color: #FFFFFF; box-shadow: 0 20px 44px rgba(27, 59, 43, 0.22); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
           #intro-screen .v-alert-wrap { position: relative; width: 284px; height: 224px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .v-phone-ghost { width: 224px; height: 172px; border-radius: 26px; background: linear-gradient(180deg, var(--teal) 0%, var(--petrol-dark) 82%, transparent 100%); border: 1px solid rgba(244, 239, 230, 0.16); padding-top: 22px; text-align: center; color: var(--ivory); }
-          #intro-screen .v-notif-card { position: absolute; bottom: 18px; left: 0; right: 0; border-radius: 18px; padding: 14px 16px; background: rgba(24, 34, 38, 0.96); border: 1px solid var(--border-gold); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 24px rgba(169, 125, 25, 0.18); display: flex; align-items: center; gap: 12px; }
+          #intro-screen .v-phone-ghost { width: 224px; height: 172px; border-radius: 26px; background: var(--forest); padding-top: 22px; text-align: center; color: #FFFFFF; box-shadow: 0 18px 34px rgba(27, 59, 43, 0.18); }
+          #intro-screen .v-notif-card { position: absolute; bottom: 18px; left: 0; right: 0; border-radius: 18px; padding: 14px 16px; background: var(--surface); border: 1.5px solid var(--border); box-shadow: 0 14px 30px rgba(27, 59, 43, 0.14); display: flex; align-items: center; gap: 12px; }
           #intro-screen .v-orbit-wrap { position: relative; width: 270px; height: 240px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .v-orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(201, 154, 50, 0.22); }
-          #intro-screen .v-orbit-badge { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: var(--petrol); border: 1px solid var(--border-dark); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-weight: 700; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5); }
-          #intro-screen .v-orbit-badge.top { top: 12px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); border-color: rgba(255, 236, 179, 0.35); color: #131514; box-shadow: 0 0 26px rgba(169, 125, 25, 0.35); }
+          #intro-screen .v-orbit-ring { position: absolute; border-radius: 50%; border: 1.5px dashed rgba(27, 59, 43, 0.18); }
+          #intro-screen .v-orbit-badge { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--forest); display: flex; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 8px 18px rgba(27, 59, 43, 0.08); }
+          #intro-screen .v-orbit-badge.top { top: 12px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; background: var(--lime); border-color: var(--lime); color: var(--ink); }
           #intro-screen .v-orbit-badge.left { left: 14px; top: 108px; }
           #intro-screen .v-orbit-badge.right { right: 14px; top: 108px; }
           #intro-screen .v-collage-wrap { position: relative; width: 280px; height: 230px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .v-tile { position: absolute; border-radius: 16px; overflow: hidden; border: 2px solid rgba(201, 154, 50, 0.35); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); }
+          #intro-screen .v-tile { position: absolute; border-radius: 16px; overflow: hidden; border: 3px solid #FFFFFF; box-shadow: 0 10px 24px rgba(27, 59, 43, 0.14); }
           #intro-screen .v-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-          #intro-screen .v-tile.t1 { width: 82px; height: 82px; top: 10px; left: 24px; transform: rotate(-6deg); opacity: 0.72; }
-          #intro-screen .v-tile.t2 { width: 86px; height: 86px; top: 4px; right: 22px; transform: rotate(5deg); opacity: 0.78; }
-          #intro-screen .v-tile.t3 { width: 90px; height: 90px; bottom: 14px; left: 16px; transform: rotate(4deg); opacity: 0.72; }
-          #intro-screen .v-tile.t4 { width: 80px; height: 80px; bottom: 16px; right: 26px; transform: rotate(-5deg); opacity: 0.78; }
-          #intro-screen .v-tile.center { position: relative; z-index: 4; width: 152px; height: 152px; border-radius: 22px; border: 2.5px solid var(--ochre-bright); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72); }
+          #intro-screen .v-tile.t1 { width: 82px; height: 82px; top: 10px; left: 24px; transform: rotate(-6deg); }
+          #intro-screen .v-tile.t2 { width: 86px; height: 86px; top: 4px; right: 22px; transform: rotate(5deg); }
+          #intro-screen .v-tile.t3 { width: 90px; height: 90px; bottom: 14px; left: 16px; transform: rotate(4deg); }
+          #intro-screen .v-tile.t4 { width: 80px; height: 80px; bottom: 16px; right: 26px; transform: rotate(-5deg); }
+          #intro-screen .v-tile.center { position: relative; z-index: 4; width: 152px; height: 152px; border-radius: 22px; border: 4px solid var(--lime); box-shadow: 0 18px 36px rgba(27, 59, 43, 0.22); }
           #intro-screen .intro-details { display: flex; flex-direction: column; align-items: center; }
           #intro-screen .intro-step-tag { display: none; }
           #intro-screen .intro-copy { text-align: center; margin-bottom: 22px; transition: opacity 0.25s ease, transform 0.25s ease; }
           #intro-screen .intro-copy.fading { opacity: 0; transform: translateY(6px); }
-          #intro-screen .intro-title { font-family: var(--font-serif); font-weight: 600; font-size: 2.05rem; line-height: 1.12; color: var(--ivory); }
-          #intro-screen .intro-desc { margin-top: 8px; font-size: 0.9rem; line-height: 1.55; color: var(--mist); max-width: 310px; margin-inline: auto; }
+          #intro-screen .intro-title { font-family: var(--font-display); font-weight: 800; font-size: 1.65rem; letter-spacing: -0.025em; color: var(--ink); }
+          #intro-screen .intro-desc { margin-top: 8px; font-size: 0.9rem; line-height: 1.55; color: var(--muted); max-width: 310px; margin-inline: auto; }
           #intro-screen .intro-desktop-list { display: none; }
           #intro-screen .intro-dots { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 24px; }
-          #intro-screen .intro-dot { width: 6px; height: 6px; border-radius: 999px; border: 0; background: rgba(244, 239, 230, 0.22); cursor: pointer; transition: all 0.28s ease; }
-          #intro-screen .intro-dot.on { width: 22px; background: var(--ochre-bright); }
-          #intro-screen .intro-cta { width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(244, 239, 230, 0.2); background: var(--teal); color: var(--ivory); font-family: var(--font-ui); font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.18s ease, background 0.2s ease, filter 0.2s ease; }
-          #intro-screen .intro-cta:hover { background: #0E5C70; transform: translateY(-1px); }
-          #intro-screen .intro-cta.final { border-color: rgba(255, 236, 179, 0.35); background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); color: #131514; box-shadow: 0 12px 28px rgba(169, 125, 25, 0.3); }
-          #intro-screen .intro-cta.final:hover { filter: brightness(1.07); }
+          #intro-screen .intro-dot { width: 6px; height: 6px; border-radius: 999px; border: 0; background: #CFD9C9; cursor: pointer; transition: all 0.28s ease; }
+          #intro-screen .intro-dot.on { width: 22px; background: var(--forest); }
+          #intro-screen .intro-cta { width: 100%; height: 54px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF; font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: transform 0.18s ease, background 0.2s ease; }
+          #intro-screen .intro-cta:hover { background: var(--forest-mid); transform: translateY(-1px); }
+          #intro-screen .intro-cta.final { background: var(--lime); color: var(--ink); font-weight: 800; }
+          #intro-screen .intro-cta.final:hover { background: var(--lime-hover); }
 
           @media (min-width: 900px) {
             #intro-screen .intro-inner { max-width: 1120px; padding: 36px 56px 48px; }
-            #intro-screen .intro-brand-desktop { display: inline-block; font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; color: var(--ivory); }
+            #intro-screen .intro-brand-desktop { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--forest); }
             #intro-screen .intro-content { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 64px; }
-            #intro-screen .intro-stage { height: 440px; border-radius: 32px; background: rgba(29, 50, 58, 0.32); border: 1px solid var(--border-dark); }
-            #intro-screen .intro-visual-box { height: 100%; transform: scale(1.18); }
+            #intro-screen .intro-stage { height: 440px; border-radius: 32px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(27, 59, 43, 0.05); }
+            #intro-screen .intro-visual-box { height: 100%; transform: scale(1.16); }
             #intro-screen .intro-details { align-items: flex-start; text-align: left; }
-            #intro-screen .intro-step-tag { display: inline-block; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); margin-bottom: 10px; }
+            #intro-screen .intro-step-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--surface-sage); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); margin-bottom: 12px; }
             #intro-screen .intro-copy { text-align: left; }
-            #intro-screen .intro-title { font-size: 2.9rem; }
+            #intro-screen .intro-title { font-size: 2.35rem; }
             #intro-screen .intro-desc { margin-inline: 0; max-width: 420px; font-size: 0.98rem; }
             #intro-screen .intro-desktop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 28px; }
-            #intro-screen .intro-step-pill { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.4); color: var(--mist); font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.18s ease; }
-            #intro-screen .intro-step-pill:hover { border-color: rgba(201, 154, 50, 0.45); color: var(--ivory); }
-            #intro-screen .intro-step-pill.on { background: rgba(11, 75, 91, 0.55); border-color: var(--ochre-bright); color: var(--ivory); }
+            #intro-screen .intro-step-pill { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; text-align: left; cursor: pointer; transition: all 0.18s ease; }
+            #intro-screen .intro-step-pill:hover { border-color: var(--forest); color: var(--ink); }
+            #intro-screen .intro-step-pill.on { background: var(--lime); border-color: var(--lime); color: var(--ink); }
             #intro-screen .intro-dots { display: none; }
             #intro-screen .intro-cta { width: 240px; }
           }
 
-          /* PAGE 3: AUTH */
-          #intro-screen #pv-page-auth { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: var(--ivory); }
+          /* PAGE 3: SIGN IN / SIGN UP */
+          #intro-screen #pv-page-auth { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
           #intro-screen .auth-top-back { position: fixed; top: clamp(16px, 2.8vh, 26px); left: clamp(16px, 3vw, 28px); z-index: 25; }
           #intro-screen .auth-visual-pane { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
           #intro-screen .bento-backdrop { position: absolute; top: -34px; left: 50%; transform: translateX(-50%) rotate(-7deg); width: min(124vw, 560px); height: 52vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-          #intro-screen .bento-card { position: relative; border-radius: 16px; overflow: hidden; background: var(--petrol-dark); border: 1.5px solid rgba(201, 154, 50, 0.25); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+          #intro-screen .bento-card { position: relative; border-radius: 16px; overflow: hidden; background: var(--surface-sage); border: 3px solid #FFFFFF; box-shadow: 0 8px 20px rgba(27, 59, 43, 0.12); }
           #intro-screen .bento-card.desktop-only { display: none; }
-          #intro-screen .bento-card img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.74) contrast(1.06); }
-          #intro-screen .bento-card-label { position: absolute; left: 8px; bottom: 8px; right: 8px; display: flex; justify-content: space-between; font-family: var(--font-ui); font-size: 0.66rem; font-weight: 700; color: var(--ivory); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
-          #intro-screen .bento-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ochre-bright); margin-left: 4px; vertical-align: middle; }
-          #intro-screen .bento-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,21,20,0.18) 0%, rgba(19,21,20,0.42) 26%, rgba(19,21,20,0.94) 46%, #161A1B 56%, #131514 100%); }
+          #intro-screen .bento-card img { width: 100%; height: 100%; object-fit: cover; }
+          #intro-screen .bento-card-label { position: absolute; left: 8px; bottom: 8px; right: 8px; display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 0.66rem; font-weight: 700; color: #FFFFFF; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72); }
+          #intro-screen .bento-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); margin-left: 4px; vertical-align: middle; }
+          #intro-screen .bento-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(245,248,242,0.08) 0%, rgba(245,248,242,0.35) 26%, rgba(245,248,242,0.94) 46%, #F5F8F2 56%, #F5F8F2 100%); }
           #intro-screen .bento-desktop-caption { display: none; }
           #intro-screen .auth-form-pane { position: relative; z-index: 6; width: 100%; display: flex; justify-content: center; align-items: flex-end; }
           #intro-screen .auth-shell { width: 100%; max-width: 400px; padding: 0 22px clamp(22px, 4vh, 36px); display: flex; flex-direction: column; align-items: center; text-align: center; }
-          #intro-screen .auth-emblem { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); border: 1px solid rgba(255, 236, 179, 0.32); color: #131514; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: 0 0 30px rgba(169, 125, 25, 0.34); }
-          #intro-screen .auth-heading { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.05rem, 6.5vw, 2.5rem); line-height: 1.08; color: var(--ivory); }
-          #intro-screen .auth-subtitle { margin-top: 7px; font-size: 0.86rem; line-height: 1.48; color: var(--mist); max-width: 310px; margin-bottom: 18px; }
+          #intro-screen .auth-emblem { width: 48px; height: 48px; border-radius: 14px; background: var(--forest); color: var(--lime); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: 0 10px 22px rgba(27, 59, 43, 0.2); }
+          #intro-screen .auth-heading { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.65rem, 6vw, 2rem); letter-spacing: -0.03em; color: var(--ink); }
+          #intro-screen .auth-subtitle { margin-top: 6px; font-size: 0.86rem; line-height: 1.48; color: var(--muted); max-width: 310px; margin-bottom: 18px; }
           #intro-screen .auth-form { width: 100%; display: flex; flex-direction: column; gap: 11px; }
-          #intro-screen .dark-input-wrap { position: relative; width: 100%; }
-          #intro-screen .dark-input { width: 100%; height: 52px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.45); color: var(--ivory); font-size: 0.92rem; outline: none; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
-          #intro-screen .dark-input::placeholder { color: #7C9197; }
-          #intro-screen .dark-input:focus { border-color: var(--ochre-bright); background: rgba(29, 50, 58, 0.75); box-shadow: 0 0 0 3px rgba(169, 125, 25, 0.16); }
-          #intro-screen .dark-pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #8BA0A6; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .dark-pw-toggle:hover { color: var(--ochre-bright); }
-          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--mist); padding: 0 2px; }
+          #intro-screen .pv-input-wrap { position: relative; width: 100%; }
+          #intro-screen .pv-input { width: 100%; height: 52px; padding: 0 18px; border-radius: 15px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 0.92rem; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+          #intro-screen .pv-input::placeholder { color: #8A9A90; }
+          #intro-screen .pv-input:focus { border-color: var(--forest); box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.1); }
+          #intro-screen .pv-pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .pv-pw-toggle:hover { color: var(--forest); }
+          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 0 2px; }
           #intro-screen .auth-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-          #intro-screen .auth-row input[type="checkbox"] { accent-color: var(--ochre-bright); }
-          #intro-screen .auth-forgot { background: none; border: 0; color: var(--mist); font-size: 0.78rem; cursor: pointer; }
-          #intro-screen .auth-forgot:hover { color: var(--ochre-bright); text-decoration: underline; }
-          #intro-screen .auth-primary-btn { margin-top: 2px; width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(255, 236, 179, 0.35); background: linear-gradient(135deg, #BA8B22 0%, #996A1A 55%, #86551B 100%); color: #131514; font-family: var(--font-ui); font-weight: 700; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); transition: transform 0.18s ease, filter 0.18s ease; }
-          #intro-screen .auth-primary-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+          #intro-screen .auth-row input[type="checkbox"] { accent-color: var(--forest); }
+          #intro-screen .auth-forgot { background: none; border: 0; color: var(--forest); font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+          #intro-screen .auth-forgot:hover { text-decoration: underline; }
+          #intro-screen .auth-primary-btn { margin-top: 2px; width: 100%; height: 54px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px rgba(27, 59, 43, 0.14); transition: transform 0.18s ease, background 0.18s ease; }
+          #intro-screen .auth-primary-btn:hover:not(:disabled) { background: var(--lime-hover); transform: translateY(-1px); }
           #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
-          #intro-screen .auth-feedback { min-height: 18px; font-size: 0.78rem; color: #F87171; font-weight: 600; margin-top: 2px; }
-          #intro-screen .auth-feedback.ok { color: var(--ochre-bright); }
-          #intro-screen .auth-mode-switch { margin-top: 8px; font-size: 0.84rem; color: var(--mist); }
-          #intro-screen .auth-mode-switch button { background: none; border: 0; color: var(--ochre-bright); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
-          #intro-screen .auth-terms { margin-top: 12px; font-size: 0.72rem; line-height: 1.48; color: #798B90; max-width: 300px; }
-          #intro-screen .auth-terms span { color: var(--ivory); font-weight: 600; }
+          #intro-screen .auth-feedback { min-height: 18px; font-size: 0.78rem; color: #DC2626; font-weight: 600; margin-top: 2px; }
+          #intro-screen .auth-feedback.ok { color: var(--forest); }
+          #intro-screen .auth-mode-switch { margin-top: 8px; font-size: 0.84rem; color: var(--muted); }
+          #intro-screen .auth-mode-switch button { background: none; border: 0; color: var(--forest); font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
+          #intro-screen .auth-terms { margin-top: 12px; font-size: 0.72rem; line-height: 1.48; color: var(--muted); max-width: 300px; }
+          #intro-screen .auth-terms span { color: var(--ink); font-weight: 700; }
 
           @media (min-width: 900px) {
             #intro-screen #pv-page-auth { display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: stretch; justify-content: stretch; }
-            #intro-screen .auth-visual-pane { position: relative; height: 100dvh; background: var(--charcoal-deep); border-right: 1px solid var(--border-dark); }
+            #intro-screen .auth-visual-pane { position: relative; height: 100dvh; background: var(--forest); border-right: 1px solid var(--border); }
             #intro-screen .bento-backdrop { top: -8%; left: -6%; transform: rotate(-7deg); width: 112%; height: 118%; gap: 14px; }
             #intro-screen .bento-card.desktop-only { display: block; }
-            #intro-screen .bento-fade { background: linear-gradient(90deg, rgba(19,21,20,0.12) 0%, rgba(19,21,20,0.3) 68%, #151A1C 100%), linear-gradient(180deg, rgba(19,21,20,0.25) 0%, rgba(19,21,20,0.08) 45%, rgba(19,21,20,0.92) 100%); }
+            #intro-screen .bento-fade { background: linear-gradient(90deg, rgba(27,59,43,0.12) 0%, rgba(27,59,43,0.3) 68%, rgba(27,59,43,0.92) 100%), linear-gradient(180deg, rgba(27,59,43,0.2) 0%, rgba(27,59,43,0.08) 45%, rgba(27,59,43,0.92) 100%); }
             #intro-screen .bento-desktop-caption { display: block; position: absolute; left: 44px; bottom: 42px; z-index: 4; max-width: 380px; }
-            #intro-screen .bento-desktop-caption .cap-brand { font-family: var(--font-serif); font-size: 2.15rem; font-weight: 600; color: var(--ivory); }
-            #intro-screen .bento-desktop-caption p { margin-top: 6px; font-size: 0.9rem; line-height: 1.52; color: var(--mist); }
-            #intro-screen .auth-form-pane { height: 100dvh; align-items: center; justify-content: center; }
+            #intro-screen .bento-desktop-caption .cap-brand { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; color: #FFFFFF; }
+            #intro-screen .bento-desktop-caption p { margin-top: 6px; font-size: 0.9rem; line-height: 1.52; color: rgba(255, 255, 255, 0.8); }
+            #intro-screen .auth-form-pane { height: 100dvh; align-items: center; justify-content: center; background: var(--bg); }
             #intro-screen .auth-shell { max-width: 410px; padding: 32px; }
           }
         </style>
 
-        <!-- PAGE 1: DARK EDITORIAL TRAVEL FOLDER LANDING PAGE -->
-        <section id="pv-page-landing" class="pv-page dark-canvas active" aria-label="Landing Page">
+        <!-- PAGE 1: LANDING PAGE -->
+        <section id="pv-page-landing" class="pv-page sage-canvas active" aria-label="Landing Page">
           <div class="landing-shell">
             <header class="landing-nav">
               <div class="brand-mark">
+                <span class="brand-dot"></span>
                 <span class="brand-word">Pinvara</span>
                 <span class="brand-tag">Travel Planner</span>
               </div>
@@ -5535,10 +5688,10 @@
 
             <main class="landing-grid">
               <div class="editorial-copy">
-                <span class="editorial-kicker">All-in-One Travel Journal</span>
+                <span class="editorial-kicker">All-in-One Travel Planner</span>
                 <h1 class="editorial-title">
                   Every chapter of<br />
-                  your trip, <em>beautifully</em><br />
+                  your trip, <span>beautifully</span><br />
                   organized.
                 </h1>
                 <p class="editorial-lead">
@@ -5557,6 +5710,7 @@
               </div>
 
               <div class="folder-assembly" aria-label="Pinvara Travel Folder">
+                <!-- Scalloped Electric-Lime Postage Stamp Sticker -->
                 <svg class="stamp-sticker" viewBox="0 0 116 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <defs>
                     <mask id="pv-stamp-perf">
@@ -5575,19 +5729,19 @@
                       <circle cx="110" cy="90" r="5" fill="black"/><circle cx="110" cy="107" r="5" fill="black"/>
                     </mask>
                   </defs>
-                  <rect x="6" y="6" width="104" height="120" fill="#A97D19" mask="url(#pv-stamp-perf)" />
-                  <g opacity="0.94">
-                    <circle cx="82" cy="67" r="5.5" stroke="#F4EFE6" stroke-width="2" />
-                    <path d="M82 56V58.5M82 75.5V78M71 67H73.5M90.5 67H93M74.5 59.5L76.3 61.3M87.7 72.7L89.5 74.5M89.5 59.5L87.7 61.3M76.3 72.7L74.5 74.5" stroke="#F4EFE6" stroke-width="1.6" stroke-linecap="round"/>
-                    <path d="M52 94C53 77 56 60 61 44" stroke="#F4EFE6" stroke-width="5.5" stroke-linecap="round"/>
-                    <path d="M60 44C47 38 35 42 29 52C40 48 51 47 60 44Z" fill="#F4EFE6"/>
-                    <path d="M60 44C49 30 37 26 30 31C41 33 50 38 60 44Z" fill="#F4EFE6"/>
-                    <path d="M60 44C58 29 64 19 72 17C69 27 65 36 60 44Z" fill="#F4EFE6"/>
-                    <path d="M60 44C72 34 84 34 92 41C81 41 70 42 60 44Z" fill="#F4EFE6"/>
-                    <path d="M60 44C73 45 84 52 88 61C77 55 69 49 60 44Z" fill="#F4EFE6"/>
-                    <path d="M60 44C46 49 37 58 34 68C43 60 51 52 60 44Z" fill="#F4EFE6"/>
-                    <path d="M27 98C41 91 65 92 84 103C66 104 42 103 27 98Z" fill="#F4EFE6"/>
-                    <path d="M31 84H47M65 81H89M69 89H91" stroke="#F4EFE6" stroke-width="2.2" stroke-linecap="round"/>
+                  <rect x="6" y="6" width="104" height="120" fill="#D2F24A" mask="url(#pv-stamp-perf)" />
+                  <g opacity="0.92">
+                    <circle cx="82" cy="67" r="5.5" stroke="#1B3B2B" stroke-width="2" />
+                    <path d="M82 56V58.5M82 75.5V78M71 67H73.5M90.5 67H93M74.5 59.5L76.3 61.3M87.7 72.7L89.5 74.5M89.5 59.5L87.7 61.3M76.3 72.7L74.5 74.5" stroke="#1B3B2B" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M52 94C53 77 56 60 61 44" stroke="#1B3B2B" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M60 44C47 38 35 42 29 52C40 48 51 47 60 44Z" fill="#1B3B2B"/>
+                    <path d="M60 44C49 30 37 26 30 31C41 33 50 38 60 44Z" fill="#1B3B2B"/>
+                    <path d="M60 44C58 29 64 19 72 17C69 27 65 36 60 44Z" fill="#1B3B2B"/>
+                    <path d="M60 44C72 34 84 34 92 41C81 41 70 42 60 44Z" fill="#1B3B2B"/>
+                    <path d="M60 44C73 45 84 52 88 61C77 55 69 49 60 44Z" fill="#1B3B2B"/>
+                    <path d="M60 44C46 49 37 58 34 68C43 60 51 52 60 44Z" fill="#1B3B2B"/>
+                    <path d="M27 98C41 91 65 92 84 103C66 104 42 103 27 98Z" fill="#1B3B2B"/>
+                    <path d="M31 84H47M65 81H89M69 89H91" stroke="#1B3B2B" stroke-width="2.2" stroke-linecap="round"/>
                   </g>
                 </svg>
 
@@ -5596,7 +5750,7 @@
                     <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85" alt="Travel journal, map, and essentials ready for a trip" />
                   </div>
                   <div class="folder-copy">
-                    <h2 class="folder-heading">Your next trip,<br /><em>all in one place</em></h2>
+                    <h2 class="folder-heading">Your next trip,<br /><span>all in one place</span></h2>
                     <p class="folder-desc">Travel is about enjoying the moment—not hunting through chats for flight times, hotel addresses, or daily plans.</p>
                   </div>
                 </article>
@@ -5625,7 +5779,7 @@
         </section>
 
         <!-- PAGE 2: INTRO PAGE -->
-        <section id="pv-page-intro" class="pv-page dark-canvas" aria-label="App Introduction">
+        <section id="pv-page-intro" class="pv-page sage-canvas" aria-label="App Introduction">
           <div class="intro-inner">
             <div class="intro-topbar">
               <button type="button" class="circle-icon-btn" aria-label="Back" onclick="pvIntroBack()">
@@ -5633,7 +5787,7 @@
                   <path d="m15 18-6-6 6-6"/>
                 </svg>
               </button>
-              <span class="intro-brand-desktop">Pinvara</span>
+              <span class="intro-brand-desktop"><span class="brand-dot"></span>Pinvara</span>
               <button type="button" class="intro-skip-btn" onclick="pvShowAuth('signup')">Skip</button>
             </div>
 
@@ -5670,7 +5824,7 @@
         </section>
 
         <!-- PAGE 3: SIGN IN / SIGN UP PAGE -->
-        <section id="pv-page-auth" class="pv-page dark-canvas" aria-label="Sign In or Sign Up">
+        <section id="pv-page-auth" class="pv-page sage-canvas" aria-label="Sign In or Sign Up">
           <button type="button" class="circle-icon-btn auth-top-back" aria-label="Back" onclick="pvGoPage('pv-page-landing')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m15 18-6-6 6-6"/>
@@ -5708,15 +5862,15 @@
               <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
 
               <form class="auth-form" onsubmit="pvAuthSubmit(event)">
-                <div class="dark-input-wrap" id="pv-name-wrap">
-                  <input id="pv-name" class="dark-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
+                <div class="pv-input-wrap" id="pv-name-wrap">
+                  <input id="pv-name" class="pv-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
                 </div>
-                <div class="dark-input-wrap">
-                  <input id="pv-email" class="dark-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
+                <div class="pv-input-wrap">
+                  <input id="pv-email" class="pv-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
                 </div>
-                <div class="dark-input-wrap">
-                  <input id="pv-pass" class="dark-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 46px;" />
-                  <button type="button" class="dark-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
+                <div class="pv-input-wrap">
+                  <input id="pv-pass" class="pv-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 46px;" />
+                  <button type="button" class="pv-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
                     </svg>
@@ -5744,7 +5898,6 @@
         </section>`;
       document.body.appendChild(el);
 
-      // ---- 3-Page Navigation ----
       let pvCurPage = 'pv-page-landing';
       window.pvGoPage = (targetId) => {
         if (targetId === pvCurPage) return;
@@ -5754,36 +5907,35 @@
         if (prev) {
           prev.classList.remove('active');
           prev.classList.add('exit-left');
-          setTimeout(() => prev.classList.remove('exit-left'), 420);
+          setTimeout(() => prev.classList.remove('exit-left'), 400);
         }
         if (targetId === 'pv-page-intro') window.pvSetIntroSlide(0, true);
         next.classList.add('active');
         pvCurPage = targetId;
       };
 
-      // ---- Intro Carousel ----
       const INTRO_SLIDES = [
         {
           title: 'Day-by-Day Itineraries',
           desc: 'Map every activity, meal, and train transfer on one clean timeline.',
           visual: `
-            <div class="v-card-dark">
+            <div class="v-card-forest">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
-                  <div style="font-family:'Cormorant Garamond',serif; font-weight:600; font-size:2.35rem; line-height:0.95; color:#F4EFE6;">14</div>
-                  <div style="font-size:0.72rem; color:#A7B5B9; margin-top:4px;">Days Planned</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:2rem; line-height:1;">14</div>
+                  <div style="font-size:0.72rem; color:rgba(255,255,255,0.72); margin-top:4px;">Days Planned</div>
                 </div>
-                <span style="padding:4px 10px; border-radius:999px; background:rgba(11,75,91,0.65); border:1px solid rgba(201,154,50,0.45); color:#C99A32; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.64rem; font-weight:700; letter-spacing:0.06em;">TOKYO · OSAKA</span>
+                <span style="padding:5px 10px; border-radius:999px; background:#D2F24A; color:#131E18; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.64rem; font-weight:800;">TOKYO · OSAKA</span>
               </div>
               <svg viewBox="0 0 220 92" fill="none" style="width:100%; height:92px;">
-                <defs><linearGradient id="pvOchreFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A97D19" stop-opacity="0.52"/><stop offset="100%" stop-color="#A97D19" stop-opacity="0"/></linearGradient></defs>
-                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64 L 214 92 L 6 92 Z" fill="url(#pvOchreFill)"/>
-                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64" stroke="#C99A32" stroke-width="2.4" stroke-linecap="round"/>
-                <circle cx="136" cy="30" r="5" fill="#F4EFE6" stroke="#A97D19" stroke-width="2.6"/>
+                <defs><linearGradient id="pvLimeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D2F24A" stop-opacity="0.45"/><stop offset="100%" stop-color="#D2F24A" stop-opacity="0"/></linearGradient></defs>
+                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64 L 214 92 L 6 92 Z" fill="url(#pvLimeFill)"/>
+                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64" stroke="#D2F24A" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="136" cy="30" r="5" fill="#FFFFFF" stroke="#D2F24A" stroke-width="2.6"/>
               </svg>
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#A7B5B9; font-weight:600;">
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:rgba(255,255,255,0.8); font-weight:600;">
                 <span>09:30 Fushimi Inari</span>
-                <span style="color:#C99A32;">JR Nara Line →</span>
+                <span style="color:#D2F24A;">JR Nara Line →</span>
               </div>
             </div>`
         },
@@ -5794,13 +5946,13 @@
             <div class="v-alert-wrap">
               <div class="v-phone-ghost">
                 <div style="font-size:0.7rem; opacity:0.75;">Wed, 12 May</div>
-                <div style="font-family:'Cormorant Garamond',serif; font-weight:600; font-size:2.4rem; line-height:1.1;">09:30</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:2.1rem; line-height:1.1;">09:30</div>
               </div>
               <div class="v-notif-card">
-                <div style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#BA8B22,#86551B); display:flex; align-items:center; justify-content:center; color:#131514; flex-shrink:0; font-size:1rem;">✈</div>
+                <div style="width:38px; height:38px; border-radius:12px; background:#D2F24A; display:flex; align-items:center; justify-content:center; color:#131E18; flex-shrink:0; font-size:1rem;">✈</div>
                 <div style="flex:1; text-align:left;">
-                  <div style="font-weight:700; font-size:0.82rem; color:#F4EFE6; display:flex; justify-content:space-between;"><span>Pinvara</span><span style="font-size:0.66rem; color:#A7B5B9; font-weight:500;">Just now</span></div>
-                  <div style="font-size:0.74rem; color:#A7B5B9; margin-top:3px; line-height:1.35;">Flight BA12 to Heathrow boards at Terminal 5. Boarding pass ready.</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:0.82rem; color:#131E18; display:flex; justify-content:space-between;"><span>Pinvara</span><span style="font-size:0.66rem; color:#65756B; font-weight:500;">Just now</span></div>
+                  <div style="font-size:0.74rem; color:#65756B; margin-top:3px; line-height:1.35;">Flight BA12 to Heathrow boards at Terminal 5. Boarding pass ready.</div>
                 </div>
               </div>
             </div>`
@@ -5813,10 +5965,10 @@
               <div class="v-orbit-ring" style="width:130px; height:130px;"></div>
               <div class="v-orbit-ring" style="width:205px; height:205px;"></div>
               <svg viewBox="0 0 180 140" fill="none" style="width:170px; height:132px; margin-top:64px;">
-                <defs><linearGradient id="pvCognacPeak" x1="90" y1="20" x2="90" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C99A32"/><stop offset="48%" stop-color="#86551B"/><stop offset="100%" stop-color="#1D1E1B"/></linearGradient></defs>
-                <path d="M90 12 V38" stroke="#F4EFE6" stroke-width="2" stroke-linecap="round"/>
-                <path d="M90 12 L110 20 L90 27 Z" fill="#C99A32"/>
-                <path d="M18 140 L90 36 L162 140 Z" fill="url(#pvCognacPeak)"/>
+                <defs><linearGradient id="pvForestPeak" x1="90" y1="20" x2="90" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2D6147"/><stop offset="65%" stop-color="#1B3B2B"/><stop offset="100%" stop-color="#131E18"/></linearGradient></defs>
+                <path d="M90 12 V38" stroke="#1B3B2B" stroke-width="2" stroke-linecap="round"/>
+                <path d="M90 12 L110 20 L90 27 Z" fill="#D2F24A" stroke="#1B3B2B" stroke-width="1.2"/>
+                <path d="M18 140 L90 36 L162 140 Z" fill="url(#pvForestPeak)"/>
               </svg>
               <div class="v-orbit-badge top">✓</div>
               <div class="v-orbit-badge left">$</div>
@@ -5866,7 +6018,6 @@
       window.pvIntroBack = () => pvIntroIdx > 0 ? window.pvSetIntroSlide(pvIntroIdx - 1) : window.pvGoPage('pv-page-landing');
       window.pvSetIntroSlide(0, true);
 
-      // ---- Firebase Sign In / Sign Up ----
       const $pv = id => document.getElementById(id);
       const pvErr = (msg, ok) => { const e = $pv('pv-err'); if (e) { e.textContent = msg || ''; e.className = 'auth-feedback' + (ok ? ' ok' : ''); } };
       const pvErrText = er => ({

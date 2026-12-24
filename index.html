@@ -35,7 +35,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -1060,217 +1060,6 @@
       ]
     };
 
-    // =========================================================================
-    // SAMPLE PLANNER HELPERS + FULL SAMPLE DATA (London, Kyoto & Osaka, Bali)
-    // =========================================================================
-    function mkDays(p, iso0, days) {
-      const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      return days.map((acts, i) => {
-        const d = new Date(iso0 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + i);
-        return { id: p + '-d' + (i + 1), dayNum: i + 1, date: W[d.getUTCDay()] + ', ' + String(d.getUTCDate()).padStart(2, '0') + ' ' + M[d.getUTCMonth()], isoDate: d.toISOString().slice(0, 10),
-          activities: acts.map((a, j) => ({ id: p + (i + 1) + '-' + (j + 1), time: a[0], title: a[1], category: a[2], location: a[3], notes: a[4], trainIds: a[5] || [] })) };
-      });
-    }
-    // Items starting with "*" are pre-ticked so new users can see progress.
-    function mkChecklist(p, groups) {
-      let n = 0; const out = [];
-      Object.keys(groups).forEach(g => groups[g].forEach(t => { const done = t[0] === '*'; out.push({ id: p + '-ck' + (++n), group: g, text: done ? t.slice(1) : t, done }); }));
-      return out;
-    }
-    function mkTrip(o) { return Object.assign(cloneObj(BLANK_COUNTRY_TEMPLATE), o, { meta: Object.assign(cloneObj(BLANK_COUNTRY_TEMPLATE.meta), o.meta) }); }
-    const mkPass = (id, out, a, b, dep, arr, f, route, d1, d2) => ({ id, badge: out ? 'OUTBOUND' : 'RETURN', badgeStyle: out ? 'bg-lime text-ink' : 'bg-ambertag text-white', fromCode: a, toCode: b, depTime: dep, arrTime: arr, col1Label: 'Flight', col1Val: f, col2Label: 'Transit', col2Val: 'Direct', col3Label: 'Terminal', col3Val: 'T1', routeTitle: route, details: [d1, d2] });
-    const mkTrain = (id, city, from, to, line, stops, dur, fare, tip) => ({ id, city, from, to, line, stops, duration: dur, fare, transfers: '0 transfers (Direct)', tip, mapFile: null });
-
-    // ---- London: add checklist, book-early list and a per-pax budget example ----
-    Object.assign(DEFAULT_JAPAN_DATA, {
-      checklist: mkChecklist('ldn', {
-        'Documents': ['*Passports valid for 6+ months', '*UK ETA / entry requirements checked for every traveller', 'Travel insurance policy printed or saved offline', '*Flight & townhouse confirmations saved offline'],
-        'Money': ['*Contactless card with no foreign transaction fees', 'Tell the bank about travel dates', '£50 emergency cash'],
-        'Health': ['Prescription medicines in cabin bag', 'Blister plasters for long walking days'],
-        'Electronics': ['UK Type G plug adapter (x2)', '*Power bank in cabin bag', 'eSIM or roaming plan activated', 'TfL Go & Citymapper apps downloaded'],
-        'Clothing': ['Light waterproof jacket', 'Compact umbrella', 'Broken-in walking shoes'],
-        'Before You Leave': ['*Online check-in (opens 24h before)', 'Share itinerary with family', 'Reserve free museum time slots']
-      }),
-      bookEarly: [
-        { id: 'be-ldn-1', title: 'Warner Bros. Studio Tour (Harry Potter)', category: 'Attraction', bookBy: '12 Mar 2027 (2 months ahead)', forDate: 'Sun, 16 May 2027', status: 'Booked', bookingUrl: 'https://www.wbstudiotour.co.uk/', notes: 'Sells out weeks ahead. Pick the 10:30 slot and book the shuttle bus from Watford Junction.' },
-        { id: 'be-ldn-2', title: 'Tower of London & Crown Jewels Tickets', category: 'Attraction', bookBy: '15 Apr 2027', forDate: 'Fri, 14 May 2027', status: 'Pending', bookingUrl: 'https://www.hrp.org.uk/tower-of-london/', notes: 'Book the first entry slot (9:00) to see the Crown Jewels before queues build.' },
-        { id: 'be-ldn-3', title: 'Sky Garden Free Timed Entry', category: 'Attraction', bookBy: '23 Apr 2027 (3 weeks ahead)', forDate: 'Fri, 14 May 2027', status: 'Pending', bookingUrl: 'https://skygarden.london/', notes: 'Free, but slots open exactly 3 weeks ahead and go fast. Choose a late-afternoon sunset slot.' },
-        { id: 'be-ldn-4', title: 'West End Show Tickets (e.g. The Lion King)', category: 'Attraction', bookBy: '1 Apr 2027', forDate: 'Mon, 17 May 2027', status: 'Pending', bookingUrl: '', notes: 'Book via the theatre box office to avoid resale fees. Check seating for 4 together.' },
-        { id: 'be-ldn-5', title: 'British Museum Timed Entry', category: 'Attraction', bookBy: '30 Apr 2027', forDate: 'Thu, 13 May 2027', status: 'Pending', bookingUrl: 'https://www.britishmuseum.org/visit', notes: 'Free entry; reserving a time slot avoids the walk-in queue.' }
-      ]
-    });
-    DEFAULT_JAPAN_DATA.budget.splice(2, 1, { id: 'bg-ldn-3', title: 'Tube / Bus Contactless Capping (7 Days)', category: 'Trains', amount: 60, perPax: true, paid: false });
-    DEFAULT_JAPAN_DATA.budget.push(
-      { id: 'bg-ldn-6', title: 'Souvenirs & Harrods Tins', category: 'Shopping', amount: 300, paid: false },
-      { id: 'bg-ldn-7', title: 'eSIMs & Travel Insurance', category: 'Other', amount: 140, paid: true });
-
-    // ---- Kyoto & Osaka ----
-    function buildKyoto() {
-      return mkTrip({
-        meta: { heroTitle: 'Kyoto & Osaka Cultural Escape', heroSubtitle: 'Kansai (KIX) → Kyoto → Osaka → Return', heroDateBadge: '04 APR – 08 APR 2027', departureDate: '2027-04-04',
-          heroBannerUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80', paxCount: 6, currency: '¥',
-          metric1Label: 'Stay', metric1Value: 'Gion Machiya (3N) + Namba (1N)', metric2Label: 'Transport', metric2Value: 'ICOCA IC Card', durationText: '5 Days • 4 Nights',
-          weatherTitle: 'Spring Weather & Cherry Blossom', weatherSub: 'Early April Seasonal Forecast', weatherBadge: 'Cool & Blossoming' },
-        notes: [
-          { id: 'n-ky1', title: 'Early Shrine Visits', text: 'Visit Fushimi Inari and Kiyomizu-dera before 8:00 AM for quiet paths and soft light. By 10:00 the main gates are packed.', color: 'blue' },
-          { id: 'n-ky2', title: 'Get an ICOCA Card', text: 'Tap in on subways, JR trains and buses across Kyoto and Osaka. Top up at any station machine.', color: 'orange' },
-          { id: 'n-ky3', title: 'Carry Some Cash', text: 'Many small restaurants, shrines and market stalls are still cash-only. Withdraw yen at 7-Eleven ATMs.', color: 'purple' }
-        ],
-        weatherCards: [
-          { id: 'w-ky1', region: 'Kyoto (4–7 Apr)', temp: '8°C – 19°C', feels: 'Crisp mornings, mild afternoons', icon: 'cloud-sun', iconColor: 'text-sky-600', notes: 'Cherry blossoms are usually at or just past peak. Bring a light jacket for early starts.' },
-          { id: 'w-ky2', region: 'Osaka (7–8 Apr)', temp: '10°C – 20°C', feels: 'Slightly warmer than Kyoto', icon: 'sun', iconColor: 'text-ambertag', notes: 'Mostly dry. Sunset around 18:15, so plan evening neon walks after dinner.' }
-        ],
-        phrases: [
-          { id: 'ph-ky1', tag: 'Emergency / Help', jp: 'Police: 110  |  Ambulance & Fire: 119', en: 'Save these offline. Hotel front desks can also call for you.' },
-          { id: 'ph-ky2', tag: 'Dietary Request', jp: '豚肉とアルコールは入っていますか？', en: 'Does this contain pork or alcohol? Handy for halal-friendly checks.' },
-          { id: 'ph-ky3', tag: 'Directions', jp: 'すみません、京都駅はどこですか？', en: 'Excuse me, where is Kyoto Station?' }
-        ],
-        passes: [
-          mkPass('pass-ky-out', true, 'HOME', 'KIX', '23:30 (3 Apr)', '08:10 (4 Apr)', 'JP 218', 'Outbound Flight → Kansai Airport (KIX)', 'Leg 1: Sat, 3 Apr • overnight direct flight, arrives Sun morning.', 'Clear immigration, buy an ICOCA card, then take the JR Haruka to Kyoto.'),
-          mkPass('pass-ky-ret', false, 'KIX', 'HOME', '15:20 (8 Apr)', '21:50 (8 Apr)', 'JP 219', 'Kansai Airport (KIX) → Return Home', 'Arrive at KIX at least 3 hours before departure.', 'Use remaining ICOCA balance at airport shops or refund it at a JR counter.')
-        ],
-        stays: [
-          { id: 'stay-ky1', city: 'Kyoto • 3 Nights', checkIn: '4 Apr 2027', checkOut: '7 Apr 2027', dates: '4–7 Apr 2027', name: 'Gion Machiya Townhouse', location: 'Gion, Higashiyama, Kyoto', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Gion+Kyoto', guests: '6 Pax', cost: 168000, notes: 'Traditional wooden townhouse near Yasaka Shrine. Self check-in code is sent the day before.' },
-          { id: 'stay-ky2', city: 'Osaka • 1 Night', checkIn: '7 Apr 2027', checkOut: '8 Apr 2027', dates: '7–8 Apr 2027', name: 'Namba Family Hotel', location: 'Namba, Chuo Ward, Osaka', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Namba+Osaka', guests: '6 Pax', cost: 54000, notes: 'Two minutes from Namba Station, with a direct Nankai line to the airport.' }
-        ],
-        days: mkDays('ky', '2027-04-04', [
-          [['08:10', 'Arrive at Kansai Airport (KIX)', 'Transport', 'KIX Terminal 1', 'Clear immigration and pick up ICOCA cards at the JR counter.'],
-           ['09:30', 'JR Haruka Express to Kyoto Station', 'Transport', 'KIX → Kyoto', 'About 75 minutes; reserved seats have room for luggage.', ['tr-ky-haruka']],
-           ['14:00', 'Check-In at Gion Machiya & Rest', 'Hotel', 'Gion, Kyoto', 'Drop bags and rest after the overnight flight.'],
-           ['16:30', 'Nishiki Market Food Walk', 'Food', 'Nishiki Market, Nakagyo', 'Try tamagoyaki, soy-milk doughnuts and matcha sweets. Many stalls close around 17:30.'],
-           ['19:00', 'Dinner along Pontocho Alley', 'Food', 'Pontocho, Kyoto', 'Lantern-lit alley by the Kamo River. Reserve ahead for 6.']],
-          [['07:30', 'Fushimi Inari Taisha Torii Gates', 'Sightseeing', 'Fushimi Inari, Kyoto', 'Walk up to the Yotsutsuji viewpoint for city views before the crowds.', ['tr-ky-inari']],
-           ['11:30', 'Lunch near Inari Station', 'Food', 'Fushimi Inari', 'Inari sushi and kitsune udon are local specialties.'],
-           ['14:00', 'Kiyomizu-dera Temple', 'Sightseeing', 'Higashiyama, Kyoto', 'Wooden stage with sweeping blossom views; entry about ¥500.'],
-           ['16:00', 'Ninenzaka & Sannenzaka Lantern Stroll', 'Sightseeing', 'Higashiyama', 'Preserved machiya streets, tea houses and souvenir shops.'],
-           ['18:30', 'Gion & Shirakawa Evening Walk', 'Sightseeing', 'Gion Shirakawa', 'Willow-lined canal glowing at dusk. Keep voices low near geisha lanes.']],
-          [['08:30', 'Arashiyama Bamboo Grove', 'Sightseeing', 'Arashiyama, Kyoto', 'Arrive early for quiet photos along the bamboo path.', ['tr-ky-arashi']],
-           ['10:30', 'Tenryu-ji Garden & Togetsukyo Bridge', 'Sightseeing', 'Arashiyama', 'UNESCO garden and the riverside bridge walk.'],
-           ['13:00', 'Yudofu (Tofu) Lunch', 'Food', 'Saga, Arashiyama', 'Kyoto-style tofu set meals are filling and light.'],
-           ['15:30', 'Kinkaku-ji (Golden Pavilion)', 'Sightseeing', 'Kita Ward, Kyoto', 'Best in afternoon light; allow about 45 minutes.'],
-           ['18:30', 'Free Evening: Kyoto Station Ramen Street', 'Food', 'Kyoto Station 10F', 'Easy dinner with several ramen shops under one roof.']],
-          [['09:30', 'Check-Out & JR Train to Osaka', 'Transport', 'Kyoto → Osaka Station', 'Use the JR Special Rapid (about 30 minutes) and keep luggage together.', ['tr-ky-osaka']],
-           ['11:30', 'Osaka Castle & Park', 'Sightseeing', 'Chuo Ward, Osaka', 'Stroll the moat and blossoms; entry to the main tower is about ¥1,200.'],
-           ['14:00', 'Kuromon Market Seafood Lunch', 'Food', 'Kuromon Ichiba, Namba', 'Grilled scallops, fresh sushi and fruit skewers.'],
-           ['16:00', 'Check-In at Namba Family Hotel', 'Hotel', 'Namba, Osaka', 'Midosuji Line from Osaka Station is about 8 minutes.', ['tr-ky-namba']],
-           ['18:30', 'Dotonbori Neon Night & Street Food', 'Food', 'Dotonbori, Namba', 'Takoyaki, okonomiyaki and the Glico Running Man sign.']],
-          [['09:30', 'Last Shopping at Shinsaibashi Arcade', 'Shopping', 'Shinsaibashi, Osaka', 'Souvenirs, snacks and drugstore picks before heading home.'],
-           ['12:00', 'Nankai Express to Kansai Airport', 'Transport', 'Namba → KIX', 'About 40 minutes; airport express trains leave every 15 minutes.', ['tr-ky-kix']],
-           ['15:20', 'Return Flight Home (JP 219)', 'Transport', 'KIX Terminal 1', 'Safe travels home!']]
-        ]),
-        trains: [
-          mkTrain('tr-ky-haruka', 'Kansai', 'Kansai Airport (KIX)', 'Kyoto Station', 'JR Haruka Limited Express', '5 stops', '75 min', '¥3,600 (Reserved)', 'Tourist discounts for Haruka are often available. Check current fares before buying.'),
-          mkTrain('tr-ky-inari', 'Kyoto', 'Kyoto Station', 'Inari Station', 'JR Nara Line', '1 stop', '5 min', '¥150 (IC Card)', 'Inari Station exit is right in front of the shrine entrance.'),
-          mkTrain('tr-ky-arashi', 'Kyoto', 'Kyoto Station', 'Saga-Arashiyama', 'JR Sagano Line', '7 stops', '16 min', '¥240 (IC Card)', 'Trains run every 10 minutes; sit on the right side for river views.'),
-          mkTrain('tr-ky-osaka', 'Kansai', 'Kyoto Station', 'Osaka Station', 'JR Special Rapid Service', '3 stops', '29 min', '¥580 (IC Card)', 'No reservation needed; stand clear of the luggage racks.'),
-          mkTrain('tr-ky-namba', 'Osaka', 'Osaka (Umeda)', 'Namba', 'Osaka Metro Midosuji Line', '4 stops', '8 min', '¥240 (IC Card)', 'Take the Midosuji Line southbound toward Nakamozu.'),
-          mkTrain('tr-ky-kix', 'Osaka', 'Namba', 'Kansai Airport (KIX)', 'Nankai Airport Express', '9 stops', '40 min', '¥970 (Unreserved)', 'Rapi:t seats can be reserved; the regular airport express is cheaper.')
-        ],
-        places: [],
-        budget: [
-          { id: 'bg-ky1', title: 'Return Flights (6 Pax)', category: 'Flights', amount: 540000, paid: true },
-          { id: 'bg-ky2', title: 'Gion Machiya (3 Nights)', category: 'Accommodation', amount: 168000, paid: true },
-          { id: 'bg-ky3', title: 'Namba Family Hotel (1 Night)', category: 'Accommodation', amount: 54000, paid: false },
-          { id: 'bg-ky4', title: 'JR & Metro Rides (Haruka, Kyoto & Osaka)', category: 'Trains', amount: 6400, perPax: true, paid: false },
-          { id: 'bg-ky5', title: 'Meals, Markets & Street Food', category: 'Food', amount: 150000, paid: false },
-          { id: 'bg-ky6', title: 'Temple & Castle Entry Fees', category: 'Tickets', amount: 24000, paid: false },
-          { id: 'bg-ky7', title: 'Souvenirs & Shopping', category: 'Shopping', amount: 60000, paid: false },
-          { id: 'bg-ky8', title: 'Pocket Wi-Fi & Travel Insurance', category: 'Other', amount: 25000, paid: true }
-        ],
-        checklist: mkChecklist('ky', {
-          'Documents': ['*Passports valid for 6+ months', '*Visit Japan Web registration done', 'Travel insurance policy saved offline', '*Haruka & hotel confirmations saved'],
-          'Money': ['Withdraw yen at 7-Eleven ATMs on arrival', '*Notify the bank about travel dates', '¥30,000 in cash for small shops and shrines'],
-          'Health': ['Prescription medicines with doctor’s letter', 'Hay-fever tablets (spring pollen season)'],
-          'Electronics': ['Type A plug adapter', '*Power bank in cabin bag', 'eSIM or pocket Wi-Fi ready', 'Google Maps offline area for Kyoto & Osaka'],
-          'Clothing': ['Light layers and a jacket for cool mornings', 'Slip-on shoes for temples', 'Foldable tote for souvenirs'],
-          'Before You Leave': ['*Pick up ICOCA after landing (Suica also works)', 'Share itinerary with family', 'Reserve Pontocho dinner for 6']
-        }),
-        bookEarly: [
-          { id: 'be-ky1', title: 'JR Haruka Reserved Seats (KIX → Kyoto)', category: 'Train / Rail', bookBy: '4 Mar 2027 (1 month ahead)', forDate: 'Sun, 4 Apr 2027', status: 'Booked', bookingUrl: 'https://www.westjr.co.jp/global/en/', notes: 'Reserved seats guarantee space for six travellers and large suitcases.' },
-          { id: 'be-ky2', title: 'Gion Machiya Townhouse Booking', category: 'Hotel', bookBy: '1 Jan 2027', forDate: 'Sun, 4 Apr 2027', status: 'Booked', bookingUrl: '', notes: 'Cherry blossom week fills early. Confirm the self check-in instructions.' },
-          { id: 'be-ky3', title: 'Pontocho Dinner Reservation (6 Pax)', category: 'Food', bookBy: '4 Mar 2027', forDate: 'Sun, 4 Apr 2027', status: 'Pending', bookingUrl: '', notes: 'Large groups need a booking; ask for a riverside seat if possible.' },
-          { id: 'be-ky4', title: 'Kimono Rental & Gion Photo Session', category: 'Attraction', bookBy: '4 Mar 2027', forDate: 'Mon, 5 Apr 2027', status: 'Pending', bookingUrl: '', notes: 'Morning slots are best for photos. Choose a shop with a hair-styling add-on.' }
-        ]
-      });
-    }
-
-    // ---- Bali ----
-    function buildBali() {
-      return mkTrip({
-        meta: { heroTitle: 'Bali Coastal & Ubud Retreat', heroSubtitle: 'Ngurah Rai (DPS) → Canggu → Ubud → Return', heroDateBadge: '11 JUN – 15 JUN 2027', departureDate: '2027-06-11',
-          heroBannerUrl: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1400&q=80', paxCount: 4, currency: 'USD',
-          metric1Label: 'Stay', metric1Value: 'Canggu Villa (4N)', metric2Label: 'Transport', metric2Value: 'Private Driver', durationText: '5 Days • 4 Nights',
-          weatherTitle: 'Dry Season Weather', weatherSub: 'Mid-June Seasonal Forecast', weatherBadge: 'Warm & Dry' },
-        notes: [
-          { id: 'n-bl1', title: 'Book a Day Driver', text: 'Private drivers are affordable for full-day Ubud and Uluwatu loops (about $40–55 for 10 hours). Traffic makes self-driving stressful.', color: 'green' },
-          { id: 'n-bl2', title: 'Sunset Timing', text: 'Sunset is around 18:00 in June. Arrive at Tanah Lot or Uluwatu by 16:45 to beat the crowds.', color: 'orange' },
-          { id: 'n-bl3', title: 'Temple Dress Code', text: 'Carry a sarong and cover shoulders and knees at temples. Most sites rent sarongs for a small fee.', color: 'purple' }
-        ],
-        weatherCards: [{ id: 'w-bl1', region: 'Canggu & Ubud (11–15 Jun)', temp: '23°C – 31°C', feels: 'Warm, dry and breezy', icon: 'sun', iconColor: 'text-ambertag', notes: 'Dry season means little rain and cooler nights in Ubud. Pack sunscreen, a hat and light layers.' }],
-        phrases: [
-          { id: 'ph-bl1', tag: 'Emergency / Help', jp: 'Police: 110  |  Ambulance: 118 or 119', en: 'Save these offline and keep your villa address handy.' },
-          { id: 'ph-bl2', tag: 'Dietary Request', jp: 'Tidak pakai babi atau alkohol, ya?', en: 'No pork or alcohol in this dish, please.' },
-          { id: 'ph-bl3', tag: 'Bargaining', jp: 'Bisa kurang sedikit? Berapa harga terakhir?', en: 'Can you lower it a little? What is your final price?' }
-        ],
-        passes: [
-          mkPass('pass-bl-out', true, 'HOME', 'DPS', '08:00 (11 Jun)', '13:30 (11 Jun)', 'BL 722', 'Outbound Flight → Ngurah Rai (DPS)', 'Leg 1: Fri, 11 Jun • direct flight to Bali.', 'Your driver meets you at the arrivals hall with a name board.'),
-          mkPass('pass-bl-ret', false, 'DPS', 'HOME', '16:10 (15 Jun)', '21:40 (15 Jun)', 'BL 723', 'Ngurah Rai (DPS) → Return Home', 'Leave the villa by 12:30 to allow for airport traffic.', 'Keep some rupiah for the departure-day airport meal.')
-        ],
-        stays: [{ id: 'stay-bl1', city: 'Canggu • 4 Nights', checkIn: '11 Jun 2027', checkOut: '15 Jun 2027', dates: '11–15 Jun 2027', name: 'Canggu Private Pool Villa', location: 'Berawa, Canggu, Bali', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Berawa+Canggu+Bali', guests: '4 Pax', cost: 560, notes: 'Two-bedroom villa with private pool, daily breakfast and a short ride to Echo Beach.' }],
-        days: mkDays('bl', '2027-06-11', [
-          [['13:30', 'Arrive at Ngurah Rai Airport (DPS)', 'Transport', 'DPS International Terminal', 'Clear immigration; your driver is waiting at arrivals.'],
-           ['15:00', 'Transfer to Canggu & Villa Check-In', 'Hotel', 'Berawa, Canggu', 'About 60 minutes without traffic. Relax by the pool.', ['tr-bl-dps']],
-           ['17:30', 'Sunset Seafood Dinner at Canggu Beach', 'Food', 'Echo Beach, Canggu', 'Grilled fish and ocean breeze. Reserve a beachfront table.']],
-          [['08:30', 'Drive to Tegalalang Rice Terrace', 'Sightseeing', 'Tegalalang, Ubud', 'Walk the terraces before the midday heat. Small entry donation applies.', ['tr-bl-ubud']],
-           ['11:30', 'Tirta Empul Holy Water Temple', 'Sightseeing', 'Tampaksiring', 'Sarong required; optional purification ritual with a local guide.'],
-           ['13:30', 'Lunch in Ubud', 'Food', 'Jalan Raya Ubud', 'Try babi-free options like nasi campur and grilled fish.'],
-           ['15:30', 'Ubud Art Market & Balinese Massage', 'Shopping', 'Ubud Centre', 'Bargain gently for crafts, then unwind with a one-hour massage.']],
-          [['10:00', 'Beach Morning at Padang Padang', 'Nature', 'Uluwatu', 'Calm cove with cliffs and warm water. Bring reef-safe sunscreen.', ['tr-bl-ulu']],
-           ['13:00', 'Lunch with a View at Uluwatu', 'Food', 'Uluwatu Cliffs', 'Cliff-top cafes with ocean vistas.'],
-           ['16:45', 'Uluwatu Temple Sunset & Kecak Fire Dance', 'Sightseeing', 'Pura Luhur Uluwatu', 'Watch your belongings, as the monkeys snatch sunglasses.'],
-           ['19:30', 'Seafood Dinner at Jimbaran Bay', 'Food', 'Jimbaran Beach', 'Candlelit tables on the sand. Confirm prices before ordering.']],
-          [['09:00', 'Surf Lesson or Yoga in Canggu', 'Entertainment', 'Batu Bolong, Canggu', 'Beginner surf lessons run about $25 per person with a board.'],
-           ['12:30', 'Brunch at a Canggu Cafe', 'Food', 'Pererenan, Canggu', 'Smoothie bowls and fresh coffee.'],
-           ['15:00', 'Seminyak Shopping Stroll', 'Shopping', 'Jalan Kayu Aya, Seminyak', 'Boutiques, linen clothes and beach gear.', ['tr-bl-semi']],
-           ['17:15', 'Sunset at Tanah Lot Temple', 'Sightseeing', 'Tabanan', 'Sea temple on a rock; tide pools are best at low tide.']],
-          [['09:00', 'Slow Breakfast & Packing', 'Hotel', 'Canggu Villa', 'Last pool dip and final room check.'],
-           ['12:30', 'Check-Out & Transfer to DPS', 'Transport', 'Canggu → Airport', 'Leave early for traffic and bag-drop queues.', ['tr-bl-dps']],
-           ['16:10', 'Return Flight Home (BL 723)', 'Transport', 'DPS International Terminal', 'Terima kasih, Bali!']]
-        ]),
-        trains: [
-          mkTrain('tr-bl-dps', 'Bali', 'Ngurah Rai Airport (DPS)', 'Canggu Villa', 'Private Driver (Transfer)', 'Direct', '60 min', '$25 (Fixed fare)', 'Agree on the fare with your driver ahead of time. The airport taxi counter is pricier.'),
-          mkTrain('tr-bl-ubud', 'Bali', 'Canggu', 'Ubud / Tegalalang', 'Private Driver (Day Charter)', 'Direct', '75 min', '$45 (10 hours)', 'Day charters include waiting time and the return trip.'),
-          mkTrain('tr-bl-ulu', 'Bali', 'Canggu', 'Uluwatu', 'Private Driver (Day Charter)', 'Direct', '90 min', '$55 (10 hours)', 'Start before 9:30 to avoid the southbound traffic.'),
-          mkTrain('tr-bl-semi', 'Bali', 'Canggu', 'Seminyak', 'Grab / Gojek Car', 'Direct', '25 min', '$6 (App fare)', 'Use the Grab app and pin your pickup precisely.')
-        ],
-        places: [],
-        budget: [
-          { id: 'bg-bl1', title: 'Return Flights (4 Pax)', category: 'Flights', amount: 1400, paid: true },
-          { id: 'bg-bl2', title: 'Canggu Private Pool Villa (4 Nights)', category: 'Accommodation', amount: 560, paid: true },
-          { id: 'bg-bl3', title: 'Drivers (Transfers + Ubud & Uluwatu Day Charters)', category: 'Trains', amount: 170, paid: false },
-          { id: 'bg-bl4', title: 'Meals, Cafes & Seafood Dinners', category: 'Food', amount: 80, perPax: true, paid: false },
-          { id: 'bg-bl5', title: 'Temple Entry, Kecak Dance & Tanah Lot', category: 'Tickets', amount: 60, paid: false },
-          { id: 'bg-bl6', title: 'Surf Lesson & Spa Massages', category: 'Other', amount: 160, paid: false },
-          { id: 'bg-bl7', title: 'Souvenirs & Markets', category: 'Shopping', amount: 100, paid: false },
-          { id: 'bg-bl8', title: 'eSIM & Travel Insurance', category: 'Other', amount: 70, paid: true }
-        ],
-        checklist: mkChecklist('bl', {
-          'Documents': ['*Passports valid for 6+ months', '*Visa on arrival or e-VOA arranged', 'Travel insurance with scooter-accident cover', '*Villa & flight confirmations saved'],
-          'Money': ['Notify bank about travel dates', 'Small rupiah notes for tips and parking', '*Card with no foreign fees'],
-          'Health': ['Reef-safe sunscreen and insect repellent', 'Rehydration salts and stomach medicine', 'Prescription medicines'],
-          'Electronics': ['Type C/F plug adapter', '*Waterproof phone pouch', 'Bali eSIM installed', 'Grab & Gojek apps with payment set up'],
-          'Clothing': ['*Swimwear and quick-dry towel', 'Sarong and modest top for temples', 'Sandals and one pair of closed shoes'],
-          'Before You Leave': ['*Book day driver for Ubud & Uluwatu', 'Share itinerary with family', 'Pre-book Kecak dance tickets']
-        }),
-        bookEarly: [
-          { id: 'be-bl1', title: 'Canggu Private Pool Villa', category: 'Hotel', bookBy: '15 Feb 2027', forDate: 'Fri, 11 Jun 2027', status: 'Booked', bookingUrl: '', notes: 'Peak season villas sell out. Confirm airport pickup with the host.' },
-          { id: 'be-bl2', title: 'Private Driver: Ubud & Uluwatu Days', category: 'Car Rental', bookBy: '1 May 2027', forDate: 'Sat, 12 Jun 2027', status: 'Booked', bookingUrl: '', notes: 'Agree on hours, fuel and parking in writing. Share your itinerary with the driver.' },
-          { id: 'be-bl3', title: 'Uluwatu Kecak Fire Dance Tickets', category: 'Attraction', bookBy: '30 May 2027', forDate: 'Sun, 13 Jun 2027', status: 'Pending', bookingUrl: '', notes: 'The 18:00 show sells out. Buy at the temple gate or through your driver.' },
-          { id: 'be-bl4', title: 'Surf Lesson (4 Pax)', category: 'Attraction', bookBy: '1 Jun 2027', forDate: 'Mon, 14 Jun 2027', status: 'Pending', bookingUrl: '', notes: 'Morning sessions have the calmest waves. Ask for a beginner-friendly beach.' }
-        ]
-      });
-    }
-
     const TRIP_PARAM = new URLSearchParams(location.search).get('trip') || '';
     const STORAGE_KEY = 'pinvara_universal_trip_v1' + (TRIP_PARAM ? '_' + TRIP_PARAM : '');
     let hadCache = !!localStorage.getItem(STORAGE_KEY);
@@ -1478,20 +1267,17 @@
 
       const backBtnEl = document.getElementById('back-to-explore-btn');
       if (backBtnEl) {
-        const showBack = isViewingSample || (!!currentUser && !!new URLSearchParams(window.location.search).get('trip'));
+        const showBack = !!currentUser && !!new URLSearchParams(window.location.search).get('trip');
         backBtnEl.classList.toggle('hidden', !showBack);
         backBtnEl.classList.toggle('inline-flex', showBack);
-        backBtnEl.title = isViewingSample ? 'Back to sample trips' : 'Back to dashboard';
-        const bl = document.getElementById('back-label'); if (bl) bl.textContent = isViewingSample ? 'Sample trips' : 'Dashboard';
+        backBtnEl.title = 'Back to dashboard';
+        const bl = document.getElementById('back-label'); if (bl) bl.textContent = 'Dashboard';
       }
       const isSharedViewOnly = !currentUser && !!new URLSearchParams(window.location.search).get('trip');
       const unlockBtns = [document.getElementById('admin-unlock-btn'), document.getElementById('admin-unlock-btn-mobile')];
       unlockBtns.forEach(btn => {
         if (!btn) return;
-        // Sample trips never show Sign In (inline style also beats the sm:flex class on desktop)
-        const hideSignIn = !currentUser && isViewingSample;
-        btn.style.display = hideSignIn ? 'none' : '';
-        if (hideSignIn) return;
+        btn.style.display = '';
         if (currentUser) {
           btn.classList.remove('hidden');
           btn.innerHTML = accountButtonInner();
@@ -1541,12 +1327,10 @@
         return;
       }
       // Always navigate to the Welcome Page's Sign In / Sign Up view (no popup modal)
-      isViewingSample = false;
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
       if (appShellEl) appShellEl.classList.add('hidden');
       if (bottomNavEl) bottomNavEl.classList.add('hidden');
-      document.getElementById('explore-folders-screen')?.remove();
       try { sessionStorage.setItem('pv_last_screen', 'auth'); } catch (e) {}
       if (!document.getElementById('intro-screen')) showIntro(true);
       if (window.pvShowAuth) { window.pvShowAuth('login'); return; }
@@ -5437,572 +5221,690 @@
       document.getElementById('intro-screen')?.remove();
       const el = document.createElement('div');
       el.id = 'intro-screen';
-      el.className = 'fixed inset-0 z-[80] overflow-hidden font-display select-none';
-
-      const slides = [
-        {
-          h1: 'The world is',
-          h2: 'One Trip Away',
-          sub: 'Discover. Plan. Fly. Repeat.',
-          img: 'https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=1600&q=85',
-          badge: 'All-in-One Group Planner'
-        },
-        {
-          h1: 'Every route &',
-          h2: 'Stop Mapped Out',
-          sub: 'Itineraries. Rail Guides. Offline Cards.',
-          img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=85',
-          badge: 'Smart Daily Schedules'
-        },
-        {
-          h1: 'One live link for',
-          h2: 'Your Whole Crew',
-          sub: 'Sync Flights. Stays. Shared Budgets.',
-          img: 'https://images.unsplash.com/photo-1507812984078-917a274065be?auto=format&fit=crop&w=1600&q=85',
-          badge: '100% Free to Start'
-        }
-      ];
+      el.className = 'fixed inset-0 z-[80] overflow-hidden';
 
       el.innerHTML = `
         <style>
           #intro-screen {
-            background: radial-gradient(circle at 50% 0%, #161E31 0%, #070A12 58%, #05070D 100%);
-            color: #F8FAFC;
+            --petrol: #1D323A;
+            --petrol-dark: #15252B;
+            --teal: #0B4B5B;
+            --ochre: #A97D19;
+            --ochre-bright: #C99A32;
+            --cognac: #86551B;
+            --charcoal: #1D1E1B;
+            --charcoal-deep: #131514;
+            --ivory: #F4EFE6;
+            --mist: #A7B5B9;
+            --border-dark: rgba(244, 239, 230, 0.11);
+            --border-gold: rgba(169, 125, 25, 0.42);
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-ui: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--font-sans);
+            background-color: var(--charcoal-deep);
+            color: var(--ivory);
           }
-          #intro-screen button { font-family: inherit; cursor: pointer; }
+          #intro-screen *, #intro-screen *::before, #intro-screen *::after { box-sizing: border-box; }
+          #intro-screen button, #intro-screen input { font-family: inherit; }
 
-          .pv2-shell {
-            position: relative;
-            width: 100%;
-            height: 100dvh;
-            max-width: 1360px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-          }
-
-          /* Top Minimal Header */
-          .pv2-header {
-            position: relative;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-          }
-          @media (min-width: 900px) {
-            .pv2-header { padding: 26px 44px; }
-          }
-
-          .pv2-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-          }
-          .pv2-logo-ring {
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-          }
-
-          .pv2-top-badge {
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(10px);
-            font-size: 11px;
-            font-weight: 700;
-            color: #CBD5E1;
-            letter-spacing: 0.03em;
-          }
-
-          /* Main Stage: Stacked on Mobile, Split Grid on Desktop */
-          .pv2-grid {
-            position: relative;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            min-height: 0;
-          }
-          @media (min-width: 900px) {
-            .pv2-grid {
-              display: grid;
-              grid-template-columns: 1.05fr 0.95fr;
-              align-items: center;
-              gap: 36px;
-              padding: 0 44px 36px;
-            }
-          }
-
-          /* Airplane / Atmospheric Hero Visual */
-          .pv2-visual-wrap {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 54%;
-            z-index: 1;
-            pointer-events: none;
-            overflow: hidden;
-          }
-          @media (min-width: 900px) {
-            .pv2-visual-wrap {
-              position: relative;
-              height: 100%;
-              max-height: 620px;
-              border-radius: 34px;
-              border: 1px solid rgba(255, 255, 255, 0.12);
-              box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-              order: 2;
-            }
-          }
-
-          .pv2-hero-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 35%;
-            filter: contrast(1.08) brightness(0.92);
-            transition: opacity 0.45s ease, transform 7s ease;
-          }
-          .pv2-visual-fade {
-            position: absolute;
-            inset: 0;
-            background:
-              linear-gradient(180deg, rgba(6, 9, 17, 0.55) 0%, rgba(6, 9, 17, 0.05) 38%, rgba(6, 9, 17, 0.96) 96%),
-              radial-gradient(circle at 50% 35%, transparent 35%, rgba(6, 9, 17, 0.72) 100%);
-          }
-          @media (min-width: 900px) {
-            .pv2-visual-fade {
-              background: linear-gradient(180deg, rgba(6, 9, 17, 0.15) 0%, rgba(6, 9, 17, 0.1) 55%, rgba(6, 9, 17, 0.85) 100%);
-            }
-          }
-
-          /* Floating Feature Chips on Desktop Image */
-          .pv2-desktop-chips {
-            display: none;
-          }
-          @media (min-width: 900px) {
-            .pv2-desktop-chips {
-              position: absolute;
-              bottom: 22px;
-              left: 22px;
-              right: 22px;
-              z-index: 5;
-              display: flex;
-              flex-wrap: wrap;
-              gap: 8px;
-            }
-            .pv2-chip {
-              padding: 8px 14px;
-              border-radius: 999px;
-              background: rgba(15, 23, 42, 0.65);
-              backdrop-filter: blur(12px);
-              border: 1px solid rgba(255, 255, 255, 0.16);
-              font-size: 11.5px;
-              font-weight: 700;
-              color: #E2E8F0;
-              display: inline-flex;
-              align-items: center;
-              gap: 6px;
-            }
-          }
-
-          /* Left / Bottom Content + Glowing Horizon + Frosted Action Dock */
-          .pv2-content-col {
-            position: relative;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 0 16px 18px;
-          }
-          @media (min-width: 900px) {
-            .pv2-content-col {
-              align-items: flex-start;
-              text-align: left;
-              padding: 0;
-              order: 1;
-            }
-          }
-
-          .pv2-copy {
-            margin-bottom: 22px;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-          }
-          .pv2-copy.pv2-out {
-            opacity: 0;
-            transform: translateY(8px);
-          }
-
-          .pv2-title {
-            font-weight: 700;
-            font-size: clamp(2.15rem, 6.8vw, 3.65rem);
-            line-height: 1.08;
-            letter-spacing: -0.025em;
-            color: #FFFFFF;
-          }
-          .pv2-subtitle {
-            font-family: 'Inter', sans-serif;
-            font-size: clamp(0.84rem, 1.2vw, 1rem);
-            color: #94A3B8;
-            margin-top: 10px;
-            font-weight: 500;
-            letter-spacing: 0.01em;
-          }
-
-          .pv2-dots {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 14px;
-          }
-          @media (min-width: 900px) {
-            .pv2-dots { justify-content: flex-start; }
-          }
-          .pv2-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-            border: 0;
-            padding: 0;
-            background: rgba(255, 255, 255, 0.25);
-            transition: all 0.3s ease;
-          }
-          .pv2-dot.on {
-            width: 22px;
-            background: #93B4FF;
-          }
-
-          /* Glowing Periwinkle / Sky Horizon Arc Behind Action Card */
-          .pv2-dock-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 420px;
-            padding-top: 18px;
-          }
-          .pv2-horizon-glow {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 84%;
-            height: 64px;
-            border-radius: 999px 999px 0 0;
-            background: radial-gradient(ellipse at 50% 60%, #9BB5FF 0%, #6384E8 55%, transparent 80%);
-            filter: blur(2px);
-            opacity: 0.9;
-            pointer-events: none;
-          }
-          .pv2-horizon-aura {
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 110%;
-            height: 110px;
-            background: radial-gradient(ellipse at center, rgba(130, 162, 255, 0.32) 0%, transparent 70%);
-            pointer-events: none;
-          }
-
-          /* Frosted Glass Rounded Bottom Dock (Matches Reference Image) */
-          .pv2-dock {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            border-radius: 32px;
-            padding: 16px;
-            background: rgba(22, 28, 42, 0.78);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
-          }
-
-          /* Primary Light Ice-Blue Pill Button */
-          .pv2-btn-primary {
-            width: 100%;
-            height: 54px;
-            border-radius: 999px;
-            border: 0;
-            background: linear-gradient(180deg, #E2E9FA 0%, #CBD7F6 100%);
-            color: #0B1120;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 8px 24px rgba(147, 180, 255, 0.25);
-            transition: transform 0.18s ease, filter 0.18s ease;
-          }
-          .pv2-btn-primary:hover {
-            filter: brightness(1.04);
-            transform: translateY(-1px);
-          }
-          .pv2-btn-primary:active { transform: scale(0.985); }
-
-          /* Secondary Dark Frosted Pill Button */
-          .pv2-btn-secondary {
-            width: 100%;
-            height: 54px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(14, 18, 29, 0.85);
-            color: #F1F5F9;
-            font-size: 15px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.18s ease, border-color 0.18s ease;
-          }
-          .pv2-btn-secondary:hover {
-            background: rgba(28, 36, 56, 0.95);
-            border-color: rgba(255, 255, 255, 0.2);
-          }
-          .pv2-btn-secondary:active { transform: scale(0.985); }
-
-          /* Bottom Login Prompt */
-          .pv2-login-row {
-            margin-top: 4px;
-            text-align: center;
-            font-family: 'Inter', sans-serif;
-            font-size: 12.5px;
-            color: #94A3B8;
-          }
-          .pv2-login-row button {
-            background: none;
-            border: 0;
-            padding: 0 2px;
-            color: #E2E8F0;
-            font-weight: 600;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-          }
-          .pv2-login-row button:hover { color: #93B4FF; }
-
-          /* Auth Modal Overlay (Keeps existing Sign In / Sign Up forms intact) */
-          .pv-auth-backdrop {
-            display: none;
+          #intro-screen .pv-page {
             position: fixed;
             inset: 0;
-            z-index: 40;
-            background: rgba(5, 8, 17, 0.72);
-            backdrop-filter: blur(12px);
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-          }
-          .pv-authing .pv-auth-backdrop {
-            display: flex;
-            animation: pv2Fade 0.22s ease both;
-          }
-          @keyframes pv2Fade { from { opacity: 0; } to { opacity: 1; } }
-
-          .pv-auth-card {
             width: 100%;
-            max-width: 400px;
-            background: #FFFFFF;
-            border-radius: 28px;
-            padding: 28px 26px 24px;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-            color: #0F172A;
-            text-align: left;
-            max-height: 92vh;
+            height: 100dvh;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(22px);
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
             overflow-y: auto;
+            overflow-x: hidden;
           }
-          .pv-form { width: 100%; display: flex; flex-direction: column; }
-          .pv-ah { font-weight: 800; font-size: 1.6rem; line-height: 1.15; color: #0F172A; text-align: center; }
-          .pv-as { font-size: 0.8rem; color: #64748b; text-align: center; margin-top: 0.4rem; }
-          .pv-f { margin-top: 1.1rem; }
-          .pv-f > label { display: block; font-size: 0.72rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
-          .pv-f input[type=email], .pv-f input[type=password], .pv-f input[type=text] {
-            width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #f8fafc;
-            padding: 0.65rem 0.85rem; font: inherit; font-size: 0.92rem; color: #0f172a; outline: none; transition: border-color 0.2s;
+          #intro-screen .pv-page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+            z-index: 10;
           }
-          .pv-f input:focus { border-color: #0284c7; background: #ffffff; }
-          .pv-pw { position: relative; }
-          .pv-pw input { padding-right: 2.4rem !important; }
-          .pv-eye { position: absolute; right: 10px; top: 50%; translate: 0 -50%; background: none; border: 0; padding: 4px; color: #475569; line-height: 0; }
-          .pv-eye.on { color: #0284c7; }
-          .pv-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.95rem; font-size: 0.75rem; color: #475569; }
-          .pv-rem { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; }
-          .pv-rem input { width: 0.95rem; height: 0.95rem; accent-color: #0284c7; }
-          .pv-forgot { background: none; border: 0; padding: 0; font-size: 0.75rem; color: #64748b; }
-          .pv-forgot:hover { color: #0284c7; }
-          .pv-err { min-height: 1.1rem; margin-top: 0.7rem; font-size: 0.76rem; line-height: 1.4; color: #dc2626; text-align: center; }
-          .pv-err.ok { color: #047857; }
-          .pv-main {
-            width: 100%; margin-top: 0.35rem; padding: 0.9rem 1.2rem; border-radius: 999px; border: 0;
-            background: #0f172a; color: #ffffff; font-weight: 800; font-size: 0.88rem;
-            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2); transition: 0.2s;
+          #intro-screen .pv-page.exit-left {
+            opacity: 0;
+            transform: translateX(-22px);
+            pointer-events: none;
           }
-          .pv-main:hover:not(:disabled) { transform: translateY(-1px); background: #0284c7; }
-          .pv-main:disabled { opacity: 0.7; cursor: wait; }
-          .pv-switch { margin-top: 1.1rem; text-align: center; font-size: 0.76rem; color: #64748b; }
-          .pv-switch button { background: none; border: 0; padding: 0; font-size: 0.76rem; font-weight: 800; color: #0284c7; }
-          .pv-back { display: block; width: 100%; text-align: center; margin-top: 0.75rem; background: none; border: 0; padding: 0.25rem; font-size: 0.74rem; color: #94a3b8; }
-          .pv-back:hover { color: #0f172a; }
+
+          #intro-screen .dark-canvas {
+            background:
+              radial-gradient(ellipse 70% 55% at 82% 18%, rgba(11, 75, 91, 0.36) 0%, transparent 62%),
+              radial-gradient(ellipse 55% 48% at 14% 86%, rgba(134, 85, 27, 0.20) 0%, transparent 60%),
+              linear-gradient(155deg, #16242A 0%, #1D1E1B 52%, #131514 100%);
+          }
+          #intro-screen .dark-canvas::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(244, 239, 230, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+            z-index: 0;
+          }
+
+          /* PAGE 1: LANDING */
+          #intro-screen #pv-page-landing { display: flex; flex-direction: column; }
+          #intro-screen .landing-shell {
+            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1220px;
+            margin: 0 auto; padding: clamp(16px, 2.8vh, 30px) clamp(18px, 4vw, 52px) clamp(20px, 3vh, 34px);
+            display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+          }
+          #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+          #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--ivory); user-select: none; }
+          #intro-screen .brand-word { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.85rem, 3vw, 2.25rem); letter-spacing: 0.01em; line-height: 1; }
+          #intro-screen .brand-tag { display: none; font-family: var(--font-ui); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); padding-left: 10px; border-left: 1px solid rgba(244, 239, 230, 0.22); }
+          #intro-screen .nav-actions { display: flex; align-items: center; gap: 8px; }
+          #intro-screen .nav-btn-ghost {
+            padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(244, 239, 230, 0.24);
+            background: rgba(29, 50, 58, 0.45); backdrop-filter: blur(10px); color: var(--ivory);
+            font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+          }
+          #intro-screen .nav-btn-ghost:hover { background: rgba(11, 75, 91, 0.55); border-color: rgba(244, 239, 230, 0.48); transform: translateY(-1px); }
+          #intro-screen .nav-btn-solid {
+            padding: 9px 20px; border-radius: 999px; border: 1px solid var(--ochre-bright);
+            background: linear-gradient(135deg, #BA8B22 0%, #8E5F1B 100%); color: #131514;
+            font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); transition: filter 0.2s ease, transform 0.18s ease;
+          }
+          #intro-screen .nav-btn-solid:hover { filter: brightness(1.08); transform: translateY(-1px); }
+          #intro-screen .landing-grid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 6px 0; }
+          #intro-screen .editorial-copy { display: none; }
+          #intro-screen .mobile-cta-wrap { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; }
+          #intro-screen .cta-primary {
+            width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(201, 154, 50, 0.5);
+            background: linear-gradient(135deg, #BA8B22 0%, #996A1A 55%, #86551B 100%); color: #131514;
+            font-family: var(--font-ui); font-weight: 700; font-size: 0.96rem; cursor: pointer; position: relative;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 179, 0.35);
+            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+          }
+          #intro-screen .cta-primary:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 18px 38px rgba(169, 125, 25, 0.26); }
+          #intro-screen .cta-arrow-badge {
+            position: absolute; right: 7px; width: 40px; height: 40px; border-radius: 50%;
+            background: var(--charcoal); color: var(--ivory); display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s ease;
+          }
+          #intro-screen .cta-primary:hover .cta-arrow-badge { transform: translateX(2px); }
+
+          /* STATIC DARK FOLDER */
+          #intro-screen .folder-assembly {
+            position: relative; display: flex; align-items: stretch; width: min(92vw, 430px);
+            filter: drop-shadow(0 26px 52px rgba(0, 0, 0, 0.62)); user-select: none;
+          }
+          #intro-screen .stamp-sticker {
+            position: absolute; top: -28px; left: -22px; width: clamp(92px, 22vw, 118px); height: clamp(106px, 25vw, 134px);
+            z-index: 12; transform: rotate(-11deg); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); pointer-events: none;
+          }
+          #intro-screen .folder-body {
+            position: relative; z-index: 6; flex: 1; min-width: 0;
+            background: linear-gradient(170deg, #1E343D 0%, #17272E 58%, #152126 100%);
+            border: 1px solid rgba(244, 239, 230, 0.12); border-right: 0; border-radius: 20px 6px 6px 20px;
+            padding: clamp(18px, 3vw, 24px) clamp(18px, 3vw, 24px) clamp(24px, 3.6vw, 30px);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(460px, 60vh, 540px);
+          }
+          #intro-screen .folder-photo-frame {
+            position: relative; width: 100%; aspect-ratio: 4 / 3.25; border-radius: 8px;
+            overflow: hidden; background: var(--charcoal); border: 1px solid rgba(201, 154, 50, 0.25);
+          }
+          #intro-screen .folder-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) brightness(0.92); }
+          #intro-screen .folder-copy { padding: 22px 6px 6px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+          #intro-screen .folder-heading { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.78rem, 5.4vw, 2.3rem); line-height: 1.12; color: var(--ivory); letter-spacing: -0.01em; }
+          #intro-screen .folder-heading em { font-style: italic; font-weight: 600; color: var(--ochre-bright); }
+          #intro-screen .folder-desc { margin-top: 12px; font-size: clamp(0.82rem, 2.1vw, 0.9rem); line-height: 1.58; color: var(--mist); max-width: 295px; margin-left: auto; margin-right: auto; }
+          #intro-screen .folder-tabs { position: relative; z-index: 5; width: 40px; display: flex; flex-direction: column; padding: 12px 0; gap: 4px; margin-left: -1px; pointer-events: none; }
+          #intro-screen .v-tab {
+            position: relative; width: 40px; border-radius: 0 13px 13px 0; background: #132228;
+            border: 1px solid rgba(244, 239, 230, 0.1); border-left: 0; color: #8BA0A6;
+            display: flex; align-items: center; justify-content: center; padding: 8px 0;
+            box-shadow: inset 5px 0 10px rgba(0, 0, 0, 0.32);
+          }
+          #intro-screen .v-tab.tab-flight { flex: 0.92; background: var(--teal); border-color: rgba(244, 239, 230, 0.18); color: var(--ivory); box-shadow: none; }
+          #intro-screen .v-tab.tab-accommodation { flex: 1.65; }
+          #intro-screen .v-tab.tab-itinerary { flex: 1.15; }
+          #intro-screen .v-tab.tab-checklist { flex: 1.12; }
+          #intro-screen .v-tab.tab-budget { flex: 0.92; }
+          #intro-screen .v-tab span { writing-mode: vertical-rl; text-orientation: mixed; font-family: var(--font-ui); font-size: 0.63rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; white-space: nowrap; }
+
+          @media (min-width: 960px) {
+            #intro-screen .brand-tag { display: inline-block; }
+            #intro-screen .landing-grid { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(36px, 5vw, 76px); padding: 12px 0 24px; }
+            #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+            #intro-screen .editorial-kicker {
+              display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
+              background: rgba(11, 75, 91, 0.36); border: 1px solid rgba(169, 125, 25, 0.45);
+              font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); margin-bottom: 20px;
+            }
+            #intro-screen .editorial-title { font-family: var(--font-serif); font-weight: 500; font-size: clamp(3.2rem, 4.8vw, 4.5rem); line-height: 1.04; letter-spacing: -0.015em; color: var(--ivory); }
+            #intro-screen .editorial-title em { font-style: italic; color: var(--ochre-bright); }
+            #intro-screen .editorial-lead { margin-top: 18px; max-width: 430px; font-size: 1rem; line-height: 1.62; color: var(--mist); }
+            #intro-screen .desktop-cta-row { margin-top: 32px; display: flex; align-items: center; gap: 14px; }
+            #intro-screen .desktop-cta-row .cta-primary { width: 244px; padding-right: 32px; }
+            #intro-screen .mobile-cta-wrap { display: none; }
+            #intro-screen .folder-assembly { width: 100%; max-width: 470px; margin-left: auto; }
+            #intro-screen .folder-body { min-height: 550px; }
+            #intro-screen .folder-tabs { width: 44px; }
+            #intro-screen .v-tab { width: 44px; }
+            #intro-screen .v-tab span { font-size: 0.67rem; }
+          }
+          @media (max-width: 420px) {
+            #intro-screen .stamp-sticker { top: -22px; left: -12px; width: 84px; height: 96px; }
+            #intro-screen .folder-tabs { width: 35px; }
+            #intro-screen .v-tab { width: 35px; }
+            #intro-screen .v-tab span { font-size: 0.58rem; letter-spacing: 0.08em; }
+            #intro-screen .folder-body { min-height: 440px; }
+          }
+
+          /* PAGE 2: INTRO */
+          #intro-screen #pv-page-intro { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ivory); }
+          #intro-screen .intro-inner { position: relative; z-index: 2; width: 100%; max-width: 430px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 3vh, 30px) 24px clamp(26px, 4.5vh, 42px); }
+          #intro-screen .intro-topbar { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+          #intro-screen .intro-brand-desktop { display: none; }
+          #intro-screen .circle-icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.55); color: var(--ivory); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease; }
+          #intro-screen .circle-icon-btn:hover { background: var(--teal); border-color: var(--border-gold); }
+          #intro-screen .intro-skip-btn { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.55); color: var(--mist); font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+          #intro-screen .intro-skip-btn:hover { background: var(--teal); color: var(--ivory); }
+          #intro-screen .intro-content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+          #intro-screen .intro-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px 0; }
+          #intro-screen .intro-visual-box { width: 100%; height: min(44vh, 320px); display: flex; align-items: center; justify-content: center; transition: opacity 0.28s ease, transform 0.28s ease; }
+          #intro-screen .intro-visual-box.fading { opacity: 0; transform: translateY(10px) scale(0.97); }
+          #intro-screen .v-card-dark { width: 262px; height: 236px; border-radius: 28px; background: linear-gradient(160deg, var(--petrol) 0%, var(--charcoal) 100%); border: 1px solid var(--border-dark); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(11, 75, 91, 0.24); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+          #intro-screen .v-alert-wrap { position: relative; width: 284px; height: 224px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .v-phone-ghost { width: 224px; height: 172px; border-radius: 26px; background: linear-gradient(180deg, var(--teal) 0%, var(--petrol-dark) 82%, transparent 100%); border: 1px solid rgba(244, 239, 230, 0.16); padding-top: 22px; text-align: center; color: var(--ivory); }
+          #intro-screen .v-notif-card { position: absolute; bottom: 18px; left: 0; right: 0; border-radius: 18px; padding: 14px 16px; background: rgba(24, 34, 38, 0.96); border: 1px solid var(--border-gold); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 24px rgba(169, 125, 25, 0.18); display: flex; align-items: center; gap: 12px; }
+          #intro-screen .v-orbit-wrap { position: relative; width: 270px; height: 240px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .v-orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(201, 154, 50, 0.22); }
+          #intro-screen .v-orbit-badge { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: var(--petrol); border: 1px solid var(--border-dark); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-weight: 700; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5); }
+          #intro-screen .v-orbit-badge.top { top: 12px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); border-color: rgba(255, 236, 179, 0.35); color: #131514; box-shadow: 0 0 26px rgba(169, 125, 25, 0.35); }
+          #intro-screen .v-orbit-badge.left { left: 14px; top: 108px; }
+          #intro-screen .v-orbit-badge.right { right: 14px; top: 108px; }
+          #intro-screen .v-collage-wrap { position: relative; width: 280px; height: 230px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .v-tile { position: absolute; border-radius: 16px; overflow: hidden; border: 2px solid rgba(201, 154, 50, 0.35); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); }
+          #intro-screen .v-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+          #intro-screen .v-tile.t1 { width: 82px; height: 82px; top: 10px; left: 24px; transform: rotate(-6deg); opacity: 0.72; }
+          #intro-screen .v-tile.t2 { width: 86px; height: 86px; top: 4px; right: 22px; transform: rotate(5deg); opacity: 0.78; }
+          #intro-screen .v-tile.t3 { width: 90px; height: 90px; bottom: 14px; left: 16px; transform: rotate(4deg); opacity: 0.72; }
+          #intro-screen .v-tile.t4 { width: 80px; height: 80px; bottom: 16px; right: 26px; transform: rotate(-5deg); opacity: 0.78; }
+          #intro-screen .v-tile.center { position: relative; z-index: 4; width: 152px; height: 152px; border-radius: 22px; border: 2.5px solid var(--ochre-bright); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72); }
+          #intro-screen .intro-details { display: flex; flex-direction: column; align-items: center; }
+          #intro-screen .intro-step-tag { display: none; }
+          #intro-screen .intro-copy { text-align: center; margin-bottom: 22px; transition: opacity 0.25s ease, transform 0.25s ease; }
+          #intro-screen .intro-copy.fading { opacity: 0; transform: translateY(6px); }
+          #intro-screen .intro-title { font-family: var(--font-serif); font-weight: 600; font-size: 2.05rem; line-height: 1.12; color: var(--ivory); }
+          #intro-screen .intro-desc { margin-top: 8px; font-size: 0.9rem; line-height: 1.55; color: var(--mist); max-width: 310px; margin-inline: auto; }
+          #intro-screen .intro-desktop-list { display: none; }
+          #intro-screen .intro-dots { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 24px; }
+          #intro-screen .intro-dot { width: 6px; height: 6px; border-radius: 999px; border: 0; background: rgba(244, 239, 230, 0.22); cursor: pointer; transition: all 0.28s ease; }
+          #intro-screen .intro-dot.on { width: 22px; background: var(--ochre-bright); }
+          #intro-screen .intro-cta { width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(244, 239, 230, 0.2); background: var(--teal); color: var(--ivory); font-family: var(--font-ui); font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.18s ease, background 0.2s ease, filter 0.2s ease; }
+          #intro-screen .intro-cta:hover { background: #0E5C70; transform: translateY(-1px); }
+          #intro-screen .intro-cta.final { border-color: rgba(255, 236, 179, 0.35); background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); color: #131514; box-shadow: 0 12px 28px rgba(169, 125, 25, 0.3); }
+          #intro-screen .intro-cta.final:hover { filter: brightness(1.07); }
+
+          @media (min-width: 900px) {
+            #intro-screen .intro-inner { max-width: 1120px; padding: 36px 56px 48px; }
+            #intro-screen .intro-brand-desktop { display: inline-block; font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; color: var(--ivory); }
+            #intro-screen .intro-content { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 64px; }
+            #intro-screen .intro-stage { height: 440px; border-radius: 32px; background: rgba(29, 50, 58, 0.32); border: 1px solid var(--border-dark); }
+            #intro-screen .intro-visual-box { height: 100%; transform: scale(1.18); }
+            #intro-screen .intro-details { align-items: flex-start; text-align: left; }
+            #intro-screen .intro-step-tag { display: inline-block; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre-bright); margin-bottom: 10px; }
+            #intro-screen .intro-copy { text-align: left; }
+            #intro-screen .intro-title { font-size: 2.9rem; }
+            #intro-screen .intro-desc { margin-inline: 0; max-width: 420px; font-size: 0.98rem; }
+            #intro-screen .intro-desktop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 28px; }
+            #intro-screen .intro-step-pill { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.4); color: var(--mist); font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.18s ease; }
+            #intro-screen .intro-step-pill:hover { border-color: rgba(201, 154, 50, 0.45); color: var(--ivory); }
+            #intro-screen .intro-step-pill.on { background: rgba(11, 75, 91, 0.55); border-color: var(--ochre-bright); color: var(--ivory); }
+            #intro-screen .intro-dots { display: none; }
+            #intro-screen .intro-cta { width: 240px; }
+          }
+
+          /* PAGE 3: AUTH */
+          #intro-screen #pv-page-auth { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: var(--ivory); }
+          #intro-screen .auth-top-back { position: fixed; top: clamp(16px, 2.8vh, 26px); left: clamp(16px, 3vw, 28px); z-index: 25; }
+          #intro-screen .auth-visual-pane { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+          #intro-screen .bento-backdrop { position: absolute; top: -34px; left: 50%; transform: translateX(-50%) rotate(-7deg); width: min(124vw, 560px); height: 52vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+          #intro-screen .bento-card { position: relative; border-radius: 16px; overflow: hidden; background: var(--petrol-dark); border: 1.5px solid rgba(201, 154, 50, 0.25); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+          #intro-screen .bento-card.desktop-only { display: none; }
+          #intro-screen .bento-card img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.74) contrast(1.06); }
+          #intro-screen .bento-card-label { position: absolute; left: 8px; bottom: 8px; right: 8px; display: flex; justify-content: space-between; font-family: var(--font-ui); font-size: 0.66rem; font-weight: 700; color: var(--ivory); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+          #intro-screen .bento-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ochre-bright); margin-left: 4px; vertical-align: middle; }
+          #intro-screen .bento-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,21,20,0.18) 0%, rgba(19,21,20,0.42) 26%, rgba(19,21,20,0.94) 46%, #161A1B 56%, #131514 100%); }
+          #intro-screen .bento-desktop-caption { display: none; }
+          #intro-screen .auth-form-pane { position: relative; z-index: 6; width: 100%; display: flex; justify-content: center; align-items: flex-end; }
+          #intro-screen .auth-shell { width: 100%; max-width: 400px; padding: 0 22px clamp(22px, 4vh, 36px); display: flex; flex-direction: column; align-items: center; text-align: center; }
+          #intro-screen .auth-emblem { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #BA8B22 0%, #86551B 100%); border: 1px solid rgba(255, 236, 179, 0.32); color: #131514; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: 0 0 30px rgba(169, 125, 25, 0.34); }
+          #intro-screen .auth-heading { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.05rem, 6.5vw, 2.5rem); line-height: 1.08; color: var(--ivory); }
+          #intro-screen .auth-subtitle { margin-top: 7px; font-size: 0.86rem; line-height: 1.48; color: var(--mist); max-width: 310px; margin-bottom: 18px; }
+          #intro-screen .auth-form { width: 100%; display: flex; flex-direction: column; gap: 11px; }
+          #intro-screen .dark-input-wrap { position: relative; width: 100%; }
+          #intro-screen .dark-input { width: 100%; height: 52px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--border-dark); background: rgba(29, 50, 58, 0.45); color: var(--ivory); font-size: 0.92rem; outline: none; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
+          #intro-screen .dark-input::placeholder { color: #7C9197; }
+          #intro-screen .dark-input:focus { border-color: var(--ochre-bright); background: rgba(29, 50, 58, 0.75); box-shadow: 0 0 0 3px rgba(169, 125, 25, 0.16); }
+          #intro-screen .dark-pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #8BA0A6; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
+          #intro-screen .dark-pw-toggle:hover { color: var(--ochre-bright); }
+          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--mist); padding: 0 2px; }
+          #intro-screen .auth-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+          #intro-screen .auth-row input[type="checkbox"] { accent-color: var(--ochre-bright); }
+          #intro-screen .auth-forgot { background: none; border: 0; color: var(--mist); font-size: 0.78rem; cursor: pointer; }
+          #intro-screen .auth-forgot:hover { color: var(--ochre-bright); text-decoration: underline; }
+          #intro-screen .auth-primary-btn { margin-top: 2px; width: 100%; height: 54px; border-radius: 999px; border: 1px solid rgba(255, 236, 179, 0.35); background: linear-gradient(135deg, #BA8B22 0%, #996A1A 55%, #86551B 100%); color: #131514; font-family: var(--font-ui); font-weight: 700; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); transition: transform 0.18s ease, filter 0.18s ease; }
+          #intro-screen .auth-primary-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+          #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
+          #intro-screen .auth-feedback { min-height: 18px; font-size: 0.78rem; color: #F87171; font-weight: 600; margin-top: 2px; }
+          #intro-screen .auth-feedback.ok { color: var(--ochre-bright); }
+          #intro-screen .auth-mode-switch { margin-top: 8px; font-size: 0.84rem; color: var(--mist); }
+          #intro-screen .auth-mode-switch button { background: none; border: 0; color: var(--ochre-bright); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
+          #intro-screen .auth-terms { margin-top: 12px; font-size: 0.72rem; line-height: 1.48; color: #798B90; max-width: 300px; }
+          #intro-screen .auth-terms span { color: var(--ivory); font-weight: 600; }
+
+          @media (min-width: 900px) {
+            #intro-screen #pv-page-auth { display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: stretch; justify-content: stretch; }
+            #intro-screen .auth-visual-pane { position: relative; height: 100dvh; background: var(--charcoal-deep); border-right: 1px solid var(--border-dark); }
+            #intro-screen .bento-backdrop { top: -8%; left: -6%; transform: rotate(-7deg); width: 112%; height: 118%; gap: 14px; }
+            #intro-screen .bento-card.desktop-only { display: block; }
+            #intro-screen .bento-fade { background: linear-gradient(90deg, rgba(19,21,20,0.12) 0%, rgba(19,21,20,0.3) 68%, #151A1C 100%), linear-gradient(180deg, rgba(19,21,20,0.25) 0%, rgba(19,21,20,0.08) 45%, rgba(19,21,20,0.92) 100%); }
+            #intro-screen .bento-desktop-caption { display: block; position: absolute; left: 44px; bottom: 42px; z-index: 4; max-width: 380px; }
+            #intro-screen .bento-desktop-caption .cap-brand { font-family: var(--font-serif); font-size: 2.15rem; font-weight: 600; color: var(--ivory); }
+            #intro-screen .bento-desktop-caption p { margin-top: 6px; font-size: 0.9rem; line-height: 1.52; color: var(--mist); }
+            #intro-screen .auth-form-pane { height: 100dvh; align-items: center; justify-content: center; }
+            #intro-screen .auth-shell { max-width: 410px; padding: 32px; }
+          }
         </style>
 
-        <div class="pv2-shell">
-          <!-- Top Bar -->
-          <header class="pv2-header">
-            <div class="pv2-brand">
-              <span class="pv2-logo-ring">
-                <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-              </span>
-              <span class="font-display font-extrabold text-lg tracking-tight text-white">Pinvara</span>
-            </div>
-            <span id="pv2-top-badge" class="pv2-top-badge">${slides[0].badge}</span>
-          </header>
-
-          <!-- Main Responsive Content -->
-          <div class="pv2-grid">
-            <!-- Hero Airplane / Travel Visual -->
-            <div class="pv2-visual-wrap">
-              <img id="pv-bg-img" class="pv2-hero-img" src="${slides[0].img}" alt="Airplane in flight" />
-              <div class="pv2-visual-fade"></div>
-              <div class="pv2-desktop-chips">
-                <span class="pv2-chip"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#93B4FF]"></i> Day-by-Day Itineraries</span>
-                <span class="pv2-chip"><i data-lucide="plane" class="w-3.5 h-3.5 text-[#93B4FF]"></i> Flights &amp; Stays</span>
-                <span class="pv2-chip"><i data-lucide="wallet" class="w-3.5 h-3.5 text-[#93B4FF]"></i> Group Budget</span>
+        <!-- PAGE 1: DARK EDITORIAL TRAVEL FOLDER LANDING PAGE -->
+        <section id="pv-page-landing" class="pv-page dark-canvas active" aria-label="Landing Page">
+          <div class="landing-shell">
+            <header class="landing-nav">
+              <div class="brand-mark">
+                <span class="brand-word">Pinvara</span>
+                <span class="brand-tag">Travel Planner</span>
               </div>
-            </div>
+              <div class="nav-actions">
+                <button type="button" class="nav-btn-ghost" onclick="pvShowAuth('login')">Sign In</button>
+                <button type="button" class="nav-btn-solid" onclick="pvShowAuth('signup')">Sign Up</button>
+              </div>
+            </header>
 
-            <!-- Headline + Glowing Horizon + Frosted Bottom Dock -->
-            <div class="pv2-content-col">
-              <div class="pv2-copy" id="pv-hero-copy">
-                <h1 class="pv2-title">
-                  <span id="pv-h1" class="block">${slides[0].h1}</span>
-                  <span id="pv-h2" class="block">${slides[0].h2}</span>
+            <main class="landing-grid">
+              <div class="editorial-copy">
+                <span class="editorial-kicker">All-in-One Travel Journal</span>
+                <h1 class="editorial-title">
+                  Every chapter of<br />
+                  your trip, <em>beautifully</em><br />
+                  organized.
                 </h1>
-                <p class="pv2-subtitle" id="pv-t">${slides[0].sub}</p>
-                <div class="pv2-dots">
-                  <button type="button" class="pv2-dot on" aria-label="Slide 1" onclick="pvGo(0,1)"></button>
-                  <button type="button" class="pv2-dot" aria-label="Slide 2" onclick="pvGo(1,1)"></button>
-                  <button type="button" class="pv2-dot" aria-label="Slide 3" onclick="pvGo(2,1)"></button>
+                <p class="editorial-lead">
+                  From boarding passes and stays to day-by-day itineraries, packing checklists, and shared group budgets—keep every detail in one calm place.
+                </p>
+                <div class="desktop-cta-row">
+                  <button type="button" class="cta-primary" onclick="pvGoPage('pv-page-intro')">
+                    <span>Let's Explore</span>
+                    <span class="cta-arrow-badge" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+                      </svg>
+                    </span>
+                  </button>
                 </div>
               </div>
 
-              <div class="pv2-dock-wrapper">
-                <div class="pv2-horizon-aura"></div>
-                <div class="pv2-horizon-glow"></div>
-                <div class="pv2-dock">
-                  <button type="button" class="pv2-btn-primary" onclick="openExploreFolders()">
-                    <span>Explore Sample Trips</span>
-                  </button>
-                  <button type="button" class="pv2-btn-secondary" onclick="pvShowAuth('signup')">
-                    <span>Create Free Planner</span>
-                  </button>
-                  <p class="pv2-login-row">
-                    Already have an account? <button type="button" onclick="pvShowAuth('login')">Log In</button>
-                  </p>
+              <div class="folder-assembly" aria-label="Pinvara Travel Folder">
+                <svg class="stamp-sticker" viewBox="0 0 116 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <mask id="pv-stamp-perf">
+                      <rect x="6" y="6" width="104" height="120" rx="4" fill="white" />
+                      <circle cx="18" cy="6" r="5" fill="black"/><circle cx="34" cy="6" r="5" fill="black"/>
+                      <circle cx="50" cy="6" r="5" fill="black"/><circle cx="66" cy="6" r="5" fill="black"/>
+                      <circle cx="82" cy="6" r="5" fill="black"/><circle cx="98" cy="6" r="5" fill="black"/>
+                      <circle cx="18" cy="126" r="5" fill="black"/><circle cx="34" cy="126" r="5" fill="black"/>
+                      <circle cx="50" cy="126" r="5" fill="black"/><circle cx="66" cy="126" r="5" fill="black"/>
+                      <circle cx="82" cy="126" r="5" fill="black"/><circle cx="98" cy="126" r="5" fill="black"/>
+                      <circle cx="6" cy="22" r="5" fill="black"/><circle cx="6" cy="39" r="5" fill="black"/>
+                      <circle cx="6" cy="56" r="5" fill="black"/><circle cx="6" cy="73" r="5" fill="black"/>
+                      <circle cx="6" cy="90" r="5" fill="black"/><circle cx="6" cy="107" r="5" fill="black"/>
+                      <circle cx="110" cy="22" r="5" fill="black"/><circle cx="110" cy="39" r="5" fill="black"/>
+                      <circle cx="110" cy="56" r="5" fill="black"/><circle cx="110" cy="73" r="5" fill="black"/>
+                      <circle cx="110" cy="90" r="5" fill="black"/><circle cx="110" cy="107" r="5" fill="black"/>
+                    </mask>
+                  </defs>
+                  <rect x="6" y="6" width="104" height="120" fill="#A97D19" mask="url(#pv-stamp-perf)" />
+                  <g opacity="0.94">
+                    <circle cx="82" cy="67" r="5.5" stroke="#F4EFE6" stroke-width="2" />
+                    <path d="M82 56V58.5M82 75.5V78M71 67H73.5M90.5 67H93M74.5 59.5L76.3 61.3M87.7 72.7L89.5 74.5M89.5 59.5L87.7 61.3M76.3 72.7L74.5 74.5" stroke="#F4EFE6" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M52 94C53 77 56 60 61 44" stroke="#F4EFE6" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M60 44C47 38 35 42 29 52C40 48 51 47 60 44Z" fill="#F4EFE6"/>
+                    <path d="M60 44C49 30 37 26 30 31C41 33 50 38 60 44Z" fill="#F4EFE6"/>
+                    <path d="M60 44C58 29 64 19 72 17C69 27 65 36 60 44Z" fill="#F4EFE6"/>
+                    <path d="M60 44C72 34 84 34 92 41C81 41 70 42 60 44Z" fill="#F4EFE6"/>
+                    <path d="M60 44C73 45 84 52 88 61C77 55 69 49 60 44Z" fill="#F4EFE6"/>
+                    <path d="M60 44C46 49 37 58 34 68C43 60 51 52 60 44Z" fill="#F4EFE6"/>
+                    <path d="M27 98C41 91 65 92 84 103C66 104 42 103 27 98Z" fill="#F4EFE6"/>
+                    <path d="M31 84H47M65 81H89M69 89H91" stroke="#F4EFE6" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+
+                <article class="folder-body">
+                  <div class="folder-photo-frame">
+                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85" alt="Travel journal, map, and essentials ready for a trip" />
+                  </div>
+                  <div class="folder-copy">
+                    <h2 class="folder-heading">Your next trip,<br /><em>all in one place</em></h2>
+                    <p class="folder-desc">Travel is about enjoying the moment—not hunting through chats for flight times, hotel addresses, or daily plans.</p>
+                  </div>
+                </article>
+
+                <div class="folder-tabs" aria-hidden="true">
+                  <div class="v-tab tab-flight"><span>Flight</span></div>
+                  <div class="v-tab tab-accommodation"><span>Accommodation</span></div>
+                  <div class="v-tab tab-itinerary"><span>Itinerary</span></div>
+                  <div class="v-tab tab-checklist"><span>Checklist</span></div>
+                  <div class="v-tab tab-budget"><span>Budget</span></div>
                 </div>
+              </div>
+
+              <div class="mobile-cta-wrap">
+                <button type="button" class="cta-primary" onclick="pvGoPage('pv-page-intro')">
+                  <span>Let's Explore</span>
+                  <span class="cta-arrow-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </main>
+          </div>
+        </section>
+
+        <!-- PAGE 2: INTRO PAGE -->
+        <section id="pv-page-intro" class="pv-page dark-canvas" aria-label="App Introduction">
+          <div class="intro-inner">
+            <div class="intro-topbar">
+              <button type="button" class="circle-icon-btn" aria-label="Back" onclick="pvIntroBack()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <span class="intro-brand-desktop">Pinvara</span>
+              <button type="button" class="intro-skip-btn" onclick="pvShowAuth('signup')">Skip</button>
+            </div>
+
+            <div class="intro-content">
+              <div class="intro-stage">
+                <div class="intro-visual-box" id="pv-intro-visual"></div>
+              </div>
+
+              <div class="intro-details">
+                <span class="intro-step-tag" id="pv-intro-step-tag">Feature 01 / 04</span>
+                <div class="intro-copy" id="pv-intro-copy">
+                  <h2 class="intro-title" id="pv-intro-title">Day-by-Day Itineraries</h2>
+                  <p class="intro-desc" id="pv-intro-desc">Map every activity, meal, and train transfer on one clean timeline.</p>
+                </div>
+
+                <div class="intro-desktop-list" id="pv-intro-desktop-list">
+                  <button type="button" class="intro-step-pill on" onclick="pvSetIntroSlide(0)">01 · Itineraries</button>
+                  <button type="button" class="intro-step-pill" onclick="pvSetIntroSlide(1)">02 · Flights &amp; Stays</button>
+                  <button type="button" class="intro-step-pill" onclick="pvSetIntroSlide(2)">03 · Lists &amp; Budget</button>
+                  <button type="button" class="intro-step-pill" onclick="pvSetIntroSlide(3)">04 · Live Sharing</button>
+                </div>
+
+                <div class="intro-dots" id="pv-intro-dots">
+                  <button type="button" class="intro-dot on" aria-label="Slide 1" onclick="pvSetIntroSlide(0)"></button>
+                  <button type="button" class="intro-dot" aria-label="Slide 2" onclick="pvSetIntroSlide(1)"></button>
+                  <button type="button" class="intro-dot" aria-label="Slide 3" onclick="pvSetIntroSlide(2)"></button>
+                  <button type="button" class="intro-dot" aria-label="Slide 4" onclick="pvSetIntroSlide(3)"></button>
+                </div>
+
+                <button type="button" class="intro-cta" id="pv-intro-cta-btn" onclick="pvIntroNext()">Continue</button>
               </div>
             </div>
           </div>
+        </section>
 
-          <!-- Sign In / Sign Up Modal Overlay -->
-          <div class="pv-auth-backdrop" onclick="if(event.target===this) pvGo(window._pvI||0, 1)">
-            <div class="pv-auth-card" id="pv-auth"></div>
+        <!-- PAGE 3: SIGN IN / SIGN UP PAGE -->
+        <section id="pv-page-auth" class="pv-page dark-canvas" aria-label="Sign In or Sign Up">
+          <button type="button" class="circle-icon-btn auth-top-back" aria-label="Back" onclick="pvGoPage('pv-page-landing')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <div class="auth-visual-pane" aria-hidden="true">
+            <div class="bento-backdrop">
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Kyoto<i class="bento-dot"></i></span><span>5D</span></div></div>
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>London<i class="bento-dot"></i></span><span>7D</span></div></div>
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Bali<i class="bento-dot"></i></span><span>5D</span></div></div>
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Swiss Alps<i class="bento-dot"></i></span><span>8D</span></div></div>
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Tokyo<i class="bento-dot"></i></span><span>6D</span></div></div>
+              <div class="bento-card"><img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Venice<i class="bento-dot"></i></span><span>4D</span></div></div>
+              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Santorini<i class="bento-dot"></i></span><span>4D</span></div></div>
+              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Seoul<i class="bento-dot"></i></span><span>6D</span></div></div>
+              <div class="bento-card desktop-only"><img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=500&q=75" alt="" /><div class="bento-card-label"><span>Iceland<i class="bento-dot"></i></span><span>7D</span></div></div>
+            </div>
+            <div class="bento-fade"></div>
+            <div class="bento-desktop-caption">
+              <div class="cap-brand">Pinvara</div>
+              <p>Every flight, hotel, daily stop, and shared expense synced in one place for your whole group.</p>
+            </div>
           </div>
-        </div>`;
+
+          <div class="auth-form-pane">
+            <div class="auth-shell">
+              <div class="auth-emblem" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                </svg>
+              </div>
+
+              <h2 class="auth-heading" id="pv-auth-heading">Let's Get Started</h2>
+              <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
+
+              <form class="auth-form" onsubmit="pvAuthSubmit(event)">
+                <div class="dark-input-wrap" id="pv-name-wrap">
+                  <input id="pv-name" class="dark-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
+                </div>
+                <div class="dark-input-wrap">
+                  <input id="pv-email" class="dark-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
+                </div>
+                <div class="dark-input-wrap">
+                  <input id="pv-pass" class="dark-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 46px;" />
+                  <button type="button" class="dark-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="auth-row">
+                  <label><input type="checkbox" id="pv-rem" checked /> Remember me</label>
+                  <button type="button" id="pv-forgot-btn" class="auth-forgot" style="display:none;" onclick="pvForgot()">Forgot password?</button>
+                </div>
+                <div class="auth-feedback" id="pv-err" role="alert"></div>
+                <button type="submit" class="auth-primary-btn" id="pv-submit">
+                  <span>Create account</span><span aria-hidden="true">&rsaquo;</span>
+                </button>
+              </form>
+
+              <p class="auth-mode-switch" id="pv-mode-switch">
+                Already have an account?
+                <button type="button" onclick="pvShowAuth('login')">Sign in</button>
+              </p>
+              <p class="auth-terms">
+                By continuing, you are creating a Pinvara account and agree to our <span>Terms</span> and <span>Privacy Policy</span>.
+              </p>
+            </div>
+          </div>
+        </section>`;
       document.body.appendChild(el);
 
-      window._pvI = 0;
-      window.pvGo = (i, byUser) => {
-        const root = document.getElementById('intro-screen');
-        if (!root) { clearInterval(window._pvTimer); return; }
-        window._pvI = i;
-        root.classList.remove('pv-authing');
-        const box = root.querySelector('#pv-hero-copy');
-        box.classList.add('pv2-out');
-        setTimeout(() => {
-          const s = slides[i];
-          root.querySelector('#pv-h1').textContent = s.h1;
-          root.querySelector('#pv-h2').textContent = s.h2;
-          root.querySelector('#pv-t').textContent = s.sub;
-          root.querySelector('#pv-bg-img').src = s.img;
-          const badgeEl = root.querySelector('#pv2-top-badge');
-          if (badgeEl) badgeEl.textContent = s.badge;
-          box.classList.remove('pv2-out');
-        }, 220);
-        root.querySelectorAll('.pv2-dot').forEach((d, n) => d.classList.toggle('on', n === i));
-        if (byUser) startTimer();
+      // ---- 3-Page Navigation ----
+      let pvCurPage = 'pv-page-landing';
+      window.pvGoPage = (targetId) => {
+        if (targetId === pvCurPage) return;
+        const prev = document.getElementById(pvCurPage);
+        const next = document.getElementById(targetId);
+        if (!next) return;
+        if (prev) {
+          prev.classList.remove('active');
+          prev.classList.add('exit-left');
+          setTimeout(() => prev.classList.remove('exit-left'), 420);
+        }
+        if (targetId === 'pv-page-intro') window.pvSetIntroSlide(0, true);
+        next.classList.add('active');
+        pvCurPage = targetId;
       };
-      const startTimer = () => {
-        clearInterval(window._pvTimer);
-        window._pvTimer = setInterval(() => {
-          if (!document.getElementById('intro-screen')) { clearInterval(window._pvTimer); return; }
-          if (document.getElementById('intro-screen').classList.contains('pv-authing')) return;
-          window.pvGo(((window._pvI || 0) + 1) % slides.length);
-        }, 6500);
-      };
-      startTimer();
 
-      // ---- Sign in / Sign up ----
-      const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-      const authHtml = mode => {
-        const su = mode === 'signup';
-        return `<form class="pv-form" onsubmit="pvAuthSubmit(event)">
-          <h2 class="pv-ah">${su ? 'Create Account!' : 'Welcome Back!'}</h2>
-          <p class="pv-as">${su ? 'Sign up free to become an Organizer' : 'Enter your details to open your planner'}</p>
-          ${su ? `<div class="pv-f"><label for="pv-name">Display Name</label><input id="pv-name" type="text" autocomplete="name" maxlength="40" required></div>` : ''}
-          <div class="pv-f"><label for="pv-email">Email</label><input id="pv-email" type="email" autocomplete="email" inputmode="email" required></div>
-          <div class="pv-f"><label for="pv-pass">Password</label><div class="pv-pw"><input id="pv-pass" type="password" autocomplete="${su ? 'new-password' : 'current-password'}" minlength="6" required><button type="button" class="pv-eye" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">${EYE}</button></div></div>
-          <div class="pv-row"><label class="pv-rem"><input type="checkbox" id="pv-rem" checked><span>Remember me</span></label>${su ? '<span style="color:#94a3b8">6+ characters</span>' : '<button type="button" class="pv-forgot" onclick="pvForgot()">Forgot password?</button>'}</div>
-          <div class="pv-err" id="pv-err" role="alert"></div>
-          <button type="submit" class="pv-main" id="pv-submit">${su ? 'Sign up' : 'Log in'}</button>
-          <p class="pv-switch">${su ? 'Already have an account?' : 'Don\'t have an account?'} <button type="button" onclick="pvShowAuth('${su ? 'login' : 'signup'}')">${su ? 'Log in' : 'Sign Up'}</button></p>
-          <button type="button" class="pv-back" onclick="pvGo(window._pvI||0,1)">&larr; Back to welcome</button>
-        </form>`;
+      // ---- Intro Carousel ----
+      const INTRO_SLIDES = [
+        {
+          title: 'Day-by-Day Itineraries',
+          desc: 'Map every activity, meal, and train transfer on one clean timeline.',
+          visual: `
+            <div class="v-card-dark">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <div style="font-family:'Cormorant Garamond',serif; font-weight:600; font-size:2.35rem; line-height:0.95; color:#F4EFE6;">14</div>
+                  <div style="font-size:0.72rem; color:#A7B5B9; margin-top:4px;">Days Planned</div>
+                </div>
+                <span style="padding:4px 10px; border-radius:999px; background:rgba(11,75,91,0.65); border:1px solid rgba(201,154,50,0.45); color:#C99A32; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.64rem; font-weight:700; letter-spacing:0.06em;">TOKYO · OSAKA</span>
+              </div>
+              <svg viewBox="0 0 220 92" fill="none" style="width:100%; height:92px;">
+                <defs><linearGradient id="pvOchreFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A97D19" stop-opacity="0.52"/><stop offset="100%" stop-color="#A97D19" stop-opacity="0"/></linearGradient></defs>
+                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64 L 214 92 L 6 92 Z" fill="url(#pvOchreFill)"/>
+                <path d="M6 72 C 34 58, 50 38, 74 50 C 98 62, 118 20, 144 34 C 170 48, 188 58, 214 64" stroke="#C99A32" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="136" cy="30" r="5" fill="#F4EFE6" stroke="#A97D19" stroke-width="2.6"/>
+              </svg>
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#A7B5B9; font-weight:600;">
+                <span>09:30 Fushimi Inari</span>
+                <span style="color:#C99A32;">JR Nara Line →</span>
+              </div>
+            </div>`
+        },
+        {
+          title: 'Flights, Stays & Alerts',
+          desc: 'Keep boarding passes, check-in times, and early booking reminders ready.',
+          visual: `
+            <div class="v-alert-wrap">
+              <div class="v-phone-ghost">
+                <div style="font-size:0.7rem; opacity:0.75;">Wed, 12 May</div>
+                <div style="font-family:'Cormorant Garamond',serif; font-weight:600; font-size:2.4rem; line-height:1.1;">09:30</div>
+              </div>
+              <div class="v-notif-card">
+                <div style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#BA8B22,#86551B); display:flex; align-items:center; justify-content:center; color:#131514; flex-shrink:0; font-size:1rem;">✈</div>
+                <div style="flex:1; text-align:left;">
+                  <div style="font-weight:700; font-size:0.82rem; color:#F4EFE6; display:flex; justify-content:space-between;"><span>Pinvara</span><span style="font-size:0.66rem; color:#A7B5B9; font-weight:500;">Just now</span></div>
+                  <div style="font-size:0.74rem; color:#A7B5B9; margin-top:3px; line-height:1.35;">Flight BA12 to Heathrow boards at Terminal 5. Boarding pass ready.</div>
+                </div>
+              </div>
+            </div>`
+        },
+        {
+          title: 'Checklists & Shared Budget',
+          desc: 'Track packing lists, bookings, and per-person expenses effortlessly.',
+          visual: `
+            <div class="v-orbit-wrap">
+              <div class="v-orbit-ring" style="width:130px; height:130px;"></div>
+              <div class="v-orbit-ring" style="width:205px; height:205px;"></div>
+              <svg viewBox="0 0 180 140" fill="none" style="width:170px; height:132px; margin-top:64px;">
+                <defs><linearGradient id="pvCognacPeak" x1="90" y1="20" x2="90" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C99A32"/><stop offset="48%" stop-color="#86551B"/><stop offset="100%" stop-color="#1D1E1B"/></linearGradient></defs>
+                <path d="M90 12 V38" stroke="#F4EFE6" stroke-width="2" stroke-linecap="round"/>
+                <path d="M90 12 L110 20 L90 27 Z" fill="#C99A32"/>
+                <path d="M18 140 L90 36 L162 140 Z" fill="url(#pvCognacPeak)"/>
+              </svg>
+              <div class="v-orbit-badge top">✓</div>
+              <div class="v-orbit-badge left">$</div>
+              <div class="v-orbit-badge right">🎟</div>
+            </div>`
+        },
+        {
+          title: 'One Link For Your Crew',
+          desc: 'Organize every destination and share a live read-only link with family & friends.',
+          visual: `
+            <div class="v-collage-wrap">
+              <div class="v-tile t1"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=300&q=70" alt="" /></div>
+              <div class="v-tile t2"><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=300&q=70" alt="" /></div>
+              <div class="v-tile t3"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=300&q=70" alt="" /></div>
+              <div class="v-tile t4"><img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=300&q=70" alt="" /></div>
+              <div class="v-tile center">
+                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80" alt="" />
+              </div>
+            </div>`
+        }
+      ];
+
+      let pvIntroIdx = 0;
+      window.pvSetIntroSlide = (index, instant = false) => {
+        pvIntroIdx = index;
+        const vBox = document.getElementById('pv-intro-visual');
+        const copyBox = document.getElementById('pv-intro-copy');
+        if (!vBox || !copyBox) return;
+        const applyContent = () => {
+          const s = INTRO_SLIDES[pvIntroIdx];
+          vBox.innerHTML = s.visual;
+          document.getElementById('pv-intro-title').textContent = s.title;
+          document.getElementById('pv-intro-desc').textContent = s.desc;
+          document.getElementById('pv-intro-step-tag').textContent = `Feature 0${pvIntroIdx + 1} / 0${INTRO_SLIDES.length}`;
+          document.querySelectorAll('#pv-intro-dots .intro-dot').forEach((d, i) => d.classList.toggle('on', i === pvIntroIdx));
+          document.querySelectorAll('#pv-intro-desktop-list .intro-step-pill').forEach((p, i) => p.classList.toggle('on', i === pvIntroIdx));
+          const isLast = pvIntroIdx === INTRO_SLIDES.length - 1;
+          const btn = document.getElementById('pv-intro-cta-btn');
+          btn.textContent = isLast ? 'Start Pinvara' : 'Continue';
+          btn.classList.toggle('final', isLast);
+        };
+        if (instant) { applyContent(); return; }
+        vBox.classList.add('fading'); copyBox.classList.add('fading');
+        setTimeout(() => { applyContent(); vBox.classList.remove('fading'); copyBox.classList.remove('fading'); }, 200);
       };
+      window.pvIntroNext = () => pvIntroIdx < INTRO_SLIDES.length - 1 ? window.pvSetIntroSlide(pvIntroIdx + 1) : window.pvShowAuth('signup');
+      window.pvIntroBack = () => pvIntroIdx > 0 ? window.pvSetIntroSlide(pvIntroIdx - 1) : window.pvGoPage('pv-page-landing');
+      window.pvSetIntroSlide(0, true);
+
+      // ---- Firebase Sign In / Sign Up ----
       const $pv = id => document.getElementById(id);
-      const pvErr = (msg, ok) => { const e = $pv('pv-err'); if (e) { e.textContent = msg || ''; e.className = 'pv-err' + (ok ? ' ok' : ''); } };
+      const pvErr = (msg, ok) => { const e = $pv('pv-err'); if (e) { e.textContent = msg || ''; e.className = 'auth-feedback' + (ok ? ' ok' : ''); } };
       const pvErrText = er => ({
         'auth/invalid-credential': 'Incorrect email or password.', 'auth/wrong-password': 'Incorrect email or password.', 'auth/user-not-found': 'No account found with that email.',
-        'auth/invalid-email': 'That email address doesn\'t look right.', 'auth/email-already-in-use': 'That email already has an account. Try logging in.',
+        'auth/invalid-email': 'That email address doesn\'t look right.', 'auth/email-already-in-use': 'That email already has an account. Try signing in.',
         'auth/weak-password': 'Password needs at least 6 characters.', 'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
-        'auth/network-request-failed': 'No connection. Check your internet and try again.', 'auth/operation-not-allowed': 'That sign-in method isn\'t turned on yet.',
-        'auth/unauthorized-domain': 'Google sign-in isn\'t allowed on this web address yet.', 'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and retry.'
+        'auth/network-request-failed': 'No connection. Check your internet and try again.'
       })[er && er.code] || (er && er.message) || 'Something went wrong. Please try again.';
       const pvPersist = () => { try { const P = firebase.auth.Auth.Persistence; return firebase.auth().setPersistence($pv('pv-rem') && !$pv('pv-rem').checked ? P.SESSION : P.LOCAL); } catch (e) { return Promise.resolve(); } };
-      const pvBusy = (on, label) => { const b = $pv('pv-submit'); if (b) { b.disabled = on; b.textContent = on ? 'Please wait…' : label; } };
 
+      window._pvMode = 'signup';
       window.pvShowAuth = (mode = 'login') => {
-        const root = document.getElementById('intro-screen'); if (!root) return;
-        clearInterval(window._pvTimer);
-        const keep = $pv('pv-email') ? $pv('pv-email').value : '';
         window._pvMode = mode;
-        $pv('pv-auth').innerHTML = authHtml(mode);
-        root.classList.add('pv-authing');
-        if (keep) $pv('pv-email').value = keep;
-        if (!keep && innerWidth > 767) setTimeout(() => $pv('pv-email') && $pv('pv-email').focus(), 120);
+        const isSignup = mode === 'signup';
+        $pv('pv-auth-heading').textContent = isSignup ? "Let's Get Started" : 'Welcome Back';
+        $pv('pv-auth-subtitle').textContent = isSignup
+          ? 'Create your free Pinvara account and start planning with your crew'
+          : 'Sign in to open your saved trips and itineraries';
+        $pv('pv-name-wrap').style.display = isSignup ? 'block' : 'none';
+        $pv('pv-name').required = isSignup;
+        $pv('pv-pass').placeholder = isSignup ? 'Create a password (6+ chars)' : 'Enter your password';
+        $pv('pv-pass').autocomplete = isSignup ? 'new-password' : 'current-password';
+        $pv('pv-forgot-btn').style.display = isSignup ? 'none' : 'inline-block';
+        $pv('pv-submit').innerHTML = isSignup
+          ? '<span>Create account</span><span aria-hidden="true">&rsaquo;</span>'
+          : '<span>Sign in</span><span aria-hidden="true">&rsaquo;</span>';
+        $pv('pv-mode-switch').innerHTML = isSignup
+          ? 'Already have an account? <button type="button" onclick="pvShowAuth(\'login\')">Sign in</button>'
+          : 'Don\'t have an account? <button type="button" onclick="pvShowAuth(\'signup\')">Create account</button>';
+        pvErr('');
+        window.pvGoPage('pv-page-auth');
       };
+
       window.pvTogglePass = () => {
-        const i = $pv('pv-pass'), b = $pv('pv-eye'); if (!i) return;
-        const show = i.type === 'password'; i.type = show ? 'text' : 'password';
-        b.classList.toggle('on', show); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        const i = $pv('pv-pass');
+        if (i) i.type = i.type === 'password' ? 'text' : 'password';
       };
+
       window.pvAuthSubmit = async e => {
         e.preventDefault();
         const signup = window._pvMode === 'signup';
@@ -6010,7 +5912,8 @@
         const email = $pv('pv-email').value.trim(), pass = $pv('pv-pass').value;
         pvErr('');
         if (typeof firebase === 'undefined' || !firebase.auth) { pvErr('Sign-in isn\'t available right now. Check your connection and reload.'); return; }
-        pvBusy(true);
+        const btn = $pv('pv-submit');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span>Please wait…</span>'; }
         try {
           await pvPersist();
           const cred = signup
@@ -6020,8 +5923,17 @@
             await cred.user.updateProfile({ displayName });
           }
           await routeUserAfterAuth(cred.user, signup);
-        } catch (er) { pvErr(pvErrText(er)); pvBusy(false, signup ? 'Sign up' : 'Log in'); }
+        } catch (er) {
+          pvErr(pvErrText(er));
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = signup
+              ? '<span>Create account</span><span aria-hidden="true">&rsaquo;</span>'
+              : '<span>Sign in</span><span aria-hidden="true">&rsaquo;</span>';
+          }
+        }
       };
+
       window.pvForgot = async () => {
         const email = $pv('pv-email').value.trim();
         if (!email) { pvErr('Type your email above first, then tap Forgot password.'); $pv('pv-email').focus(); return; }
@@ -6034,7 +5946,6 @@
     function closeIntro() {
       const key = 'trip_intro_seen_' + STORAGE_KEY;
       try { localStorage.setItem(key, '1'); sessionStorage.setItem(key, '1'); } catch (e) {}
-      // Keep the postcard background visible behind the Sign In / Sign Up modal
       if (currentUser) {
         document.getElementById('intro-screen')?.remove();
         routeUserAfterAuth(currentUser, false);
@@ -6043,209 +5954,20 @@
       }
     }
 
-    // =========================================================================
-    // EXPLORE FOLDERS PAGE (Guest Sample Library + Empty Folder -> Sign In)
-    // =========================================================================
-    const EXPLORE_SAMPLES = [
-      {
-        id: 'london',
-        title: 'London 7-Day City Explorer',
-        subtitle: 'South Kensington · Big Ben · Borough Market',
-        dates: '12 – 18 May 2027',
-        badge: '7 Days · 6 Nights',
-        pax: '4 Pax',
-        tag: 'City Break',
-        img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80',
-        data: () => DEFAULT_JAPAN_DATA
-      },
-      {
-        id: 'kyoto',
-        title: 'Kyoto & Osaka Cultural Escape',
-        subtitle: 'Arashiyama · Fushimi Inari · Dotonbori',
-        dates: '04 – 08 Apr 2027',
-        badge: '5 Days · 4 Nights',
-        pax: '6 Pax',
-        tag: 'Family & Culture',
-        img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
-        data: () => buildKyoto()
-      },
-      {
-        id: 'bali',
-        title: 'Bali Coastal & Ubud Retreat',
-        subtitle: 'Canggu · Seminyak · Ubud Rice Terraces',
-        dates: '11 – 15 Jun 2027',
-        badge: '5 Days · 4 Nights',
-        pax: '4 Pax',
-        tag: 'Tropical Getaway',
-        img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
-        data: () => buildBali()
-      }
-    ];
-
-    function openExploreFolders() {
-      const key = 'trip_intro_seen_' + STORAGE_KEY;
-      try { localStorage.setItem(key, '1'); sessionStorage.setItem(key, '1'); } catch (e) {}
-      try { sessionStorage.setItem('pv_last_screen', 'explore'); } catch (e) {}
-      document.getElementById('explore-folders-screen')?.remove();
-
-      const el = document.createElement('div');
-      el.id = 'explore-folders-screen';
-      el.className = 'fixed inset-0 z-[85] overflow-y-auto';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
-
-      const stampFlag = (code, alt, rot) =>
-        `<div style="width:52px;height:38px;background:#fff;border-radius:6px;padding:4px;box-shadow:0 6px 14px rgba(15,23,42,.18);transform:rotate(${rot}deg);display:flex;align-items:center;justify-content:center;border:1.5px dashed #cbd5e1"><img src="https://flagcdn.com/w80/${code}.png" alt="${alt}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" /></div>`;
-
-      const stickerMeta = {
-        london: {
-          photos: [
-            'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=500&q=75'
-          ],
-          left: stampFlag('gb', 'UK flag', -8),
-          right: '<div style="width:44px;height:44px;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.16);transform:rotate(9deg);display:flex;align-items:center;justify-content:center"><span style="font-size:24px;line-height:1">🕰️</span></div>'
-        },
-        kyoto: {
-          photos: [
-            'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=500&q=75'
-          ],
-          left: stampFlag('jp', 'Japan flag', -7),
-          right: '<div style="width:44px;height:44px;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.16);transform:rotate(8deg);display:flex;align-items:center;justify-content:center"><span style="font-size:24px;line-height:1">⛩️</span></div>'
-        },
-        bali: {
-          photos: [
-            'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=500&q=75',
-            'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=500&q=75'
-          ],
-          left: stampFlag('id', 'Indonesia flag', -8),
-          right: '<div style="width:44px;height:44px;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(15,23,42,.16);transform:rotate(7deg);display:flex;align-items:center;justify-content:center"><span style="font-size:24px;line-height:1">🌺</span></div>'
-        }
-      };
-
-      const codes = { london: 'gb', kyoto: 'jp', bali: 'id' };
-      const cards = EXPLORE_SAMPLES.map(s => {
-        const st = stickerMeta[s.id] || stickerMeta.london;
-        return `
-        <button type="button" onclick="openSampleFolder('${s.id}')" class="pv-scard group">
-          <img src="${esc(st.photos[0].replace('w=500', 'w=900'))}" alt="" class="pv-scover" />
-          <span class="pv-shade"></span>
-          <span class="relative self-start flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-[#0F172A] text-[10px] font-extrabold">
-            <img src="https://flagcdn.com/w40/${codes[s.id] || 'gb'}.png" alt="" class="w-4 h-3 object-cover rounded-[2px]" />Read-only
-          </span>
-          <span class="relative self-center px-4 py-2 rounded-full bg-white text-[#0F172A] group-hover:bg-[#0284C7] group-hover:text-white text-xs font-extrabold transition">Preview trip</span>
-          <span class="relative block text-white">
-            <span class="flex gap-1.5 mb-3">
-              ${st.photos.slice(1).map(u => `<img src="${esc(u)}" alt="" class="w-12 h-12 rounded-xl object-cover border-2 border-white" />`).join('')}
-            </span>
-            <span class="block font-extrabold text-lg uppercase leading-tight">${esc(s.title)}</span>
-            <span class="block text-[11px] text-white/80 mt-1">${esc(s.badge)} · ${esc(s.pax)}</span>
-          </span>
-        </button>`;
-      }).join('');
-
-      el.innerHTML = `
-        <style>
-          #explore-folders-screen .pv-scard{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:340px;padding:16px;border-radius:22px;overflow:hidden;background:#0F172A}
-          #explore-folders-screen .pv-scover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-          #explore-folders-screen .pv-scard:hover .pv-scover{transform:scale(1.05)}
-          #explore-folders-screen .pv-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95),rgba(9,13,22,.15) 60%,rgba(9,13,22,.25))}
-        </style>
-        <div class="min-h-full flex flex-col gap-3 px-3 sm:px-6 lg:px-8 py-3.5 text-[#0F172A]" style="background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;">
-          <header class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <img src="./logo.png?v=2" alt="" class="w-8 h-8 rounded-full object-cover" onerror="this.style.display='none'" />
-              <span class="font-display font-extrabold text-lg">Pinvara</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="closeExploreFolders()" class="px-3.5 py-2 rounded-full bg-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Back to Welcome</span></button>
-              
-            </div>
-          </header>
-          <main class="flex-1 flex flex-col gap-4 rounded-[30px] bg-white border border-[#BAE6FD] shadow-[0_20px_50px_rgba(15,23,42,0.06)] p-4 sm:p-5">
-            <div class="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
-              <div>
-                <h1 class="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-tight">Explore Sample Trips</h1>
-                <p class="text-xs text-[#64748B] mt-1">Preview a ready-made plan, or start your own.</p>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0369A1] text-[11px] font-extrabold">${EXPLORE_SAMPLES.length} sample trips</span>
-            </div>
-            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-              ${cards}
-              <button type="button" onclick="promptSignInFromExplore()" class="min-h-[340px] rounded-[22px] border-2 border-dashed border-[#7DD3FC] bg-[#F0F9FF] hover:bg-[#E0F2FE] flex flex-col items-center justify-center gap-3 p-5 text-center transition">
-                <span class="w-14 h-14 rounded-2xl bg-[#0284C7] text-white flex items-center justify-center"><i data-lucide="plus" class="w-7 h-7"></i></span>
-                <span class="font-display font-extrabold text-base">Create New Trip</span>
-                <span class="text-xs text-[#64748B] max-w-[220px]">Plan your itinerary, checklist, bookings and budget in one place.</span>
-              </button>
-            </div>
-          </main>
-        </div>
-      `;
-
-      document.body.appendChild(el);
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function closeExploreFolders() {
-      document.getElementById('explore-folders-screen')?.remove();
-      if (!document.getElementById('intro-screen')) showIntro(true);
-    }
-
-    function promptSignInFromExplore() {
-      document.getElementById('explore-folders-screen')?.remove();
-      if (currentUser) {
-        routeUserAfterAuth(currentUser, false);
-        return;
-      }
-      if (!document.getElementById('intro-screen')) showIntro(true);
-      if (window.pvShowAuth) window.pvShowAuth('login');
-      else openAdminAuthModal();
-    }
-
-    let isViewingSample = false;
-    let currentSampleId = '';
-
-    function openSampleFolder(sampleId) {
-      const sample = EXPLORE_SAMPLES.find(s => s.id === sampleId);
-      if (!sample) return;
-      isViewingSample = true;
-      try { sessionStorage.setItem('pv_last_screen', 'sample:' + sampleId); } catch (e) {}
-      document.getElementById('explore-folders-screen')?.remove();
-      document.getElementById('intro-screen')?.remove();
-      // View-only mode for guests
-      isAdmin = false;
-      editMode = false;
-      document.body.classList.remove('edit-mode', 'admin-unlocked');
-      appState = migratePlaceCategories(cloneObj(sample.data()));
-      selectedDayId = appState.days[0]?.id || '';
-      currentSampleId = sampleId;
-      const seedDone = {}; (appState.checklist || []).forEach(i => { if (i.done) seedDone[i.id] = true; }); setChecklistDone(seedDone);
-      showAppShell();
-      const backBtnEl = document.getElementById('back-to-explore-btn');
-      if (backBtnEl) { backBtnEl.classList.remove('hidden'); backBtnEl.classList.add('inline-flex'); }
-      syncRoleUI();
-      renderAll();
-      showToast('Viewing ' + sample.title + ' (Read-Only)');
-    }
-
     function returnToExploreFolders() {
       const appShellEl = document.getElementById('app-shell');
       const bottomNavEl = document.getElementById('bottom-nav');
       if (appShellEl) appShellEl.classList.add('hidden');
       if (bottomNavEl) bottomNavEl.classList.add('hidden');
-      if (currentUser && !isViewingSample) {
+      if (currentUser) {
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
         window.history.replaceState({}, '', baseUrl);
         openUserTripsHome(currentUser, false);
         return;
       }
-      isViewingSample = false;
       const backBtnEl = document.getElementById('back-to-explore-btn');
       if (backBtnEl) { backBtnEl.classList.add('hidden'); backBtnEl.classList.remove('inline-flex'); }
-      openExploreFolders();
+      showIntro(true);
     }
 
     function toggleDarkMode() {
@@ -8676,7 +8398,7 @@
       return out;
     }
 
-    function checklistDoneKey() { return 'trip_checklist_done_' + (isViewingSample && currentSampleId ? 'sample_' + currentSampleId : STORAGE_KEY); }
+    function checklistDoneKey() { return 'trip_checklist_done_' + STORAGE_KEY; }
     function getChecklistDone() {
       try { return JSON.parse(localStorage.getItem(checklistDoneKey()) || '{}') || {}; } catch (e) { return {}; }
     }
@@ -10293,15 +10015,6 @@
         renderAll();
         initCloud();
         syncBottomNav();
-      } else if (lastScreen.startsWith('sample:')) {
-        const sid = lastScreen.slice(7);
-        initCloud();
-        openSampleFolder(sid);
-      } else if (lastScreen === 'explore') {
-        if (appShellEl) appShellEl.classList.add('hidden');
-        if (bottomNavEl) bottomNavEl.classList.add('hidden');
-        initCloud();
-        openExploreFolders();
       } else if (lastScreen === 'folders_home') {
         if (appShellEl) appShellEl.classList.add('hidden');
         if (bottomNavEl) bottomNavEl.classList.add('hidden');

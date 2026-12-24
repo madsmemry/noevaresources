@@ -566,7 +566,7 @@
         <!-- Lower White Sheet: Tab Content (Flight / Stay / Itinerary / Essentials) -->
         <div class="bg-white px-5 sm:px-8 py-6 sm:py-8">
           <!-- TAB PANEL 1: FLIGHT (Default) -->
-          <div id="home-flight-section" class="space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border border-hairline">
+          <div id="home-flight-section" class="pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-lime text-ink flex items-center justify-center shrink-0">
@@ -581,7 +581,7 @@
                 <button type="button" onclick="openPassFormModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Pass
                 </button>
-                <button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -590,7 +590,7 @@
           </div>
 
           <!-- TAB PANEL 2: STAY -->
-          <div id="home-stay-section" class="hidden space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border border-hairline">
+          <div id="home-stay-section" class="hidden pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
@@ -608,7 +608,7 @@
                 <button type="button" onclick="openStayModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Stay
                 </button>
-                <button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -617,7 +617,7 @@
           </div>
 
           <!-- TAB PANEL 3: ITINERARY -->
-          <div id="home-itinerary-section" class="hidden space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border border-hairline">
+          <div id="home-itinerary-section" class="hidden pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-softpill text-forest flex items-center justify-center shrink-0">
@@ -635,7 +635,7 @@
                 <button type="button" onclick="downloadItineraryPdf()" title="Print / Save Itinerary PDF" aria-label="Print / Save Itinerary PDF" class="w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 transition bg-white border border-hairline text-ink hover:bg-softpill">
                   <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" data-pen=".card-shadow" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
                 <details id="itin-add" class="relative admin-only">
@@ -11453,7 +11453,7 @@
         const view = el.closest('#view-home');
         if (!view) return;
         let card = null;
-        for (let n = el.parentElement; n && n !== view; n = n.parentElement) if (n.classList.contains('card-shadow')) card = n;
+        for (let n = el.parentElement; n && n !== view; n = n.parentElement) if (n.classList.contains('card-shadow') || n.classList.contains('pv-tab-panel')) card = n;
         if (!card) { card = el; while (card.parentElement !== view) card = card.parentElement; if (card === el) card = view; }
         if (card.querySelector(':scope > .card-edit-row') || card.querySelector('[data-pen]')) return;
         const key = view.id + ':' + [...view.children].indexOf(card);

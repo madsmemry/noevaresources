@@ -2247,9 +2247,10 @@
           #user-home-screen button, #user-home-screen input { font-family: inherit; }
 
           #user-home-screen .dash-shell {
+            width: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 18px 18px 104px;
+            padding: 18px 16px 104px;
             min-height: 100dvh;
           }
           @media (min-width: 860px) {
@@ -2293,11 +2294,11 @@
 
           /* Mobile Floating Bottom Pill Navbar */
           #user-home-screen .mobile-bottom-nav {
-            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40;
-            width: min(92vw, 390px); padding: 8px 10px; border-radius: 999px;
+            position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 40;
+            max-width: 390px; margin: 0 auto; padding: 8px 10px; border-radius: 999px;
             background: var(--surface); border: 1px solid var(--border);
             box-shadow: 0 12px 32px rgba(27, 59, 43, 0.12);
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
           }
           @media (min-width: 860px) {
             #user-home-screen .mobile-bottom-nav { display: none; }
@@ -2313,7 +2314,7 @@
           #user-home-screen .sec-title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; color: var(--ink); }
           #user-home-screen .see-all-btn { background: none; border: 0; color: var(--forest); font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
           #user-home-screen .see-all-btn:hover { text-decoration: underline; }
-          #user-home-screen .pv-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 6px 20px rgba(27, 59, 43, 0.04); }
+          #user-home-screen .pv-card { width: 100%; max-width: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 6px 20px rgba(27, 59, 43, 0.04); }
 
           #user-home-screen .home-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
           #user-home-screen .user-greet { display: flex; align-items: center; gap: 12px; }
@@ -2324,26 +2325,28 @@
           #user-home-screen .icon-circle-btn:hover { background: var(--surface-sage); }
           #user-home-screen .notif-dot { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1.5px solid var(--forest); }
 
-          #user-home-screen .home-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+          #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; }
+          #user-home-screen .home-grid > * { min-width: 0; max-width: 100%; }
           @media (min-width: 860px) {
-            #user-home-screen .home-grid { grid-template-columns: 1.25fr 0.75fr; align-items: start; gap: 24px; }
+            #user-home-screen .home-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: start; gap: 24px; }
           }
 
           #user-home-screen .planner-hero-card {
+            width: 100%; max-width: 100%; min-width: 0;
             background: linear-gradient(155deg, #1E4230 0%, #163325 100%); color: #FFFFFF;
-            border-radius: 28px; padding: 22px; box-shadow: 0 18px 40px rgba(27, 59, 43, 0.22);
+            border-radius: 28px; padding: 20px; box-shadow: 0 18px 40px rgba(27, 59, 43, 0.22);
             display: flex; flex-direction: column; gap: 16px; cursor: pointer; transition: transform 0.2s ease;
           }
           #user-home-screen .planner-hero-card:hover { transform: translateY(-2px); }
           #user-home-screen .planner-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
           #user-home-screen .planner-kicker { font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; color: rgba(255, 255, 255, 0.75); }
-          #user-home-screen .lime-badge { padding: 6px 12px; border-radius: 999px; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; }
+          #user-home-screen .lime-badge { padding: 6px 12px; border-radius: 999px; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
           #user-home-screen .planner-hero-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.45rem, 4.5vw, 1.85rem); line-height: 1.18; letter-spacing: -0.025em; color: #FFFFFF; }
           #user-home-screen .planner-hero-sub { font-size: 0.84rem; color: rgba(255, 255, 255, 0.72); margin-top: 6px; line-height: 1.45; }
           #user-home-screen .progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
           #user-home-screen .progress-fill { height: 100%; border-radius: 999px; background: var(--lime); }
-          #user-home-screen .forest-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-          #user-home-screen .f-tile { padding: 12px 10px; border-radius: 16px; background: var(--forest-tile); border: 1px solid rgba(255, 255, 255, 0.08); }
+          #user-home-screen .forest-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+          #user-home-screen .f-tile { min-width: 0; padding: 11px 9px; border-radius: 16px; background: var(--forest-tile); border: 1px solid rgba(255, 255, 255, 0.08); }
           #user-home-screen .f-tile-val { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: #FFFFFF; }
           #user-home-screen .f-tile-lbl { font-size: 0.72rem; color: rgba(255, 255, 255, 0.68); margin-top: 3px; }
           #user-home-screen .planner-cta-btn {
@@ -2353,8 +2356,8 @@
           }
           #user-home-screen .planner-cta-btn:hover { background: var(--lime-hover); transform: translateY(-1px); }
 
-          #user-home-screen .highlights-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
-          #user-home-screen .dest-mini-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; text-align: left; }
+          #user-home-screen .highlights-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+          #user-home-screen .dest-mini-card { min-width: 0; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; text-align: left; }
           #user-home-screen .dest-mini-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08); }
           #user-home-screen .dest-mini-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block; }
           #user-home-screen .dest-mini-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 0 4px; }
@@ -2364,7 +2367,7 @@
 
           #user-home-screen .home-panel { padding: 18px; }
           #user-home-screen .mini-task-list { display: flex; flex-direction: column; gap: 10px; }
-          #user-home-screen .mini-task-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 16px; background: var(--surface-soft); border: 1px solid transparent; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease; text-align: left; width: 100%; }
+          #user-home-screen .mini-task-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 16px; background: var(--surface-soft); border: 1px solid transparent; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease; text-align: left; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
           #user-home-screen .mini-task-item:hover { border-color: var(--forest); background: var(--surface-sage); }
           #user-home-screen .task-icon-box { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
           #user-home-screen .ti-book { background: var(--lime); color: var(--ink); }
@@ -2378,10 +2381,10 @@
           #user-home-screen .folder-count { font-family: var(--font-display); font-size: 0.84rem; font-weight: 600; color: var(--muted); }
           #user-home-screen .add-folder-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(27, 59, 43, 0.12); transition: transform 0.18s ease, background 0.18s ease; }
           #user-home-screen .add-folder-btn:hover { transform: scale(1.06); background: var(--lime-hover); }
-          #user-home-screen .folders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
-          @media (min-width: 720px) { #user-home-screen .folders-grid { grid-template-columns: repeat(3, 1fr); gap: 28px 22px; } }
-          @media (min-width: 1024px) { #user-home-screen .folders-grid { grid-template-columns: repeat(4, 1fr); } }
-          #user-home-screen .trip-folder { position: relative; padding-top: 34px; cursor: pointer; transition: transform 0.22s ease; text-align: left; background: none; border: 0; width: 100%; }
+          #user-home-screen .folders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+          @media (min-width: 720px) { #user-home-screen .folders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; } }
+          @media (min-width: 1024px) { #user-home-screen .folders-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+          #user-home-screen .trip-folder { position: relative; padding-top: 34px; cursor: pointer; transition: transform 0.22s ease; text-align: left; background: none; border: 0; width: 100%; min-width: 0; }
           #user-home-screen .trip-folder:hover { transform: translateY(-4px); }
           #user-home-screen .folder-back { position: absolute; top: 14px; left: 0; right: 0; height: 62px; border-radius: 16px 16px 0 0; background: var(--f-back); }
           #user-home-screen .folder-back::before { content: ''; position: absolute; top: -12px; left: 0; width: 44%; height: 18px; border-radius: 12px 14px 0 0; background: var(--f-back); }
@@ -2408,11 +2411,11 @@
           #user-home-screen .task-filter-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
           #user-home-screen .filter-pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.18s ease; }
           #user-home-screen .filter-pill.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-          #user-home-screen .task-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
-          @media (min-width: 860px) { #user-home-screen .task-list { grid-template-columns: repeat(2, 1fr); } }
-          #user-home-screen .task-card { padding: 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; transition: border-color 0.2s ease; }
+          #user-home-screen .task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
+          @media (min-width: 860px) { #user-home-screen .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          #user-home-screen .task-card { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 14px; transition: border-color 0.2s ease; }
           #user-home-screen .task-card:hover { border-color: var(--forest); }
-          #user-home-screen .task-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+          #user-home-screen .task-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
           #user-home-screen .task-title { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: var(--ink); }
           #user-home-screen .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
           #user-home-screen .task-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; margin-right: 6px; }
@@ -2431,8 +2434,8 @@
           #user-home-screen .profile-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--ink); }
           #user-home-screen .profile-handle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
           #user-home-screen .organizer-pill { padding: 6px 13px; border-radius: 999px; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-          #user-home-screen .profile-stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-          #user-home-screen .p-stat-tile { padding: 14px 10px; border-radius: 18px; background: var(--surface-soft); text-align: center; }
+          #user-home-screen .profile-stats-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+          #user-home-screen .p-stat-tile { min-width: 0; padding: 14px 10px; border-radius: 18px; background: var(--surface-soft); text-align: center; }
           #user-home-screen .p-stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--ink); line-height: 1; }
           #user-home-screen .p-stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
           #user-home-screen .profile-banner { padding: 14px 16px; border-radius: 18px; background: var(--forest); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 12px; }

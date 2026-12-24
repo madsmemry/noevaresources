@@ -2219,8 +2219,7 @@
 
       const el = document.createElement('div');
       el.id = 'user-home-screen';
-      el.className = 'fixed inset-0 z-[85] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-x-none';
-      el.style.touchAction = 'pan-y';
+      el.className = 'fixed inset-0 z-[85] w-full max-w-full h-[100dvh] overflow-hidden flex flex-col';
 
       el.innerHTML = `
         <style>
@@ -2246,12 +2245,22 @@
           #user-home-screen *, #user-home-screen *::before, #user-home-screen *::after { box-sizing: border-box; }
           #user-home-screen button, #user-home-screen input { font-family: inherit; }
 
+          #user-home-screen .dash-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+          }
           #user-home-screen .dash-shell {
             width: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 18px 16px 104px;
-            min-height: 100dvh;
+            padding: 18px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+            min-height: 100%;
           }
           @media (min-width: 860px) {
             #user-home-screen .dash-shell { padding: 24px 36px 52px; }
@@ -2292,20 +2301,21 @@
             #user-home-screen .btn-new-trip:hover { background: var(--forest-mid); transform: translateY(-1px); }
           }
 
-          /* Mobile Floating Bottom Pill Navbar */
+          /* Mobile Floating Bottom Pill Navbar (Pinned to bottom of viewport) */
           #user-home-screen .mobile-bottom-nav {
-            position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 40;
+            position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; z-index: 40;
             max-width: 390px; margin: 0 auto; padding: 8px 10px; border-radius: 999px;
-            background: var(--surface); border: 1px solid var(--border);
-            box-shadow: 0 12px 32px rgba(27, 59, 43, 0.12);
+            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 32px rgba(27, 59, 43, 0.14);
             display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
           }
           @media (min-width: 860px) {
             #user-home-screen .mobile-bottom-nav { display: none; }
           }
           #user-home-screen .m-nav-btn {
-            height: 46px; border-radius: 999px; border: 0; background: transparent;
-            color: var(--muted); font-family: var(--font-display); font-size: 0.72rem; font-weight: 600;
+            height: 46px; min-width: 0; padding: 0 6px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: 0.72rem; font-weight: 600; white-space: nowrap;
             cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s ease;
           }
           #user-home-screen .m-nav-btn.active { background: var(--lime); color: var(--ink); font-weight: 700; }
@@ -2461,6 +2471,7 @@
           #user-home-screen .tr-map-pin:hover { transform: translate(-50%, calc(-100% - 7px)) scale(1.06); z-index: 25; }
         </style>
 
+        <div class="dash-scroll">
         <div class="dash-shell">
           <!-- DESKTOP TOP NAVBAR -->
           <header class="desktop-nav">
@@ -2481,6 +2492,7 @@
 
           <!-- DYNAMIC TAB BODY -->
           <div id="tr-bento-body"></div>
+        </div>
         </div>
 
         <!-- MOBILE FLOATING BOTTOM NAVBAR -->
@@ -3547,7 +3559,7 @@
       document.querySelectorAll('#user-home-screen [data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === navKey));
       renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
-      const scr = document.getElementById('user-home-screen');
+      const scr = document.querySelector('#user-home-screen .dash-scroll') || document.getElementById('user-home-screen');
       if (scr) scr.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -11242,11 +11254,9 @@
     @keyframes pvOverlayFadeIn {
       from {
         opacity: 0;
-        transform: scale(1.015);
       }
       to {
         opacity: 1;
-        transform: scale(1);
       }
     }
     @keyframes pvWizardStepIn {

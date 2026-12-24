@@ -509,14 +509,10 @@
             <div class="mt-4 pt-3.5 border-t border-white/15 w-full max-w-xl flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-white/90">
               <span class="inline-flex items-center justify-center gap-1.5 max-w-full text-center"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D2F24A] shrink-0"></i><span id="hero-subtitle-text" class="break-words">Kuala Lumpur → Osaka → Tokyo</span></span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-date-badge">23 JAN – 5 FEB 2027</span></span>
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-duration-text">14 Days • 13 Nights</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-duration-text">14 days, 13 nights</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-pax-text">4 Pax</span></span>
             </div>
 
-            <span id="hero-pax-text" class="hidden"></span>
-            <span id="hero-m1-label" class="hidden"></span>
-            <span id="hero-m1-val" class="hidden"></span>
-            <span id="hero-m2-label" class="hidden"></span>
-            <span id="hero-m2-val" class="hidden"></span>
             <span id="countdown-pill" class="hidden"></span>
           </div>
         </div>
@@ -872,7 +868,7 @@
         metric1Value: 'South Kensington (6N)',
         metric2Label: 'Transport',
         metric2Value: 'Oyster / Contactless',
-        durationText: '7 Days • 6 Nights',
+        durationText: '7 days, 6 nights',
         weatherTitle: 'Spring Weather & Temperature',
         weatherSub: 'Mid-May Seasonal Forecast',
         weatherBadge: 'Mild & Breezy',
@@ -1149,7 +1145,7 @@
         metric1Value: '10–14 Oct (4N)',
         metric2Label: 'Base 2',
         metric2Value: '14–17 Oct (3N)',
-        durationText: '8 Days • 7 Nights',
+        durationText: '8 days, 7 nights',
         weatherTitle: 'Weather & Temperature',
         weatherSub: 'Seasonal forecast & packing notes',
         weatherBadge: 'Mild & Sunny',
@@ -3977,7 +3973,7 @@
       const citiesClean = _wiz.cities.map(x => ({ name: x.name.trim(), start: x.start, end: x.end }));
 
       const dateBadge = (validStarts[0] && validEnds[validEnds.length - 1])
-        ? `${formatDisplayDateFromIso(validStarts[0]).replace(/^[A-Za-z]+,\s*/, '').toUpperCase()} – ${formatDisplayDateFromIso(validEnds[validEnds.length - 1]).replace(/^[A-Za-z]+,\s*/, '').toUpperCase()}`
+        ? formatTripDateRange(validStarts[0], validEnds[validEnds.length - 1])
         : 'DATES TBD';
 
       // Create empty day slots from the first city's start date to last city's end date (capped at 30 days)
@@ -4011,9 +4007,8 @@
       };
       const c1 = citiesClean[0] || null;
       const c2 = citiesClean[1] || null;
-      const nightsCount = Math.max(0, emptyDays.length - 1);
       const durationLabel = emptyDays.length
-        ? `${emptyDays.length} Day${emptyDays.length === 1 ? '' : 's'} • ${nightsCount} Night${nightsCount === 1 ? '' : 's'}`
+        ? formatDurationDaysNights(emptyDays.length)
         : 'TBD';
 
       const newState = {
@@ -4023,6 +4018,7 @@
           heroSubtitle: citySummary ? `${c.name}: ${citySummary}` : c.name,
           heroDateBadge: dateBadge,
           departureDate: validStarts[0] || '',
+          endDate: validEnds[validEnds.length - 1] || validStarts[0] || '',
           heroBannerUrl: '',
           paxCount: 0,
           currency: c.cur || 'USD',
@@ -6529,6 +6525,152 @@
       return safeWebUrl(raw).replace(/'/g, '%27').replace(/"/g, '%22');
     }
 
+    function formatTripDateRange(startIso, endIso) {
+      if (!startIso && !endIso) return 'DATES TBD';
+      const s = startIso || endIso;
+      const e = endIso || startIso;
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const [sy, sm, sd] = String(s).split('-').map(Number);
+      const [ey, em, ed] = String(e).split('-').map(Number);
+      if (!sy || !sm || !sd) return 'DATES TBD';
+      if (!ey || !em || !ed || s === e) {
+        return `${sd} ${months[sm - 1]} ${sy}`;
+      }
+      if (sy === ey) {
+        return `${sd} ${months[sm - 1]} – ${ed} ${months[em - 1]} ${ey}`;
+      }
+      return `${sd} ${months[sm - 1]} ${sy} – ${ed} ${months[em - 1]} ${ey}`;
+    }
+
+    function formatDurationDaysNights(dayCount) {
+      const d = Number(dayCount || 0);
+      if (!d || d < 1) return 'TBD';
+      const n = Math.max(0, d - 1);
+      return `${d} ${d === 1 ? 'day' : 'days'}, ${n} ${n === 1 ? 'night' : 'nights'}`;
+    }
+
+    function parseTripDateRangeText(str, fallbackYear) {
+      const raw = String(str || '').trim();
+      if (!raw || /^dates?\s*tbd$/i.test(raw)) return null;
+      const monMap = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+        may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+        sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+      };
+      const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const defYr = Number(fallbackYear) || new Date().getFullYear();
+
+      const parseSingle = (part, inheritMonth, inheritYear) => {
+        const p = String(part || '').trim().replace(/^[A-Za-z]{3,9},\s*/, '');
+        let m = p.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        m = p.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+        if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        m = p.match(/^(\d{1,2})\s+([A-Za-z]+)(?:[\s,]+(\d{4}))?$/);
+        if (m && monMap[m[2].toLowerCase()] !== undefined) {
+          return new Date(m[3] ? Number(m[3]) : inheritYear, monMap[m[2].toLowerCase()], Number(m[1]));
+        }
+        m = p.match(/^([A-Za-z]+)\s+(\d{1,2})(?:[\s,]+(\d{4}))?$/);
+        if (m && monMap[m[1].toLowerCase()] !== undefined) {
+          return new Date(m[3] ? Number(m[3]) : inheritYear, monMap[m[1].toLowerCase()], Number(m[2]));
+        }
+        m = p.match(/^(\d{1,2})$/);
+        if (m && inheritMonth !== null && inheritMonth !== undefined) {
+          return new Date(inheritYear, inheritMonth, Number(m[1]));
+        }
+        return null;
+      };
+
+      const parts = raw.split(/\s*(?:–|—|\bto\b)\s*|\s+-\s+/i).filter(Boolean);
+      let leftStr = parts[0] || '';
+      let rightStr = parts[1] || '';
+      if (parts.length === 1 && /^\d{1,2}-\d{1,2}\s+[A-Za-z]+/.test(raw)) {
+        const hm = raw.match(/^(\d{1,2})-(\d{1,2})\s+(.+)$/);
+        if (hm) { leftStr = hm[1]; rightStr = `${hm[2]} ${hm[3]}`; }
+      }
+
+      if (!rightStr) {
+        const single = parseSingle(leftStr, null, defYr);
+        if (!single || isNaN(single.getTime())) return null;
+        return { startIso: toIso(single), endIso: toIso(single), days: 1 };
+      }
+
+      const endDt = parseSingle(rightStr, null, defYr);
+      if (!endDt || isNaN(endDt.getTime())) return null;
+      let startDt = parseSingle(leftStr, endDt.getMonth(), endDt.getFullYear());
+      if (!startDt || isNaN(startDt.getTime())) return null;
+      if (!/\b\d{4}\b/.test(leftStr) && startDt > endDt) {
+        startDt = new Date(endDt.getFullYear() - 1, startDt.getMonth(), startDt.getDate());
+      }
+      const days = Math.max(1, Math.round((endDt - startDt) / 86400000) + 1);
+      return { startIso: toIso(startDt), endIso: toIso(endDt), days };
+    }
+
+    function getTripDateSummary(stateObj = appState) {
+      const m = stateObj.meta || {};
+      const days = stateObj.days || [];
+      let startIso = '';
+      let endIso = '';
+
+      if (days.length > 0) {
+        const isos = days.map((d, i) => d.isoDate || getIsoForDay(d, i)).filter(Boolean).sort();
+        if (isos.length) {
+          startIso = isos[0];
+          endIso = isos[isos.length - 1];
+        }
+      }
+      if (!startIso && Array.isArray(m.cities) && m.cities.length) {
+        const starts = m.cities.map(c => c && c.start).filter(Boolean).sort();
+        const ends = m.cities.map(c => c && c.end).filter(Boolean).sort();
+        if (starts.length) startIso = starts[0];
+        if (ends.length) endIso = ends[ends.length - 1];
+      }
+      if (!startIso && m.departureDate) startIso = m.departureDate;
+      if (!endIso && m.endDate) endIso = m.endDate;
+
+      const dateText = (startIso || endIso)
+        ? formatTripDateRange(startIso, endIso)
+        : (m.heroDateBadge || 'DATES TBD');
+      let dayCount = 0;
+      if (startIso && endIso) {
+        const sDt = new Date(startIso + 'T00:00:00');
+        const eDt = new Date(endIso + 'T00:00:00');
+        if (!isNaN(sDt.getTime()) && !isNaN(eDt.getTime())) {
+          dayCount = Math.max(1, Math.round((eDt - sDt) / 86400000) + 1);
+        }
+      } else if (days.length) {
+        dayCount = days.length;
+      }
+      return {
+        startIso,
+        endIso,
+        dateText,
+        durationText: formatDurationDaysNights(dayCount)
+      };
+    }
+
+    function computeDurationFromDateText(dateStr, stateObj = appState) {
+      const m = stateObj.meta || {};
+      const fallbackYr = (m.departureDate && Number(m.departureDate.slice(0, 4))) || new Date().getFullYear();
+      const parsed = parseTripDateRangeText(dateStr, fallbackYr);
+      if (parsed) return formatDurationDaysNights(parsed.days);
+      const daysLen = (stateObj.days || []).length;
+      return daysLen ? formatDurationDaysNights(daysLen) : 'TBD';
+    }
+
+    function syncTripDatesFromDays(stateObj = appState) {
+      const summary = getTripDateSummary(stateObj);
+      if (summary.startIso) stateObj.meta.departureDate = summary.startIso;
+      if (summary.endIso) stateObj.meta.endDate = summary.endIso;
+      if (summary.startIso || summary.endIso) {
+        stateObj.meta.heroDateBadge = summary.dateText;
+        stateObj.meta.durationText = summary.durationText;
+      } else {
+        stateObj.meta.heroDateBadge = 'DATES TBD';
+        stateObj.meta.durationText = 'TBD';
+      }
+    }
+
     function renderHome() {
       const m = appState.meta;
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -6537,33 +6679,34 @@
         bannerEl.src = m.heroBannerUrl || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=85';
         bannerEl.style.display = 'block';
       }
-      setTxt('hero-date-badge', m.heroDateBadge || 'Dates TBD');
+      const dateSummary = getTripDateSummary(appState);
+      const resolvedDate = (m.heroDateBadge && !/^dates?\s*tbd$/i.test(m.heroDateBadge.trim()))
+        ? m.heroDateBadge
+        : dateSummary.dateText;
+      const resolvedDuration = computeDurationFromDateText(resolvedDate, appState);
+      const paxNum = Number(m.paxCount || 0);
+
+      setTxt('hero-date-badge', resolvedDate || 'Dates TBD');
       setTxt('hero-title-text', m.heroTitle || 'My Trip');
       setTxt('hero-subtitle-text', m.heroSubtitle || m.country || 'Custom Trip');
-      setTxt('hero-pax-text', (Number(m.paxCount) > 0) ? `${m.paxCount} Pax` : '? Pax');
-      setTxt('hero-m1-label', m.metric1Label || '');
-      setTxt('hero-m1-val', m.metric1Value || '');
-      setTxt('hero-m2-label', m.metric2Label || '');
-      setTxt('hero-m2-val', m.metric2Value || '');
-      setTxt('hero-duration-text', m.durationText || `${(appState.days || []).length} Days`);
+      setTxt('hero-pax-text', paxNum > 0 ? `${paxNum} Pax` : '0 Pax');
+      setTxt('hero-duration-text', resolvedDuration);
       setTxt('phrases-section-title', m.phrasesTitle || 'Tap-to-Show Local Cards');
       setTxt('phrases-section-sub', m.phrasesSub || 'Tap any card to show full-screen to local staff');
       document.querySelectorAll('.subpage-trip-kicker').forEach(el => { el.textContent = m.heroTitle || 'Trip Planner'; });
 
       const paxBox = document.getElementById('hero-pax-cluster');
       if (paxBox) {
-        const pax = Math.max(1, Number(m.paxCount || 1));
+        const pax = Math.max(0, paxNum);
         const bgs = ['#D2F24A', '#EAF0E5', '#A7F3D0', '#FDE68A'];
-        const showN = Math.min(pax, 4);
-        const extra = pax - showN;
+        const showN = Math.min(Math.max(pax, 1), 4);
+        const extra = pax > 4 ? pax - 4 : 0;
         let html = '';
         for (let i = 0; i < showN; i++) {
           html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] flex items-center justify-center font-display font-extrabold text-[11px] text-[#131E18] ${i > 0 ? '-ml-2' : ''}" style="background:${bgs[i % bgs.length]}"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>`;
         }
         if (extra > 0) {
           html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center font-display font-extrabold text-[11px] bg-[#1B3B2B] text-[#D2F24A]">+${extra}</span>`;
-        } else {
-          html += `<span class="ml-2 text-xs font-display font-bold text-white/85">${pax} Traveler${pax === 1 ? '' : 's'}</span>`;
         }
         paxBox.innerHTML = html;
       }
@@ -6724,9 +6867,32 @@
       `);
     }
 
+    function onHeroDateInputChange() {
+      const dateInput = document.getElementById('f-hero-badge');
+      const durInput = document.getElementById('f-hero-dur');
+      const depInput = document.getElementById('f-hero-depdate');
+      if (!dateInput) return;
+      const val = dateInput.value.trim();
+      const fallbackYr = (depInput?.value && Number(depInput.value.slice(0, 4))) || (appState.meta.departureDate && Number(appState.meta.departureDate.slice(0, 4))) || new Date().getFullYear();
+      const parsed = parseTripDateRangeText(val, fallbackYr);
+      if (durInput) {
+        durInput.value = parsed ? formatDurationDaysNights(parsed.days) : computeDurationFromDateText(val, appState);
+      }
+      if (parsed && parsed.startIso && depInput) {
+        depInput.value = parsed.startIso;
+      }
+    }
+
     function openHeroEditModal() {
       if (!requireAdmin()) return;
       const m = appState.meta;
+      const summary = getTripDateSummary(appState);
+      const initialDate = (m.heroDateBadge && !/^dates?\s*tbd$/i.test(m.heroDateBadge.trim()))
+        ? m.heroDateBadge
+        : summary.dateText;
+      const initialDep = m.departureDate || summary.startIso || '';
+      const initialDur = computeDurationFromDateText(initialDate, appState);
+
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display font-extrabold text-xl text-ink">Edit Home Hero Banner</h3>
@@ -6738,17 +6904,17 @@
             <input id="f-hero-title" required value="${esc(m.heroTitle)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Route / Subtitle</label>
+            <label class="font-bold text-muted uppercase text-[10px]">Destination</label>
             <input id="f-hero-sub" required value="${esc(m.heroSubtitle)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Date Pill Text</label>
-              <input id="f-hero-badge" required value="${esc(m.heroDateBadge)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">Date</label>
+              <input id="f-hero-badge" required value="${esc(initialDate)}" oninput="onHeroDateInputChange()" placeholder="e.g. 23 JAN – 5 FEB 2027" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Departure Date (Countdown)</label>
-              <input id="f-hero-depdate" type="date" required value="${esc(m.departureDate)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-hero-depdate" type="date" required value="${esc(initialDep)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           <div>
@@ -6762,23 +6928,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Group Pax</label>
-              <input id="f-hero-pax" type="number" min="1" required value="${m.paxCount}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              <input id="f-hero-pax" type="number" min="1" required value="${m.paxCount || 1}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
             <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Trip Duration Text</label>
-              <input id="f-hero-dur" required value="${esc(m.durationText)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Metric 1 Label / Value</label>
-              <input id="f-hero-m1l" value="${esc(m.metric1Label)}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-hero-m1v" value="${esc(m.metric1Value)}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Metric 2 Label / Value</label>
-              <input id="f-hero-m2l" value="${esc(m.metric2Label)}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
-              <input id="f-hero-m2v" value="${esc(m.metric2Value)}" class="w-full mt-1 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline" />
+              <label class="font-bold text-muted uppercase text-[10px]">Trip Duration</label>
+              <input id="f-hero-dur" readonly value="${esc(initialDur)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-softpill/70 border border-hairline text-muted font-semibold cursor-not-allowed" title="Automatically calculated from Date" />
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">Save Home Banner</button>
@@ -6800,18 +6954,19 @@
 
     function saveHeroForm(e) {
       e.preventDefault();
+      const dateStr = document.getElementById('f-hero-badge').value.trim();
+      const depVal = document.getElementById('f-hero-depdate').value;
+      const parsed = parseTripDateRangeText(dateStr, depVal ? Number(depVal.slice(0, 4)) : undefined);
+      const computedDur = parsed ? formatDurationDaysNights(parsed.days) : computeDurationFromDateText(dateStr, appState);
       Object.assign(appState.meta, {
         heroTitle: document.getElementById('f-hero-title').value.trim(),
         heroSubtitle: document.getElementById('f-hero-sub').value.trim(),
-        heroDateBadge: document.getElementById('f-hero-badge').value.trim(),
-        departureDate: document.getElementById('f-hero-depdate').value,
+        heroDateBadge: dateStr,
+        departureDate: depVal || (parsed ? parsed.startIso : appState.meta.departureDate),
+        endDate: parsed ? parsed.endIso : (appState.meta.endDate || ''),
         heroBannerUrl: document.getElementById('f-hero-img').value.trim(),
         paxCount: Number(document.getElementById('f-hero-pax').value || 1),
-        durationText: document.getElementById('f-hero-dur').value.trim(),
-        metric1Label: document.getElementById('f-hero-m1l').value.trim(),
-        metric1Value: document.getElementById('f-hero-m1v').value.trim(),
-        metric2Label: document.getElementById('f-hero-m2l').value.trim(),
-        metric2Value: document.getElementById('f-hero-m2v').value.trim()
+        durationText: computedDur
       });
       persist();
       renderAll();
@@ -6979,7 +7134,9 @@
       appState.days.push(newDay);
       appState.days.sort((a, b) => getIsoForDay(a, 0).localeCompare(getIsoForDay(b, 0)));
       appState.days.forEach((d, idx) => { d.dayNum = idx + 1; });
+      syncTripDatesFromDays(appState);
       persist();
+      renderHome();
       return newDay;
     }
 
@@ -8064,7 +8221,9 @@
       }
       appState.days.sort((a, b) => getIsoForDay(a, 0).localeCompare(getIsoForDay(b, 0)));
       appState.days.forEach((d, idx) => { d.dayNum = idx + 1; });
+      syncTripDatesFromDays(appState);
       persist();
+      renderHome();
       renderItinerary();
       lucide.createIcons();
       closeModal();
@@ -8075,7 +8234,9 @@
       appState.days = appState.days.filter(d => d.id !== dayId);
       appState.days.forEach((d, i) => d.dayNum = i + 1);
       selectedDayId = appState.days[0]?.id || '';
+      syncTripDatesFromDays(appState);
       persist();
+      renderHome();
       renderItinerary();
       lucide.createIcons();
       closeModal();

@@ -61,8 +61,8 @@
     }
   </script>
   <style>
-    html { scroll-behavior: smooth; }
-    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
+    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
@@ -116,10 +116,12 @@
 
     /* NEW NAVBAR-FREE PLANNER HUB & 6 DEDICATED PAGES */
     .pv-hub-container {
+      width: 100%;
       max-width: 960px;
       margin: 0 auto;
       background: #FFFFFF;
       min-height: 100dvh;
+      overflow-x: hidden;
       box-shadow: 0 12px 40px rgba(27, 59, 43, 0.06);
     }
     @media (min-width: 960px) {
@@ -182,24 +184,31 @@
 
     .pv-cat-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
     }
     @media (min-width: 720px) {
-      .pv-cat-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .pv-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     }
     .pv-cat-card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       background: #FFFFFF;
       border: 1.5px solid #E0E7DA;
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       cursor: pointer;
       text-align: left;
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    @media (min-width: 520px) {
+      .pv-cat-card { padding: 16px; gap: 12px; border-radius: 20px; }
     }
     .pv-cat-card:hover {
       transform: translateY(-2px);
@@ -208,13 +217,16 @@
       box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08);
     }
     .pv-cat-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    @media (min-width: 520px) {
+      .pv-cat-icon { width: 44px; height: 44px; border-radius: 14px; }
     }
     .pv-subpage-shell {
       max-width: 920px;
@@ -420,7 +432,7 @@
     </footer>
   </div>
 
-  <div id="app-shell" class="hidden min-h-screen w-full bg-canvas text-ink">
+  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-hidden bg-canvas text-ink">
 
     <!-- VIEW 0: TRIP PLANNER HUB (Trip Details + 6 Separate Category Pages) -->
     <section id="view-home" class="w-full">
@@ -462,7 +474,7 @@
             <div id="hero-pax-cluster" class="inline-flex items-center mt-3"></div>
 
             <div class="mt-4 pt-3.5 border-t border-white/15 w-full max-w-xl flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-white/90">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-subtitle-text">Kuala Lumpur → Osaka → Tokyo</span></span>
+              <span class="inline-flex items-center justify-center gap-1.5 max-w-full text-center"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D2F24A] shrink-0"></i><span id="hero-subtitle-text" class="break-words">Kuala Lumpur → Osaka → Tokyo</span></span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-date-badge">23 JAN – 5 FEB 2027</span></span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-duration-text">14 Days • 13 Nights</span></span>
             </div>
@@ -489,7 +501,7 @@
             <!-- 6 Separate Pages Grid -->
             <div class="pv-cat-grid">
               <button type="button" class="pv-cat-card" onclick="switchView('flight')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#D2F24A;color:#131E18;"><i data-lucide="plane" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Flight</div>
@@ -500,7 +512,7 @@
               </button>
 
               <button type="button" class="pv-cat-card" onclick="switchView('accommodation')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#1B3B2B;color:#D2F24A;"><i data-lucide="bed-double" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Accommodation</div>
@@ -511,7 +523,7 @@
               </button>
 
               <button type="button" class="pv-cat-card" onclick="switchView('itinerary')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#EAF0E5;color:#1B3B2B;"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Itinerary</div>
@@ -522,7 +534,7 @@
               </button>
 
               <button type="button" class="pv-cat-card" onclick="switchView('checklist')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#DCFCE7;color:#166534;"><i data-lucide="list-checks" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Checklist</div>
@@ -533,7 +545,7 @@
               </button>
 
               <button type="button" class="pv-cat-card" onclick="switchView('bookearly')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#FEF3C7;color:#92400E;"><i data-lucide="ticket" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Book Early</div>
@@ -544,7 +556,7 @@
               </button>
 
               <button type="button" class="pv-cat-card" onclick="switchView('budget')">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   <div class="pv-cat-icon" style="background:#1B3B2B;color:#FFFFFF;"><i data-lucide="wallet" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Budget</div>
@@ -611,7 +623,7 @@
     <section id="view-flight" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
@@ -638,7 +650,7 @@
     <section id="view-accommodation" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
@@ -668,7 +680,7 @@
     <section id="view-itinerary" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
@@ -737,7 +749,7 @@
     <section id="view-checklist" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
@@ -772,7 +784,7 @@
     <section id="view-bookearly" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
@@ -804,7 +816,7 @@
     <section id="view-budget" class="hidden w-full">
       <div class="pv-subpage-shell space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('home')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>

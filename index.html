@@ -61,8 +61,15 @@
     }
   </script>
   <style>
-    html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
-    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; overflow-x: hidden; max-width: 100%; width: 100%; -webkit-text-size-adjust: 100%; }
+    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; overflow-x: clip; overflow-x: hidden; max-width: 100%; width: 100%; margin: 0; }
+    img, picture, video, canvas, svg { max-width: 100%; }
+    img { height: auto; }
+    h1, h2, h3, h4 { overflow-wrap: break-word; word-wrap: break-word; }
+    .pv-fluid-h1 { font-size: clamp(1.5rem, 4.6vw, 2.75rem); line-height: 1.12; }
+    .pv-fluid-h2 { font-size: clamp(1.15rem, 2.8vw, 1.85rem); line-height: 1.18; }
+    .pv-fluid-h3 { font-size: clamp(0.95rem, 2vw, 1.2rem); line-height: 1.25; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
@@ -147,45 +154,52 @@
     .booking-site-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#1B3B2B;color:#D2F24A!important;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;line-height:1.2;text-decoration:none;box-shadow:0 4px 12px rgba(27,59,43,.2);transition:transform .15s ease,background .15s ease}
     .booking-site-btn:hover{transform:translateY(-1px);background:#254E3A}
 
-    /* NEW NAVBAR-FREE PLANNER HUB & 6 DEDICATED PAGES */
+    /* MOBILE-FIRST RESPONSIVE PLANNER HUB & SUBPAGES (320px -> 1920px+) */
     .pv-hub-container {
       width: 100%;
-      max-width: 960px;
+      max-width: 100%;
       margin: 0 auto;
       background: #FFFFFF;
       min-height: 100dvh;
       overflow-x: hidden;
       box-shadow: 0 12px 40px rgba(27, 59, 43, 0.06);
     }
-    @media (min-width: 960px) {
+    @media (min-width: 1024px) {
       .pv-hub-container {
-        margin: 24px auto 44px;
+        max-width: 1120px;
+        margin: 24px auto 48px;
         border-radius: 32px;
         overflow: hidden;
         border: 1px solid #E0E7DA;
         min-height: auto;
       }
     }
+    @media (min-width: 1440px) {
+      .pv-hub-container { max-width: 1360px; }
+    }
     .pv-hub-hero {
       position: relative;
-      min-height: 330px;
+      min-height: 290px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px 20px 14px;
+      padding: 16px 14px 14px;
       color: #FFFFFF;
       background: #1B3B2B;
       overflow: hidden;
     }
-    @media (min-width: 760px) {
-      .pv-hub-hero { min-height: 360px; padding: 26px 34px 16px; }
+    @media (min-width: 768px) {
+      .pv-hub-hero { min-height: 348px; padding: 24px 28px 16px; }
+    }
+    @media (min-width: 1024px) {
+      .pv-hub-hero { min-height: 372px; padding: 28px 40px 18px; }
     }
     .pv-hero-circle-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(19, 30, 24, 0.5);
+      background: rgba(19, 30, 24, 0.52);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #FFFFFF;
@@ -193,36 +207,140 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
       transition: background 0.18s ease, transform 0.18s ease;
     }
     .pv-hero-circle-btn:hover { background: rgba(27, 59, 43, 0.88); transform: translateY(-1px); }
     .pv-share-pill-btn {
-      height: 42px;
-      padding: 0 16px;
+      height: 40px;
+      padding: 0 14px;
       border-radius: 999px;
       border: 0;
       background: #D2F24A;
       color: #131E18;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      flex-shrink: 0;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       transition: background 0.18s ease, transform 0.18s ease;
     }
     .pv-share-pill-btn:hover { background: #C4E738; transform: translateY(-1px); }
 
+    /* Horizontal Planner Tab Bar (tablet & desktop >=768px) + Collapsible Mobile Trigger (<768px) */
+    .pv-hub-desktop-tabs { display: none; }
+    .pv-hub-mobile-tabbar {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pv-hub-mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(19, 30, 24, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (min-width: 768px) {
+      .pv-hub-mobile-tabbar { display: none; }
+      .pv-hub-desktop-tabs {
+        margin-top: 16px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        width: 100%;
+        max-width: 640px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 36px;
+      }
+    }
+
+    /* Collapsible Mobile Navigation Drawer (shared styling for Planner Hub & Landing) */
+    .pv-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 94;
+      background: rgba(19, 30, 24, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .pv-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .pv-drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 95;
+      width: min(86vw, 310px);
+      max-width: 100vw;
+      background: #FFFFFF;
+      border-left: 1px solid #E0E7DA;
+      box-shadow: -16px 0 40px rgba(19, 30, 24, 0.18);
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      transform: translateX(102%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pv-drawer-panel.open { transform: translateX(0); }
+    .pv-drawer-link {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: #F5F8F2;
+      color: #131E18;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .pv-drawer-link:hover { background: #EAF0E5; border-color: #1B3B2B; }
+    .pv-drawer-link.active { background: #D2F24A; color: #131E18; border-color: #C4E738; }
+
+    /* Essentials Grid: 1-col mobile (<768px), 2-col tablet (768-1023px), 3-col desktop (1024px+) */
     .pv-cat-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
       width: 100%;
     }
-    @media (min-width: 640px) {
-      .pv-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 768px) {
+      .pv-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    }
+    @media (min-width: 1024px) {
+      .pv-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     }
     .pv-hero-tab {
       position: relative;
@@ -239,13 +357,8 @@
       cursor: pointer;
       transition: color 0.18s ease, transform 0.18s ease;
     }
-    .pv-hero-tab:hover {
-      color: rgba(255, 255, 255, 0.88);
-    }
-    .pv-hero-tab.active {
-      color: #FFFFFF;
-      font-weight: 800;
-    }
+    .pv-hero-tab:hover { color: rgba(255, 255, 255, 0.88); }
+    .pv-hero-tab.active { color: #FFFFFF; font-weight: 800; }
     .pv-hero-tab.active::after {
       content: '';
       position: absolute;
@@ -263,16 +376,16 @@
       background: #FFFFFF;
       border: 1.5px solid #E0E7DA;
       border-radius: 18px;
-      padding: 12px;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       cursor: pointer;
       text-align: left;
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
-    @media (min-width: 520px) {
+    @media (min-width: 768px) {
       .pv-cat-card { padding: 16px; gap: 12px; border-radius: 20px; }
     }
     .pv-cat-card:hover {
@@ -282,28 +395,35 @@
       box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08);
     }
     .pv-cat-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    @media (min-width: 520px) {
+    @media (min-width: 768px) {
       .pv-cat-icon { width: 44px; height: 44px; border-radius: 14px; }
     }
     .pv-subpage-shell {
-      max-width: 920px;
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 18px 18px 48px;
+      padding: 16px 14px 48px;
     }
-    @media (min-width: 760px) {
-      .pv-subpage-shell { padding: 26px 32px 60px; }
+    @media (min-width: 768px) {
+      .pv-subpage-shell { padding: 24px 28px 56px; max-width: 960px; }
+    }
+    @media (min-width: 1024px) {
+      .pv-subpage-shell { padding: 28px 36px 64px; max-width: 1120px; }
+    }
+    @media (min-width: 1440px) {
+      .pv-subpage-shell { max-width: 1320px; }
     }
     .pv-back-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       border: 1px solid #E0E7DA;
       background: #FFFFFF;
@@ -318,7 +438,7 @@
     .pv-back-btn:hover { background: #EAF0E5; transform: translateX(-2px); }
     .pv-add-pill {
       height: 40px;
-      padding: 0 15px;
+      padding: 0 14px;
       border-radius: 999px;
       border: 0;
       background: #D2F24A;
@@ -353,7 +473,6 @@
     }
     .pv-sec-pill:hover { background: #EAF0E5; }
 
-
     #itin-add summary::-webkit-details-marker { display: none; }
   </style>
 </head>
@@ -362,26 +481,46 @@
   <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
   <!-- ========================================================================= -->
   <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0">
-          <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-        </span>
-        <span class="font-display font-extrabold text-base text-ink tracking-tight">Pinvara</span>
-        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-sky-700 uppercase tracking-wider">Travel Planner</span>
+    <!-- Top Bar: Collapsible Mobile Menu (<768px) + Horizontal Navbar (>=768px) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-hairline/70 px-4 md:px-8 lg:px-12 py-3">
+      <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-ink text-lime flex items-center justify-center overflow-hidden shrink-0">
+            <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </span>
+          <span class="font-display font-extrabold text-base text-ink tracking-tight truncate">Pinvara</span>
+          <span class="hidden md:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-forest uppercase tracking-wider shrink-0">Travel Planner</span>
+        </div>
+
+        <!-- Horizontal Nav Bar on Tablet & Desktop (>=768px) -->
+        <nav class="hidden md:flex items-center gap-4 lg:gap-6" aria-label="Main navigation">
+          <a href="#features-section" onclick="event.preventDefault(); document.getElementById('features-section')?.scrollIntoView({ behavior: 'smooth' });" class="text-xs font-display font-bold text-muted hover:text-ink transition">Features</a>
+          <a href="#how-it-works" onclick="event.preventDefault(); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });" class="text-xs font-display font-bold text-muted hover:text-ink transition">How It Works</a>
+          <button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-display font-bold text-ink transition">
+            Sign In
+          </button>
+          <button type="button" onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink text-xs font-display font-extrabold shadow-sm transition">
+            Create My Planner
+          </button>
+        </nav>
+
+        <!-- Collapsible Mobile Menu Button (<768px) -->
+        <button type="button" onclick="toggleFallbackLandingMenu()" aria-label="Toggle navigation menu" aria-expanded="false" id="lp-mobile-toggle"
+          class="md:hidden w-10 h-10 rounded-full bg-softpill hover:bg-hairline text-ink flex items-center justify-center shrink-0 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition">
-          Sign In
-        </button>
-        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white text-xs font-display font-bold shadow-sm transition">
-          Create My Planner
-        </button>
+
+      <!-- Collapsible Mobile Drawer Menu (<768px) -->
+      <div id="lp-mobile-menu" class="hidden md:hidden mt-3 pt-3 border-t border-hairline flex flex-col gap-2">
+        <a href="#features-section" onclick="event.preventDefault(); toggleFallbackLandingMenu(false); document.getElementById('features-section')?.scrollIntoView({ behavior: 'smooth' });" class="px-3.5 py-2.5 rounded-xl bg-canvas text-xs font-display font-bold text-ink">Features</a>
+        <a href="#how-it-works" onclick="event.preventDefault(); toggleFallbackLandingMenu(false); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });" class="px-3.5 py-2.5 rounded-xl bg-canvas text-xs font-display font-bold text-ink">How It Works</a>
+        <button type="button" onclick="toggleFallbackLandingMenu(false); openAdminAuthModal();" class="w-full py-2.5 rounded-full bg-softpill text-xs font-display font-bold text-ink">Sign In</button>
+        <button type="button" onclick="toggleFallbackLandingMenu(false); openAdminAuthModal();" class="w-full py-2.5 rounded-full bg-lime text-ink text-xs font-display font-extrabold">Create My Planner</button>
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-16">
+    <main class="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12 py-8 md:py-14 space-y-12 md:space-y-16">
       <!-- HERO SECTION (Postcard-Inspired) -->
       <section class="relative rounded-[28px] sm:rounded-[34px] bg-[#FAF6EE] text-[#1E293B] shadow-[0_24px_70px_rgba(15,23,42,0.16)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
         <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
@@ -390,7 +529,7 @@
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-sky-700 shadow-sm">
               <i data-lucide="compass" class="w-3.5 h-3.5"></i> Free Group Travel Planner
             </div>
-            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-ink tracking-tight leading-tight">
+            <h1 class="font-display font-extrabold pv-fluid-h1 text-ink tracking-tight">
               Plan every trip together, all in <span class="text-sky-600">one place.</span>
             </h1>
             <p class="text-sm sm:text-base text-muted leading-relaxed max-w-xl">
@@ -427,7 +566,7 @@
           <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Everything You Need</span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">Built for smooth group &amp; family trips</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
           <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
             <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
             <h3 class="font-display font-extrabold text-sm text-ink">Day-by-Day Itinerary</h3>
@@ -457,7 +596,7 @@
           <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Quick Tutorial</span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">How to use Pinvara in 3 steps</h2>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
           <div class="rounded-[24px] bg-canvas border border-hairline p-6 space-y-3">
             <span class="w-9 h-9 rounded-full bg-ink text-lime font-display font-extrabold text-sm flex items-center justify-center">1</span>
             <h3 class="font-display font-extrabold text-base text-ink">Create your free account</h3>
@@ -529,7 +668,7 @@
           <!-- Centered Trip Title, Traveler Cluster & Key Details -->
           <div class="relative z-10 text-center flex flex-col items-center mt-8">
             <span id="home-countdown-big" class="px-3 py-1 rounded-full text-[11px] font-display font-bold tracking-wide mb-2.5" style="background:rgba(210,242,74,0.2);border:1px solid rgba(210,242,74,0.45);color:#D2F24A;">60 Days Until Departure</span>
-            <h1 id="hero-title-text" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white drop-shadow">Osaka &amp; Tokyo Family Adventure</h1>
+            <h1 id="hero-title-text" class="font-display font-extrabold tracking-tight text-white drop-shadow max-w-full px-1" style="font-size: clamp(1.38rem, 4.8vw, 2.55rem); line-height: 1.12;">Osaka &amp; Tokyo Family Adventure</h1>
 
             <div id="hero-pax-cluster" class="inline-flex items-center mt-3"></div>
 
@@ -539,8 +678,20 @@
               <span class="inline-flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-[#D2F24A]"></i><span id="hero-pax-text">4 Pax</span></span>
             </div>
 
-            <!-- Divider + 4 Primary Planner Tabs (Flight, Stay, Itinerary, Essentials) -->
-            <div class="mt-4 pt-2 border-t border-white/15 w-full max-w-xl flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:gap-x-9" role="tablist" aria-label="Planner views">
+            <!-- Mobile Collapsible Navigation Bar (<768px) -->
+            <div class="pv-hub-mobile-tabbar">
+              <span id="hub-mobile-active-label" class="inline-flex items-center gap-2 font-display font-extrabold text-sm text-white">
+                <span class="w-2 h-2 rounded-full bg-[#D2F24A]"></span>
+                <span>Flight</span>
+              </span>
+              <button type="button" onclick="togglePlannerMobileDrawer()" aria-label="Open planner menu" class="pv-hub-mobile-menu-btn">
+                <i data-lucide="menu" class="w-4 h-4 text-[#D2F24A]"></i>
+                <span>Menu</span>
+              </button>
+            </div>
+
+            <!-- Horizontal Nav Bar on Tablet & Desktop (>=768px) -->
+            <div class="pv-hub-desktop-tabs" role="tablist" aria-label="Planner views">
               <button type="button" role="tab" aria-selected="true" data-home-tab="flight" onclick="setHomeTab('flight')" class="pv-hero-tab active">
                 <i data-lucide="plane" class="w-4 h-4"></i>
                 <span>Flight</span>
@@ -564,7 +715,7 @@
         </div>
 
         <!-- Lower White Sheet: Tab Content (Flight / Stay / Itinerary / Essentials) -->
-        <div class="bg-white px-5 sm:px-8 py-6 sm:py-8">
+        <div class="bg-white px-4 md:px-7 lg:px-10 py-5 md:py-8">
           <!-- TAB PANEL 1: FLIGHT (Default) -->
           <div id="home-flight-section" class="pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -586,7 +737,7 @@
                 </button>
               </div>
             </div>
-            <div id="passes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="passes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5"></div>
           </div>
 
           <!-- TAB PANEL 2: STAY -->
@@ -613,7 +764,7 @@
                 </button>
               </div>
             </div>
-            <div id="stays-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="stays-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5"></div>
           </div>
 
           <!-- TAB PANEL 3: ITINERARY -->
@@ -731,7 +882,7 @@
             </button>
             <div class="min-w-0">
               <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Checklist</h1>
+              <h1 class="font-display font-extrabold text-ink tracking-tight" style="font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.15;">Checklist</h1>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -765,7 +916,7 @@
             </button>
             <div class="min-w-0">
               <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Book Early</h1>
+              <h1 class="font-display font-extrabold text-ink tracking-tight" style="font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.15;">Book Early</h1>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -799,7 +950,7 @@
             </button>
             <div class="min-w-0">
               <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Group Budget</h1>
+              <h1 class="font-display font-extrabold text-ink tracking-tight" style="font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.15;">Group Budget</h1>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -826,6 +977,58 @@
       </div>
     </section>
   </div>
+
+  <!-- PLANNER COLLAPSIBLE MOBILE DRAWER (<768px) -->
+  <div id="planner-drawer-backdrop" class="pv-drawer-backdrop" onclick="togglePlannerMobileDrawer(false)"></div>
+  <aside id="planner-mobile-drawer" class="pv-drawer-panel" aria-label="Planner navigation menu">
+    <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#D2F24A] border-2 border-[#1B3B2B] shrink-0"></span>
+        <span class="font-display font-extrabold text-base text-forest truncate">Trip Menu</span>
+      </div>
+      <button type="button" onclick="togglePlannerMobileDrawer(false)" aria-label="Close menu" class="w-9 h-9 rounded-full bg-softpill text-ink flex items-center justify-center shrink-0">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="flex flex-col gap-2 pt-1">
+      <button type="button" data-planner-drawer-tab="flight" onclick="togglePlannerMobileDrawer(false); switchView('flight');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="plane" class="w-4 h-4"></i>Flight &amp; Passes</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <button type="button" data-planner-drawer-tab="stay" onclick="togglePlannerMobileDrawer(false); switchView('stay');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="bed-double" class="w-4 h-4"></i>Stays</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <button type="button" data-planner-drawer-tab="itinerary" onclick="togglePlannerMobileDrawer(false); switchView('itinerary');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-days" class="w-4 h-4"></i>Itinerary</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <button type="button" data-planner-drawer-tab="essentials" onclick="togglePlannerMobileDrawer(false); switchView('essentials');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i>Essentials</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <div class="my-1 border-t border-hairline"></div>
+      <button type="button" onclick="togglePlannerMobileDrawer(false); switchView('checklist');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="list-checks" class="w-4 h-4"></i>Checklist</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <button type="button" onclick="togglePlannerMobileDrawer(false); switchView('bookearly');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="ticket" class="w-4 h-4"></i>Book Early</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <button type="button" onclick="togglePlannerMobileDrawer(false); switchView('budget');" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="wallet" class="w-4 h-4"></i>Group Budget</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+      </button>
+      <div class="my-1 border-t border-hairline"></div>
+      <button type="button" onclick="togglePlannerMobileDrawer(false); copyViewerShareLink();" class="pv-drawer-link" style="background:#D2F24A;color:#131E18;">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="share-2" class="w-4 h-4"></i>Share View-Only Link</span>
+      </button>
+      <button type="button" onclick="togglePlannerMobileDrawer(false); returnToExploreFolders();" class="pv-drawer-link">
+        <span class="inline-flex items-center gap-2.5"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back to Dashboard</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- UNIVERSAL MODAL -->
   <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeModal()">
@@ -2296,66 +2499,111 @@
           }
           #user-home-screen .dash-shell {
             width: 100%;
-            max-width: 1120px;
+            max-width: 100%;
             margin: 0 auto;
-            padding: 18px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+            padding: 14px 12px calc(104px + env(safe-area-inset-bottom, 0px));
             min-height: 100%;
           }
-          @media (min-width: 860px) {
-            #user-home-screen .dash-shell { padding: 24px 36px 52px; }
+          @media (min-width: 480px) {
+            #user-home-screen .dash-shell { padding: 16px 16px calc(104px + env(safe-area-inset-bottom, 0px)); }
+          }
+          @media (min-width: 768px) {
+            #user-home-screen .dash-shell { padding: 22px 28px 48px; max-width: 1000px; }
+          }
+          @media (min-width: 1024px) {
+            #user-home-screen .dash-shell { padding: 26px 36px 56px; max-width: 1240px; }
+          }
+          @media (min-width: 1440px) {
+            #user-home-screen .dash-shell { padding: 30px 44px 64px; max-width: 1440px; }
           }
 
-          /* Desktop Top Navbar */
+          /* Mobile Top Bar with Collapsible Menu Trigger (<768px) */
+          #user-home-screen .mobile-top-nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin-bottom: 16px; padding: 8px 10px 8px 14px; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border);
+            box-shadow: 0 6px 18px rgba(27, 59, 43, 0.05);
+          }
+          #user-home-screen .m-brand {
+            font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 4vw, 1.15rem);
+            letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px; background: none; border: 0;
+          }
+          #user-home-screen .m-brand-dot {
+            width: 9px; height: 9px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest);
+          }
+          #user-home-screen .m-top-actions { display: flex; align-items: center; gap: 6px; }
+          #user-home-screen .m-menu-btn {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+            background: var(--surface-soft); color: var(--ink);
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+          }
+          #user-home-screen .m-add-pill {
+            height: 38px; padding: 0 12px; border-radius: 999px; border: 0;
+            background: var(--forest); color: #FFFFFF;
+            font-family: var(--font-display); font-size: 0.74rem; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+          }
+          @media (min-width: 768px) {
+            #user-home-screen .mobile-top-nav { display: none; }
+          }
+
+          /* Horizontal Navbar on Tablet & Desktop (>=768px) */
           #user-home-screen .desktop-nav { display: none; }
-          @media (min-width: 860px) {
+          @media (min-width: 768px) {
             #user-home-screen .desktop-nav {
-              display: flex; align-items: center; justify-content: space-between;
-              margin-bottom: 28px; padding: 10px 14px 10px 22px; border-radius: 999px;
+              display: flex; align-items: center; justify-content: space-between; gap: 12px;
+              margin-bottom: 26px; padding: 10px 12px 10px 20px; border-radius: 999px;
               background: var(--surface); border: 1px solid var(--border);
               box-shadow: 0 8px 24px rgba(27, 59, 43, 0.05);
             }
             #user-home-screen .d-brand {
-              font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+              font-family: var(--font-display); font-weight: 800; font-size: clamp(1.1rem, 1.8vw, 1.3rem);
               letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
               display: inline-flex; align-items: center; gap: 8px; user-select: none;
-              background: none; border: 0;
+              background: none; border: 0; flex-shrink: 0;
             }
             #user-home-screen .d-brand-dot {
               width: 10px; height: 10px; border-radius: 50%;
               background: var(--lime); border: 2px solid var(--forest);
             }
-            #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 6px; }
+            #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 4px; }
             #user-home-screen .d-pill {
-              padding: 9px 18px; border-radius: 999px; border: 0; background: transparent;
-              color: var(--muted); font-family: var(--font-display); font-size: 0.84rem; font-weight: 600;
-              cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.18s ease;
+              padding: 8px 14px; border-radius: 999px; border: 0; background: transparent;
+              color: var(--muted); font-family: var(--font-display); font-size: 0.82rem; font-weight: 600;
+              cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.18s ease; white-space: nowrap;
             }
             #user-home-screen .d-pill:hover { color: var(--ink); background: var(--surface-soft); }
             #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
             #user-home-screen .btn-new-trip {
-              padding: 10px 18px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF;
-              font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
-              display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s ease, transform 0.18s ease;
+              padding: 9px 16px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF;
+              font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+              display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s ease, transform 0.18s ease; white-space: nowrap; flex-shrink: 0;
             }
             #user-home-screen .btn-new-trip:hover { background: var(--forest-mid); transform: translateY(-1px); }
           }
+          @media (min-width: 1024px) {
+            #user-home-screen .d-nav-pills { gap: 8px; }
+            #user-home-screen .d-pill { padding: 9px 18px; font-size: 0.86rem; }
+            #user-home-screen .btn-new-trip { padding: 10px 20px; font-size: 0.84rem; }
+          }
 
-          /* Mobile Floating Bottom Pill Navbar (Pinned to bottom of viewport) */
+          /* Mobile Floating Bottom Pill Navbar (<768px, safe down to 320px) */
           #user-home-screen .mobile-bottom-nav {
-            position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; z-index: 40;
-            max-width: 390px; margin: 0 auto; padding: 8px 10px; border-radius: 999px;
+            position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 10px; right: 10px; z-index: 40;
+            max-width: 390px; margin: 0 auto; padding: 6px 8px; border-radius: 999px;
             background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             box-shadow: 0 12px 32px rgba(27, 59, 43, 0.14);
-            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
           }
-          @media (min-width: 860px) {
+          @media (min-width: 768px) {
             #user-home-screen .mobile-bottom-nav { display: none; }
           }
           #user-home-screen .m-nav-btn {
-            height: 46px; min-width: 0; padding: 0 6px; border-radius: 999px; border: 0; background: transparent;
-            color: var(--muted); font-family: var(--font-display); font-size: 0.72rem; font-weight: 600; white-space: nowrap;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s ease;
+            height: 44px; min-width: 0; padding: 0 4px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: clamp(0.64rem, 2.5vw, 0.74rem); font-weight: 600; white-space: nowrap;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s ease; overflow: hidden;
           }
           #user-home-screen .m-nav-btn.active { background: var(--lime); color: var(--ink); font-weight: 700; }
 
@@ -2376,8 +2624,11 @@
 
           #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; }
           #user-home-screen .home-grid > * { min-width: 0; max-width: 100%; }
-          @media (min-width: 860px) {
-            #user-home-screen .home-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: start; gap: 24px; }
+          @media (min-width: 768px) {
+            #user-home-screen .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px; }
+          }
+          @media (min-width: 1024px) {
+            #user-home-screen .home-grid { grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.85fr); gap: 28px; }
           }
 
           /* HOME COVER CARD (Pic 2 Photo Cover Style) */
@@ -2443,7 +2694,7 @@
           }
           #user-home-screen .cover-trip-title {
             font-family: var(--font-display); font-weight: 800;
-            font-size: clamp(1.65rem, 5.5vw, 2.25rem); line-height: 1.08; letter-spacing: -0.03em;
+            font-size: clamp(1.38rem, 5vw, 2.35rem); line-height: 1.1; letter-spacing: -0.03em;
             color: #FFFFFF; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
           }
           #user-home-screen .cover-trip-loc {
@@ -2468,7 +2719,7 @@
             display: flex; align-items: center; gap: 7px; min-width: 0;
           }
           #user-home-screen .cover-thumb {
-            width: 48px; height: 48px; border-radius: 14px; overflow: hidden;
+            width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px); border-radius: 13px; overflow: hidden;
             border: 2px solid rgba(255, 255, 255, 0.92);
             background: rgba(255, 255, 255, 0.14);
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
@@ -2476,7 +2727,7 @@
           }
           #user-home-screen .cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
           #user-home-screen .cover-thumb-more {
-            width: 48px; height: 48px; border-radius: 14px;
+            width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px); border-radius: 13px;
             background: rgba(255, 255, 255, 0.18);
             backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.22);
@@ -2531,7 +2782,10 @@
           }
           #user-home-screen .planner-cta-btn:hover { background: var(--lime-hover); transform: translateY(-1px); }
 
-          #user-home-screen .highlights-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+          #user-home-screen .highlights-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+          @media (min-width: 768px) {
+            #user-home-screen .highlights-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+          }
           #user-home-screen .dest-mini-card { min-width: 0; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; text-align: left; }
           #user-home-screen .dest-mini-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08); }
           #user-home-screen .dest-mini-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block; }
@@ -2551,14 +2805,15 @@
 
           /* TRIPS FOLDERS (Elevated Tactile Editorial Folders) */
           #user-home-screen .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; }
-          #user-home-screen .page-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.75rem, 5vw, 2.2rem); letter-spacing: -0.03em; color: var(--ink); }
+          #user-home-screen .page-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 4.6vw, 2.35rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--ink); }
           #user-home-screen .trips-meta-right { display: flex; align-items: center; gap: 10px; }
           #user-home-screen .folder-count { font-family: var(--font-display); font-size: 0.84rem; font-weight: 600; color: var(--muted); }
           #user-home-screen .add-folder-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(27, 59, 43, 0.12); transition: transform 0.18s ease, background 0.18s ease; }
           #user-home-screen .add-folder-btn:hover { transform: scale(1.06); background: var(--lime-hover); }
-          #user-home-screen .folders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
-          @media (min-width: 720px) { #user-home-screen .folders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 22px; } }
-          @media (min-width: 1024px) { #user-home-screen .folders-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+          #user-home-screen .folders-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+          @media (min-width: 768px) { #user-home-screen .folders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
+          @media (min-width: 1024px) { #user-home-screen .folders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 24px; } }
+          @media (min-width: 1440px) { #user-home-screen .folders-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 26px; } }
 
           #user-home-screen .trip-folder {
             position: relative; padding-top: 52px; cursor: pointer;
@@ -2712,8 +2967,9 @@
             display: inline-flex; align-items: center; gap: 8px;
             font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; color: var(--ink);
           }
-          #user-home-screen .task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; width: 100%; }
-          @media (min-width: 860px) { #user-home-screen .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          #user-home-screen .task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
+          @media (min-width: 768px) { #user-home-screen .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+          @media (min-width: 1280px) { #user-home-screen .task-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
           #user-home-screen .task-card {
             position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden;
             padding: 15px 15px 15px 18px; border-radius: 20px; background: var(--surface);
@@ -2767,7 +3023,23 @@
 
         <div class="dash-scroll">
         <div class="dash-shell">
-          <!-- DESKTOP TOP NAVBAR -->
+          <!-- MOBILE TOP BAR WITH COLLAPSIBLE MENU DRAWER TRIGGER (<768px) -->
+          <header class="mobile-top-nav">
+            <button type="button" class="m-brand" onclick="trGo('home')">
+              <span class="m-brand-dot"></span>
+              <span>Pinvara</span>
+            </button>
+            <div class="m-top-actions">
+              <button type="button" class="m-add-pill" onclick="openTemplateChoiceModal(currentUser)">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New</span>
+              </button>
+              <button type="button" class="m-menu-btn" aria-label="Open menu" onclick="toggleDashMobileDrawer()">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- HORIZONTAL TOP NAVBAR (TABLET & DESKTOP >=768px) -->
           <header class="desktop-nav">
             <button type="button" class="d-brand" onclick="trGo('home')">
               <span class="d-brand-dot"></span>
@@ -2788,6 +3060,49 @@
           <div id="tr-bento-body"></div>
         </div>
         </div>
+
+        <!-- DASHBOARD COLLAPSIBLE MOBILE DRAWER (<768px) -->
+        <div id="dash-drawer-backdrop" class="pv-drawer-backdrop" onclick="toggleDashMobileDrawer(false)"></div>
+        <aside id="dash-mobile-drawer" class="pv-drawer-panel" aria-label="Dashboard navigation menu">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D2F24A] border-2 border-[#1B3B2B]"></span>
+              <span class="font-display font-extrabold text-base text-forest">Pinvara</span>
+            </div>
+            <button type="button" onclick="toggleDashMobileDrawer(false)" aria-label="Close menu" class="w-9 h-9 rounded-full bg-softpill text-ink flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex flex-col gap-2 pt-1">
+            <button type="button" data-hub="home" onclick="toggleDashMobileDrawer(false); trGo('home');" class="pv-drawer-link active">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i>Home</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </button>
+            <button type="button" data-hub="trips" onclick="toggleDashMobileDrawer(false); trGo('trips');" class="pv-drawer-link">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="folder" class="w-4 h-4"></i>Trips</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </button>
+            <button type="button" data-hub="task" onclick="toggleDashMobileDrawer(false); trGo('task');" class="pv-drawer-link">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4"></i>Task</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </button>
+            <button type="button" data-hub="profile" onclick="toggleDashMobileDrawer(false); trGo('profile');" class="pv-drawer-link">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="user" class="w-4 h-4"></i>Profile</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </button>
+            <button type="button" onclick="toggleDashMobileDrawer(false); trGo('map');" class="pv-drawer-link">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="globe" class="w-4 h-4"></i>Visited World Map</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </button>
+            <div class="my-1 border-t border-hairline"></div>
+            <button type="button" onclick="toggleDashMobileDrawer(false); openTemplateChoiceModal(currentUser);" class="pv-drawer-link" style="background:#1B3B2B;color:#FFFFFF;">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="plus" class="w-4 h-4 text-[#D2F24A]"></i>New Trip</span>
+            </button>
+            <button type="button" onclick="toggleDashMobileDrawer(false); signOutUser();" class="pv-drawer-link" style="color:#B91C1C;">
+              <span class="inline-flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
+            </button>
+          </div>
+        </aside>
 
         <!-- MOBILE FLOATING BOTTOM NAVBAR -->
         <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
@@ -3942,6 +4257,16 @@
       window._trTaskFilter = kind;
       renderTripriseDashboard();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleDashMobileDrawer(force) {
+      const d = document.getElementById('dash-mobile-drawer');
+      const bg = document.getElementById('dash-drawer-backdrop');
+      if (!d || !bg) return;
+      const open = typeof force === 'boolean' ? force : !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      bg.classList.toggle('open', open);
+      if (open && window.lucide) lucide.createIcons();
     }
 
     function trGo(page) {
@@ -5268,6 +5593,25 @@
     // =========================================================================
     let currentHomeTab = 'flight';
 
+    function toggleFallbackLandingMenu(force) {
+      const m = document.getElementById('lp-mobile-menu');
+      const b = document.getElementById('lp-mobile-toggle');
+      if (!m) return;
+      const open = typeof force === 'boolean' ? force : m.classList.contains('hidden');
+      m.classList.toggle('hidden', !open);
+      if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function togglePlannerMobileDrawer(force) {
+      const d = document.getElementById('planner-mobile-drawer');
+      const bg = document.getElementById('planner-drawer-backdrop');
+      if (!d || !bg) return;
+      const open = typeof force === 'boolean' ? force : !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      bg.classList.toggle('open', open);
+      if (open && window.lucide) lucide.createIcons();
+    }
+
     function syncHomeTabsUI() {
       const panels = {
         flight: document.getElementById('home-flight-section'),
@@ -5275,6 +5619,7 @@
         itinerary: document.getElementById('home-itinerary-section'),
         essentials: document.getElementById('home-essentials-section')
       };
+      const labels = { flight: 'Flight & Passes', stay: 'Stays', itinerary: 'Itinerary', essentials: 'Essentials' };
       Object.entries(panels).forEach(([key, el]) => {
         if (el) el.classList.toggle('hidden', key !== currentHomeTab);
       });
@@ -5283,6 +5628,11 @@
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
+      document.querySelectorAll('[data-planner-drawer-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.plannerDrawerTab === currentHomeTab);
+      });
+      const lblEl = document.querySelector('#hub-mobile-active-label span:last-child');
+      if (lblEl) lblEl.textContent = labels[currentHomeTab] || 'Flight';
     }
 
     function setHomeTab(tab) {
@@ -6269,16 +6619,32 @@
             background-size: 28px 28px;
           }
           #intro-screen .landing-shell {
-            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1200px;
-            margin: 0 auto; padding: clamp(14px, 2.4vh, 28px) clamp(16px, 4vw, 48px) clamp(20px, 3vh, 32px);
+            position: relative; z-index: 5; width: 100%; min-height: 100dvh; max-width: 1400px;
+            margin: 0 auto; padding: clamp(12px, 2.4vh, 28px) clamp(12px, 4vw, 48px) clamp(20px, 3vh, 36px);
             display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+            overflow-x: hidden;
           }
-          #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-          #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; }
-          #intro-screen .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest); }
-          #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.5vw, 1.55rem); letter-spacing: -0.03em; line-height: 1; }
+          #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+          #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; min-width: 0; }
+          #intro-screen .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest); flex-shrink: 0; }
+          #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.2rem, 2.5vw, 1.6rem); letter-spacing: -0.03em; line-height: 1; }
           #intro-screen .brand-tag { display: none; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--border); }
-          #intro-screen .nav-actions { display: flex; align-items: center; gap: 8px; }
+          #intro-screen .nav-actions { display: none; }
+          #intro-screen .landing-hamburger {
+            width: 40px; height: 40px; border-radius: 999px; border: 1px solid #D7D2C5;
+            background: rgba(255, 255, 255, 0.94); color: var(--forest);
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+          }
+          #intro-screen .nav-link-text {
+            background: none; border: 0; color: var(--muted); font-family: var(--font-display);
+            font-size: 0.84rem; font-weight: 700; cursor: pointer; padding: 8px 10px; transition: color 0.18s ease;
+          }
+          #intro-screen .nav-link-text:hover { color: var(--forest); }
+          @media (min-width: 768px) {
+            #intro-screen .landing-hamburger { display: none; }
+            #intro-screen .nav-actions { display: flex; align-items: center; gap: 10px; }
+            #intro-screen .brand-tag { display: inline-block; }
+          }
           #intro-screen .nav-btn-ghost {
             padding: 9px 18px; border-radius: 999px; border: 1px solid #D7D2C5;
             background: rgba(255, 255, 255, 0.92); color: var(--ink);
@@ -6581,18 +6947,20 @@
             color: #183226;
           }
           #intro-screen .cover-dotted-label {
-            margin-top: 16px;
-            padding: 7px 14px;
+            margin-top: 14px;
+            padding: 6px 12px;
+            max-width: 100%;
             background: #FFFFFF;
             border: 1.5px dotted #2B4538;
             box-shadow: 0 3px 10px rgba(34, 27, 15, 0.08);
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: clamp(0.62rem, 1.9vw, 0.74rem);
-            letter-spacing: 0.08em;
+            font-size: clamp(0.56rem, 1.8vw, 0.74rem);
+            letter-spacing: 0.07em;
             text-transform: uppercase;
             color: #183226;
-            white-space: nowrap;
+            white-space: normal;
+            text-align: center;
           }
           #intro-screen .cover-blurb {
             margin-top: 14px;
@@ -6617,46 +6985,54 @@
             pointer-events: none;
           }
 
-          @media (min-width: 960px) {
-            #intro-screen .brand-tag { display: inline-block; }
+          @media (min-width: 768px) {
             #intro-screen .landing-grid {
-              display: grid; grid-template-columns: 0.96fr 1.04fr; align-items: center;
-              gap: clamp(32px, 5vw, 72px); padding: 6px 0 18px;
+              display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center;
+              gap: clamp(24px, 4vw, 68px); padding: 8px 0 18px;
             }
-            #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+            #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
             #intro-screen .editorial-kicker {
               display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
               background: #EAE0CC; border: 1px solid rgba(145, 119, 76, 0.28);
               font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
-              letter-spacing: 0.08em; text-transform: uppercase; color: #1B3B2B; margin-bottom: 18px;
+              letter-spacing: 0.08em; text-transform: uppercase; color: #1B3B2B; margin-bottom: 16px;
             }
             #intro-screen .editorial-title {
               font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;
-              font-size: clamp(2.85rem, 4.6vw, 4rem); line-height: 1.02; letter-spacing: -0.025em; color: #131E18;
+              font-size: clamp(2.2rem, 4.4vw, 4.2rem); line-height: 1.02; letter-spacing: -0.025em; color: #131E18;
             }
             #intro-screen .editorial-title em {
               font-family: 'Pinyon Script', cursive; font-style: normal; font-weight: 400;
               color: #1B3B2B; font-size: 1.15em; padding-right: 4px;
             }
-            #intro-screen .editorial-lead { margin-top: 16px; max-width: 430px; font-size: 0.98rem; line-height: 1.62; color: var(--muted); }
-            #intro-screen .desktop-cta-row { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
+            #intro-screen .editorial-lead { margin-top: 14px; max-width: 440px; font-size: clamp(0.9rem, 1.3vw, 1.04rem); line-height: 1.62; color: var(--muted); }
+            #intro-screen .desktop-cta-row { margin-top: 26px; display: flex; align-items: center; gap: 14px; }
             #intro-screen .desktop-cta-row .cta-primary { width: 244px; padding-right: 32px; }
             #intro-screen .mobile-cta-wrap { display: none; }
-            #intro-screen .manila-stage { width: 100%; max-width: 465px; margin-left: auto; padding: 24px 44px 16px 12px; }
-            #intro-screen .manila-assembly { min-height: 475px; }
+            #intro-screen .manila-stage { width: 100%; max-width: 440px; margin-left: auto; padding: 22px 42px 16px 12px; }
+            #intro-screen .manila-assembly { min-height: 440px; }
+          }
+          @media (min-width: 1024px) {
+            #intro-screen .landing-grid { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr); gap: clamp(40px, 5vw, 84px); }
+            #intro-screen .manila-stage { max-width: 480px; padding: 24px 46px 16px 12px; }
+            #intro-screen .manila-assembly { min-height: 485px; }
             #intro-screen .clipped-polaroid { width: 124px; top: 12px; left: 20px; }
             #intro-screen .manila-cover-content { margin-top: 102px; }
             #intro-screen .manila-tabs { right: -30px; width: 34px; }
             #intro-screen .m-tab span { font-size: 0.6rem; }
           }
           @media (max-width: 420px) {
-            #intro-screen .manila-stage { width: min(92vw, 370px); padding: 18px 32px 10px 6px; }
-            #intro-screen .manila-assembly { min-height: 378px; }
-            #intro-screen .peek-photo-sheet { right: -26px; width: 54%; padding: 7px 7px 10px; }
-            #intro-screen .manila-tabs { right: -24px; width: 28px; }
-            #intro-screen .manila-top-tab { right: -15px; width: 30px; min-height: 108px; }
-            #intro-screen .manila-top-tab span { font-size: 0.94rem; }
-            #intro-screen .manila-front { padding: 16px 20px 18px 28px; }
+            #intro-screen .manila-stage { width: 100%; max-width: 340px; padding: 16px 28px 10px 4px; }
+            #intro-screen .manila-assembly { min-height: 340px; transform: rotate(-1.5deg); }
+            #intro-screen .peek-photo-sheet { right: -22px; width: 52%; padding: 6px 6px 8px; }
+            #intro-screen .peek-grid-sheet { right: -10px; }
+            #intro-screen .manila-tabs { right: -22px; width: 26px; }
+            #intro-screen .manila-top-tab { right: -14px; width: 26px; min-height: 98px; }
+            #intro-screen .manila-top-tab span { font-size: 0.88rem; }
+            #intro-screen .clipped-polaroid { width: 82px; top: 8px; left: 12px; padding: 5px 5px 16px; }
+            #intro-screen .binder-clip-svg { width: 36px; height: 36px; top: -25px; }
+            #intro-screen .manila-cover-content { margin-top: 66px; }
+            #intro-screen .manila-front { padding: 14px 16px 16px 24px; }
           }
 
           /* PAGE 2: INTRO */
@@ -6694,7 +7070,7 @@
           #intro-screen .intro-step-tag { display: none; }
           #intro-screen .intro-copy { text-align: center; margin-bottom: 22px; transition: opacity 0.25s ease, transform 0.25s ease; }
           #intro-screen .intro-copy.fading { opacity: 0; transform: translateY(6px); }
-          #intro-screen .intro-title { font-family: var(--font-display); font-weight: 800; font-size: 1.65rem; letter-spacing: -0.025em; color: var(--ink); }
+          #intro-screen .intro-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.38rem, 4.5vw, 2.35rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); }
           #intro-screen .intro-desc { margin-top: 8px; font-size: 0.9rem; line-height: 1.55; color: var(--muted); max-width: 310px; margin-inline: auto; }
           #intro-screen .intro-desktop-list { display: none; }
           #intro-screen .intro-dots { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 24px; }
@@ -6705,7 +7081,7 @@
           #intro-screen .intro-cta.final { background: var(--lime); color: var(--ink); font-weight: 800; }
           #intro-screen .intro-cta.final:hover { background: var(--lime-hover); }
 
-          @media (min-width: 900px) {
+          @media (min-width: 768px) {
             #intro-screen .intro-inner { max-width: 1120px; padding: 36px 56px 48px; }
             #intro-screen .intro-brand-desktop { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--forest); }
             #intro-screen .intro-content { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 64px; }
@@ -6763,7 +7139,7 @@
           #intro-screen .auth-terms { margin-top: 12px; font-size: 0.72rem; line-height: 1.48; color: var(--muted); max-width: 300px; }
           #intro-screen .auth-terms span { color: var(--ink); font-weight: 700; }
 
-          @media (min-width: 900px) {
+          @media (min-width: 768px) {
             #intro-screen #pv-page-auth { display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: stretch; justify-content: stretch; }
             #intro-screen .auth-visual-pane { position: relative; height: 100dvh; background: var(--forest); border-right: 1px solid var(--border); }
             #intro-screen .bento-backdrop { top: -8%; left: -6%; transform: rotate(-7deg); width: 112%; height: 118%; gap: 14px; }
@@ -6786,11 +7162,41 @@
                 <span class="brand-word">Pinvara</span>
                 <span class="brand-tag">Travel Planner</span>
               </div>
-              <div class="nav-actions">
+              <!-- Horizontal Nav Bar (>=768px) -->
+              <nav class="nav-actions" aria-label="Landing Navigation">
+                <button type="button" class="nav-link-text" onclick="pvGoPage('pv-page-intro')">Features</button>
                 <button type="button" class="nav-btn-ghost" onclick="pvShowAuth('login')">Sign In</button>
                 <button type="button" class="nav-btn-solid" onclick="pvShowAuth('signup')">Sign Up</button>
-              </div>
+              </nav>
+              <!-- Collapsible Mobile Menu Button (<768px) -->
+              <button type="button" class="landing-hamburger" aria-label="Open menu" onclick="pvToggleLandingDrawer()">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+                </svg>
+              </button>
             </header>
+
+            <!-- Collapsible Mobile Drawer for Landing Page (<768px) -->
+            <div id="pv-landing-drawer-bg" class="pv-drawer-backdrop" onclick="pvToggleLandingDrawer(false)"></div>
+            <aside id="pv-landing-drawer" class="pv-drawer-panel" aria-label="Mobile menu">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #E0E7DA;">
+                <div class="brand-mark"><span class="brand-dot"></span><span class="brand-word" style="font-size:1.15rem;">Pinvara</span></div>
+                <button type="button" aria-label="Close menu" onclick="pvToggleLandingDrawer(false)" style="width:36px;height:36px;border-radius:999px;border:0;background:#EAF0E5;color:#131E18;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:6px;">
+                <button type="button" class="pv-drawer-link" onclick="pvToggleLandingDrawer(false); pvGoPage('pv-page-intro');">
+                  <span>Explore Features</span><span>&rsaquo;</span>
+                </button>
+                <button type="button" class="pv-drawer-link" onclick="pvToggleLandingDrawer(false); pvShowAuth('login');">
+                  <span>Sign In</span><span>&rsaquo;</span>
+                </button>
+                <button type="button" class="pv-drawer-link" style="background:#1B3B2B;color:#FFFFFF;" onclick="pvToggleLandingDrawer(false); pvShowAuth('signup');">
+                  <span>Create Free Account</span><span style="color:#D2F24A;">&rsaquo;</span>
+                </button>
+              </div>
+            </aside>
 
             <main class="landing-grid">
               <div class="editorial-copy">
@@ -7042,6 +7448,14 @@
       document.body.appendChild(el);
 
       let pvCurPage = 'pv-page-landing';
+      window.pvToggleLandingDrawer = (force) => {
+        const d = document.getElementById('pv-landing-drawer');
+        const bg = document.getElementById('pv-landing-drawer-bg');
+        if (!d || !bg) return;
+        const open = typeof force === 'boolean' ? force : !d.classList.contains('open');
+        d.classList.toggle('open', open);
+        bg.classList.toggle('open', open);
+      };
       window.pvGoPage = (targetId) => {
         if (targetId === pvCurPage) return;
         const prev = document.getElementById(pvCurPage);

@@ -222,7 +222,7 @@
       width: 100%;
     }
     @media (min-width: 640px) {
-      .pv-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .pv-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     }
     .pv-hero-tab {
       position: relative;
@@ -665,8 +665,8 @@
             <div id="day-detail-container" class="space-y-3"></div>
           </div>
 
-          <!-- TAB PANEL 4: ESSENTIALS (Checklist, Book Early, Budget) -->
-          <div id="home-essentials-section" class="hidden space-y-4 card-shadow rounded-[24px] p-5 bg-canvas/70 border border-hairline">
+          <!-- TAB PANEL 4: ESSENTIALS (Checklist, Book Early, Budget, Wallet) -->
+          <div id="home-essentials-section" class="hidden pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
@@ -674,7 +674,7 @@
                 </div>
                 <div>
                   <h2 class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Trip Essentials</h2>
-                  <p class="text-xs text-muted">Packing checklist, early bookings &amp; group budget</p>
+                  <p class="text-xs text-muted">Packing checklist, early bookings, group budget &amp; travel wallet</p>
                 </div>
               </div>
               <span class="readonly-only items-center gap-1 px-2.5 py-1 rounded-full bg-softpill text-forest text-[11px] font-display font-bold">
@@ -707,10 +707,21 @@
 
               <button type="button" class="pv-cat-card" onclick="switchView('budget')">
                 <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
-                  <div class="pv-cat-icon" style="background:#1B3B2B;color:#FFFFFF;"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                  <div class="pv-cat-icon" style="background:#1B3B2B;color:#FFFFFF;"><i data-lucide="pie-chart" class="w-5 h-5"></i></div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Budget</div>
                     <div id="hub-count-budget" class="text-xs text-muted mt-0.5 truncate">0</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+              </button>
+
+              <button type="button" class="pv-cat-card" onclick="switchView('wallet')">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                  <div class="pv-cat-icon" style="background:#D2F24A;color:#131E18;"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] text-ink truncate">Wallet</div>
+                    <div id="hub-count-wallet" class="text-xs text-muted mt-0.5 truncate">Track spending</div>
                   </div>
                 </div>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
@@ -823,6 +834,37 @@
 
         <!-- Unified Budget List -->
         <div id="budget-list-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: TRAVEL WALLET PAGE -->
+    <section id="view-wallet" class="hidden w-full">
+      <div class="pv-subpage-shell space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+            <button type="button" class="pv-back-btn" aria-label="Back to Essentials" onclick="switchView('essentials')">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Travel Wallet</div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Wallet</h1>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="wallet-currency-pill" onclick="openWalletSettingsModal()"
+              class="h-10 px-3.5 rounded-full bg-card border border-hairline hover:border-forest text-ink font-display font-extrabold text-xs inline-flex items-center gap-1.5 transition">
+              <i data-lucide="coins" class="w-3.5 h-3.5 text-forest"></i>
+              <span id="wallet-currency-label">USD</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted"></i>
+            </button>
+            <button type="button" onclick="openWalletConverterModal()" title="Currency Converter & Split Bill" aria-label="Currency Converter"
+              class="pv-back-btn">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="wallet-content-root" class="space-y-5"></div>
       </div>
     </section>
   </div>
@@ -5990,7 +6032,7 @@
       else if (view === 'itinerary') { normalized = 'home'; currentHomeTab = 'itinerary'; }
       else if (view === 'essentials' || view === 'others') { normalized = 'home'; currentHomeTab = 'essentials'; }
       currentView = normalized;
-      ['home', 'checklist', 'bookearly', 'budget'].forEach(v => {
+      ['home', 'checklist', 'bookearly', 'budget', 'wallet'].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         if (sec) sec.classList.toggle('hidden', v !== normalized);
       });
@@ -6011,6 +6053,7 @@
       if (currentView === 'checklist') renderChecklist();
       if (currentView === 'bookearly') renderBookEarly();
       if (currentView === 'budget') renderBudget();
+      if (currentView === 'wallet') renderWallet();
     }
 
     // =========================================================================
@@ -8691,6 +8734,9 @@
       setTxt('hub-count-check', ckItems.length ? `${ckDone} / ${ckItems.length} packed` : '0 items');
       setTxt('hub-count-book', `${bookCount} booking${bookCount === 1 ? '' : 's'}`);
       setTxt('hub-count-budget', money(budgetTotal));
+      const wData = ensureWalletState();
+      const wBal = wData.txs.reduce((acc, t) => acc + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      setTxt('hub-count-wallet', wData.txs.length ? `${walletFmt(wBal)} bal` : 'Track spending');
 
       updateCountdown();
 
@@ -12604,6 +12650,697 @@
       const root = document.getElementById('modal-root');
       root.classList.add('hidden');
       root.classList.remove('flex');
+    }
+
+
+    // =========================================================================
+    // TRAVEL WALLET (Money In/Out, Card vs Cash, Live Converter, Insights, CSV)
+    // =========================================================================
+    const WALLET_CATS = [
+      { id: 'Food', label: 'Food & Cafe', icon: 'utensils', bg: '#FEF3C7', ink: '#92400E' },
+      { id: 'Transport', label: 'Transport', icon: 'train-front', bg: '#DBEAFE', ink: '#1E40AF' },
+      { id: 'Shopping', label: 'Shopping', icon: 'shopping-bag', bg: '#FCE7F3', ink: '#9D174D' },
+      { id: 'Stay', label: 'Stay', icon: 'bed-double', bg: '#E0E7FF', ink: '#3730A3' },
+      { id: 'Tickets', label: 'Tickets', icon: 'ticket', bg: '#DCFCE7', ink: '#166534' },
+      { id: 'TopUp', label: 'Top-Up / Cash', icon: 'arrow-down-left', bg: '#D2F24A', ink: '#131E18' },
+      { id: 'Other', label: 'Other', icon: 'sparkles', bg: '#EAF0E5', ink: '#1B3B2B' }
+    ];
+
+    let _walletTab = 'overview'; // 'overview' | 'insights'
+    let _walletFilter = 'All';   // 'All' | 'in' | 'out' | 'Card' | 'Cash'
+    let _walletSearch = '';
+    let _walletHideBal = false;
+
+    function ensureWalletState() {
+      if (!appState.wallet || typeof appState.wallet !== 'object') {
+        appState.wallet = {
+          currency: appState.meta?.currency || 'RM',
+          homeCurrency: (appState.meta?.currency === 'RM' || appState.meta?.currency === 'MYR') ? 'USD' : 'RM',
+          exchangeRate: 1,
+          txs: []
+        };
+      }
+      if (!Array.isArray(appState.wallet.txs)) appState.wallet.txs = [];
+      if (!appState.wallet.currency) appState.wallet.currency = appState.meta?.currency || 'RM';
+      if (!appState.wallet.homeCurrency) appState.wallet.homeCurrency = 'RM';
+      if (!appState.wallet.exchangeRate || Number(appState.wallet.exchangeRate) <= 0) appState.wallet.exchangeRate = 1;
+      return appState.wallet;
+    }
+
+    function walletFmt(amount, curOverride) {
+      const w = ensureWalletState();
+      const cur = curOverride || w.currency || '$';
+      const n = Number(amount || 0);
+      const absStr = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${n < 0 ? '-' : ''}${cur} ${absStr}`;
+    }
+
+    function walletTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function walletNowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function walletDateGroupLabel(iso) {
+      if (!iso) return 'Undated';
+      const today = walletTodayIso();
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yIso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+      if (iso === today) return 'Today';
+      if (iso === yIso) return 'Yesterday';
+      try {
+        return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      } catch (e) { return iso; }
+    }
+
+    function renderWallet() {
+      const root = document.getElementById('wallet-content-root');
+      if (!root) return;
+      const w = ensureWalletState();
+      const curLbl = document.getElementById('wallet-currency-label');
+      if (curLbl) curLbl.textContent = w.currency;
+
+      const txs = [...w.txs].sort((a, b) => {
+        const da = `${a.date || ''} ${a.time || ''}`;
+        const db = `${b.date || ''} ${b.time || ''}`;
+        return db.localeCompare(da);
+      });
+
+      const totalIn = txs.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalOut = txs.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const balance = totalIn - totalOut;
+
+      const cashIn = txs.filter(t => t.type === 'in' && t.method === 'Cash').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cashOut = txs.filter(t => t.type === 'out' && t.method === 'Cash').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cashPocket = cashIn - cashOut;
+      const cardOut = txs.filter(t => t.type === 'out' && t.method !== 'Cash').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const cardPct = totalOut > 0 ? Math.round((cardOut / totalOut) * 100) : 50;
+      const cashPct = totalOut > 0 ? (100 - cardPct) : 50;
+
+      // Daily burn rate across distinct spending dates
+      const spendDates = Array.from(new Set(txs.filter(t => t.type === 'out' && t.date).map(t => t.date)));
+      const dailyAvg = spendDates.length ? (totalOut / spendDates.length) : 0;
+
+      // Mini 7-bar activity chart (last 7 distinct dates or 7 placeholder bars)
+      const byDayOut = {};
+      txs.filter(t => t.type === 'out' && t.date).forEach(t => {
+        byDayOut[t.date] = (byDayOut[t.date] || 0) + Number(t.amount || 0);
+      });
+      const sortedDays = Object.keys(byDayOut).sort().slice(-7);
+      const maxBar = Math.max(1, ...sortedDays.map(d => byDayOut[d]));
+      const bars = sortedDays.length
+        ? sortedDays.map((d, i) => ({
+            label: d.slice(5),
+            val: byDayOut[d],
+            h: Math.max(18, Math.round((byDayOut[d] / maxBar) * 100)),
+            isLatest: i === sortedDays.length - 1,
+            isPeak: byDayOut[d] === maxBar
+          }))
+        : [28, 44, 34, 58, 42, 72, 86].map((h, i) => ({
+            label: '', val: 0, h, isLatest: i === 6, isPeak: i === 5
+          }));
+
+      // Balance whole + decimals split (like Wallet Page.jpg)
+      const absBal = Math.abs(balance);
+      const wholePart = Math.floor(absBal).toLocaleString();
+      const decPart = (absBal % 1).toFixed(2).slice(1); // ".50"
+      const showConv = Number(w.exchangeRate) !== 1 && w.homeCurrency && w.homeCurrency !== w.currency;
+      const convBal = balance * Number(w.exchangeRate || 1);
+
+      // Filter transactions
+      const q = _walletSearch.trim().toLowerCase();
+      const filtered = txs.filter(t => {
+        if (_walletFilter === 'in' && t.type !== 'in') return false;
+        if (_walletFilter === 'out' && t.type !== 'out') return false;
+        if (_walletFilter === 'Card' && t.method !== 'Card') return false;
+        if (_walletFilter === 'Cash' && t.method !== 'Cash') return false;
+        if (q) {
+          const hay = `${t.title || ''} ${t.where || ''} ${t.category || ''} ${t.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Group filtered transactions by date
+      const grouped = [];
+      const gMap = {};
+      filtered.forEach(t => {
+        const k = t.date || 'Undated';
+        if (!gMap[k]) { gMap[k] = { key: k, label: walletDateGroupLabel(k), items: [] }; grouped.push(gMap[k]); }
+        gMap[k].items.push(t);
+      });
+
+      // Insights data
+      const catTotals = {};
+      txs.filter(t => t.type === 'out').forEach(t => {
+        const c = t.category || 'Other';
+        catTotals[c] = (catTotals[c] || 0) + Number(t.amount || 0);
+      });
+      const catRanked = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const biggestTx = txs.filter(t => t.type === 'out').sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0] || null;
+
+      root.innerHTML = `
+        <!-- HERO BALANCE CARD (Inspired by Wallet Page.jpg + Pinvara Forest/Lime) -->
+        <div class="relative rounded-[28px] p-5 sm:p-6 bg-card border border-hairline overflow-hidden shadow-[0_14px_34px_rgba(27,59,43,0.08)]">
+          <div class="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full"
+               style="background: radial-gradient(circle, rgba(210,242,74,0.42) 0%, rgba(210,242,74,0) 70%);"></div>
+
+          <!-- Top Row: Wallet Badge + Eye Privacy Toggle -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-2xl bg-lime text-ink flex items-center justify-center shadow-xs">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+              <span class="text-xs font-display font-bold text-muted">Total balance</span>
+            </div>
+            <button type="button" onclick="_walletHideBal=!_walletHideBal; renderWallet(); lucide.createIcons();"
+              title="${_walletHideBal ? 'Show balance' : 'Hide balance'}" aria-label="Toggle balance visibility"
+              class="w-9 h-9 rounded-full bg-white border border-hairline hover:border-forest text-ink flex items-center justify-center transition">
+              <i data-lucide="${_walletHideBal ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Big Balance Display -->
+          <div class="relative z-10 mt-3.5">
+            <div class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-ink leading-none">
+              ${_walletHideBal
+                ? `<span>${esc(w.currency)} ••••••</span>`
+                : `<span>${balance < 0 ? '-' : ''}${esc(w.currency)} ${wholePart}</span><span class="text-xl sm:text-2xl text-muted font-bold">${decPart}</span>`}
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              ${showConv
+                ? `<span class="text-muted font-semibold">≈ ${_walletHideBal ? '••••' : walletFmt(convBal, w.homeCurrency)}</span>`
+                : `<button type="button" onclick="openWalletSettingsModal()" class="text-muted hover:text-forest font-semibold underline underline-offset-2">Set exchange rate</button>`}
+              ${dailyAvg > 0
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-lime/60 text-ink font-display font-extrabold text-[11px]">${walletFmt(dailyAvg)} / day avg</span>`
+                : ''}
+            </div>
+          </div>
+
+          <!-- Mini 7-Day Spending Activity Bars -->
+          <div class="relative z-10 mt-5 pt-2">
+            <div class="grid grid-cols-7 gap-2 items-end h-14">
+              ${bars.map(b => `
+                <div class="flex flex-col items-center justify-end h-full" title="${b.label ? `${b.label}: ${walletFmt(b.val)}` : 'Add expenses to see your daily trend'}">
+                  <div class="w-full rounded-lg transition-all"
+                       style="height:${b.h}%; background:${b.isLatest ? '#1B3B2B' : (b.isPeak ? '#D2F24A' : '#DCE7D3')};"></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 3 Chunky Quick Actions (+ Money In / - Spend / Convert) -->
+          <div class="relative z-10 mt-5 grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="openWalletTxModal('in')"
+              class="py-3.5 px-2 rounded-2xl bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-xs transition active:scale-95">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Money In</span>
+            </button>
+            <button type="button" onclick="openWalletTxModal('out')"
+              class="py-3.5 px-2 rounded-2xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-xs transition active:scale-95">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              <span>Spend</span>
+            </button>
+            <button type="button" onclick="openWalletConverterModal()"
+              class="py-3.5 px-2 rounded-2xl bg-white hover:bg-softpill border border-hairline text-ink font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-forest"></i>
+              <span>Convert</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SEGMENTED SWITCH: OVERVIEW | INSIGHTS -->
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-card border border-hairline">
+          <button type="button" onclick="_walletTab='overview'; renderWallet(); lucide.createIcons();"
+            class="py-2.5 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${_walletTab === 'overview' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <span>Overview</span>
+          </button>
+          <button type="button" onclick="_walletTab='insights'; renderWallet(); lucide.createIcons();"
+            class="py-2.5 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${_walletTab === 'insights' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span>Insights</span>
+          </button>
+        </div>
+
+        ${_walletTab === 'overview' ? `
+          <!-- MONEY IN / SPENT STAT CARDS -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-[22px] p-4 bg-card border border-hairline">
+              <div class="flex items-center gap-2 text-xs font-semibold text-muted">
+                <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                </span>
+                <span>Money In</span>
+              </div>
+              <div class="font-display font-extrabold text-lg sm:text-xl text-ink mt-2.5 truncate">
+                ${_walletHideBal ? '••••' : walletFmt(totalIn)}
+              </div>
+            </div>
+
+            <div class="rounded-[22px] p-4 bg-card border border-hairline">
+              <div class="flex items-center gap-2 text-xs font-semibold text-muted">
+                <span class="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                  <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                </span>
+                <span>Spent</span>
+              </div>
+              <div class="font-display font-extrabold text-lg sm:text-xl text-ink mt-2.5 truncate">
+                ${_walletHideBal ? '••••' : walletFmt(totalOut)}
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD VS CASH POCKET TRACKER -->
+          <div class="rounded-[22px] p-4 bg-card border border-hairline space-y-3">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-display font-extrabold text-ink">Card vs Cash Tracker</span>
+              <span class="font-semibold text-forest">Cash in pocket: <b>${_walletHideBal ? '••••' : walletFmt(cashPocket)}</b></span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white overflow-hidden flex border border-hairline/70">
+              <div style="width:${cardPct}%; background:#1B3B2B;" title="Card ${cardPct}%"></div>
+              <div style="width:${cashPct}%; background:#D2F24A;" title="Cash ${cashPct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-forest"></span>Card Spent: ${walletFmt(cardOut)} (${cardPct}%)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-lime border border-forest/20"></span>Cash Spent: ${walletFmt(cashOut)} (${cashPct}%)</span>
+            </div>
+          </div>
+        ` : `
+          <!-- INSIGHTS PANEL -->
+          <div class="rounded-[24px] p-5 bg-card border border-hairline space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-extrabold text-sm text-ink">Spending Breakdown</h3>
+                <p class="text-[11px] text-muted">Where your travel money is going</p>
+              </div>
+              <button type="button" onclick="exportWalletCsv()"
+                class="px-3 py-1.5 rounded-full bg-white border border-hairline hover:border-forest text-ink font-display font-bold text-[11px] inline-flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-forest"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+
+            ${catRanked.length ? `
+              <div class="space-y-3">
+                ${catRanked.map(([catId, amt]) => {
+                  const meta = WALLET_CATS.find(c => c.id === catId) || WALLET_CATS[WALLET_CATS.length - 1];
+                  const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-display font-bold text-ink inline-flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg flex items-center justify-center" style="background:${meta.bg};color:${meta.ink};">
+                            <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+                          </span>
+                          ${esc(meta.label)}
+                        </span>
+                        <span class="font-display font-extrabold text-ink">${walletFmt(amt)} <span class="text-muted font-semibold">(${pct}%)</span></span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+                        <div class="h-full rounded-full bg-forest" style="width:${Math.max(4, pct)}%;"></div>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            ` : `<p class="text-xs text-muted text-center py-4">Log your first expense to see category insights.</p>`}
+
+            ${biggestTx ? `
+              <div class="pt-3 border-t border-hairline flex items-center justify-between gap-2 text-xs">
+                <span class="text-muted font-semibold">Biggest single spend</span>
+                <span class="font-display font-extrabold text-ink truncate">${esc(biggestTx.title)} • ${walletFmt(biggestTx.amount)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `}
+
+        <!-- TRANSACTIONS HEADER + FILTERS + SEARCH -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-extrabold text-base text-ink">Transactions</h2>
+            <span class="text-xs font-semibold text-muted">${filtered.length} record${filtered.length === 1 ? '' : 's'}</span>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            ${[
+              ['All', 'All'],
+              ['in', '↙ Incoming'],
+              ['out', '↗ Outgoing'],
+              ['Card', '💳 Card'],
+              ['Cash', '💵 Cash']
+            ].map(([k, lbl]) => `
+              <button type="button" onclick="_walletFilter='${k}'; renderWallet(); lucide.createIcons();"
+                class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold whitespace-nowrap transition ${_walletFilter === k ? 'bg-lime text-ink' : 'bg-card border border-hairline text-muted hover:text-ink'}">
+                ${lbl}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" value="${esc(_walletSearch)}" placeholder="Search what you bought or where..."
+              oninput="_walletSearch=this.value; renderWallet(); lucide.createIcons();"
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-card border border-hairline text-xs text-ink focus:outline-none focus:border-forest" />
+          </div>
+
+          <!-- GROUPED TRANSACTIONS LIST -->
+          ${grouped.length ? grouped.map(grp => `
+            <div class="space-y-2 pt-1">
+              <div class="text-[11px] font-display font-bold uppercase tracking-wider text-muted px-1">${esc(grp.label)}</div>
+              ${grp.items.map(tx => {
+                const isIn = tx.type === 'in';
+                const cat = WALLET_CATS.find(c => c.id === tx.category) || (isIn ? WALLET_CATS[5] : WALLET_CATS[6]);
+                const wherePart = tx.where ? esc(tx.where) : esc(cat.label);
+                const timePart = tx.time ? ` · ${esc(tx.time)}` : '';
+                return `
+                  <button type="button" onclick="openWalletTxModal('${tx.type}', '${esc(tx.id)}')"
+                    class="w-full text-left rounded-[20px] p-3.5 bg-card hover:bg-softpill border border-hairline flex items-center justify-between gap-3 transition">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                      <span class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:${cat.bg};color:${cat.ink};">
+                        <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-display font-extrabold text-sm text-ink truncate">${esc(tx.title)}</div>
+                        <div class="text-[11px] text-muted truncate mt-0.5">${wherePart}${timePart}</div>
+                        <div class="mt-1 inline-flex items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-display font-bold ${tx.method === 'Cash' ? 'bg-lime/60 text-ink' : 'bg-forest text-lime'}">
+                            ${esc(tx.method || 'Card')}
+                          </span>
+                          <span class="text-[10px] font-semibold text-muted">${esc(cat.label)}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="font-display font-extrabold text-sm ${isIn ? 'text-emerald-700' : 'text-ink'}">
+                        ${isIn ? '+' : '-'}${walletFmt(tx.amount)}
+                      </div>
+                      <div class="text-[10px] font-semibold text-muted mt-0.5">${isIn ? 'Incoming' : 'Outgoing'}</div>
+                    </div>
+                  </button>`;
+              }).join('')}
+            </div>
+          `).join('') : `
+            <div class="rounded-[24px] p-8 bg-card border border-dashed border-hairline text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-lime/50 text-ink flex items-center justify-center mx-auto">
+                <i data-lucide="wallet" class="w-6 h-6"></i>
+              </div>
+              <div class="font-display font-extrabold text-sm text-ink">No transactions yet</div>
+              <p class="text-xs text-muted max-w-xs mx-auto">Tap <b>Money In</b> to add your travel cash/card budget, or <b>Spend</b> to log what you bought, where, when, and how you paid.</p>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openWalletTxModal(defaultType = 'out', txId = '', prefillAmount = '') {
+      if (!isAdmin) { showToast('View-only mode — only the organizer can add transactions'); return; }
+      const w = ensureWalletState();
+      const existing = txId ? w.txs.find(x => x.id === txId) : null;
+      const type = existing ? existing.type : defaultType;
+      const method = existing ? (existing.method || 'Card') : 'Card';
+      const cat = existing ? (existing.category || (type === 'in' ? 'TopUp' : 'Food')) : (type === 'in' ? 'TopUp' : 'Food');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Travel Wallet</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Transaction' : (type === 'in' ? 'Add Money In' : 'Log Spending')}</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <form onsubmit="saveWalletTxForm(event, '${existing ? esc(existing.id) : ''}')" class="space-y-3 text-xs">
+          <!-- Type Toggle: Outgoing vs Incoming -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-canvas border border-hairline">
+            <button type="button" id="wtx-type-out" onclick="setWalletTxType('out')"
+              class="py-2 rounded-full font-display font-extrabold text-xs transition ${type === 'out' ? 'bg-forest text-lime' : 'text-muted'}">↗ Outgoing (Spent)</button>
+            <button type="button" id="wtx-type-in" onclick="setWalletTxType('in')"
+              class="py-2 rounded-full font-display font-extrabold text-xs transition ${type === 'in' ? 'bg-lime text-ink' : 'text-muted'}">↙ Incoming (Money In)</button>
+          </div>
+          <input type="hidden" id="f-wtx-type" value="${type}" />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Amount (${esc(w.currency)}) *</label>
+              <input id="f-wtx-amount" type="number" step="any" min="0.01" required value="${existing ? existing.amount : prefillAmount}" placeholder="0.00"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-display font-extrabold text-sm text-ink" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Payment Method *</label>
+              <select id="f-wtx-method" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+                <option value="Card" ${method === 'Card' ? 'selected' : ''}>💳 Card / Apple Pay</option>
+                <option value="Cash" ${method === 'Cash' ? 'selected' : ''}>💵 Cash</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">What did you spend on / receive? *</label>
+            <input id="f-wtx-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Ramen dinner, Suica top-up, ATM withdrawal"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Where? (Place / Shop)</label>
+              <input id="f-wtx-where" value="${existing ? esc(existing.where || '') : ''}" placeholder="e.g. Ichiran Shibuya"
+                class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
+              <select id="f-wtx-cat" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+                ${WALLET_CATS.map(c => `<option value="${c.id}" ${cat === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Date *</label>
+              <input id="f-wtx-date" type="date" required value="${existing ? esc(existing.date || walletTodayIso()) : walletTodayIso()}"
+                class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Time</label>
+              <input id="f-wtx-time" type="time" value="${existing ? esc(existing.time || walletNowTime()) : walletNowTime()}"
+                class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Notes (Optional)</label>
+            <input id="f-wtx-notes" value="${existing ? esc(existing.notes || '') : ''}" placeholder="e.g. Tax-free receipt, split with family"
+              class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-2">
+            <button type="submit" class="flex-1 py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">
+              ${existing ? 'Save Changes' : 'Save Transaction'}
+            </button>
+            ${existing ? `
+              <button type="button" onclick="deleteWalletTx('${esc(existing.id)}')" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
+                Delete
+              </button>
+            ` : ''}
+          </div>
+        </form>
+      `);
+    }
+
+    function setWalletTxType(type) {
+      const inp = document.getElementById('f-wtx-type');
+      if (inp) inp.value = type;
+      const bo = document.getElementById('wtx-type-out');
+      const bi = document.getElementById('wtx-type-in');
+      if (bo) bo.className = `py-2 rounded-full font-display font-extrabold text-xs transition ${type === 'out' ? 'bg-forest text-lime' : 'text-muted'}`;
+      if (bi) bi.className = `py-2 rounded-full font-display font-extrabold text-xs transition ${type === 'in' ? 'bg-lime text-ink' : 'text-muted'}`;
+      const catSel = document.getElementById('f-wtx-cat');
+      if (catSel && type === 'in') catSel.value = 'TopUp';
+      else if (catSel && type === 'out' && catSel.value === 'TopUp') catSel.value = 'Food';
+    }
+
+    function saveWalletTxForm(e, txId) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const w = ensureWalletState();
+      const obj = {
+        id: txId || ('wtx-' + Date.now()),
+        type: document.getElementById('f-wtx-type').value || 'out',
+        amount: Number(document.getElementById('f-wtx-amount').value || 0),
+        method: document.getElementById('f-wtx-method').value || 'Card',
+        title: document.getElementById('f-wtx-title').value.trim(),
+        where: document.getElementById('f-wtx-where').value.trim(),
+        category: document.getElementById('f-wtx-cat').value || 'Other',
+        date: document.getElementById('f-wtx-date').value || walletTodayIso(),
+        time: document.getElementById('f-wtx-time').value || '',
+        notes: document.getElementById('f-wtx-notes').value.trim()
+      };
+      if (txId) {
+        const idx = w.txs.findIndex(x => x.id === txId);
+        if (idx > -1) w.txs[idx] = obj;
+      } else {
+        w.txs.unshift(obj);
+      }
+      persist();
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast(obj.type === 'in' ? 'Money In logged!' : 'Spending logged!');
+    }
+
+    function deleteWalletTx(txId) {
+      if (!requireAdmin()) return;
+      const w = ensureWalletState();
+      w.txs = w.txs.filter(x => x.id !== txId);
+      persist();
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast('Transaction deleted');
+    }
+
+    function openWalletSettingsModal() {
+      if (!isAdmin) { showToast('View-only mode'); return; }
+      const w = ensureWalletState();
+      const curs = ['RM', '¥', 'JPY', '£', 'GBP', 'EUR', '€', 'USD', '$', 'SGD', 'KRW', 'THB', 'IDR', 'AUD', 'CNY', 'HKD'];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Wallet Preferences</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Currency &amp; Exchange Rate</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="saveWalletSettings(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Travel Currency</label>
+              <select id="f-w-cur" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+                ${[...new Set([w.currency, ...curs])].map(c => `<option value="${esc(c)}" ${w.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Home Currency</label>
+              <select id="f-w-home" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+                ${[...new Set([w.homeCurrency, ...curs])].map(c => `<option value="${esc(c)}" ${w.homeCurrency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Exchange Rate (1 Travel Currency = ? Home Currency)</label>
+            <input id="f-w-rate" type="number" step="any" min="0.0001" required value="${w.exchangeRate}" placeholder="e.g. 0.03"
+              class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-mono" />
+            <p class="text-[11px] text-muted mt-1">Example: If 100 JPY ≈ 3 RM, enter <b>0.03</b>.</p>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">Save Currency Settings</button>
+        </form>
+      `);
+    }
+
+    function saveWalletSettings(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const w = ensureWalletState();
+      w.currency = document.getElementById('f-w-cur').value;
+      w.homeCurrency = document.getElementById('f-w-home').value;
+      w.exchangeRate = Number(document.getElementById('f-w-rate').value || 1);
+      persist();
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast('Wallet currency updated!');
+    }
+
+    function openWalletConverterModal() {
+      const w = ensureWalletState();
+      const pax = Number(appState.meta?.paxCount || 2) || 2;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Smart Travel Tool</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Converter &amp; Split Bill</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="rounded-2xl bg-card border border-hairline p-4 space-y-3">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Price in ${esc(w.currency)}</label>
+              <input id="conv-amt" type="number" step="any" placeholder="e.g. 4500" oninput="updateWalletConverter()"
+                class="w-full mt-1 px-3.5 py-3 rounded-xl bg-white border border-hairline font-display font-extrabold text-lg text-ink" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Split Between (Pax)</label>
+                <input id="conv-pax" type="number" min="1" value="${pax}" oninput="updateWalletConverter()"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Rate (1 ${esc(w.currency)} → ${esc(w.homeCurrency)})</label>
+                <input id="conv-rate" type="number" step="any" value="${w.exchangeRate}" oninput="updateWalletConverter()"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-forest text-white p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Converted Total</div>
+              <div id="conv-out-total" class="font-display font-extrabold text-xl text-lime mt-0.5">${esc(w.homeCurrency)} 0.00</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Per Person</div>
+              <div id="conv-out-pax" class="font-display font-extrabold text-base text-white mt-0.5">${esc(w.currency)} 0.00</div>
+            </div>
+          </div>
+
+          ${isAdmin ? `
+            <button type="button" onclick="const v=Number(document.getElementById('conv-amt').value||0); const p=Math.max(1,Number(document.getElementById('conv-pax').value||1)); openWalletTxModal('out','', v>0 ? (v/p).toFixed(2) : '');"
+              class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">
+              Log My Share as Spending →
+            </button>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function updateWalletConverter() {
+      const w = ensureWalletState();
+      const amt = Number(document.getElementById('conv-amt')?.value || 0);
+      const pax = Math.max(1, Number(document.getElementById('conv-pax')?.value || 1));
+      const rate = Number(document.getElementById('conv-rate')?.value || 1);
+      const outTot = document.getElementById('conv-out-total');
+      const outPax = document.getElementById('conv-out-pax');
+      if (outTot) outTot.textContent = walletFmt(amt * rate, w.homeCurrency);
+      if (outPax) outPax.textContent = walletFmt(amt / pax, w.currency);
+    }
+
+    function exportWalletCsv() {
+      const w = ensureWalletState();
+      if (!w.txs.length) { showToast('No transactions to export'); return; }
+      const rows = [['Date', 'Time', 'Type', 'Title', 'Where', 'Category', 'Method', `Amount (${w.currency})`, 'Notes']];
+      w.txs.forEach(t => {
+        rows.push([
+          t.date || '', t.time || '', t.type === 'in' ? 'Incoming' : 'Outgoing',
+          t.title || '', t.where || '', t.category || '', t.method || '',
+          t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0),
+          t.notes || ''
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pinvara-wallet-${walletTodayIso()}.csv`;
+      a.click();
+      showToast('Wallet CSV exported!');
     }
 
     function renderAll() {

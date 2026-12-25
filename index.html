@@ -369,7 +369,7 @@
           <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
         </span>
         <span class="font-display font-extrabold text-base text-ink tracking-tight">Pinvara</span>
-        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-forest uppercase tracking-wider">Travel Planner</span>
+        
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition">
@@ -2885,29 +2885,206 @@
           #user-home-screen .tag-pay { background: var(--forest); color: #FFFFFF; }
           #user-home-screen .tag-prep { background: var(--surface-sage); color: var(--forest); }
           #user-home-screen .task-action-btn {
-            padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
-            background: var(--surface-soft); color: var(--ink);
+            padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+            background: #FFFFFF; color: var(--ink);
+            box-shadow: 0 2px 8px rgba(27, 59, 43, 0.06);
             font-family: var(--font-display); font-size: 0.74rem; font-weight: 800;
             cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
             transition: all 0.18s ease;
           }
           #user-home-screen .task-action-btn:hover { background: var(--forest); border-color: var(--forest); color: var(--lime); }
 
-          /* PROFILE PAGE (Clean & Focused) */
-          #user-home-screen .profile-wrap { max-width: 560px; margin: 0 auto; }
-          #user-home-screen .profile-hero-wrap { position: relative; padding-top: 46px; margin-bottom: 16px; }
-          #user-home-screen .profile-avatar-lg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 4; width: 92px; height: 92px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-weight: 800; font-size: 2rem; display: flex; align-items: center; justify-content: center; border: 4px solid var(--bg); box-shadow: 0 10px 24px rgba(27, 59, 43, 0.16); }
-          #user-home-screen .profile-card { padding: 58px 22px 24px; text-align: center; }
-          #user-home-screen .profile-name { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--ink); }
-          #user-home-screen .profile-handle { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-          #user-home-screen .organizer-pill { margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: var(--forest); color: var(--lime); font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+          /* PROFILE PAGE (TRAVELER PASSPORT & HUB DESIGN) */
+          #user-home-screen .profile-wrap { max-width: 880px; margin: 0 auto; }
+          #user-home-screen .profile-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+          }
+          @media (min-width: 820px) {
+            #user-home-screen .profile-grid {
+              grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+              gap: 20px;
+            }
+          }
+          #user-home-screen .profile-passport-card {
+            position: relative;
+            border-radius: 28px;
+            padding: 22px;
+            background: linear-gradient(155deg, #1E4431 0%, #12281D 100%);
+            color: #FFFFFF;
+            box-shadow: 0 18px 40px rgba(27, 59, 43, 0.22);
+            overflow: hidden;
+          }
+          #user-home-screen .profile-passport-card::after {
+            content: '';
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(210, 242, 74, 0.18) 0%, transparent 70%);
+            top: -70px;
+            right: -60px;
+            pointer-events: none;
+          }
+          #user-home-screen .pp-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+          }
+          #user-home-screen .profile-avatar-lg {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--lime);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--lime);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+          }
+          #user-home-screen .profile-name {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #FFFFFF;
+            line-height: 1.15;
+          }
+          #user-home-screen .profile-handle {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.74);
+            margin-top: 3px;
+          }
+          #user-home-screen .organizer-pill {
+            margin-top: 8px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(210, 242, 74, 0.18);
+            border: 1px solid rgba(210, 242, 74, 0.36);
+            color: var(--lime);
+            font-family: var(--font-display);
+            font-size: 0.68rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+          }
+          #user-home-screen .pp-stats {
+            position: relative;
+            z-index: 2;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+          }
+          #user-home-screen .pp-stat-box {
+            border-radius: 16px;
+            padding: 10px 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            text-align: center;
+          }
+          #user-home-screen .pp-stat-val {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.08rem;
+            color: var(--lime);
+            line-height: 1.1;
+          }
+          #user-home-screen .pp-stat-lbl {
+            font-size: 0.64rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.74);
+            margin-top: 3px;
+            display: block;
+          }
+          #user-home-screen .profile-section-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 18px rgba(27, 59, 43, 0.04);
+          }
+          #user-home-screen .profile-sec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+          }
+          #user-home-screen .profile-sec-title {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--ink);
+          }
+          #user-home-screen .profile-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+          }
+          #user-home-screen .profile-quick-tile {
+            border-radius: 18px;
+            padding: 13px 12px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+          }
+          #user-home-screen .profile-quick-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--forest);
+            box-shadow: 0 8px 18px rgba(27, 59, 43, 0.08);
+          }
+          #user-home-screen .pq-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          #user-home-screen .stamp-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+          }
+          #user-home-screen .stamp-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--ink);
+          }
           #user-home-screen .pb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
           #user-home-screen .pb-title { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: #FFFFFF; }
           #user-home-screen .pb-sub { font-size: 0.74rem; color: rgba(255, 255, 255, 0.74); margin-top: 2px; }
           #user-home-screen .pb-btn { padding: 8px 14px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 0.74rem; font-weight: 800; cursor: pointer; flex-shrink: 0; transition: background 0.18s ease, transform 0.18s ease; }
           #user-home-screen .pb-btn:hover { background: var(--lime-hover); transform: translateY(-1px); }
           #user-home-screen .menu-card { padding: 6px 18px; }
-          #user-home-screen .menu-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 15px 2px; color: var(--ink); font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: color 0.18s ease; }
+          #user-home-screen .menu-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 14px 2px; color: var(--ink); font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: color 0.18s ease; }
           #user-home-screen .menu-row:last-child { border-bottom: 0; }
           #user-home-screen .menu-row:hover { color: var(--forest); }
           #user-home-screen .menu-row-left { display: flex; align-items: center; gap: 12px; }
@@ -4254,47 +4431,158 @@
         `;
       }
 
-      // ---- TAB 4: PROFILE (Clean & Minimal) ----
+      // ---- TAB 4: PROFILE (Traveler Passport & Activity Hub) ----
       else if (page === 'profile') {
         const docsCount = userDocs.length;
         const alertDocs = userDocs.filter(d => evaluateDocumentStatus(d, list).urgency <= 2).length;
+        const uniqCountriesMap = {};
+        const uniqCitiesSet = new Set();
+        list.forEach(t => {
+          const code = (t.countryCode || '').toLowerCase();
+          const label = t.country || (code && WORLD_COUNTRIES_COORDS[code]?.label) || '';
+          if (code || label) uniqCountriesMap[code || label] = { code, label: label || code.toUpperCase() };
+          (t.cities || []).forEach(c => { if (c && c.name) uniqCitiesSet.add(c.name.trim().toLowerCase()); });
+        });
+        const visitedCountries = Object.values(uniqCountriesMap);
+        const worldPct = Math.max(visitedCountries.length ? 1 : 0, Math.round((visitedCountries.length / 195) * 100));
+        const scData = getSuitcaseData(currentUser?.uid);
+        const pendingCount = actionTasks.length;
 
         bodyBox.innerHTML = `
           <div class="profile-wrap">
-            <div class="page-header" style="margin-bottom:12px;">
+            <div class="page-header" style="margin-bottom:14px;">
               <h1 class="page-title">Profile</h1>
+              <button type="button" class="filter-pill" onclick="openAccountCard()" style="background:#FFFFFF;">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>
+                <span>Edit</span>
+              </button>
             </div>
 
-            <div class="profile-hero-wrap">
-              <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">
-                ${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}
-              </div>
-              <div class="pv-card profile-card">
-                <div class="profile-name truncate">${esc(who)}</div>
-                <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
-                <span class="organizer-pill"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
-              </div>
-            </div>
+            <div class="profile-grid">
+              <!-- Left Column: Traveler Passport Card + Visited Stamps -->
+              <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+                <section class="profile-passport-card">
+                  <div class="pp-top">
+                    <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">
+                      ${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div class="profile-name truncate">${esc(who)}</div>
+                      <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
+                      <span class="organizer-pill"><i data-lucide="compass" class="w-3 h-3"></i>Trip Organizer</span>
+                    </div>
+                  </div>
 
-            <!-- Grouped Settings Menu -->
-            <div class="pv-card menu-card">
-              <button type="button" class="menu-row" onclick="openAccountCard()">
-                <span class="menu-row-left"><i data-lucide="user-pen" class="w-4 h-4 text-[#1B3B2B]"></i>Edit Profile</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
-              </button>
-              <button type="button" class="menu-row" onclick="openAllDocumentsModal()">
-                <span class="menu-row-left"><i data-lucide="shield-check" class="w-4 h-4 text-[#1B3B2B]"></i>Private Document Vault</span>
-                <span style="display:inline-flex;align-items:center;gap:8px;">
-                  ${alertDocs > 0
-                    ? `<span style="padding:3px 9px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:0.68rem;font-weight:800;">${alertDocs} alert${alertDocs === 1 ? '' : 's'}</span>`
-                    : (docsCount > 0 ? `<span style="padding:3px 9px;border-radius:999px;background:var(--surface-sage);color:var(--forest);font-size:0.68rem;font-weight:800;">${docsCount} saved</span>` : '')}
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
-                </span>
-              </button>
-              <button type="button" class="menu-row" onclick="signOutUser()" style="color:#B91C1C;">
-                <span class="menu-row-left"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-              </button>
+                  <div class="pp-stats">
+                    <div class="pp-stat-box">
+                      <div class="pp-stat-val">${list.length}</div>
+                      <span class="pp-stat-lbl">Trips</span>
+                    </div>
+                    <div class="pp-stat-box">
+                      <div class="pp-stat-val">${visitedCountries.length}</div>
+                      <span class="pp-stat-lbl">Countries</span>
+                    </div>
+                    <div class="pp-stat-box">
+                      <div class="pp-stat-val">${uniqCitiesSet.size}</div>
+                      <span class="pp-stat-lbl">Cities</span>
+                    </div>
+                    <div class="pp-stat-box">
+                      <div class="pp-stat-val">${worldPct}%</div>
+                      <span class="pp-stat-lbl">World</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Passport Stamps & Suitcase Summary -->
+                <section class="profile-section-card">
+                  <div class="profile-sec-head">
+                    <span class="profile-sec-title">Travel Stamps &amp; Collection</span>
+                    <button type="button" class="see-all-btn" onclick="trGo('map')">View Map</button>
+                  </div>
+                  ${visitedCountries.length ? `
+                    <div class="stamp-chips">
+                      ${visitedCountries.map(vc => `
+                        <span class="stamp-chip">
+                          ${vc.code ? `<img src="https://flagcdn.com/w40/${esc(vc.code)}.png" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;" />` : `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>`}
+                          <span>${esc(vc.label)}</span>
+                        </span>
+                      `).join('')}
+                      <span class="stamp-chip" style="background:var(--surface-sage);color:var(--forest);">
+                        <i data-lucide="luggage" class="w-3.5 h-3.5"></i>
+                        <span>${scData.stickers.length} sticker${scData.stickers.length === 1 ? '' : 's'}</span>
+                      </span>
+                    </div>
+                  ` : `
+                    <div style="font-size:0.8rem;color:var(--muted);line-height:1.45;">
+                      No destination stamps yet — create your first trip or decorate your suitcase on the Home tab!
+                    </div>
+                  `}
+                </section>
+              </div>
+
+              <!-- Right Column: Quick Shortcuts + Document Vault & Account Settings -->
+              <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+                <section class="profile-section-card">
+                  <div class="profile-sec-head">
+                    <span class="profile-sec-title">Quick Actions</span>
+                  </div>
+                  <div class="profile-quick-grid">
+                    <button type="button" class="profile-quick-tile" onclick="openTemplateChoiceModal(currentUser)">
+                      <span class="pq-icon" style="background:var(--lime);color:var(--ink);"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                      <div style="min-width:0;">
+                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">New Trip</div>
+                        <div style="font-size:0.68rem;color:var(--muted);">Start planning</div>
+                      </div>
+                    </button>
+                    <button type="button" class="profile-quick-tile" onclick="openAllDocumentsModal()">
+                      <span class="pq-icon" style="background:var(--forest);color:var(--lime);"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                      <div style="min-width:0;">
+                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Doc Vault</div>
+                        <div style="font-size:0.68rem;color:${alertDocs ? '#B91C1C' : 'var(--muted)'};font-weight:${alertDocs ? '700' : '500'};">${alertDocs ? `${alertDocs} alert${alertDocs === 1 ? '' : 's'}` : `${docsCount} saved`}</div>
+                      </div>
+                    </button>
+                    <button type="button" class="profile-quick-tile" onclick="trGo('task')">
+                      <span class="pq-icon" style="background:var(--surface-sage);color:var(--forest);"><i data-lucide="check-square" class="w-4 h-4"></i></span>
+                      <div style="min-width:0;">
+                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Tasks</div>
+                        <div style="font-size:0.68rem;color:var(--muted);">${pendingCount} pending</div>
+                      </div>
+                    </button>
+                    <button type="button" class="profile-quick-tile" onclick="openPlannersModal()">
+                      <span class="pq-icon" style="background:#F4ECDC;color:#5B5344;"><i data-lucide="folder" class="w-4 h-4"></i></span>
+                      <div style="min-width:0;">
+                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Planners</div>
+                        <div style="font-size:0.68rem;color:var(--muted);">${list.length} folder${list.length === 1 ? '' : 's'}</div>
+                      </div>
+                    </button>
+                  </div>
+                </section>
+
+                <!-- Account & Security Menu -->
+                <div class="pv-card menu-card">
+                  <button type="button" class="menu-row" onclick="openAccountCard()">
+                    <span class="menu-row-left"><i data-lucide="user-pen" class="w-4 h-4 text-[#1B3B2B]"></i>Edit Profile &amp; Photo</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+                  </button>
+                  <button type="button" class="menu-row" onclick="openAllDocumentsModal()">
+                    <span class="menu-row-left"><i data-lucide="file-lock-2" class="w-4 h-4 text-[#1B3B2B]"></i>Private Document Vault</span>
+                    <span style="display:inline-flex;align-items:center;gap:8px;">
+                      ${alertDocs > 0
+                        ? `<span style="padding:3px 9px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:0.68rem;font-weight:800;">${alertDocs} alert${alertDocs === 1 ? '' : 's'}</span>`
+                        : (docsCount > 0 ? `<span style="padding:3px 9px;border-radius:999px;background:var(--surface-sage);color:var(--forest);font-size:0.68rem;font-weight:800;">${docsCount} saved</span>` : '')}
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+                    </span>
+                  </button>
+                  <button type="button" class="menu-row" onclick="openPlannersModal()">
+                    <span class="menu-row-left"><i data-lucide="folders" class="w-4 h-4 text-[#1B3B2B]"></i>Manage Trip Folders</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
+                  </button>
+                  <button type="button" class="menu-row" onclick="signOutUser()" style="color:#B91C1C;">
+                    <span class="menu-row-left"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         `;
@@ -4523,7 +4811,7 @@
                 <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, UK, Bali)..."
                   oninput="filterWizardCountries(this.value)"
-                  class="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-canvas border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-forest" />
+                  class="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink shadow-2xs focus:outline-none focus:border-forest" />
               </div>
               <div id="wiz-country-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
             </div>
@@ -4535,54 +4823,60 @@
           <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-7 flex flex-col gap-4 overflow-hidden">
             <div class="shrink-0 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-forest">Step 2 · Stops &amp; Dates</span>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-hairline">
+                <span class="inline-block px-3 py-1 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">Step 2 · Stops &amp; Dates</span>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-hairline">
                   <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-4 h-3 object-cover rounded-[2px]" />
                   <span class="text-[11px] font-display font-bold text-ink">${esc(c.name)}</span>
                 </div>
               </div>
               <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Cities &amp; dates</h1>
-              <p class="text-xs text-muted">Add the cities you'll visit in ${esc(c.name)}.</p>
+              <p class="text-xs text-muted">Fill in every city name, start date, and end date in ${esc(c.name)}.</p>
             </div>
 
-            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-3 overflow-hidden">
-              <div class="shrink-0 flex items-center justify-between bg-canvas px-3.5 py-2.5 rounded-2xl border border-hairline">
-                <span class="font-display font-bold text-xs sm:text-sm text-ink">Number of cities</span>
+            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_14px_34px_rgba(27,59,43,0.08)] flex flex-col justify-between gap-3 overflow-hidden">
+              <div class="shrink-0 flex items-center justify-between bg-forest text-white px-4 py-2.5 rounded-2xl">
+                <span class="font-display font-bold text-xs sm:text-sm">Number of cities</span>
                 <div class="flex items-center gap-2.5">
-                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-8 h-8 rounded-full bg-white border border-hairline hover:bg-softpill font-bold text-base text-ink flex items-center justify-center">−</button>
-                  <span class="font-display font-extrabold text-base text-forest w-5 text-center">${_wiz.cityCount}</span>
-                  <button type="button" onclick="adjustWizCityCount(1)" class="w-8 h-8 rounded-full bg-forest text-lime font-bold text-base flex items-center justify-center">+</button>
+                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-base text-white flex items-center justify-center transition">−</button>
+                  <span class="font-display font-extrabold text-base text-lime w-5 text-center">${_wiz.cityCount}</span>
+                  <button type="button" onclick="adjustWizCityCount(1)" class="w-8 h-8 rounded-full bg-lime hover:bg-lime-dark text-ink font-bold text-base flex items-center justify-center transition">+</button>
                 </div>
               </div>
 
-              <div class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5" id="wiz-cities-list">
+              <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-0.5" id="wiz-cities-list">
                 ${_wiz.cities.map((ct, idx) => `
-                  <div class="rounded-2xl bg-canvas border border-hairline p-3.5 space-y-2.5">
-                    <span class="inline-block text-[10px] font-display font-extrabold uppercase tracking-wider text-forest">City 0${idx + 1}</span>
-                    <input type="text" placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'})" value="${esc(ct.name)}"
-                      oninput="_wiz.cities[${idx}].name = this.value"
+                  <div class="rounded-2xl bg-card border border-hairline p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">City 0${idx + 1}</span>
+                      <span class="text-[10px] font-semibold text-muted">Required *</span>
+                    </div>
+                    <input type="text" required placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'}) *" value="${esc(ct.name)}"
+                      oninput="_wiz.cities[${idx}].name = this.value; clearWizErr('wiz-step2-err')"
                       class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-forest" />
                     <div class="grid grid-cols-2 gap-2.5">
                       <div class="min-w-0">
-                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">Start date</label>
-                        <input type="date" value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value"
-                          style="min-height: 40px;"
-                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left" />
+                        <label class="block text-[10px] font-bold uppercase text-forest mb-1">Start date *</label>
+                        <input type="date" required value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value; clearWizErr('wiz-step2-err')"
+                          style="min-height: 40px; background-color: #FFFFFF;"
+                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left focus:outline-none focus:border-forest" />
                       </div>
                       <div class="min-w-0">
-                        <label class="block text-[10px] font-bold uppercase text-muted mb-1">End date</label>
-                        <input type="date" value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value"
-                          style="min-height: 40px;"
-                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left" />
+                        <label class="block text-[10px] font-bold uppercase text-forest mb-1">End date *</label>
+                        <input type="date" required value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value; clearWizErr('wiz-step2-err')"
+                          style="min-height: 40px; background-color: #FFFFFF;"
+                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left focus:outline-none focus:border-forest" />
                       </div>
                     </div>
                   </div>
                 `).join('')}
               </div>
 
-              <button type="button" onclick="proceedWizToStep3()" class="shrink-0 w-full py-3.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs sm:text-sm transition shadow-md">
-                Continue →
-              </button>
+              <div class="shrink-0 space-y-2">
+                <div id="wiz-step2-err" class="hidden px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs sm:text-sm transition shadow-md">
+                  Continue →
+                </button>
+              </div>
             </div>
           </main>`;
       } else if (_wiz.step === 3) {
@@ -4591,30 +4885,41 @@
           ${stepHeader('_wiz.step=2; renderTripWizard()', 3)}
           <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col justify-between gap-4 overflow-hidden">
             <div class="shrink-0 space-y-1">
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-forest">Step 3 · Final Touch</span>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Name your trip</h1>
-              <p class="text-xs text-muted">Give your ${esc(c.name)} folder a title and optional notes.</p>
-            </div>
-
-            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-6 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-4">
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-muted mb-1.5">Trip name</label>
-                  <input id="wiz-trip-name" type="text" maxlength="60" value="${esc(_wiz.tripName || `${c.name} Adventure 2027`)}"
-                    oninput="_wiz.tripName = this.value"
-                    placeholder="e.g. ${esc(c.name)} Adventure 2027"
-                    class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-forest" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-muted mb-1.5">Trip notes (optional)</label>
-                  <textarea id="wiz-trip-notes" rows="3" placeholder="e.g. Family trip with kids, food & sightseeing..."
-                    oninput="_wiz.notes = this.value"
-                    class="w-full px-4 py-3 rounded-2xl bg-canvas border border-hairline text-xs sm:text-sm text-ink focus:outline-none focus:border-forest">${esc(_wiz.notes)}</textarea>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">Step 3 · Final Touch</span>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-hairline">
+                  <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-4 h-3 object-cover rounded-[2px]" />
+                  <span class="text-[11px] font-display font-bold text-ink">${esc(c.name)}</span>
                 </div>
               </div>
-              <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="shrink-0 w-full py-3.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs sm:text-sm transition shadow-md">
-                Create Trip Folder
-              </button>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Name your trip</h1>
+              <p class="text-xs text-muted">Give your ${esc(c.name)} folder a title and short trip description to finish.</p>
+            </div>
+
+            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-6 border border-hairline shadow-[0_14px_34px_rgba(27,59,43,0.08)] flex flex-col justify-between gap-4">
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-card border border-hairline p-4 space-y-3.5">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-forest mb-1.5">Trip name *</label>
+                    <input id="wiz-trip-name" type="text" required maxlength="60" value="${esc(_wiz.tripName)}"
+                      oninput="_wiz.tripName = this.value; clearWizErr('wiz-step3-err')"
+                      placeholder="e.g. ${esc(c.name)} Adventure 2027"
+                      class="w-full px-4 py-3 rounded-xl bg-white border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-forest mb-1.5">Trip notes *</label>
+                    <textarea id="wiz-trip-notes" rows="3" required placeholder="e.g. Family trip with kids, food & sightseeing..."
+                      oninput="_wiz.notes = this.value; clearWizErr('wiz-step3-err')"
+                      class="w-full px-4 py-3 rounded-xl bg-white border border-hairline text-xs sm:text-sm text-ink focus:outline-none focus:border-forest">${esc(_wiz.notes)}</textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="shrink-0 space-y-2">
+                <div id="wiz-step3-err" class="hidden px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs sm:text-sm transition shadow-md">
+                  Create Trip Folder
+                </button>
+              </div>
             </div>
           </main>`;
       } else if (_wiz.step === 4) {
@@ -4703,7 +5008,7 @@
       const c = TRIP_COUNTRIES.find(x => x.code === code);
       if (!c) return;
       _wiz.country = c;
-      _wiz.tripName = `${c.name} Adventure 2027`;
+      _wiz.tripName = '';
       _wiz.step = 2;
       renderTripWizard();
     }
@@ -4716,7 +5021,43 @@
       renderTripWizard();
     }
 
+    function clearWizErr(id) {
+      const box = document.getElementById(id);
+      if (box) { box.textContent = ''; box.classList.add('hidden'); }
+    }
+
+    function showWizErr(id, msg) {
+      const box = document.getElementById(id);
+      if (box) { box.textContent = msg; box.classList.remove('hidden'); }
+      showToast(msg);
+    }
+
     function proceedWizToStep3() {
+      if (!_wiz.country) {
+        showToast('Please select a country first');
+        _wiz.step = 1;
+        renderTripWizard();
+        return;
+      }
+      for (let i = 0; i < _wiz.cities.length; i++) {
+        const ct = _wiz.cities[i] || {};
+        if (!String(ct.name || '').trim()) {
+          showWizErr('wiz-step2-err', `Please enter a name for City 0${i + 1}.`);
+          return;
+        }
+        if (!ct.start) {
+          showWizErr('wiz-step2-err', `Please select a start date for City 0${i + 1}.`);
+          return;
+        }
+        if (!ct.end) {
+          showWizErr('wiz-step2-err', `Please select an end date for City 0${i + 1}.`);
+          return;
+        }
+        if (ct.end < ct.start) {
+          showWizErr('wiz-step2-err', `End date for City 0${i + 1} cannot be before its start date.`);
+          return;
+        }
+      }
       _wiz.step = 3;
       renderTripWizard();
     }
@@ -4747,13 +5088,27 @@
     }
 
     async function finalizeNewWizardTrip() {
-      if (!currentUser || !_wiz.country) return;
+      if (!currentUser || !_wiz.country) {
+        showToast('Please complete Step 1 first');
+        return;
+      }
+      const name = (document.getElementById('wiz-trip-name')?.value || '').trim();
+      const notes = (document.getElementById('wiz-trip-notes')?.value || '').trim();
+      if (!name) {
+        showWizErr('wiz-step3-err', 'Please enter a trip name before continuing.');
+        document.getElementById('wiz-trip-name')?.focus();
+        return;
+      }
+      if (!notes) {
+        showWizErr('wiz-step3-err', 'Please add trip notes before continuing.');
+        document.getElementById('wiz-trip-notes')?.focus();
+        return;
+      }
       const btn = document.getElementById('wiz-finish-btn');
       if (btn) { btn.disabled = true; btn.textContent = 'Creating your trip…'; }
 
-      const name = (document.getElementById('wiz-trip-name')?.value || _wiz.tripName || `${_wiz.country.name} Trip`).trim();
       _wiz.tripName = name;
-      _wiz.notes = (document.getElementById('wiz-trip-notes')?.value || '').trim();
+      _wiz.notes = notes;
 
       const c = _wiz.country;
       // Build a genuinely empty planner (zero Japan/sample items!)
@@ -7083,24 +7438,26 @@
             #intro-screen .intro-cta { width: 240px; }
           }
 
-          /* PAGE 3: SIGN IN / SIGN UP (CLEAN RESPONSIVE PINVARA AUTH) */
+          /* PAGE 3: SIGN IN / SIGN UP (SCULPTED FOREST HEADER + SAGE BODY CARD) */
           #intro-screen #pv-page-auth {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: var(--bg);
-            padding: 18px 16px 28px;
+            background:
+              radial-gradient(circle at 50% 0%, rgba(210, 242, 74, 0.16) 0%, transparent 46%),
+              var(--bg);
+            padding: 18px 16px 30px;
             overflow-y: auto;
             overflow-x: hidden;
           }
           #intro-screen .auth-shell {
             width: 100%;
-            max-width: 440px;
+            max-width: 456px;
             margin: auto;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
           }
           #intro-screen .auth-topbar {
             width: 100%;
@@ -7111,39 +7468,78 @@
           }
           #intro-screen .auth-card {
             width: 100%;
-            border-radius: 30px;
+            border-radius: 32px;
             overflow: hidden;
             background: var(--surface);
             border: 1.5px solid var(--border);
-            box-shadow: 0 20px 48px rgba(27, 59, 43, 0.1);
-            display: grid;
-            grid-template-columns: 1fr;
-          }
-          #intro-screen .auth-brand-panel {
-            display: none;
-          }
-          #intro-screen .auth-form-panel {
-            padding: 24px 20px 26px;
+            box-shadow: 0 24px 56px rgba(27, 59, 43, 0.13);
             display: flex;
             flex-direction: column;
-            justify-content: center;
+          }
+          #intro-screen .auth-hero-band {
+            position: relative;
+            padding: 26px 24px 22px;
+            background: linear-gradient(155deg, #1F4733 0%, #132B1F 100%);
+            color: #FFFFFF;
+            overflow: hidden;
+          }
+          #intro-screen .auth-hero-band::before {
+            content: '';
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(210, 242, 74, 0.22) 0%, transparent 70%);
+            top: -70px;
+            right: -50px;
+            pointer-events: none;
+          }
+          #intro-screen .auth-hero-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+          }
+          #intro-screen .auth-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #FFFFFF;
+          }
+          #intro-screen .auth-pill-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--lime);
           }
           #intro-screen .auth-seg {
+            position: relative;
+            z-index: 2;
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 4px;
             padding: 4px;
             border-radius: 999px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
-            margin-bottom: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            margin-top: 18px;
           }
           #intro-screen .auth-seg-btn {
-            height: 38px;
+            height: 36px;
             border-radius: 999px;
             border: 0;
             background: transparent;
-            color: var(--muted);
+            color: rgba(255, 255, 255, 0.76);
             font-family: var(--font-display);
             font-size: 0.8rem;
             font-weight: 700;
@@ -7151,24 +7547,32 @@
             transition: all 0.2s ease;
           }
           #intro-screen .auth-seg-btn.on {
-            background: var(--forest);
-            color: var(--lime);
-            box-shadow: 0 4px 12px rgba(27, 59, 43, 0.18);
+            background: var(--lime);
+            color: var(--ink);
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
           }
           #intro-screen .auth-heading {
+            position: relative;
+            z-index: 2;
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.55rem;
+            font-size: 1.6rem;
             letter-spacing: -0.03em;
-            color: var(--ink);
+            color: #FFFFFF;
             line-height: 1.15;
           }
           #intro-screen .auth-subtitle {
+            position: relative;
+            z-index: 2;
             margin-top: 6px;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             line-height: 1.48;
-            color: var(--muted);
-            margin-bottom: 18px;
+            color: rgba(234, 240, 229, 0.82);
+          }
+          #intro-screen .auth-form-panel {
+            padding: 22px 22px 24px;
+            background: var(--surface);
           }
           #intro-screen .auth-form {
             width: 100%;
@@ -7180,11 +7584,21 @@
             position: relative;
             width: 100%;
           }
+          #intro-screen .pv-input-ico {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+          }
           #intro-screen .pv-input {
             width: 100%;
             height: 48px;
-            padding: 0 16px;
-            border-radius: 14px;
+            padding: 0 16px 0 42px;
+            border-radius: 15px;
             border: 1.5px solid var(--border);
             background: #FFFFFF;
             color: var(--ink);
@@ -7248,8 +7662,8 @@
             height: 50px;
             border-radius: 999px;
             border: 0;
-            background: var(--forest);
-            color: var(--lime);
+            background: var(--lime);
+            color: var(--ink);
             font-family: var(--font-display);
             font-weight: 800;
             font-size: 0.94rem;
@@ -7258,11 +7672,11 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 12px 24px rgba(27, 59, 43, 0.2);
+            box-shadow: 0 10px 22px rgba(27, 59, 43, 0.14);
             transition: transform 0.18s ease, background 0.18s ease;
           }
           #intro-screen .auth-primary-btn:hover:not(:disabled) {
-            background: var(--forest-mid);
+            background: var(--lime-hover);
             transform: translateY(-1px);
           }
           #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
@@ -7290,101 +7704,10 @@
             text-underline-offset: 3px;
             margin-left: 4px;
           }
-
-          @media (min-width: 900px) {
-            #intro-screen .auth-shell {
-              max-width: 920px;
-              gap: 18px;
-            }
-            #intro-screen .auth-card {
-              grid-template-columns: 0.94fr 1.06fr;
-              min-height: 520px;
-            }
-            #intro-screen .auth-brand-panel {
-              display: flex;
-              flex-direction: column;
-              justify-content: space-between;
-              padding: 36px 34px;
-              background: linear-gradient(155deg, #1E4230 0%, #132A1F 100%);
-              color: #FFFFFF;
-              position: relative;
-              overflow: hidden;
-            }
-            #intro-screen .auth-brand-panel::after {
-              content: '';
-              position: absolute;
-              width: 240px;
-              height: 240px;
-              border-radius: 50%;
-              background: radial-gradient(circle, rgba(210, 242, 74, 0.16) 0%, transparent 70%);
-              bottom: -70px;
-              right: -70px;
-              pointer-events: none;
-            }
-            #intro-screen .auth-brand-kicker {
-              display: inline-flex;
-              align-items: center;
-              gap: 7px;
-              width: fit-content;
-              padding: 6px 13px;
-              border-radius: 999px;
-              background: rgba(210, 242, 74, 0.16);
-              border: 1px solid rgba(210, 242, 74, 0.35);
-              color: #D2F24A;
-              font-family: var(--font-display);
-              font-size: 0.7rem;
-              font-weight: 800;
-              letter-spacing: 0.08em;
-              text-transform: uppercase;
-            }
-            #intro-screen .auth-brand-title {
-              font-family: var(--font-display);
-              font-weight: 800;
-              font-size: 2rem;
-              line-height: 1.12;
-              letter-spacing: -0.03em;
-              margin-top: 18px;
-              color: #FFFFFF;
-            }
-            #intro-screen .auth-brand-sub {
-              margin-top: 12px;
-              font-size: 0.9rem;
-              line-height: 1.55;
-              color: rgba(255, 255, 255, 0.78);
-            }
-            #intro-screen .auth-perks {
-              margin-top: 28px;
-              display: flex;
-              flex-direction: column;
-              gap: 11px;
-              position: relative;
-              z-index: 2;
-            }
-            #intro-screen .auth-perk {
-              display: flex;
-              align-items: center;
-              gap: 10px;
-              font-size: 0.84rem;
-              font-weight: 600;
-              color: rgba(255, 255, 255, 0.92);
-            }
-            #intro-screen .auth-perk-dot {
-              width: 24px;
-              height: 24px;
-              border-radius: 8px;
-              background: rgba(210, 242, 74, 0.18);
-              color: #D2F24A;
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 0.75rem;
-              font-weight: 800;
-              flex-shrink: 0;
-            }
-            #intro-screen .auth-form-panel {
-              padding: 36px 40px;
-            }
-            #intro-screen .auth-heading { font-size: 1.85rem; }
+          @media (min-width: 640px) {
+            #intro-screen .auth-hero-band { padding: 30px 30px 24px; }
+            #intro-screen .auth-form-panel { padding: 26px 30px 28px; }
+            #intro-screen .auth-heading { font-size: 1.75rem; }
           }
         </style>
 
@@ -7395,7 +7718,7 @@
               <div class="brand-mark">
                 <img src="./logo.png?v=2" alt="Pinvara Logo" class="brand-logo-img" onerror="this.style.display='none'" />
                 <span class="brand-word">Pinvara</span>
-                <span class="brand-tag">Travel Planner</span>
+                
               </div>
               <div class="nav-actions">
                 <button type="button" class="nav-btn-ghost" onclick="pvShowAuth('login')">Sign In</button>
@@ -7542,7 +7865,7 @@
                   <path d="m15 18-6-6 6-6"/>
                 </svg>
               </button>
-              <span class="intro-brand-desktop"><span class="brand-dot"></span>Pinvara</span>
+              
               <button type="button" class="intro-skip-btn" onclick="pvShowAuth('signup')">Skip</button>
             </div>
 
@@ -7578,7 +7901,7 @@
           </div>
         </section>
 
-        <!-- PAGE 3: SIGN IN / SIGN UP PAGE (CLEAN RESPONSIVE PINVARA AUTH) -->
+        <!-- PAGE 3: SIGN IN / SIGN UP PAGE (SCULPTED FOREST HEADER + SAGE BODY CARD) -->
         <section id="pv-page-auth" class="pv-page" aria-label="Sign In or Sign Up">
           <div class="auth-shell">
             <div class="auth-topbar">
@@ -7595,39 +7918,39 @@
             </div>
 
             <div class="auth-card">
-              <!-- Desktop Left Brand Panel -->
-              <div class="auth-brand-panel">
-                <div>
-                  <span class="auth-brand-kicker">Group Travel Planner</span>
-                  <h2 class="auth-brand-title">Plan every trip together, in one calm space.</h2>
-                  <p class="auth-brand-sub">Keep flights, stays, day-by-day itineraries, checklists, and shared budgets organized for your whole crew.</p>
+              <!-- Deep Forest Sculpted Header -->
+              <div class="auth-hero-band">
+                <div class="auth-hero-top">
+                  <span class="auth-pill-badge"><span class="dot"></span><span>Pinvara Account</span></span>
                 </div>
+                <h2 class="auth-heading" id="pv-auth-heading">Let's Get Started</h2>
+                <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
 
-                <div class="auth-perks">
-                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>All boarding passes &amp; stays in one hub</span></div>
-                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>Live read-only share link for family</span></div>
-                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>Custom suitcase &amp; visited world map</span></div>
-                </div>
-              </div>
-
-              <!-- Form Panel (Mobile & Desktop) -->
-              <div class="auth-form-panel">
                 <div class="auth-seg" role="tablist" aria-label="Authentication mode">
                   <button type="button" id="pv-tab-login" class="auth-seg-btn" onclick="pvShowAuth('login')">Sign In</button>
                   <button type="button" id="pv-tab-signup" class="auth-seg-btn on" onclick="pvShowAuth('signup')">Sign Up</button>
                 </div>
+              </div>
 
-                <h2 class="auth-heading" id="pv-auth-heading">Let's Get Started</h2>
-                <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
-
+              <!-- Soft Sage Form Body with Crisp White Icon Inputs -->
+              <div class="auth-form-panel">
                 <form class="auth-form" onsubmit="pvAuthSubmit(event)">
                   <div class="pv-input-wrap" id="pv-name-wrap">
+                    <span class="pv-input-ico" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
                     <input id="pv-name" class="pv-input" type="text" autocomplete="name" placeholder="Your name" maxlength="40" required />
                   </div>
                   <div class="pv-input-wrap">
+                    <span class="pv-input-ico" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    </span>
                     <input id="pv-email" class="pv-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" required />
                   </div>
                   <div class="pv-input-wrap">
+                    <span class="pv-input-ico" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
                     <input id="pv-pass" class="pv-input" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" minlength="6" required style="padding-right: 44px;" />
                     <button type="button" class="pv-pw-toggle" id="pv-eye" aria-label="Show password" onclick="pvTogglePass()">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

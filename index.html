@@ -45,15 +45,15 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            canvas: '#F5F8F2',
-            card: '#FFFFFF',
+            canvas: '#EEF4E8',
+            card: '#F5F9F1',
             ink: '#131E18',
             forest: '#1B3B2B',
-            muted: '#65756B',
+            muted: '#5D6E63',
             lime: '#D2F24A',
             'lime-dark': '#C4E738',
-            softpill: '#EAF0E5',
-            hairline: '#E0E7DA',
+            softpill: '#E4EEDB',
+            hairline: '#D4E1C8',
             ambertag: '#1B3B2B',
           }
         }
@@ -62,7 +62,7 @@
   </script>
   <style>
     html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
-    body { background-color: #F5F8F2; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
+    body { background-color: #FFFFFF; color: #131E18; font-family: 'DM Sans', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
@@ -260,8 +260,8 @@
       width: 100%;
       min-width: 0;
       overflow: hidden;
-      background: #FFFFFF;
-      border: 1.5px solid #E0E7DA;
+      background: #F4F8F0;
+      border: 1.5px solid #D4E1C8;
       border-radius: 18px;
       padding: 12px;
       display: flex;
@@ -278,7 +278,7 @@
     .pv-cat-card:hover {
       transform: translateY(-2px);
       border-color: #1B3B2B;
-      background: #F5F8F2;
+      background: #E7F0DF;
       box-shadow: 0 10px 24px rgba(27, 59, 43, 0.08);
     }
     .pv-cat-icon {
@@ -305,9 +305,9 @@
       width: 42px;
       height: 42px;
       border-radius: 999px;
-      border: 1px solid #E0E7DA;
-      background: #FFFFFF;
-      color: #131E18;
+      border: 1px solid #D4E1C8;
+      background: #EAF1E3;
+      color: #1B3B2B;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -338,8 +338,8 @@
       height: 40px;
       padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid #E0E7DA;
-      background: #FFFFFF;
+      border: 1px solid #D4E1C8;
+      background: #EAF1E3;
       color: #1B3B2B;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
@@ -361,7 +361,7 @@
     <!-- ========================================================================= -->
   <!-- PUBLIC WELCOME / INTRO & TUTORIAL LANDING PAGE (Hidden when viewing trip) -->
   <!-- ========================================================================= -->
-  <div id="landing-page" class="hidden min-h-screen w-full" style="background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed;">
+  <div id="landing-page" class="hidden min-h-screen w-full" style="background: #FFFFFF;">
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-hairline/70 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -369,13 +369,13 @@
           <img src="./logo.png?v=2" alt="Pinvara" class="w-full h-full object-cover" onerror="this.style.display='none'" />
         </span>
         <span class="font-display font-extrabold text-base text-ink tracking-tight">Pinvara</span>
-        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-sky-700 uppercase tracking-wider">Travel Planner</span>
+        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-bold text-forest uppercase tracking-wider">Travel Planner</span>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-softpill hover:bg-hairline text-xs font-semibold text-ink transition">
           Sign In
         </button>
-        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-white text-xs font-display font-bold shadow-sm transition">
+        <button onclick="openAdminAuthModal()" class="px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink text-xs font-display font-bold shadow-sm transition">
           Create My Planner
         </button>
       </div>
@@ -383,26 +383,26 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-16">
       <!-- HERO SECTION (Postcard-Inspired) -->
-      <section class="relative rounded-[28px] sm:rounded-[34px] bg-[#FAF6EE] text-[#1E293B] shadow-[0_24px_70px_rgba(15,23,42,0.16)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
-        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+      <section class="relative rounded-[28px] sm:rounded-[34px] bg-card text-ink shadow-[0_24px_70px_rgba(15,23,42,0.16)] border-[6px] sm:border-[10px] border-white overflow-hidden" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 16px 16px;">
+        <div class="h-2.5 w-full" style="background: #1B3B2B;"></div>
         <div class="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-sky-700 shadow-sm">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-hairline text-[11px] font-bold uppercase tracking-widest text-forest shadow-sm">
               <i data-lucide="compass" class="w-3.5 h-3.5"></i> Free Group Travel Planner
             </div>
             <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-ink tracking-tight leading-tight">
-              Plan every trip together, all in <span class="text-sky-600">one place.</span>
+              Plan every trip together, all in <span class="text-forest">one place.</span>
             </h1>
             <p class="text-sm sm:text-base text-muted leading-relaxed max-w-xl">
               Organize day-by-day itineraries, flights, accommodations, train guides, checklists, and shared budgets. Sign up free to become an <b>Organizer</b> and share a clean read-only link with family &amp; friends.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
-              <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-lime hover:bg-lime-dark text-white font-display font-extrabold text-sm shadow-lg transition">
+              <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-sm shadow-lg transition">
                 <span>Get Started Free</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
-              <a href="#features-section" onclick="event.preventDefault(); document.getElementById('features-section').scrollIntoView({ behavior: 'smooth', block: 'start' });" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-softpill text-ink border border-slate-200 font-display font-bold text-sm transition">
-                <i data-lucide="play-circle" class="w-4 h-4 text-sky-600"></i>
+              <a href="#features-section" onclick="event.preventDefault(); document.getElementById('features-section').scrollIntoView({ behavior: 'smooth', block: 'start' });" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-softpill text-ink border border-hairline font-display font-bold text-sm transition">
+                <i data-lucide="play-circle" class="w-4 h-4 text-forest"></i>
                 <span>How It Works</span>
               </a>
             </div>
@@ -418,18 +418,18 @@
             </div>
           </div>
         </div>
-        <div class="h-2.5 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 18px, #FAF6EE 18px, #FAF6EE 28px, #EF4444 28px, #EF4444 46px, #FAF6EE 46px, #FAF6EE 56px);"></div>
+        <div class="h-2.5 w-full" style="background: #1B3B2B;"></div>
       </section>
 
       <!-- FEATURES GRID -->
       <section id="features-section" class="space-y-6 scroll-mt-24">
         <div class="text-center max-w-2xl mx-auto">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Everything You Need</span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-forest">Everything You Need</span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">Built for smooth group &amp; family trips</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-card rounded-[24px] p-5 border border-hairline/70 card-shadow space-y-2">
-            <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+            <div class="w-10 h-10 rounded-2xl bg-softpill text-forest flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
             <h3 class="font-display font-extrabold text-sm text-ink">Day-by-Day Itinerary</h3>
             <p class="text-xs text-muted leading-relaxed">Add times, notes, Google Maps links, and train route guides for every day of your trip.</p>
           </div>
@@ -454,7 +454,7 @@
       <!-- HOW IT WORKS (TUTORIAL) -->
       <section id="how-it-works" class="bg-card rounded-[32px] p-6 sm:p-10 border border-hairline/70 card-shadow space-y-8">
         <div class="text-center max-w-2xl mx-auto">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-700">Quick Tutorial</span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-forest">Quick Tutorial</span>
           <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink mt-1">How to use Pinvara in 3 steps</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -492,7 +492,7 @@
     </footer>
   </div>
 
-  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-hidden bg-canvas text-ink">
+  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-hidden bg-white text-ink">
 
     <!-- VIEW 0: TRIP PLANNER HUB (Trip Details + 6 Separate Category Pages) -->
     <section id="view-home" class="w-full">
@@ -650,7 +650,7 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-[20px] p-3 border border-hairline">
+            <div class="bg-card rounded-[20px] p-3 border border-hairline">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="scrollDayPills(-260)" aria-label="Scroll days left" class="w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink flex items-center justify-center shrink-0 transition">
                   <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -829,7 +829,7 @@
 
   <!-- UNIVERSAL MODAL -->
   <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div id="modal-box" class="bg-card rounded-[28px] max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto"></div>
+    <div id="modal-box" class="bg-white rounded-[28px] max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto"></div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
@@ -1460,7 +1460,7 @@
       try {
         if (key && AVATARS[key]) return `<span class="block w-8 h-8 rounded-full overflow-hidden ring-2 ring-white shadow">${avatarSvg(key)}</span>`;
       } catch (e) {}
-      return `<span class="w-8 h-8 rounded-full bg-white flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-sky-600"></i></span>`;
+      return `<span class="w-8 h-8 rounded-full bg-white flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-forest"></i></span>`;
     }
 
     function syncRoleUI() {
@@ -2254,18 +2254,18 @@
       el.innerHTML = `
         <style>
           #user-home-screen {
-            --bg: #F5F8F2;
-            --surface: #FFFFFF;
-            --surface-sage: #EAF0E5;
-            --surface-soft: #F0F4EC;
-            --border: #E0E7DA;
+            --bg: #FFFFFF;
+            --surface: #F3F7EE;
+            --surface-sage: #E3EDD9;
+            --surface-soft: #E9F1E1;
+            --border: #D4E1C8;
             --forest: #1B3B2B;
             --forest-mid: #254E3A;
             --forest-tile: rgba(255, 255, 255, 0.11);
             --lime: #D2F24A;
             --lime-hover: #C4E738;
             --ink: #131E18;
-            --muted: #65756B;
+            --muted: #5D6E63;
             --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-family: var(--font-sans);
@@ -2302,12 +2302,12 @@
             #user-home-screen .desktop-nav {
               display: flex; align-items: center; justify-content: space-between;
               margin-bottom: 28px; padding: 10px 14px 10px 22px; border-radius: 999px;
-              background: var(--surface); border: 1px solid var(--border);
-              box-shadow: 0 8px 24px rgba(27, 59, 43, 0.05);
+              background: var(--forest); border: 1px solid rgba(255,255,255,0.08);
+              box-shadow: 0 12px 28px rgba(27, 59, 43, 0.18);
             }
             #user-home-screen .d-brand {
               font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
-              letter-spacing: -0.03em; color: var(--forest); cursor: pointer;
+              letter-spacing: -0.03em; color: #FFFFFF; cursor: pointer;
               display: inline-flex; align-items: center; gap: 8px; user-select: none;
               background: none; border: 0;
             }
@@ -2318,7 +2318,7 @@
             #user-home-screen .d-nav-pills { display: flex; align-items: center; gap: 6px; }
             #user-home-screen .d-pill {
               height: 42px; padding: 0 13px; border-radius: 999px; border: 0; background: transparent;
-              color: var(--muted); font-family: var(--font-display); font-size: 0.82rem; font-weight: 700;
+              color: rgba(255, 255, 255, 0.78); font-family: var(--font-display); font-size: 0.82rem; font-weight: 700;
               cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
               transition: background 0.18s ease, color 0.18s ease, padding 0.22s ease; white-space: nowrap;
             }
@@ -2327,27 +2327,27 @@
               transition: max-width 0.22s ease, opacity 0.18s ease, margin-left 0.22s ease;
             }
             #user-home-screen .d-pill:hover, #user-home-screen .d-pill:focus-visible {
-              color: var(--ink); background: var(--surface-soft); padding: 0 16px;
+              color: #FFFFFF; background: rgba(255, 255, 255, 0.14); padding: 0 16px;
             }
             #user-home-screen .d-pill:hover .nav-lbl, #user-home-screen .d-pill:focus-visible .nav-lbl {
               max-width: 80px; opacity: 1; margin-left: 6px;
             }
-            #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); font-weight: 700; }
+            #user-home-screen .d-pill.active { background: var(--lime); color: var(--ink); font-weight: 800; }
             #user-home-screen .btn-new-trip {
-              padding: 10px 18px; border-radius: 999px; border: 0; background: var(--forest); color: #FFFFFF;
-              font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+              padding: 10px 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink);
+              font-family: var(--font-display); font-size: 0.82rem; font-weight: 800; cursor: pointer;
               display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s ease, transform 0.18s ease;
             }
-            #user-home-screen .btn-new-trip:hover { background: var(--forest-mid); transform: translateY(-1px); }
+            #user-home-screen .btn-new-trip:hover { background: var(--lime-hover); transform: translateY(-1px); }
           }
 
           /* Mobile Floating Bottom Pill Navbar (Icons Only, Text Reveals on Hover) */
           #user-home-screen .mobile-bottom-nav {
             position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 40;
             width: fit-content; max-width: calc(100vw - 24px); padding: 6px 8px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            box-shadow: 0 12px 32px rgba(27, 59, 43, 0.14);
+            background: rgba(27, 59, 43, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 14px 34px rgba(19, 30, 24, 0.24);
             display: flex; align-items: center; justify-content: center; gap: 4px;
           }
           @media (min-width: 860px) {
@@ -2355,7 +2355,7 @@
           }
           #user-home-screen .m-nav-btn {
             height: 44px; padding: 0 13px; border-radius: 999px; border: 0; background: transparent;
-            color: var(--muted); font-family: var(--font-display); font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+            color: rgba(255, 255, 255, 0.76); font-family: var(--font-display); font-size: 0.74rem; font-weight: 700; white-space: nowrap;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
             transition: background 0.2s ease, color 0.2s ease, padding 0.22s ease;
           }
@@ -2364,7 +2364,7 @@
             transition: max-width 0.22s ease, opacity 0.18s ease, margin-left 0.22s ease;
           }
           #user-home-screen .m-nav-btn:hover, #user-home-screen .m-nav-btn:focus-visible {
-            padding: 0 15px; color: var(--ink);
+            padding: 0 15px; color: #FFFFFF; background: rgba(255, 255, 255, 0.12);
           }
           #user-home-screen .m-nav-btn:hover .nav-lbl, #user-home-screen .m-nav-btn:focus-visible .nav-lbl {
             max-width: 72px; opacity: 1; margin-left: 6px;
@@ -2386,8 +2386,21 @@
           #user-home-screen .icon-circle-btn:hover { background: var(--surface-sage); }
           #user-home-screen .notif-dot { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1.5px solid var(--forest); }
 
-          #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; max-width: 760px; margin: 0 auto; }
+          #user-home-screen .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; max-width: 760px; margin: 0 auto; align-items: start; }
           #user-home-screen .home-grid > * { min-width: 0; max-width: 100%; }
+          #user-home-screen .home-col-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+          #user-home-screen .home-col-right { min-width: 0; }
+          #user-home-screen .home-top-row-wrap { max-width: 760px; margin: 0 auto 18px; }
+          @media (min-width: 920px) {
+            #user-home-screen .home-grid {
+              grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+              gap: 22px;
+              max-width: 100%;
+            }
+            #user-home-screen .home-top-row-wrap { max-width: 100%; }
+            #user-home-screen .suitcase-card { margin-top: 0; }
+            #user-home-screen .home-map-card { margin-top: 0; }
+          }
 
           /* HOME COVER CARD (Pic 2 Photo Cover Style) */
           #user-home-screen .trip-cover-hero {
@@ -2502,6 +2515,134 @@
           }
 
           /* HOME WORLD MAP CARD (Moved from Profile) */
+          
+          /* INTERACTIVE CUSTOMIZABLE SUITCASE CARD (HOME PAGE) */
+          #user-home-screen .suitcase-card {
+            margin-top: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 18px 16px 18px;
+            box-shadow: 0 8px 24px rgba(27, 59, 43, 0.06);
+          }
+          #user-home-screen .sc-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+          }
+          #user-home-screen .sc-title {
+            font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; letter-spacing: -0.025em; color: var(--ink);
+          }
+          #user-home-screen .sc-count-pill {
+            padding: 5px 11px; border-radius: 999px;
+            background: var(--surface-sage); color: var(--forest);
+            font-family: var(--font-display); font-size: 0.7rem; font-weight: 800;
+          }
+          #user-home-screen .sc-seg {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+            background: var(--surface-soft); padding: 4px; border-radius: 999px; margin-bottom: 14px;
+            border: 1px solid var(--border);
+          }
+          #user-home-screen .sc-seg-btn {
+            padding: 8px 10px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700;
+            cursor: pointer; transition: all 0.18s ease;
+          }
+          #user-home-screen .sc-seg-btn.on {
+            background: var(--forest); color: var(--lime); box-shadow: 0 3px 10px rgba(27, 59, 43, 0.18);
+          }
+          #user-home-screen .sc-stage {
+            display: flex; flex-direction: column; align-items: center; padding: 6px 0 10px;
+          }
+          #user-home-screen .sc-handle-top {
+            width: 96px; height: 18px; border-radius: 10px 10px 0 0;
+            border: 4px solid #8D9992; border-bottom: 0; margin-bottom: -2px; position: relative;
+          }
+          #user-home-screen .sc-handle-top::after {
+            content: ''; position: absolute; top: -5px; left: 16px; right: 16px; height: 7px;
+            border-radius: 99px; background: #5B6660;
+          }
+          #user-home-screen .sc-shell {
+            position: relative;
+            width: min(74vw, 248px);
+            height: 312px;
+            border-radius: 26px;
+            border: 2px solid rgba(255,255,255,0.72);
+            box-shadow: 0 18px 36px rgba(19, 30, 24, 0.18), inset 0 4px 12px rgba(255,255,255,0.55), inset -8px 0 18px rgba(19,30,24,0.12);
+            background-image: repeating-linear-gradient(
+              180deg,
+              rgba(255,255,255,0.34) 0px,
+              rgba(255,255,255,0.34) 3px,
+              rgba(19,30,24,0.06) 3px,
+              rgba(19,30,24,0.12) 14px,
+              rgba(255,255,255,0.2) 16px,
+              rgba(255,255,255,0.2) 28px
+            );
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+          }
+          #user-home-screen .sc-shell-empty {
+            position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; text-align: center; pointer-events: none;
+          }
+          #user-home-screen .sc-wheels {
+            width: min(62vw, 200px); display: flex; justify-content: space-between; margin-top: -3px; padding: 0 10px;
+          }
+          #user-home-screen .sc-wheel {
+            width: 24px; height: 22px; border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, #E2E8F0 0%, #E2E8F0 32%, #1E293B 36%, #0F172A 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.24);
+          }
+          #user-home-screen .sc-placed-sticker {
+            position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+            cursor: grab; user-select: none; z-index: 5;
+            transition: transform 0.14s ease;
+          }
+          #user-home-screen .sc-placed-sticker:active { cursor: grabbing; z-index: 20; }
+          #user-home-screen .sc-sticker-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 7px; border-radius: 10px;
+            background: #FFFFFF; border: 2px solid #FFFFFF;
+            box-shadow: 0 4px 10px rgba(19, 30, 24, 0.24);
+            font-family: var(--font-display); font-weight: 800; font-size: 0.65rem; color: #131E18;
+            white-space: nowrap;
+          }
+          #user-home-screen .sc-sticker-del {
+            position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%;
+            border: 1.5px solid #FFFFFF; background: #1B3B2B; color: #D2F24A;
+            font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+          }
+          #user-home-screen .sc-swatches {
+            display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+          }
+          #user-home-screen .sc-swatch {
+            width: 26px; height: 26px; border-radius: 50%; border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(19, 30, 24, 0.16); cursor: pointer; transition: transform 0.16s ease;
+          }
+          #user-home-screen .sc-swatch.on { outline: 2.5px solid #1B3B2B; outline-offset: 2px; transform: scale(1.1); }
+          #user-home-screen .sc-tray {
+            margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);
+          }
+          #user-home-screen .sc-tray-tabs {
+            display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+          }
+          #user-home-screen .sc-tray-tab {
+            padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--muted); font-family: var(--font-display);
+            font-size: 0.72rem; font-weight: 700; cursor: pointer;
+          }
+          #user-home-screen .sc-tray-tab.on { background: var(--forest); color: #D2F24A; border-color: var(--forest); }
+          #user-home-screen .sc-picker-grid {
+            display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+          }
+          #user-home-screen .sc-pick-btn {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 10px; border-radius: 12px; border: 1px solid var(--border);
+            background: #FFFFFF; color: var(--ink); font-family: var(--font-display);
+            font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease;
+          }
+          #user-home-screen .sc-pick-btn:hover { border-color: var(--forest); background: var(--surface-sage); transform: translateY(-1px); }
+
           #user-home-screen .home-map-card {
             margin-top: 16px;
             border-radius: 26px;
@@ -2670,11 +2811,11 @@
             --f-border: #D2DFCA; --f-shadow: rgba(27, 59, 43, 0.1);
           }
           #user-home-screen .f-white {
-            --f-back: #CFD9C9;
-            --f-front: linear-gradient(155deg, #FFFFFF 0%, #F7FAF5 100%);
-            --f-ink: #131E18; --f-sub: #65756B;
-            --f-pill-bg: #EAF0E5; --f-pill-ink: #1B3B2B;
-            --f-border: #DDE6D7; --f-shadow: rgba(27, 59, 43, 0.09);
+            --f-back: #D8C7A8;
+            --f-front: linear-gradient(155deg, #F4ECDC 0%, #EAE0CA 100%);
+            --f-ink: #131E18; --f-sub: #5B5344;
+            --f-pill-bg: #1B3B2B; --f-pill-ink: #D2F24A;
+            --f-border: #DFD2B8; --f-shadow: rgba(92, 76, 48, 0.14);
           }
 
           /* TASK PAGE (Revamped) */
@@ -2779,7 +2920,7 @@
           <!-- DESKTOP TOP NAVBAR -->
           <header class="desktop-nav">
             <button type="button" class="d-brand" onclick="trGo('home')">
-              <span class="d-brand-dot"></span>
+              <img src="./logo.png?v=2" alt="Pinvara" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #E0E7DA;" onerror="this.style.display='none'" />
               <span>Pinvara</span>
             </button>
             <nav class="d-nav-pills" aria-label="Primary Navigation">
@@ -2969,7 +3110,7 @@
           <div class="flex items-center gap-2">
             ${returnToAll ? `<button type="button" onclick="openAllDocumentsModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>` : ''}
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">Private Travel Vault</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Private Travel Vault</span>
               <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Document' : 'Add Document'}</h3>
             </div>
           </div>
@@ -3032,10 +3173,10 @@
           <!-- Private File Upload for Scans, E-Tickets & Confirmations -->
           <div class="rounded-2xl bg-canvas border border-dashed border-hairline p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-[10px] uppercase text-[#0369A1] flex items-center gap-1">
+              <span class="font-bold text-[10px] uppercase text-forest flex items-center gap-1">
                 <i data-lucide="lock" class="w-3 h-3"></i> Private Scan / E-Ticket Upload
               </span>
-              <label class="cursor-pointer px-3 py-1 rounded-full bg-white hover:bg-[#E0F2FE] border border-hairline font-bold text-[10.5px] text-ink transition">
+              <label class="cursor-pointer px-3 py-1 rounded-full bg-white hover:bg-softpill border border-hairline font-bold text-[10.5px] text-ink transition">
                 <span>${attachedFile ? 'Replace File' : 'Choose File'}</span>
                 <input id="f-doc-file" type="file" accept="image/*,.pdf" class="hidden" onchange="handleDocFileSelect(this)" />
               </label>
@@ -3044,14 +3185,14 @@
               ${attachedFile ? `Attached (Private to your account): <b>${esc(attachedFile.name)}</b>` : 'No file uploaded yet (stored privately on your account)'}
             </div>
             ${attachedFile ? `
-              <button type="button" onclick="previewPrivateDocFile('${esc(existing.id)}')" class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0284C7] hover:underline">
+              <button type="button" onclick="previewPrivateDocFile('${esc(existing.id)}')" class="inline-flex items-center gap-1 text-[10.5px] font-bold text-forest hover:underline">
                 <i data-lucide="external-link" class="w-3 h-3"></i> View Attached Scan / PDF
               </button>
             ` : ''}
           </div>
 
           <div class="flex items-center gap-2 pt-1">
-            <button type="submit" class="flex-1 py-3 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-display font-extrabold text-xs transition">
+            <button type="submit" class="flex-1 py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">
               ${existing ? 'Save Changes' : 'Save Document'}
             </button>
             ${existing ? `
@@ -3145,11 +3286,11 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">Private Vault (${sorted.length})</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Private Vault (${sorted.length})</span>
             <h3 class="font-display font-extrabold text-xl text-ink">All Documents</h3>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white font-bold text-xs transition">+ Add Doc</button>
+            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-forest hover:opacity-95 text-lime font-bold text-xs transition">+ Add Doc</button>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
         </div>
@@ -3161,17 +3302,17 @@
               <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-canvas border border-hairline">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[9.5px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
+                    <span class="text-[9.5px] font-extrabold uppercase text-forest">${esc(doc.type)}</span>
                     ${masked ? `<span class="font-mono text-[10px] text-muted">${esc(masked)}</span>` : ''}
-                    ${doc.hasFile ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-slate-600"><i data-lucide="paperclip" class="w-2.5 h-2.5"></i>Scan</span>` : ''}
+                    ${doc.hasFile ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-muted"><i data-lucide="paperclip" class="w-2.5 h-2.5"></i>Scan</span>` : ''}
                   </div>
                   <h4 class="font-extrabold text-sm text-ink truncate">${esc(doc.title)}</h4>
                   <p class="font-sans text-[11px] text-muted">${esc(st.sub)}</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${esc(st.label)}</span>
-                  ${doc.hasFile ? `<button type="button" onclick="previewPrivateDocFile('${esc(doc.id)}')" title="View Scan" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-[#E0F2FE]"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>` : ''}
-                  <button type="button" onclick="openDocumentModal('${esc(doc.id)}', true)" title="Edit" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-[#E0F2FE]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  ${doc.hasFile ? `<button type="button" onclick="previewPrivateDocFile('${esc(doc.id)}')" title="View Scan" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-softpill"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>` : ''}
+                  <button type="button" onclick="openDocumentModal('${esc(doc.id)}', true)" title="Edit" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-softpill"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>`;
           }).join('') : `<p class="text-xs text-muted text-center py-6">No documents added yet.</p>`}
@@ -3289,7 +3430,7 @@
 
       const el = document.createElement('div');
       el.id = 'full-world-map-screen';
-      el.className = 'flex-1 min-h-0 flex flex-col font-display text-[#0F172A]';
+      el.className = 'flex-1 min-h-0 flex flex-col font-display text-ink';
 
       const renderFullMap = () => {
         const filteredTrips = selectedYear === 'All' ? allTrips : allTrips.filter(t => t.year === selectedYear);
@@ -3316,20 +3457,20 @@
             <!-- Top Header: Back to Dashboard + Year Filter -->
             <header class="shrink-0 flex flex-wrap items-center justify-between gap-2">
               <button type="button" onclick="trGo('dashboard')"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] text-xs font-extrabold text-[#0F172A] transition">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-canvas hover:bg-softpill border border-hairline text-xs font-extrabold text-ink transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span>Back to Dashboard</span>
               </button>
 
               <!-- Year Filter -->
-              <div class="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-full border border-[#BAE6FD]">
+              <div class="flex items-center gap-1 bg-canvas p-1 rounded-full border border-hairline">
                 <button type="button" data-map-yr="All"
-                  class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === 'All' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
+                  class="px-3 py-1 rounded-full text-xs font-display font-extrabold transition ${selectedYear === 'All' ? 'bg-forest text-lime' : 'text-muted hover:text-ink'}">
                   All Years
                 </button>
                 ${years.map(yr => `
                   <button type="button" data-map-yr="${esc(yr)}"
-                    class="px-3 py-1 rounded-full text-xs font-extrabold transition ${selectedYear === yr ? 'bg-[#0284C7] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}">
+                    class="px-3 py-1 rounded-full text-xs font-display font-extrabold transition ${selectedYear === yr ? 'bg-forest text-lime' : 'text-muted hover:text-ink'}">
                     ${esc(yr)}
                   </button>
                 `).join('')}
@@ -3339,19 +3480,19 @@
             <!-- Interactive Map + Country Trip Details Drawer (Maximised Full Height) -->
             <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
               <!-- Left: Map Card -->
-              <div class="lg:col-span-8 min-h-[260px] lg:h-full rounded-[24px] bg-white border border-[#BAE6FD] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+              <div class="lg:col-span-8 min-h-[260px] lg:h-full rounded-[24px] bg-card border border-hairline p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
                 <div class="shrink-0 flex items-center justify-between gap-2 text-xs">
-                  <span class="font-extrabold text-[#0F172A]">Flight Paths from Malaysia (KUL)</span>
-                  <span class="hidden sm:inline font-sans text-[11px] text-[#64748B]">Click any country pin to inspect trips &amp; spending</span>
+                  <span class="font-extrabold text-ink">Flight Paths from Malaysia (KUL)</span>
+                  <span class="hidden sm:inline font-sans text-[11px] text-muted">Click any country pin to inspect trips &amp; spending</span>
                 </div>
-                <div class="relative flex-1 min-h-[210px] w-full rounded-2xl bg-[#F8FAFC]/60 border border-[#BAE6FD] overflow-visible">
+                <div class="relative flex-1 min-h-[210px] w-full rounded-2xl bg-canvas/70 border border-hairline overflow-visible">
                   <div class="absolute inset-0 overflow-hidden rounded-2xl">
                     ${buildWorldMapBaseSvg(pins, true)}
                   </div>
                   <!-- Malaysia Home Origin Marker -->
                   <div style="left:${WORLD_COUNTRIES_COORDS.my.x}%; top:${WORLD_COUNTRIES_COORDS.my.y}%;"
                     title="Malaysia"
-                    class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[8.5px] sm:text-[9.5px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap">
+                    class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-forest text-lime text-[8.5px] sm:text-[9.5px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap">
                     <img src="https://flagcdn.com/w40/my.png" alt="Malaysia" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
                     <span class="sm:hidden">MY</span>
                     <span class="hidden sm:inline">Malaysia</span>
@@ -3360,7 +3501,7 @@
                     <button type="button" data-map-country="${esc(mp.code)}"
                       title="${esc(mp.label)}"
                       style="left:${mp.x}%; top:${mp.y}%;"
-                      class="tr-map-pin px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-sm border flex items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] font-extrabold whitespace-nowrap transition ${selectedCountryCode === mp.code ? 'bg-[#0284C7] text-white border-[#0284C7] scale-105' : 'bg-white text-[#0F172A] border-[#BAE6FD] hover:border-[#0284C7]'}">
+                      class="tr-map-pin px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-sm border flex items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] font-extrabold whitespace-nowrap transition ${selectedCountryCode === mp.code ? 'bg-forest text-lime border-forest scale-105' : 'bg-white text-ink border-hairline hover:border-forest'}">
                       <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
                       <span class="sm:hidden">${esc(mp.code.toUpperCase())}</span>
                       <span class="hidden sm:inline max-w-[92px] truncate">${esc(mp.label)}</span>
@@ -3370,65 +3511,65 @@
               </div>
 
               <!-- Right: Travel Stats Strip + Selected Country Details Panel -->
-              <div class="lg:col-span-4 lg:h-full rounded-[24px] bg-white border border-[#BAE6FD] p-4 flex flex-col justify-between gap-3.5 min-h-0">
+              <div class="lg:col-span-4 lg:h-full rounded-[24px] bg-card border border-hairline p-4 flex flex-col justify-between gap-3.5 min-h-0">
                 <!-- Clean Emoji-Free Exploration Metrics Strip (Above Total Spent) -->
-                <div class="shrink-0 grid grid-cols-3 divide-x divide-[#BAE6FD] rounded-2xl border border-[#BAE6FD] bg-[#F8FAFC] overflow-hidden">
+                <div class="shrink-0 grid grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-canvas overflow-hidden">
                   <div class="py-2.5 px-2 text-center">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
-                      <i data-lucide="globe" class="w-3 h-3 text-[#0284C7]"></i>
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-muted">
+                      <i data-lucide="globe" class="w-3 h-3 text-forest"></i>
                       <span>Countries</span>
                     </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-[#0F172A] leading-tight mt-0.5">${pins.length}</span>
+                    <span class="block font-extrabold text-base sm:text-lg text-ink leading-tight mt-0.5">${pins.length}</span>
                   </div>
                   <div class="py-2.5 px-2 text-center">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
-                      <i data-lucide="map-pin" class="w-3 h-3 text-[#0284C7]"></i>
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-muted">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-forest"></i>
                       <span>Cities</span>
                     </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-[#0F172A] leading-tight mt-0.5">${uniqueCities.size}</span>
+                    <span class="block font-extrabold text-base sm:text-lg text-ink leading-tight mt-0.5">${uniqueCities.size}</span>
                   </div>
-                  <div class="py-2.5 px-2 text-center bg-[#E0F2FE]/55">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#0369A1]">
-                      <i data-lucide="compass" class="w-3 h-3 text-[#0284C7]"></i>
+                  <div class="py-2.5 px-2 text-center bg-softpill">
+                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-forest">
+                      <i data-lucide="compass" class="w-3 h-3 text-forest"></i>
                       <span>World</span>
                     </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-[#0284C7] leading-tight mt-0.5">${worldPct}%</span>
+                    <span class="block font-extrabold text-base sm:text-lg text-forest leading-tight mt-0.5">${worldPct}%</span>
                   </div>
                 </div>
 
                 ${activeCountry ? `
                   <div class="flex-1 min-h-0 flex flex-col gap-3">
-                    <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[#E0F2FE]">
+                    <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-hairline">
                       <div class="flex items-center gap-2.5 min-w-0">
                         <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs shrink-0" />
                         <div class="min-w-0">
-                          <h3 class="font-extrabold text-base text-[#0F172A] truncate">${esc(activeCountry.label)}</h3>
-                          <span class="font-sans text-[11px] text-[#64748B]">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
+                          <h3 class="font-extrabold text-base text-ink truncate">${esc(activeCountry.label)}</h3>
+                          <span class="font-sans text-[11px] text-muted">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
                         </div>
                       </div>
                       <div class="text-right shrink-0">
-                        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Spent</span>
-                        <span class="font-extrabold text-sm sm:text-base text-[#0284C7]">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
+                        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-muted">Total Spent</span>
+                        <span class="font-extrabold text-sm sm:text-base text-forest">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
                       </div>
                     </div>
 
                     <div class="flex-1 min-h-0 space-y-2 overflow-y-auto no-scrollbar pr-0.5">
                       ${activeCountry.trips.map(t => `
                         <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                          class="w-full text-left p-3 rounded-2xl bg-[#F8FAFC] hover:bg-[#E0F2FE]/60 border border-[#BAE6FD] transition space-y-1">
+                          class="w-full text-left p-3 rounded-2xl bg-canvas hover:bg-softpill border border-hairline transition space-y-1">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-extrabold text-xs text-[#0F172A] truncate">${esc(t.name)}</span>
-                            <span class="font-extrabold text-[11px] text-[#0284C7] shrink-0">${esc(t.currency)}${t.totalBudget.toLocaleString()}</span>
+                            <span class="font-extrabold text-xs text-ink truncate">${esc(t.name)}</span>
+                            <span class="font-extrabold text-[11px] text-forest shrink-0">${esc(t.currency)}${t.totalBudget.toLocaleString()}</span>
                           </div>
-                          <p class="font-sans text-[10.5px] text-[#64748B]">${esc(t.dateBadge || t.departureDate || 'Flexible dates')}</p>
+                          <p class="font-sans text-[10.5px] text-muted">${esc(t.dateBadge || t.departureDate || 'Flexible dates')}</p>
                         </button>
                       `).join('')}
                     </div>
                   </div>
                 ` : `
                   <div class="my-auto text-center py-8 space-y-1.5">
-                    <p class="font-extrabold text-sm text-[#0F172A]">No visited countries yet</p>
-                    <p class="font-sans text-xs text-[#64748B]">Add a trip to see flight paths and country details here.</p>
+                    <p class="font-extrabold text-sm text-ink">No visited countries yet</p>
+                    <p class="font-sans text-xs text-muted">Add a trip to see flight paths and country details here.</p>
                   </div>
                 `}
               </div>
@@ -3497,6 +3638,251 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    const SUITCASE_COLORS = [
+      { id: 'silver', label: 'Silver', bg: '#DCE2E5' },
+      { id: 'sage', label: 'Sage', bg: '#D6E4D0' },
+      { id: 'forest', label: 'Forest', bg: '#1B3B2B' },
+      { id: 'lime', label: 'Lime', bg: '#D2F24A' },
+      { id: 'blush', label: 'Rose', bg: '#E8B7BC' },
+      { id: 'butter', label: 'Cream', bg: '#F2E7B8' },
+      { id: 'charcoal', label: 'Slate', bg: '#475569' }
+    ];
+
+    const SUITCASE_ICON_STICKERS = [
+      { id: 'ic-tokyo', label: 'Tokyo', emoji: '🗼', bg: '#FDE047', ink: '#131E18' },
+      { id: 'ic-ramen', label: 'Ramen', emoji: '🍜', bg: '#FFFFFF', ink: '#131E18' },
+      { id: 'ic-onigiri', label: 'Onigiri', emoji: '🍙', bg: '#F5F8F2', ink: '#131E18' },
+      { id: 'ic-train', label: 'Shinkansen', emoji: '🚅', bg: '#EAF0E5', ink: '#1B3B2B' },
+      { id: 'ic-london', label: 'London', emoji: '☎️', bg: '#1B3B2B', ink: '#FFFFFF' },
+      { id: 'ic-paris', label: 'Paris', emoji: '🥐', bg: '#3B82F6', ink: '#FFFFFF' },
+      { id: 'ic-nyc', label: 'NYC', emoji: '🚕', bg: '#15803D', ink: '#FFFFFF' },
+      { id: 'ic-pizza', label: 'Italy', emoji: '🍕', bg: '#FEF3C7', ink: '#92400E' },
+      { id: 'ic-alps', label: 'Alps', emoji: '🏔️', bg: '#E0F2FE', ink: '#1E3A8A' },
+      { id: 'ic-bali', label: 'Bali', emoji: '🌴', bg: '#D2F24A', ink: '#131E18' },
+      { id: 'ic-seoul', label: 'Seoul', emoji: '🏯', bg: '#FCE7F3', ink: '#831843' },
+      { id: 'ic-kl', label: 'KL', emoji: '🏙️', bg: '#DBEAFE', ink: '#1E3A8A' }
+    ];
+
+    function getSuitcaseData(uid) {
+      const def = { color: 'silver', stickers: [] };
+      if (!uid) return def;
+      try {
+        const raw = localStorage.getItem('pinvara_suitcase_' + uid);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            color: parsed.color || 'silver',
+            stickers: Array.isArray(parsed.stickers) ? parsed.stickers : []
+          };
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function saveSuitcaseData(uid, data) {
+      if (!uid) return;
+      try { localStorage.setItem('pinvara_suitcase_' + uid, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function setSuitcaseColor(colorId) {
+      if (!currentUser) return;
+      const sc = getSuitcaseData(currentUser.uid);
+      sc.color = colorId;
+      saveSuitcaseData(currentUser.uid, sc);
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setSuitcaseTab(tab) {
+      window._scTab = tab;
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setSuitcaseTray(tray) {
+      window._scTray = tray;
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addSuitcaseSticker(kind, key) {
+      if (!currentUser) return;
+      const sc = getSuitcaseData(currentUser.uid);
+      const count = sc.stickers.length;
+      const slots = [
+        [28, 22, -6], [70, 24, 5], [32, 46, 4], [68, 48, -5],
+        [30, 70, -4], [70, 72, 6], [50, 35, 2], [50, 60, -3], [50, 82, 4]
+      ];
+      const slot = slots[count % slots.length];
+      const jitterX = ((count * 7) % 9) - 4;
+      const jitterY = ((count * 5) % 9) - 4;
+      let item = null;
+      if (kind === 'flag') {
+        const c = (typeof TRIP_COUNTRIES !== 'undefined' ? TRIP_COUNTRIES : []).find(x => x.code === key);
+        if (!c) return;
+        item = { uid: 'st-' + Date.now() + '-' + count, kind: 'flag', code: c.code, label: c.name, x: Math.max(18, Math.min(82, slot[0] + jitterX)), y: Math.max(14, Math.min(86, slot[1] + jitterY)), rot: slot[2] };
+      } else {
+        const ic = SUITCASE_ICON_STICKERS.find(x => x.id === key);
+        if (!ic) return;
+        item = { uid: 'st-' + Date.now() + '-' + count, kind: 'icon', iconId: ic.id, emoji: ic.emoji, label: ic.label, bg: ic.bg, ink: ic.ink, x: Math.max(18, Math.min(82, slot[0] + jitterX)), y: Math.max(14, Math.min(86, slot[1] + jitterY)), rot: slot[2] };
+      }
+      sc.stickers.push(item);
+      saveSuitcaseData(currentUser.uid, sc);
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Added ${item.label} sticker!`);
+    }
+
+    function removeSuitcaseSticker(stickerUid) {
+      if (!currentUser) return;
+      const sc = getSuitcaseData(currentUser.uid);
+      sc.stickers = sc.stickers.filter(s => s.uid !== stickerUid);
+      saveSuitcaseData(currentUser.uid, sc);
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function startDragSuitcaseSticker(ev, stickerUid) {
+      if (ev.target && ev.target.closest('.sc-sticker-del')) return;
+      const shell = document.getElementById('pv-suitcase-shell');
+      const el = ev.currentTarget;
+      if (!shell || !el || !currentUser) return;
+      ev.preventDefault();
+      const rect = shell.getBoundingClientRect();
+      const onMove = (e) => {
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const px = Math.max(14, Math.min(86, ((cx - rect.left) / rect.width) * 100));
+        const py = Math.max(10, Math.min(90, ((cy - rect.top) / rect.height) * 100));
+        el.style.left = px + '%';
+        el.style.top = py + '%';
+        el.dataset.px = String(Math.round(px));
+        el.dataset.py = String(Math.round(py));
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+        if (el.dataset.px && el.dataset.py) {
+          const sc = getSuitcaseData(currentUser.uid);
+          const hit = sc.stickers.find(s => s.uid === stickerUid);
+          if (hit) {
+            hit.x = Number(el.dataset.px);
+            hit.y = Number(el.dataset.py);
+            saveSuitcaseData(currentUser.uid, sc);
+          }
+        }
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function buildSuitcaseCardHtml() {
+      const sc = getSuitcaseData(currentUser?.uid);
+      const tab = window._scTab || 'decorate';
+      const tray = window._scTray || 'flags';
+      const colObj = SUITCASE_COLORS.find(c => c.id === sc.color) || SUITCASE_COLORS[0];
+      const uniquePlaces = new Set(sc.stickers.map(s => s.label)).size;
+
+      return `
+        <section class="suitcase-card">
+          <div class="sc-head">
+            <h2 class="sc-title">Your Suitcase</h2>
+            <span class="sc-count-pill">${uniquePlaces} ${uniquePlaces === 1 ? 'place' : 'places'}</span>
+          </div>
+
+          <div class="sc-seg" role="tablist">
+            <button type="button" class="sc-seg-btn ${tab === 'decorate' ? 'on' : ''}" onclick="setSuitcaseTab('decorate')">Decorate</button>
+            <button type="button" class="sc-seg-btn ${tab === 'collection' ? 'on' : ''}" onclick="setSuitcaseTab('collection')">Collection (${sc.stickers.length})</button>
+          </div>
+
+          ${tab === 'decorate' ? `
+            <div class="sc-stage">
+              <div class="sc-handle-top" aria-hidden="true"></div>
+              <div id="pv-suitcase-shell" class="sc-shell" style="background-color:${colObj.bg};">
+                ${!sc.stickers.length ? `
+                  <div class="sc-shell-empty">
+                    <span style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.82);color:#1B3B2B;font-family:var(--font-display);font-size:0.72rem;font-weight:800;">Empty Suitcase</span>
+                    <span style="margin-top:6px;font-size:0.7rem;color:#131E18;background:rgba(255,255,255,0.72);padding:3px 10px;border-radius:999px;font-weight:600;">Tap flags or icons below to stick!</span>
+                  </div>
+                ` : sc.stickers.map(st => `
+                  <div class="sc-placed-sticker"
+                       style="left:${st.x}%;top:${st.y}%;--rot:${st.rot}deg;"
+                       onmousedown="startDragSuitcaseSticker(event, '${esc(st.uid)}')"
+                       ontouchstart="startDragSuitcaseSticker(event, '${esc(st.uid)}')">
+                    <span class="sc-sticker-badge" style="${st.kind === 'icon' ? `background:${st.bg};color:${st.ink};` : ''}">
+                      ${st.kind === 'flag'
+                        ? `<img src="https://flagcdn.com/w40/${esc(st.code)}.png" alt="${esc(st.label)}" style="width:18px;height:13px;object-fit:cover;border-radius:2px;display:block;" />`
+                        : `<span style="font-size:0.9rem;line-height:1;">${st.emoji}</span>`}
+                      <span>${esc(st.label)}</span>
+                    </span>
+                    <button type="button" class="sc-sticker-del" aria-label="Remove sticker" onclick="event.stopPropagation(); removeSuitcaseSticker('${esc(st.uid)}')">×</button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="sc-wheels" aria-hidden="true"><span class="sc-wheel"></span><span class="sc-wheel"></span></div>
+
+              <div class="sc-swatches" aria-label="Suitcase color">
+                ${SUITCASE_COLORS.map(c => `
+                  <button type="button" class="sc-swatch ${sc.color === c.id ? 'on' : ''}"
+                    title="${esc(c.label)}" aria-label="${esc(c.label)}"
+                    style="background:${c.bg};"
+                    onclick="setSuitcaseColor('${c.id}')"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="sc-tray">
+              <div class="sc-tray-tabs">
+                <button type="button" class="sc-tray-tab ${tray === 'flags' ? 'on' : ''}" onclick="setSuitcaseTray('flags')">Country Flags</button>
+                <button type="button" class="sc-tray-tab ${tray === 'icons' ? 'on' : ''}" onclick="setSuitcaseTray('icons')">Travel Stickers</button>
+              </div>
+              <div class="sc-picker-grid no-scrollbar">
+                ${tray === 'flags'
+                  ? (typeof TRIP_COUNTRIES !== 'undefined' ? TRIP_COUNTRIES : []).map(c => `
+                    <button type="button" class="sc-pick-btn" onclick="addSuitcaseSticker('flag', '${esc(c.code)}')">
+                      <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" style="width:18px;height:13px;object-fit:cover;border-radius:2px;" />
+                      <span>${esc(c.name)}</span>
+                    </button>
+                  `).join('')
+                  : SUITCASE_ICON_STICKERS.map(ic => `
+                    <button type="button" class="sc-pick-btn" onclick="addSuitcaseSticker('icon', '${esc(ic.id)}')">
+                      <span>${ic.emoji}</span>
+                      <span>${esc(ic.label)}</span>
+                    </button>
+                  `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div style="padding:6px 0;">
+              ${sc.stickers.length ? `
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                  ${sc.stickers.map(st => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+                      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                        ${st.kind === 'flag'
+                          ? `<img src="https://flagcdn.com/w40/${esc(st.code)}.png" alt="" style="width:22px;height:15px;object-fit:cover;border-radius:3px;flex-shrink:0;" />`
+                          : `<span style="font-size:1.1rem;line-height:1;">${st.emoji}</span>`}
+                        <span class="truncate" style="font-family:var(--font-display);font-weight:700;font-size:0.8rem;color:var(--ink);">${esc(st.label)}</span>
+                      </div>
+                      <button type="button" onclick="removeSuitcaseSticker('${esc(st.uid)}')" style="border:0;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:0.82rem;">
+                  No stickers collected yet. Switch to <b>Decorate</b> to add countries you've visited!
+                </div>
+              `}
+            </div>
+          `}
+        </section>
+      `;
     }
 
     function renderTripriseDashboard() {
@@ -3599,24 +3985,7 @@
                   </div>
                 </div>
 
-                <!-- Useful Quick-Jump & Readiness Bar -->
-                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.16);">
-                  <button type="button" onclick="openUserTripById('${esc(spotlight.id)}','flight')"
-                    style="background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;">
-                    <div style="font-size:0.65rem;opacity:0.78;font-weight:600;">Flights</div>
-                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:#D2F24A;margin-top:2px;">${(spotlight.passes || []).length}</div>
-                  </button>
-                  <button type="button" onclick="openUserTripById('${esc(spotlight.id)}','stay')"
-                    style="background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;">
-                    <div style="font-size:0.65rem;opacity:0.78;font-weight:600;">Stays</div>
-                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:#D2F24A;margin-top:2px;">${(spotlight.stays || []).length}</div>
-                  </button>
-                  <button type="button" onclick="openUserTripById('${esc(spotlight.id)}','budget')"
-                    style="background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;">
-                    <div style="font-size:0.65rem;opacity:0.78;font-weight:600;">Budget Paid</div>
-                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:#D2F24A;margin-top:2px;">${budgetPct}%</div>
-                  </button>
-                </div>
+
               </div>
             </article>`;
         } else {
@@ -3641,7 +4010,7 @@
         }
 
         bodyBox.innerHTML = `
-          <div class="home-top-row" style="max-width:760px;margin:0 auto 18px;">
+          <div class="home-top-row home-top-row-wrap">
             <div class="user-greet">
               <div id="uh-profile-btn" class="avatar-sm" onclick="trGo('profile')" style="cursor:pointer;">${renderUserPhotoHtml(currentUser?.uid, 'text-base')}</div>
               <div>
@@ -3652,7 +4021,7 @@
           </div>
 
           <div class="home-grid">
-            <div>
+            <div class="home-col-left">
               ${spotlightHtml}
 
               <!-- Visited World Map -->
@@ -3674,27 +4043,10 @@
                   ${visitedPins.map(pin => `<span class="home-map-pin-dot" title="${esc(pin.label)}" style="left:${pin.x}%; top:${pin.y}%;"></span>`).join('')}
                 </div>
               </div>
+            </div>
 
-              ${nextStops.length ? `
-                <div class="sec-head" style="margin-top:22px;">
-                  <h2 class="sec-title">Your Next Stops</h2>
-                  <button type="button" class="see-all-btn" onclick="trGo('trips')">See all</button>
-                </div>
-                <div class="highlights-strip">
-                  ${nextStops.map(t => `
-                    <button type="button" class="dest-mini-card" onclick="openUserTripById('${esc(t.id)}')">
-                      <img src="${esc(t.coverImg)}" alt="${esc(t.name)}" />
-                      <div class="dest-mini-foot">
-                        <div style="min-width:0;">
-                          <div class="dest-mini-title truncate">${esc(t.name)}</div>
-                          <div class="dest-mini-sub truncate">${esc(t.dateBadge || t.durationText)}</div>
-                        </div>
-                        <span class="lime-arrow-sm"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
-                      </div>
-                    </button>
-                  `).join('')}
-                </div>
-              ` : ''}
+            <div class="home-col-right">
+              ${buildSuitcaseCardHtml()}
             </div>
           </div>
         `;
@@ -3911,30 +4263,16 @@
           <div class="profile-wrap">
             <div class="page-header" style="margin-bottom:12px;">
               <h1 class="page-title">Profile</h1>
-              <button type="button" class="icon-circle-btn" aria-label="Log Out" onclick="signOutUser()">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-              </button>
             </div>
 
             <div class="profile-hero-wrap">
-              <label class="profile-avatar-lg" style="cursor:pointer;position:absolute;" title="Upload profile picture">
+              <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">
                 ${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}
-                <span style="position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:#1B3B2B;color:#D2F24A;border:2px solid #F5F8F2;display:flex;align-items:center;justify-content:center;">
-                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                </span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
-              </label>
+              </div>
               <div class="pv-card profile-card">
                 <div class="profile-name truncate">${esc(who)}</div>
                 <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
-                <div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
-                  <span class="organizer-pill" style="margin-top:0;"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
-                  <label class="filter-pill" style="cursor:pointer;padding:6px 12px;font-size:0.72rem;">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span>Upload Photo</span>
-                    <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
-                  </label>
-                </div>
+                <span class="organizer-pill"><i data-lucide="compass" class="w-3.5 h-3.5"></i>Organizer</span>
               </div>
             </div>
 
@@ -3991,19 +4329,19 @@
 
       const el = document.createElement('div');
       el.id = 'user-settings-screen';
-      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display text-[#0F172A]';
-      el.style.background = 'linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 340px, #F5FAFF 100%) fixed';
+      el.className = 'fixed inset-0 z-[92] overflow-y-auto font-display text-ink';
+      el.style.background = '#FFFFFF';
 
       el.innerHTML = `
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
           <!-- Top Bar -->
           <header class="flex items-center justify-between gap-3">
             <button type="button" onclick="closeUserSettingsPage()"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white border border-white shadow-2xs text-xs font-extrabold text-[#0F172A] transition">
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white border border-white shadow-2xs text-xs font-extrabold text-ink transition">
               <i data-lucide="arrow-left" class="w-4 h-4"></i>
               <span>Back to Dashboard</span>
             </button>
-            <span class="font-extrabold text-sm text-[#0369A1] uppercase tracking-wider">Settings</span>
+            <span class="font-extrabold text-sm text-forest uppercase tracking-wider">Settings</span>
             <button type="button" onclick="signOutUser()"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -4012,13 +4350,13 @@
           </header>
 
           <!-- Private Travel Vault Manager -->
-          <section class="rounded-[26px] bg-white border border-[#BAE6FD] p-5 sm:p-6 shadow-xs space-y-3 text-xs">
+          <section class="rounded-[26px] bg-card border border-hairline p-5 sm:p-6 shadow-xs space-y-3 text-xs">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="font-extrabold text-sm text-[#0F172A]">Private Travel Vault</h3>
-                <p class="font-sans text-[11px] text-[#64748B]">Passports, visas, e-tickets &amp; scans stored privately on your account</p>
+                <h3 class="font-extrabold text-sm text-ink">Private Travel Vault</h3>
+                <p class="font-sans text-[11px] text-muted">Passports, visas, e-tickets &amp; scans stored privately on your account</p>
               </div>
-              <button type="button" onclick="openDocumentModal()" class="px-3.5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-xs transition">
+              <button type="button" onclick="openDocumentModal()" class="px-3.5 py-2 rounded-full bg-forest hover:opacity-95 text-lime font-extrabold text-xs transition">
                 + Add Document
               </button>
             </div>
@@ -4027,21 +4365,21 @@
                 const st = evaluateDocumentStatus(doc, trips);
                 const masked = maskDocNumber(doc.docNumber);
                 return `
-                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#BAE6FD]">
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-hairline">
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] font-extrabold uppercase text-[#0284C7]">${esc(doc.type)}</span>
-                        ${masked ? `<span class="font-mono text-[10px] text-[#64748B]">${esc(masked)}</span>` : ''}
+                        <span class="text-[10px] font-extrabold uppercase text-forest">${esc(doc.type)}</span>
+                        ${masked ? `<span class="font-mono text-[10px] text-muted">${esc(masked)}</span>` : ''}
                       </div>
-                      <h4 class="font-extrabold text-sm text-[#0F172A] truncate">${esc(doc.title)}</h4>
-                      <p class="font-sans text-[11px] text-[#64748B]">${esc(st.sub)}</p>
+                      <h4 class="font-extrabold text-sm text-ink truncate">${esc(doc.title)}</h4>
+                      <p class="font-sans text-[11px] text-muted">${esc(st.sub)}</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${esc(st.label)}</span>
-                      <button type="button" onclick="openDocumentModal('${esc(doc.id)}')" class="px-3 py-1.5 rounded-full bg-[#F1F5F9] hover:bg-[#E0F2FE] font-bold text-[11px]">Edit</button>
+                      <button type="button" onclick="openDocumentModal('${esc(doc.id)}')" class="px-3 py-1.5 rounded-full bg-softpill hover:bg-softpill font-bold text-[11px]">Edit</button>
                     </div>
                   </div>`;
-              }).join('') : `<p class="font-sans text-xs text-[#64748B] py-3">No documents saved yet.</p>`}
+              }).join('') : `<p class="font-sans text-xs text-muted py-3">No documents saved yet.</p>`}
             </div>
           </section>
         </div>
@@ -4155,7 +4493,7 @@
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
       el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
-      el.style.background = '#F5F8F2';
+      el.style.background = '#FFFFFF';
 
       const stepHeader = (backJs, stepNum) => `
         <header class="shrink-0 flex items-center justify-between px-4 sm:px-8 py-3 bg-white/90 backdrop-blur-md border-b border-hairline">
@@ -4180,7 +4518,7 @@
               <p class="text-xs text-muted">Pick a country for your trip folder and currency.</p>
             </div>
 
-            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col gap-3 overflow-hidden">
+            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col gap-3 overflow-hidden">
               <div class="relative shrink-0">
                 <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, UK, Bali)..."
@@ -4207,7 +4545,7 @@
               <p class="text-xs text-muted">Add the cities you'll visit in ${esc(c.name)}.</p>
             </div>
 
-            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-3 overflow-hidden">
+            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-3 overflow-hidden">
               <div class="shrink-0 flex items-center justify-between bg-canvas px-3.5 py-2.5 rounded-2xl border border-hairline">
                 <span class="font-display font-bold text-xs sm:text-sm text-ink">Number of cities</span>
                 <div class="flex items-center gap-2.5">
@@ -4258,7 +4596,7 @@
               <p class="text-xs text-muted">Give your ${esc(c.name)} folder a title and optional notes.</p>
             </div>
 
-            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-6 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-4">
+            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-6 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col justify-between gap-4">
               <div class="space-y-4">
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-muted mb-1.5">Trip name</label>
@@ -4354,9 +4692,9 @@
       box.innerHTML = matches.map(c => `
         <button type="button" onclick="selectWizardCountry('${esc(c.code)}')"
           class="w-full flex items-center gap-3.5 px-3 py-3 text-left hover:bg-softpill/70 rounded-xl transition">
-          <img src="https://flagcdn.com/w80/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-8 h-6 object-cover rounded-[4px] border border-slate-200 shrink-0" />
+          <img src="https://flagcdn.com/w80/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-8 h-6 object-cover rounded-[4px] border border-hairline shrink-0" />
           <span class="font-display font-bold text-sm text-ink flex-1">${esc(c.name)}</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
         </button>`).join('');
       if (window.lucide) lucide.createIcons();
     }
@@ -4778,24 +5116,24 @@
           cityCount ? `${cityCount} ${cityCount === 1 ? 'city' : 'cities'}` : ''
         ].filter(Boolean).join(' · ');
         return `
-          <div data-planner-card="${esc(p.id)}" class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-[#0284C7] bg-[#E0F2FE]/60 shadow-sm' : 'border-[#BAE6FD] bg-white hover:bg-[#F8FAFC]'}">
+          <div data-planner-card="${esc(p.id)}" class="group flex items-center gap-3 p-3 rounded-2xl border transition ${isCurrent ? 'border-forest bg-softpill shadow-sm' : 'border-hairline bg-white hover:bg-canvas'}">
             <a href="?trip=${encodeURIComponent(p.id)}" class="flex items-center gap-3 flex-1 min-w-0">
-              <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center overflow-hidden border border-slate-200 bg-white shadow-sm">
+              <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center overflow-hidden border border-hairline bg-white shadow-sm">
                 ${p.countryCode
                   ? `<img src="https://flagcdn.com/w80/${esc(p.countryCode.toLowerCase())}.png" alt="${esc(p.country || '')}" class="w-full h-full object-cover" />`
-                  : `<i data-lucide="map-pin" class="w-5 h-5 text-[#0284C7]"></i>`}
+                  : `<i data-lucide="map-pin" class="w-5 h-5 text-forest"></i>`}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span data-planner-title="${esc(p.id)}" class="font-display font-extrabold text-sm text-ink truncate">${esc(p.name)}</span>
-                  ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-[#0284C7] text-white text-[9px] font-bold uppercase tracking-wider shrink-0">Active</span>` : ''}
+                  ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-forest text-lime text-[9px] font-bold uppercase tracking-wider shrink-0">Active</span>` : ''}
                 </div>
                 <span class="block text-[11px] text-muted truncate mt-0.5">${metaText || (isCurrent ? 'Currently open' : 'Tap to open planner')}</span>
               </div>
             </a>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="startInlineRename('${esc(p.id)}')" aria-label="Rename planner" title="Rename"
-                class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center transition">
+                class="w-9 h-9 rounded-xl bg-canvas hover:bg-softpill border border-hairline flex items-center justify-center transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5 text-ink"></i>
               </button>
               <button onclick="deletePlanner('${esc(p.id)}', '${esc(p.name)}')" aria-label="Delete planner" title="Delete"
@@ -4807,12 +5145,12 @@
       }).join('');
 
       openModal(`
-        <div class="relative rounded-[24px] overflow-hidden border border-[#BAE6FD] bg-white">
-          <div class="h-2 w-full" style="background: repeating-linear-gradient(45deg, #0284C7, #0284C7 14px, #FFFFFF 14px, #FFFFFF 22px, #0F172A 22px, #0F172A 36px, #FFFFFF 36px, #FFFFFF 44px);"></div>
-          <div class="px-5 pt-4 pb-4 bg-[#FAF6EE] border-b border-[#BAE6FD]" style="background-image: radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 14px 14px;">
+        <div class="relative rounded-[24px] overflow-hidden border border-hairline bg-white">
+          
+          <div class="px-5 pt-4 pb-4 bg-canvas border-b border-hairline">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <button onclick="openAccountCard()" aria-label="Back" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center shrink-0 transition">
+                <button onclick="openAccountCard()" aria-label="Back" class="w-8 h-8 rounded-full bg-white border border-hairline hover:bg-softpill flex items-center justify-center shrink-0 transition">
                   <i data-lucide="arrow-left" class="w-4 h-4 text-ink"></i>
                 </button>
                 <div class="min-w-0">
@@ -4820,7 +5158,7 @@
                   <p class="text-[11px] text-muted">${list.length} trip${list.length === 1 ? '' : 's'} saved</p>
                 </div>
               </div>
-              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-[#E0F2FE] flex items-center justify-center shrink-0 transition">
+              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-hairline hover:bg-softpill flex items-center justify-center shrink-0 transition">
                 <i data-lucide="x" class="w-4 h-4 text-ink"></i>
               </button>
             </div>
@@ -4830,14 +5168,14 @@
             ${cardsHtml || `<div class="py-8 text-center text-xs text-muted">No planners yet. Create your first trip below!</div>`}
           </div>
 
-          <div class="p-4 pt-3 border-t border-dashed border-[#BAE6FD] bg-[#F8FAFC]">
+          <div class="p-4 pt-3 border-t border-dashed border-hairline bg-canvas">
             <button type="button" onclick="closeModal(); openTemplateChoiceModal(currentUser);"
-              class="w-full py-3 rounded-full bg-ink hover:bg-[#0284C7] text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+              class="w-full py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Create New Trip</span>
             </button>
           </div>
-          <div class="h-1.5 w-full bg-[#0284C7]"></div>
+          
         </div>
       `);
       if (window.lucide) lucide.createIcons();
@@ -4862,13 +5200,13 @@
         <form onsubmit="saveInlineRename(event, '${esc(id)}')" class="flex items-center gap-2 w-full">
           <input id="inline-rename-input" type="text" required maxlength="60" value="${esc(currentName)}"
             onkeydown="if(event.key==='Escape'){openPlannersModal();}"
-            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#0284C7] text-sm font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30" />
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-forest text-sm font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-forest/25" />
           <button type="submit" aria-label="Save name" title="Save"
-            class="w-9 h-9 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center justify-center shrink-0 transition">
+            class="w-9 h-9 rounded-xl bg-forest hover:opacity-95 text-lime flex items-center justify-center shrink-0 transition">
             <i data-lucide="check" class="w-4 h-4"></i>
           </button>
           <button type="button" onclick="openPlannersModal()" aria-label="Cancel" title="Cancel"
-            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
+            class="w-9 h-9 rounded-xl bg-canvas hover:bg-hairline border border-hairline text-ink flex items-center justify-center shrink-0 transition">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </form>
@@ -6112,10 +6450,10 @@
       const acts = appState.days.reduce((n, d) => n + (d.activities || []).length, 0);
       const total = (appState.budget || []).reduce((n, b) => n + budgetTotalOf(b), 0);
       const tiles = [
-        ['calendar-days', 'Days', appState.days.length, '#0284C7,#38BDF8'],
-        ['map-pinned', 'Activities', acts, '#0284C7,#a78bfa'],
-        ['utensils', 'Places', (appState.places || []).length, '#EC4899,#F472B6'],
-        ['wallet', 'Budget', money(total), '#0284C7,#38BDF8']
+        ['calendar-days', 'Days', appState.days.length, '#1B3B2B,#254E3A'],
+        ['map-pinned', 'Activities', acts, '#254E3A,#1B3B2B'],
+        ['utensils', 'Places', (appState.places || []).length, '#1E4230,#153123'],
+        ['wallet', 'Budget', money(total), '#1B3B2B,#254E3A']
       ];
       box.innerHTML = tiles.map(([ic, label, val, g]) => `
         <div class="rounded-[22px] p-4 text-white card-shadow" style="background:linear-gradient(135deg,${g})">
@@ -6206,17 +6544,17 @@
       el.innerHTML = `
         <style>
           #intro-screen {
-            --bg: #F5F8F2;
-            --surface: #FFFFFF;
-            --surface-sage: #EAF0E5;
-            --surface-soft: #F0F4EC;
-            --border: #E0E7DA;
+            --bg: #FFFFFF;
+            --surface: #F3F7EE;
+            --surface-sage: #E3EDD9;
+            --surface-soft: #E9F1E1;
+            --border: #D4E1C8;
             --forest: #1B3B2B;
             --forest-mid: #254E3A;
             --lime: #D2F24A;
             --lime-hover: #C4E738;
             --ink: #131E18;
-            --muted: #65756B;
+            --muted: #5D6E63;
             --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-family: var(--font-sans);
@@ -6244,7 +6582,7 @@
           /* PAGE 1: EDITORIAL MANILA FOLDER LANDING ON GRAPH-PAPER CANVAS */
           #intro-screen #pv-page-landing {
             display: flex; flex-direction: column;
-            background-color: #F7F8F5;
+            background-color: var(--bg);
             background-image:
               linear-gradient(to right, rgba(27, 59, 43, 0.055) 1px, transparent 1px),
               linear-gradient(to bottom, rgba(27, 59, 43, 0.055) 1px, transparent 1px);
@@ -6258,16 +6596,17 @@
           #intro-screen .landing-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
           #intro-screen .brand-mark { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); user-select: none; }
           #intro-screen .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); border: 2px solid var(--forest); }
+          #intro-screen .brand-logo-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid #E0E7DA; box-shadow: 0 3px 10px rgba(27, 59, 43, 0.14); flex-shrink: 0; background: #FFFFFF; }
           #intro-screen .brand-word { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.5vw, 1.55rem); letter-spacing: -0.03em; line-height: 1; }
           #intro-screen .brand-tag { display: none; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--border); }
           #intro-screen .nav-actions { display: flex; align-items: center; gap: 8px; }
           #intro-screen .nav-btn-ghost {
-            padding: 9px 18px; border-radius: 999px; border: 1px solid #D7D2C5;
-            background: rgba(255, 255, 255, 0.92); color: var(--ink);
+            padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--forest);
             font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; cursor: pointer;
             transition: background 0.18s ease, transform 0.18s ease;
           }
-          #intro-screen .nav-btn-ghost:hover { background: #EFE9DC; transform: translateY(-1px); }
+          #intro-screen .nav-btn-ghost:hover { background: var(--surface-sage); transform: translateY(-1px); }
           #intro-screen .nav-btn-solid {
             padding: 9px 20px; border-radius: 999px; border: 0;
             background: var(--forest); color: #FFFFFF;
@@ -6326,7 +6665,7 @@
             color: #1B3B2B; opacity: 0.82;
           }
           #intro-screen .sig-script { font-family: 'Pinyon Script', cursive; font-size: 1.55rem; line-height: 1; }
-          #intro-screen .sig-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 0.92rem; letter-spacing: 0.14em; text-transform: uppercase; }
+          #intro-screen .sig-serif { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; letter-spacing: 0.14em; text-transform: uppercase; }
 
           /* REALISTIC MANILA FILE FOLDER ASSEMBLY */
           #intro-screen .manila-stage {
@@ -6579,7 +6918,7 @@
             margin-bottom: -4px;
           }
           #intro-screen .cover-serif-title {
-            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-family: var(--font-display);
             font-weight: 700;
             font-size: clamp(1.95rem, 6.4vw, 2.65rem);
             line-height: 0.98;
@@ -6632,12 +6971,12 @@
             #intro-screen .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
             #intro-screen .editorial-kicker {
               display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
-              background: #EAE0CC; border: 1px solid rgba(145, 119, 76, 0.28);
+              background: var(--surface-sage); border: 1px solid var(--border);
               font-family: var(--font-display); font-size: 0.72rem; font-weight: 800;
               letter-spacing: 0.08em; text-transform: uppercase; color: #1B3B2B; margin-bottom: 18px;
             }
             #intro-screen .editorial-title {
-              font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;
+              font-family: var(--font-display); font-weight: 700;
               font-size: clamp(2.85rem, 4.6vw, 4rem); line-height: 1.02; letter-spacing: -0.025em; color: #131E18;
             }
             #intro-screen .editorial-title em {
@@ -6744,193 +7083,308 @@
             #intro-screen .intro-cta { width: 240px; }
           }
 
-          /* PAGE 3: SIGN IN / SIGN UP (LUGGAGE TAG ATTACHED TO SUITCASE HANDLE) */
+          /* PAGE 3: SIGN IN / SIGN UP (CLEAN RESPONSIVE PINVARA AUTH) */
           #intro-screen #pv-page-auth {
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            background: linear-gradient(180deg, #F5F2EB 0%, #E7DFCE 18%, #D4C8B2 48%, #C4B69D 100%);
-            padding: 0 14px 28px;
+            justify-content: center;
+            background: var(--bg);
+            padding: 18px 16px 28px;
             overflow-y: auto;
+            overflow-x: hidden;
           }
-          #intro-screen .auth-top-back {
-            position: fixed; top: 14px; left: 14px; z-index: 40;
-            background: rgba(255,255,255,0.88); border-color: rgba(27,59,43,0.16); color: #131E18;
-            backdrop-filter: blur(8px);
-          }
-          #intro-screen .lug-stage {
-            position: relative;
+          #intro-screen .auth-shell {
             width: 100%;
             max-width: 440px;
-            margin: 0 auto;
-            padding-top: 76px;
+            margin: auto;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            gap: 16px;
           }
-          #intro-screen .lug-arch {
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(84vw, 340px);
-            height: 44px;
-            border: 8px solid #2A2C2E;
-            border-bottom: 0;
-            border-radius: 120px 120px 0 0;
-            box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), 0 6px 14px rgba(0,0,0,0.22);
-            pointer-events: none;
-          }
-          #intro-screen .lug-btn-cap {
-            position: absolute;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 68px;
-            height: 14px;
-            border-radius: 8px 8px 3px 3px;
-            background: linear-gradient(180deg, #EAE2D1 0%, #CFC4AD 100%);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-            z-index: 3;
-          }
-          #intro-screen .lug-grip-bar {
-            position: absolute;
-            top: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(94vw, 410px);
-            height: 48px;
-            border-radius: 26px;
-            background: linear-gradient(180deg, #3D4043 0%, #1C1E20 45%, #0D0E10 100%);
-            box-shadow: 0 14px 28px rgba(0,0,0,0.36), inset 0 2px 3px rgba(255,255,255,0.22);
-            z-index: 4;
-          }
-          #intro-screen .lug-contour {
-            position: absolute;
-            top: 76px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100vw;
-            height: 110px;
-            border-bottom: 2px solid rgba(120, 104, 78, 0.22);
-            border-radius: 0 0 50% 50% / 0 0 38px 38px;
-            background: linear-gradient(180deg, rgba(160,144,118,0.18) 0%, rgba(255,255,255,0.24) 100%);
-            pointer-events: none;
-            z-index: 2;
-          }
-          #intro-screen .lug-wire-svg {
-            position: absolute;
-            top: 28px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 150px;
-            height: 102px;
-            z-index: 22;
-            pointer-events: none;
-            filter: drop-shadow(0 5px 8px rgba(0,0,0,0.35));
-          }
-          #intro-screen .lug-tag-card {
-            position: relative;
-            z-index: 12;
-            width: min(92vw, 376px);
-            margin-top: 12px;
-            border-radius: 26px;
-            overflow: hidden;
-            background: #1B3B2B;
-            box-shadow:
-              0 28px 56px rgba(19, 30, 24, 0.34),
-              0 6px 16px rgba(19, 30, 24, 0.18),
-              inset 0 1px 0 rgba(255,255,255,0.22);
-            color: #FFFFFF;
-          }
-          #intro-screen .lug-tag-top-band {
-            position: relative;
-            background: linear-gradient(155deg, #2B5E44 0%, #1F4934 100%);
-            padding: 18px 20px 38px;
-            clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%);
-          }
-          #intro-screen .lug-tag-hole {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 40% 35%, #2B2A26 0%, #141310 72%, #000 100%);
-            border: 2.5px solid rgba(255,255,255,0.24);
-            box-shadow: inset 0 3px 6px rgba(0,0,0,0.7), 0 1px 2px rgba(255,255,255,0.18);
-            margin: 0 auto;
-          }
-          #intro-screen .lug-tag-meta {
+          #intro-screen .auth-topbar {
+            width: 100%;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            font-family: var(--font-display);
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            color: rgba(255,255,255,0.82);
-            margin-top: -18px;
+            gap: 12px;
           }
-          #intro-screen .lug-tag-body {
-            padding: 4px 22px 24px;
-            text-align: center;
+          #intro-screen .auth-card {
+            width: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            box-shadow: 0 20px 48px rgba(27, 59, 43, 0.1);
+            display: grid;
+            grid-template-columns: 1fr;
+          }
+          #intro-screen .auth-brand-panel {
+            display: none;
+          }
+          #intro-screen .auth-form-panel {
+            padding: 24px 20px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+          }
+          #intro-screen .auth-seg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+          }
+          #intro-screen .auth-seg-btn {
+            height: 38px;
+            border-radius: 999px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+          }
+          #intro-screen .auth-seg-btn.on {
+            background: var(--forest);
+            color: var(--lime);
+            box-shadow: 0 4px 12px rgba(27, 59, 43, 0.18);
           }
           #intro-screen .auth-heading {
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.5rem;
-            letter-spacing: -0.025em;
-            color: #FFFFFF;
-            margin-top: 2px;
+            font-size: 1.55rem;
+            letter-spacing: -0.03em;
+            color: var(--ink);
+            line-height: 1.15;
           }
           #intro-screen .auth-subtitle {
-            margin-top: 4px;
-            font-size: 0.78rem;
-            line-height: 1.42;
-            color: rgba(255,255,255,0.74);
-            margin-bottom: 16px;
+            margin-top: 6px;
+            font-size: 0.84rem;
+            line-height: 1.48;
+            color: var(--muted);
+            margin-bottom: 18px;
           }
-          #intro-screen .auth-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-          #intro-screen .pv-input-wrap { position: relative; width: 100%; }
+          #intro-screen .auth-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+          #intro-screen .pv-input-wrap {
+            position: relative;
+            width: 100%;
+          }
           #intro-screen .pv-input {
-            width: 100%; height: 46px; padding: 0 15px; border-radius: 13px;
-            border: 1.5px solid rgba(255,255,255,0.16);
-            background: rgba(255,255,255,0.1);
-            color: #FFFFFF; font-size: 0.88rem; outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: #FFFFFF;
+            color: var(--ink);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
           }
-          #intro-screen .pv-input::placeholder { color: rgba(255,255,255,0.58); }
-          #intro-screen .pv-input:focus { border-color: #D2F24A; background: rgba(255,255,255,0.15); }
-          #intro-screen .pv-pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: rgba(255,255,255,0.72); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
-          #intro-screen .pv-pw-toggle:hover { color: #D2F24A; }
-          #intro-screen .auth-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: rgba(255,255,255,0.78); padding: 0 2px; }
-          #intro-screen .auth-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-          #intro-screen .auth-row input[type="checkbox"] { accent-color: #D2F24A; }
-          #intro-screen .auth-forgot { background: none; border: 0; color: #D2F24A; font-weight: 700; font-size: 0.75rem; cursor: pointer; }
+          #intro-screen .pv-input::placeholder { color: #8A9990; }
+          #intro-screen .pv-input:focus {
+            border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.1);
+          }
+          #intro-screen .pv-pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: 0;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          #intro-screen .pv-pw-toggle:hover { color: var(--forest); }
+          #intro-screen .auth-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            padding: 2px 2px 0;
+          }
+          #intro-screen .auth-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-weight: 500;
+          }
+          #intro-screen .auth-row input[type="checkbox"] {
+            accent-color: var(--forest);
+            width: 15px;
+            height: 15px;
+          }
+          #intro-screen .auth-forgot {
+            background: none;
+            border: 0;
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+          }
           #intro-screen .auth-forgot:hover { text-decoration: underline; }
           #intro-screen .auth-primary-btn {
-            margin-top: 4px; width: 100%; height: 48px; border-radius: 999px; border: 0;
-            background: #D2F24A; color: #131E18;
-            font-family: var(--font-display); font-weight: 800; font-size: 0.92rem;
-            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            box-shadow: 0 10px 24px rgba(0,0,0,0.24); transition: transform 0.18s ease, background 0.18s ease;
-          }
-          #intro-screen .auth-primary-btn:hover:not(:disabled) { background: #C4E738; transform: translateY(-1px); }
-          #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
-          #intro-screen .auth-feedback { min-height: 16px; font-size: 0.75rem; color: #FCA5A5; font-weight: 600; }
-          #intro-screen .auth-feedback.ok { color: #D2F24A; }
-          #intro-screen .auth-mode-switch { margin-top: 10px; font-size: 0.8rem; color: rgba(255,255,255,0.76); }
-          #intro-screen .auth-mode-switch button { background: none; border: 0; color: #D2F24A; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin-left: 3px; }
-          #intro-screen .lug-tag-wordmark {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px dashed rgba(255,255,255,0.16);
+            margin-top: 4px;
+            width: 100%;
+            height: 50px;
+            border-radius: 999px;
+            border: 0;
+            background: var(--forest);
+            color: var(--lime);
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.55rem;
-            letter-spacing: -0.04em;
-            color: #EAE3D2;
-            line-height: 1;
+            font-size: 0.94rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 12px 24px rgba(27, 59, 43, 0.2);
+            transition: transform 0.18s ease, background 0.18s ease;
+          }
+          #intro-screen .auth-primary-btn:hover:not(:disabled) {
+            background: var(--forest-mid);
+            transform: translateY(-1px);
+          }
+          #intro-screen .auth-primary-btn:disabled { opacity: 0.7; cursor: wait; }
+          #intro-screen .auth-feedback {
+            min-height: 16px;
+            font-size: 0.78rem;
+            color: #B91C1C;
+            font-weight: 600;
+          }
+          #intro-screen .auth-feedback.ok { color: var(--forest); }
+          #intro-screen .auth-mode-switch {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--muted);
+          }
+          #intro-screen .auth-mode-switch button {
+            background: none;
+            border: 0;
+            color: var(--forest);
+            font-family: var(--font-display);
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            margin-left: 4px;
+          }
+
+          @media (min-width: 900px) {
+            #intro-screen .auth-shell {
+              max-width: 920px;
+              gap: 18px;
+            }
+            #intro-screen .auth-card {
+              grid-template-columns: 0.94fr 1.06fr;
+              min-height: 520px;
+            }
+            #intro-screen .auth-brand-panel {
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              padding: 36px 34px;
+              background: linear-gradient(155deg, #1E4230 0%, #132A1F 100%);
+              color: #FFFFFF;
+              position: relative;
+              overflow: hidden;
+            }
+            #intro-screen .auth-brand-panel::after {
+              content: '';
+              position: absolute;
+              width: 240px;
+              height: 240px;
+              border-radius: 50%;
+              background: radial-gradient(circle, rgba(210, 242, 74, 0.16) 0%, transparent 70%);
+              bottom: -70px;
+              right: -70px;
+              pointer-events: none;
+            }
+            #intro-screen .auth-brand-kicker {
+              display: inline-flex;
+              align-items: center;
+              gap: 7px;
+              width: fit-content;
+              padding: 6px 13px;
+              border-radius: 999px;
+              background: rgba(210, 242, 74, 0.16);
+              border: 1px solid rgba(210, 242, 74, 0.35);
+              color: #D2F24A;
+              font-family: var(--font-display);
+              font-size: 0.7rem;
+              font-weight: 800;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+            #intro-screen .auth-brand-title {
+              font-family: var(--font-display);
+              font-weight: 800;
+              font-size: 2rem;
+              line-height: 1.12;
+              letter-spacing: -0.03em;
+              margin-top: 18px;
+              color: #FFFFFF;
+            }
+            #intro-screen .auth-brand-sub {
+              margin-top: 12px;
+              font-size: 0.9rem;
+              line-height: 1.55;
+              color: rgba(255, 255, 255, 0.78);
+            }
+            #intro-screen .auth-perks {
+              margin-top: 28px;
+              display: flex;
+              flex-direction: column;
+              gap: 11px;
+              position: relative;
+              z-index: 2;
+            }
+            #intro-screen .auth-perk {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              font-size: 0.84rem;
+              font-weight: 600;
+              color: rgba(255, 255, 255, 0.92);
+            }
+            #intro-screen .auth-perk-dot {
+              width: 24px;
+              height: 24px;
+              border-radius: 8px;
+              background: rgba(210, 242, 74, 0.18);
+              color: #D2F24A;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 0.75rem;
+              font-weight: 800;
+              flex-shrink: 0;
+            }
+            #intro-screen .auth-form-panel {
+              padding: 36px 40px;
+            }
+            #intro-screen .auth-heading { font-size: 1.85rem; }
           }
         </style>
 
@@ -6939,7 +7393,7 @@
           <div class="landing-shell">
             <header class="landing-nav">
               <div class="brand-mark">
-                <span class="brand-dot"></span>
+                <img src="./logo.png?v=2" alt="Pinvara Logo" class="brand-logo-img" onerror="this.style.display='none'" />
                 <span class="brand-word">Pinvara</span>
                 <span class="brand-tag">Travel Planner</span>
               </div>
@@ -7124,49 +7578,45 @@
           </div>
         </section>
 
-        <!-- PAGE 3: SIGN IN / SIGN UP PAGE (LUGGAGE TAG ON SUITCASE) -->
+        <!-- PAGE 3: SIGN IN / SIGN UP PAGE (CLEAN RESPONSIVE PINVARA AUTH) -->
         <section id="pv-page-auth" class="pv-page" aria-label="Sign In or Sign Up">
-          <button type="button" class="circle-icon-btn auth-top-back" aria-label="Back" onclick="pvGoPage('pv-page-landing')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m15 18-6-6 6-6"/>
-            </svg>
-          </button>
+          <div class="auth-shell">
+            <div class="auth-topbar">
+              <button type="button" class="circle-icon-btn" aria-label="Back" onclick="pvGoPage('pv-page-landing')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <div class="brand-mark">
+                <img src="./logo.png?v=2" alt="Pinvara Logo" class="brand-logo-img" onerror="this.style.display='none'" />
+                <span class="brand-word">Pinvara</span>
+              </div>
+              <span style="width:40px;" aria-hidden="true"></span>
+            </div>
 
-          <div class="lug-stage">
-            <div class="lug-arch" aria-hidden="true"></div>
-            <div class="lug-btn-cap" aria-hidden="true"></div>
-            <div class="lug-grip-bar" aria-hidden="true"></div>
-            <div class="lug-contour" aria-hidden="true"></div>
+            <div class="auth-card">
+              <!-- Desktop Left Brand Panel -->
+              <div class="auth-brand-panel">
+                <div>
+                  <span class="auth-brand-kicker">Group Travel Planner</span>
+                  <h2 class="auth-brand-title">Plan every trip together, in one calm space.</h2>
+                  <p class="auth-brand-sub">Keep flights, stays, day-by-day itineraries, checklists, and shared budgets organized for your whole crew.</p>
+                </div>
 
-            <svg class="lug-wire-svg" viewBox="0 0 150 102" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="pvSteelWire" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#F1F5F9"/>
-                  <stop offset="45%" stop-color="#94A3B8"/>
-                  <stop offset="100%" stop-color="#475569"/>
-                </linearGradient>
-              </defs>
-              <path d="M 38 14 C 52 12, 74 42, 75 84" stroke="url(#pvSteelWire)" stroke-width="3.6" stroke-linecap="round"/>
-              <path d="M 38 14 C 52 12, 74 42, 75 84" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>
-              <g transform="translate(55, 34) rotate(56)">
-                <rect x="-11" y="-5" width="22" height="10" rx="2.5" fill="url(#pvSteelWire)" stroke="#334155" stroke-width="0.8"/>
-                <line x1="-6" y1="-5" x2="-6" y2="5" stroke="#334155" stroke-width="0.9" opacity="0.6"/>
-                <line x1="-2" y1="-5" x2="-2" y2="5" stroke="#334155" stroke-width="0.9" opacity="0.6"/>
-                <line x1="2" y1="-5" x2="2" y2="5" stroke="#334155" stroke-width="0.9" opacity="0.6"/>
-                <line x1="6" y1="-5" x2="6" y2="5" stroke="#334155" stroke-width="0.9" opacity="0.6"/>
-              </g>
-            </svg>
-
-            <div class="lug-tag-card">
-              <div class="lug-tag-top-band">
-                <div class="lug-tag-hole" aria-hidden="true"></div>
-                <div class="lug-tag-meta">
-                  <span style="text-align:left;line-height:1.25;">GROUP TRAVEL<br/>DOSSIER</span>
-                  <span style="text-align:right;color:#D2F24A;">@pinvara</span>
+                <div class="auth-perks">
+                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>All boarding passes &amp; stays in one hub</span></div>
+                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>Live read-only share link for family</span></div>
+                  <div class="auth-perk"><span class="auth-perk-dot">✓</span><span>Custom suitcase &amp; visited world map</span></div>
                 </div>
               </div>
 
-              <div class="lug-tag-body">
+              <!-- Form Panel (Mobile & Desktop) -->
+              <div class="auth-form-panel">
+                <div class="auth-seg" role="tablist" aria-label="Authentication mode">
+                  <button type="button" id="pv-tab-login" class="auth-seg-btn" onclick="pvShowAuth('login')">Sign In</button>
+                  <button type="button" id="pv-tab-signup" class="auth-seg-btn on" onclick="pvShowAuth('signup')">Sign Up</button>
+                </div>
+
                 <h2 class="auth-heading" id="pv-auth-heading">Let's Get Started</h2>
                 <p class="auth-subtitle" id="pv-auth-subtitle">Create your free Pinvara account and start planning with your crew</p>
 
@@ -7199,8 +7649,6 @@
                   Already have an account?
                   <button type="button" onclick="pvShowAuth('login')">Sign in</button>
                 </p>
-
-                <div class="lug-tag-wordmark">pinvara</div>
               </div>
             </div>
           </div>
@@ -7372,6 +7820,8 @@
       window.pvShowAuth = (mode = 'login') => {
         window._pvMode = mode;
         const isSignup = mode === 'signup';
+        $pv('pv-tab-login')?.classList.toggle('on', !isSignup);
+        $pv('pv-tab-signup')?.classList.toggle('on', isSignup);
         $pv('pv-auth-heading').textContent = isSignup ? "Let's Get Started" : 'Welcome Back';
         $pv('pv-auth-subtitle').textContent = isSignup
           ? 'Create your free Pinvara account and start planning with your crew'
@@ -7571,7 +8021,7 @@
       if (st) {
         st.textContent = saved ? `Saved: ${f.name}` : `Attached: ${f.name} (saved with the route)`;
         st.classList.remove('text-muted');
-        st.classList.add('text-sky-700', 'font-bold');
+        st.classList.add('text-forest', 'font-bold');
       }
     }
     function chooseTransferRowMap(id, el) {
@@ -7657,13 +8107,13 @@
         <form onsubmit="saveInlineMapRename(event, '${id}')" class="flex items-center gap-1.5 w-full">
           <input id="inline-map-rename-input" type="text" required maxlength="80" value="${esc(m.name)}"
             onkeydown="if(event.key==='Escape'){renderMapLibraryModal();}"
-            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white border border-[#0284C7] text-xs font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-[#0284C7]/30" />
+            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white border border-forest text-xs font-display font-bold text-ink focus:outline-none focus:ring-2 focus:ring-forest/25" />
           <button type="submit" aria-label="Save map name" title="Save"
-            class="w-7 h-7 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center justify-center shrink-0 transition">
+            class="w-7 h-7 rounded-xl bg-forest hover:opacity-95 text-lime flex items-center justify-center shrink-0 transition">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
           </button>
           <button type="button" onclick="renderMapLibraryModal()" aria-label="Cancel" title="Cancel"
-            class="w-7 h-7 rounded-xl bg-[#F8FAFC] hover:bg-slate-200 border border-slate-200 text-ink flex items-center justify-center shrink-0 transition">
+            class="w-7 h-7 rounded-xl bg-canvas hover:bg-hairline border border-hairline text-ink flex items-center justify-center shrink-0 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </form>
@@ -8447,14 +8897,14 @@
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold"><i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(act.category)}</span>
-                      ${act.tax ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : act.tax === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${act.tax === 'free' ? 'Tax-free' : act.tax === 'partial' ? 'Partially tax-free' : 'Not tax-free'}</span>` : ''}
+                      ${act.tax ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : act.tax === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-hairline text-ink'}">${act.tax === 'free' ? 'Tax-free' : act.tax === 'partial' ? 'Partially tax-free' : 'Not tax-free'}</span>` : ''}
                       ${hasMapLink ? `
-                        <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition">
+                        <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
                           <i data-lucide="map-pin" class="w-3 h-3"></i> Open Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
                       ` : ''}
                       ${(act.links || []).map(l => `
-                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition">
+                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
                           <i data-lucide="link" class="w-3 h-3"></i> ${esc(linkLabel(l))} <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
                       `).join('')}
@@ -8564,7 +9014,7 @@
       const steps = (tr.transferSteps || []).map((x, idx) => ({ ...normalizeXferStep(x), _idx: idx })).filter(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile);
       if (!steps.length) return '';
       const wrap = dark ? 'border-t border-white/15 pt-2' : 'pt-2.5 border-t border-dashed border-hairline';
-      const title = dark ? 'text-lime' : 'text-sky-700';
+      const title = dark ? 'text-lime' : 'text-forest';
       const text = dark ? 'text-white' : 'text-ink';
       const sub = dark ? 'text-white/70' : 'text-muted';
       return `
@@ -8686,11 +9136,11 @@
           <!-- Departure / Transfer Station Node -->
           <div class="grid grid-cols-[24px_1fr] gap-3 items-center">
             <div class="flex justify-center">
-              <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
+              <span class="w-4 h-4 rounded-full border-2 border-forest bg-canvas block z-10"></span>
             </div>
             <div>
-              <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.from)}</div>
-              ${i > 0 ? `<div class="text-[11px] text-[#64748B] font-medium mt-0.5">Transfer to ${esc(leg.line)}</div>` : ''}
+              <div class="font-display font-extrabold text-[14px] text-ink leading-tight">${esc(leg.from)}</div>
+              ${i > 0 ? `<div class="text-[11px] text-muted font-medium mt-0.5">Transfer to ${esc(leg.line)}</div>` : ''}
             </div>
           </div>
 
@@ -8701,21 +9151,21 @@
             </div>
             <div class="py-2.5 pr-1 flex flex-col justify-center gap-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="w-6 h-6 rounded-md bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0 text-[#334155]">
+                <span class="w-6 h-6 rounded-md bg-white border border-hairline shadow-2xs flex items-center justify-center shrink-0 text-ink">
                   <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
                 </span>
                 <span class="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-white font-display font-extrabold text-[11px] shadow-xs" style="background:${vis.bg}">
-                  <span class="px-1.5 py-0.5 rounded-full bg-white text-[#0F172A] font-display font-extrabold text-[9px] leading-none">${esc(vis.code)}</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-white text-ink font-display font-extrabold text-[9px] leading-none">${esc(vis.code)}</span>
                   <span>${esc(leg.line)}</span>
                 </span>
                 ${leg.hasMap ? `
                   <button type="button" onclick="openTrainMapModal('${tr.id}', ${leg.mapIdx})"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#0F172A] font-display font-bold text-[10px] transition">
-                    <i data-lucide="map" class="w-3 h-3 text-[#0284C7]"></i> ${leg.hasUploadedMap ? 'Map' : '+ Map'}
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-[10px] transition">
+                    <i data-lucide="map" class="w-3 h-3 text-forest"></i> ${leg.hasUploadedMap ? 'Map' : '+ Map'}
                   </button>
                 ` : ''}
               </div>
-              ${subMeta ? `<div class="text-[11.5px] text-[#64748B] pl-8 leading-snug">${subMeta}</div>` : ''}
+              ${subMeta ? `<div class="text-[11.5px] text-muted pl-8 leading-snug">${subMeta}</div>` : ''}
             </div>
           </div>
 
@@ -8723,11 +9173,11 @@
             <!-- Final Destination Station Node -->
             <div class="grid grid-cols-[24px_1fr] gap-3 items-center">
               <div class="flex justify-center">
-                <span class="w-4 h-4 rounded-full border-2 border-[#1E293B] bg-[#FAF9F6] block z-10"></span>
+                <span class="w-4 h-4 rounded-full border-2 border-forest bg-canvas block z-10"></span>
               </div>
               <div>
-                <div class="font-display font-extrabold text-[14px] text-[#0F172A] leading-tight">${esc(leg.to)}</div>
-                <div class="text-[11px] text-[#64748B] font-medium mt-0.5">Destination</div>
+                <div class="font-display font-extrabold text-[14px] text-ink leading-tight">${esc(leg.to)}</div>
+                <div class="text-[11px] text-muted font-medium mt-0.5">Destination</div>
               </div>
             </div>
           ` : ''}
@@ -8740,32 +9190,32 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full bg-softpill text-[#0369A1] font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(tr.city)} • Transportation Guide</span>
+          <span class="px-3 py-1 rounded-full bg-softpill text-forest font-display font-extrabold text-[10px] uppercase tracking-wider">${esc(tr.city)} • Transportation Guide</span>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
             <i data-lucide="x" class="w-4 h-4 text-ink"></i>
           </button>
         </div>
 
         <!-- Clean Light Transportation Guide Card -->
-        <div class="rounded-[22px] bg-[#FAF9F6] border border-[#E5E2DC] p-5 sm:p-6 text-[#0F172A] shadow-xs">
+        <div class="rounded-[22px] bg-canvas border border-hairline p-5 sm:p-6 text-ink shadow-xs">
           <!-- Summary & Fare Header at Top -->
-          <div class="pb-3.5 mb-4 border-b border-[#E5E2DC]">
+          <div class="pb-3.5 mb-4 border-b border-hairline">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
-                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Stops</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.stops || '—')}</span>
+              <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-muted block">Stops</span>
+                <span class="font-display font-extrabold text-ink">${esc(tr.stops || '—')}</span>
               </div>
-              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
-                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Duration</span>
-                <span class="font-display font-extrabold text-[#0369A1]">${esc(tr.duration || '—')}</span>
+              <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-muted block">Duration</span>
+                <span class="font-display font-extrabold text-forest">${esc(tr.duration || '—')}</span>
               </div>
-              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
-                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Fare</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(tr.fare || '—')}</span>
+              <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-muted block">Fare</span>
+                <span class="font-display font-extrabold text-ink">${esc(tr.fare || '—')}</span>
               </div>
-              <div class="rounded-xl bg-white border border-[#E5E2DC] px-2.5 py-1.5">
-                <span class="text-[9px] uppercase font-bold text-[#64748B] block">Transfers</span>
-                <span class="font-display font-extrabold text-[#0F172A]">${esc(displayTransfers)}</span>
+              <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
+                <span class="text-[9px] uppercase font-bold text-muted block">Transfers</span>
+                <span class="font-display font-extrabold text-ink">${esc(displayTransfers)}</span>
               </div>
             </div>
           </div>
@@ -8776,7 +9226,7 @@
           </div>
 
           ${tr.tip ? `
-            <div class="mt-4 pt-3 border-t border-[#E5E2DC] text-[11px] text-[#64748B]">
+            <div class="mt-4 pt-3 border-t border-hairline text-[11px] text-muted">
               <p class="leading-relaxed">${esc(tr.tip)}</p>
             </div>
           ` : ''}
@@ -8794,7 +9244,7 @@
                 </button>
               ` : ''}
               ${isAdmin ? `
-                <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-white font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-lime-dark transition">
+                <button onclick="openTrainModal('${tr.id}')" class="py-3 rounded-full bg-lime text-ink font-display font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-lime-dark transition">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Route
                 </button>
               ` : ''}
@@ -9462,7 +9912,7 @@
           <div class="space-y-2.5">
             <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-dashed border-hairline text-[11px]">
               <div><span class="text-muted text-[9px] uppercase font-bold block">Duration</span><span class="font-bold text-ink">${esc(tr.duration)}</span></div>
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-sky-700">${esc(tr.fare)}</span></div>
+              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-forest">${esc(tr.fare)}</span></div>
               <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
             </div>
             ${renderTransferSteps(tr, false)}
@@ -9569,7 +10019,7 @@
         if (statusEl) {
           statusEl.textContent = saved ? `Saved: ${file.name}` : `Attached: ${file.name} (saved with the route)`;
           statusEl.classList.remove('text-muted');
-          statusEl.classList.add('text-sky-700', 'font-bold');
+          statusEl.classList.add('text-forest', 'font-bold');
         }
         showToast('Train map ready — tap Save!');
       };
@@ -9583,7 +10033,7 @@
       if (statusEl) {
         statusEl.textContent = 'No map file attached';
         statusEl.classList.add('text-muted');
-        statusEl.classList.remove('text-sky-700', 'font-bold');
+        statusEl.classList.remove('text-forest', 'font-bold');
       }
     }
 
@@ -9679,7 +10129,7 @@
               ${existing?.mapFile ? `<button type="button" onclick="clearTrainModalMap()" class="text-[10px] font-bold text-red-600 hover:underline">Remove</button>` : ''}
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="f-tr-map-status" class="text-[11px] ${existing?.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">
+              <span id="f-tr-map-status" class="text-[11px] ${existing?.mapFile ? 'text-forest font-bold' : 'text-muted'} truncate">
                 ${existing?.mapFile ? `Attached: ${esc(existing.mapFile.name)}` : 'No map file attached'}
               </span>
               ${mapPickerHtml('chooseTrainModalMap')}
@@ -9769,7 +10219,7 @@
             <button type="button" data-xmap-remove onclick="clearTransferRowMap(this)" class="${v.mapFile ? '' : 'hidden'} text-[10px] font-bold text-red-600 hover:underline">Remove</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span data-xmap-status class="text-[11px] ${v.mapFile ? 'text-sky-700 font-bold' : 'text-muted'} truncate">${v.mapFile ? 'Attached: ' + esc(v.mapFile.name) : 'No map file attached'}</span>
+            <span data-xmap-status class="text-[11px] ${v.mapFile ? 'text-forest font-bold' : 'text-muted'} truncate">${v.mapFile ? 'Attached: ' + esc(v.mapFile.name) : 'No map file attached'}</span>
             ${mapPickerHtml('chooseTransferRowMap')}
           </div>
         </div>
@@ -9787,7 +10237,7 @@
       const st = row.querySelector('[data-xmap-status]');
       if (st) {
         st.textContent = f ? `Attached: ${f.name}` : 'No map file attached';
-        st.classList.toggle('text-sky-700', !!f);
+        st.classList.toggle('text-forest', !!f);
         st.classList.toggle('font-bold', !!f);
         st.classList.toggle('text-muted', !f);
       }
@@ -10108,7 +10558,7 @@
       if (g.includes('before') || g.includes('leave') || g.includes('plan')) return { bg: '#FEF3C7', ink: '#B45309' };
       const palette = [
         { bg: '#EAF0E5', ink: '#1B3B2B' },
-        { bg: '#E0F2FE', ink: '#0369A1' },
+        { bg: '#EAF0E5', ink: '#1B3B2B' },
         { bg: '#FCE7F3', ink: '#BE185D' },
         { bg: '#FEF3C7', ink: '#92400E' },
         { bg: '#EDE9FE', ink: '#6D28D9' }
@@ -10426,12 +10876,12 @@
 
     function bookEarlyTheme(cat) {
       const c = String(cat || '').toLowerCase();
-      if (/train|rail|shinkansen/.test(c)) return { icon: 'train-front', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
-      if (/car|van|rental|drive/.test(c)) return { icon: 'car', bar: '#0284C7', pill: 'bg-emerald-100 text-emerald-800' };
+      if (/train|rail|shinkansen/.test(c)) return { icon: 'train-front', bar: '#1B3B2B', pill: 'bg-softpill text-forest' };
+      if (/car|van|rental|drive/.test(c)) return { icon: 'car', bar: '#1B3B2B', pill: 'bg-emerald-100 text-emerald-800' };
       if (/theme|disney|park/.test(c)) return { icon: 'sparkles', bar: '#EC4899', pill: 'bg-pink-100 text-pink-800' };
-      if (/attract|museum|sky|ticket/.test(c)) return { icon: 'ticket', bar: '#0284C7', pill: 'bg-violet-100 text-violet-800' };
+      if (/attract|museum|sky|ticket/.test(c)) return { icon: 'ticket', bar: '#1B3B2B', pill: 'bg-violet-100 text-violet-800' };
       if (/food|dining|restaurant/.test(c)) return { icon: 'utensils', bar: '#EC4899', pill: 'bg-orange-100 text-orange-800' };
-      return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
+      return { icon: 'calendar-clock', bar: '#64748b', pill: 'bg-softpill text-ink' };
     }
 
     // Reads a real date out of text like "28 Dec 2026 (1 month ahead)". Returns null for "1 month ahead".
@@ -10461,7 +10911,7 @@
       else if (days === 0) { text = 'Book today'; urgent = true; }
       else if (days <= 7) { text = `${n} ${unit} left to book`; urgent = true; }
       else text = `${n} days left to book`;
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-bold ${urgent ? 'bg-ink text-lime' : 'bg-softpill text-[#0369A1]'}"><i data-lucide="${urgent ? 'alarm-clock' : 'hourglass'}" class="w-3 h-3"></i>${esc(text)}</span>`;
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-bold ${urgent ? 'bg-ink text-lime' : 'bg-softpill text-forest'}"><i data-lucide="${urgent ? 'alarm-clock' : 'hourglass'}" class="w-3 h-3"></i>${esc(text)}</span>`;
     }
 
     function beCategoryBadgeStyle(cat) {
@@ -10471,7 +10921,7 @@
       if (/theme|disney|park/.test(c)) return { bg: '#FCE7F3', ink: '#BE185D' };
       if (/attract|museum|sky|ticket/.test(c)) return { bg: '#F3E8FF', ink: '#7E22CE' };
       if (/food|dining|restaurant/.test(c)) return { bg: '#FFEDD5', ink: '#C2410C' };
-      if (/flight|airport/.test(c)) return { bg: '#E0F2FE', ink: '#0369A1' };
+      if (/flight|airport/.test(c)) return { bg: '#EAF0E5', ink: '#1B3B2B' };
       return { bg: '#EAF0E5', ink: '#1B3B2B' };
     }
 
@@ -10847,13 +11297,13 @@
         const v = Math.round(Number(n) * 100) / 100;
         const whole = Math.trunc(v).toLocaleString();
         const dec = Math.round((v - Math.trunc(v)) * 100);
-        return `<span class="inline-flex items-baseline whitespace-nowrap shrink-0"><span class="text-[11px] font-bold text-slate-400 mr-1">${esc(cur)}</span><span class="text-base sm:text-lg font-extrabold text-ink tracking-tight">${whole}</span>${dec ? `<span class="text-[11px] font-bold text-slate-400">.${String(dec).padStart(2, '0')}</span>` : ''}</span>`;
+        return `<span class="inline-flex items-baseline whitespace-nowrap shrink-0"><span class="text-[11px] font-bold text-muted mr-1">${esc(cur)}</span><span class="text-base sm:text-lg font-extrabold text-ink tracking-tight">${whole}</span>${dec ? `<span class="text-[11px] font-bold text-muted">.${String(dec).padStart(2, '0')}</span>` : ''}</span>`;
       };
       const tile = (icon, label, value, tint) => `
         <div class="w-full rounded-2xl bg-canvas/70 border border-hairline px-3 py-2.5 flex items-center justify-between gap-2.5 min-w-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-8 h-8 rounded-full ${tint} flex items-center justify-center shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></span>
-            <span class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 leading-snug">${label}</span>
+            <span class="text-[10.5px] font-bold uppercase tracking-wide text-muted leading-snug">${label}</span>
           </div>
           <div class="font-display text-right shrink-0">${value}</div>
         </div>`;
@@ -10862,18 +11312,18 @@
         const each = Math.round(p.group / pax * 100) / 100;
         return `<div class="grid grid-cols-1 gap-2">
           ${tile('users', `Whole group · ${pax} pax`, money(p.group), 'bg-violet-100 text-violet-600')}
-          ${tile('user', 'About per pax', money(each), 'bg-slate-100 text-slate-500')}
+          ${tile('user', 'About per pax', money(each), 'bg-softpill text-muted')}
         </div>`;
       }
       if (p.rows) {
         const ages = r => r.from === '' ? (r.to === '' ? '' : ` (up to ${r.to})`) : (r.to === '' ? ` (${r.from}+)` : ` (${r.from}–${r.to})`);
         return `<div class="grid grid-cols-1 gap-2">
-          ${p.rows.map(r => tile('user', `${esc(r.type)}${esc(ages(r))} × ${r.count}`, money(r.amount), 'bg-sky-100 text-sky-600')).join('')}
+          ${p.rows.map(r => tile('user', `${esc(r.type)}${esc(ages(r))} × ${r.count}`, money(r.amount), 'bg-softpill text-forest')).join('')}
         </div>`;
       }
       const tiles = [];
       if (p.adult != null) tiles.push(tile('user', 'Adult / pax', money(p.adult), 'bg-violet-100 text-violet-600'));
-      if (p.child != null) tiles.push(tile('baby', 'Child / pax', money(p.child), 'bg-sky-100 text-sky-600'));
+      if (p.child != null) tiles.push(tile('baby', 'Child / pax', money(p.child), 'bg-softpill text-forest'));
       return tiles.length ? `<div class="grid grid-cols-1 gap-2">${tiles.join('')}</div>` : '';
     }
 
@@ -10929,14 +11379,14 @@
     // Colour + icon for each kind of activity, used to make the itinerary easier to scan.
     function activityTheme(category) {
       const c = String(category || '').toLowerCase();
-      if (/flight|plane|air/.test(c)) return { icon: 'plane', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
-      if (/transport|train|transit|ticket|bus|metro|rail/.test(c)) return { icon: 'train-front', bar: '#0284C7', pill: 'bg-sky-100 text-sky-800' };
+      if (/flight|plane|air/.test(c)) return { icon: 'plane', bar: '#1B3B2B', pill: 'bg-softpill text-forest' };
+      if (/transport|train|transit|ticket|bus|metro|rail/.test(c)) return { icon: 'train-front', bar: '#1B3B2B', pill: 'bg-softpill text-forest' };
       if (/food|dining|halal|cafe|restaurant|eat/.test(c)) return { icon: 'utensils', bar: '#EC4899', pill: 'bg-orange-100 text-orange-800' };
       if (/shop|market|mall/.test(c)) return { icon: 'shopping-bag', bar: '#EC4899', pill: 'bg-pink-100 text-pink-800' };
-      if (/hotel|accommodation|stay|check/.test(c)) return { icon: 'bed-double', bar: '#0284C7', pill: 'bg-indigo-100 text-indigo-800' };
-      if (/prayer|religio|temple|shrine/.test(c)) return { icon: 'moon-star', bar: '#0284C7', pill: 'bg-emerald-100 text-emerald-800' };
-      if (/sight|attraction|culture|museum|nature|park|entertain|theme/.test(c)) return { icon: 'camera', bar: '#0284C7', pill: 'bg-violet-100 text-violet-800' };
-      return { icon: 'map-pin', bar: '#64748b', pill: 'bg-slate-100 text-slate-700' };
+      if (/hotel|accommodation|stay|check/.test(c)) return { icon: 'bed-double', bar: '#1B3B2B', pill: 'bg-indigo-100 text-indigo-800' };
+      if (/prayer|religio|temple|shrine/.test(c)) return { icon: 'moon-star', bar: '#1B3B2B', pill: 'bg-emerald-100 text-emerald-800' };
+      if (/sight|attraction|culture|museum|nature|park|entertain|theme/.test(c)) return { icon: 'camera', bar: '#1B3B2B', pill: 'bg-violet-100 text-violet-800' };
+      return { icon: 'map-pin', bar: '#64748b', pill: 'bg-softpill text-ink' };
     }
 
     // Parse a duration string like "1h 25m", "1 hr 10 min", "45 min", or "30" into minutes.
@@ -11193,7 +11643,7 @@
       if (icon) icon.classList.toggle('rotate-180', open);
     }
 
-    const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-lime border border-hairline text-[10px] font-bold text-sky-700 hover:text-white transition';
+    const PLACE_CHIP_CLASS = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition';
 
     function renderPlaces(searchQuery = '') {
       if (!document.getElementById('view-places')) return; // Places & Dining page was removed
@@ -11489,7 +11939,7 @@
       const c = String(cat || 'Other').trim().toLowerCase();
       if (c.includes('flight')) return { bg: '#DBEAFE', ink: '#1D4ED8' };
       if (c.includes('accom') || c.includes('stay') || c.includes('hotel')) return { bg: '#F3E8FF', ink: '#7E22CE' };
-      if (c.includes('train') || c.includes('rail') || c.includes('transport')) return { bg: '#E0F2FE', ink: '#0369A1' };
+      if (c.includes('train') || c.includes('rail') || c.includes('transport')) return { bg: '#EAF0E5', ink: '#1B3B2B' };
       if (c.includes('food') || c.includes('dining')) return { bg: '#FFEDD5', ink: '#C2410C' };
       if (c.includes('ticket') || c.includes('attract')) return { bg: '#FCE7F3', ink: '#BE185D' };
       if (c.includes('shop')) return { bg: '#FEF3C7', ink: '#B45309' };
@@ -11786,14 +12236,14 @@
         </button>`;
       const group = rows => `<div class="rounded-3xl border border-hairline bg-canvas overflow-hidden divide-y divide-hairline">${rows}</div>`;
       openModal(`
-        <div class="rounded-3xl p-5 mb-4 flex items-start justify-between gap-3 text-white" style="background:linear-gradient(135deg,#0F172A,#0369A1)">
-          <div><h3 class="font-display font-extrabold text-2xl">Settings</h3><p class="text-xs mt-1" style="color:#BAE6FD">Changes save automatically.</p></div>
+        <div class="rounded-3xl p-5 mb-4 flex items-start justify-between gap-3 text-white" style="background:linear-gradient(155deg,#1E4230 0%,#153123 100%)">
+          <div><h3 class="font-display font-extrabold text-2xl">Settings</h3><p class="text-xs mt-1" style="color:rgba(255,255,255,0.78)">Changes save automatically.</p></div>
           <span class="text-ink">${X_BTN}</span>
         </div>
         <div class="space-y-3">
-          ${group(row('share-2', '#0284C7', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
-            + row('luggage', '#0284C7', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
-            + row('map', '#0284C7', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
+          ${group(row('share-2', '#1B3B2B', 'Share with family', 'Copy a view-only link', 'copyViewerShareLink()')
+            + row('luggage', '#1B3B2B', 'My planners', 'Switch trips or start a new one', 'openPlannersModal()')
+            + row('map', '#1B3B2B', 'Map library', 'Station and route maps', 'openMapLibraryModal()'))}
 
           <p class="text-xs font-bold text-muted px-1 pt-1">Account</p>
           ${group(row('log-out', '#b91c1c', 'Sign out', currentUser ? esc(currentUser.email || '') : 'Leave this planner', 'signOutUser()'))}

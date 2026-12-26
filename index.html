@@ -392,6 +392,12 @@
 
     #itin-add summary::-webkit-details-marker { display: none; }
 
+    /* Global text-overflow protection so words never spill outside boxes on mobile */
+    .pv-cat-card, .pv-cat-card *, .card-shadow, #modal-box, #user-home-screen .white-card,
+    #user-home-screen .vault-doc-card, #user-home-screen .tk-trip-card {
+      overflow-wrap: break-word;
+    }
+
     /* Prevent iOS Safari / mobile browsers from auto-zooming on input focus */
     @media (max-width: 768px) {
       input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
@@ -431,7 +437,7 @@
   .pf-stamp.empty{opacity:.45;border-style:dashed}
   .pf-stamps p,.pf-note{font-size:.72rem;color:#65756B;margin:0}
   .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .pf-tile{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:12px;border-radius:18px;border:1px solid #DDE5D6;background:#fff}
+  .pf-tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:12px;border-radius:18px;border:1px solid #DDE5D6;background:#fff;min-width:0;overflow:hidden}.pf-tile b,.pf-tile small{min-width:0;overflow-wrap:anywhere}
   .pf-tile:hover{background:#EAF0E5}
   .pf-tile svg{grid-row:span 2;color:#1B3B2B}
   .pf-tile b{font-size:.8rem}
@@ -441,7 +447,7 @@
   .pf-foot button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:999px;font-size:.82rem!important;font-weight:800!important}
   .pf-edit{flex:1;border:0;background:#1B3B2B;color:#D2F24A}
   .pf-out{border:1px solid #F3C4C4;background:#fff;color:#B91C1C}
-  @media(max-width:600px){#pf-pop{align-items:flex-end;padding:0}.pf-card{border-radius:32px 32px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+  @media(max-width:719px){#pf-pop{align-items:stretch;justify-content:stretch;padding:0;background:#FBFCF8}.pf-card{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.pf-cover{padding-top:calc(28px + env(safe-area-inset-top,0px))}.pf-x{top:calc(14px + env(safe-area-inset-top,0px))}}
   @media(min-width:720px){
     #pf-pop .pf-card{max-width:800px;display:grid;grid-template-columns:300px minmax(0,1fr)}
     .pf-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px}
@@ -485,7 +491,7 @@
   .hx-chips button,.hx-more{padding:7px 14px;border-radius:999px;border:1px solid #DDE5D6;background:#fff;font-size:.72rem;font-weight:800;cursor:pointer}
   .hx-chips button.on,.hx-more{background:#1B3B2B;border-color:#1B3B2B;color:#D2F24A}
   .hx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .hx-grid>div{padding:10px 12px;border-radius:16px;background:#EAF0E5}
+  .hx-grid>div{padding:10px 12px;border-radius:16px;background:#EAF0E5;min-width:0;overflow-wrap:anywhere}
   .hx-grid b{font-size:.82rem}
   .hx-fact{font-size:1.15rem;font-weight:700;line-height:1.5;margin:8px 0 16px;color:#131E18}
 </style>
@@ -501,7 +507,7 @@
 <style>
   #trip-wizard-overlay{background:rgba(14,28,20,.6);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px}
   #trip-wizard-overlay > main{flex:0 1 auto!important;width:100%;max-width:660px;min-height:0;max-height:100%;overflow-y:auto!important;background:#e4e9d5;border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
-  @media(max-width:600px){#trip-wizard-overlay{justify-content:flex-end;padding:40px 0 0}#trip-wizard-overlay > main{border-radius:30px 30px 0 0}}
+  @media(max-width:768px){#trip-wizard-overlay{justify-content:flex-start;align-items:stretch;padding:0;background:#e4e9d5}#trip-wizard-overlay > main{flex:1 1 auto!important;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
   .wz-wrap{padding:18px 22px 10px;color:#131E18}
   .wz-hero{position:relative;border-radius:24px;overflow:hidden;min-height:158px;margin-bottom:20px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;background:#163325;color:#fff;box-shadow:0 14px 32px rgba(27,59,43,.18);isolation:isolate}
   .wz-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
@@ -2744,19 +2750,24 @@
             }
           }
           #user-home-screen .kpi-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
           }
-          @media (min-width: 640px) and (max-width: 1039px) {
-            #user-home-screen .kpi-stack { flex-direction: row; }
+          @media (min-width: 1040px) {
+            #user-home-screen .kpi-stack {
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            }
           }
           #user-home-screen .kpi-hero {
             position: relative;
             flex: 1;
+            min-width: 0;
             border-radius: 22px;
-            padding: 18px 20px;
-            min-height: 122px;
+            padding: 15px 14px;
+            min-height: 132px;
             color: #FFFFFF;
             overflow: hidden;
             display: flex;
@@ -2765,6 +2776,50 @@
             cursor: pointer;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
           }
+          @media (min-width: 640px) {
+            #user-home-screen .kpi-hero { padding: 18px 20px; min-height: 122px; }
+          }
+          #user-home-screen .kpi-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+          }
+          #user-home-screen .kpi-pill {
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: #131E18;
+            background: #D2F24A;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+          }
+          #user-home-screen .mob-trips-rail {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 4px;
+          }
+          #user-home-screen .mob-trip-card {
+            flex: 0 0 82%;
+            min-width: 220px;
+            max-width: 280px;
+            scroll-snap-align: start;
+            border-radius: 18px;
+            background: #F6FAF2;
+            border: 1px solid #E0EBD8;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.18s ease, transform 0.18s ease;
+          }
+          #user-home-screen .mob-trip-card:hover { border-color: var(--forest); }
           #user-home-screen .kpi-hero:hover {
             transform: translateY(-2px);
             box-shadow: 0 14px 28px rgba(27, 59, 43, 0.16);
@@ -2785,12 +2840,13 @@
           #user-home-screen .kpi-val {
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.62rem;
+            font-size: clamp(1.18rem, 4.4vw, 1.62rem);
             letter-spacing: -0.03em;
-            line-height: 1.1;
-            margin-top: 4px;
+            line-height: 1.15;
+            margin-top: 6px;
             position: relative;
             z-index: 2;
+            overflow-wrap: anywhere;
           }
           #user-home-screen .kpi-sub {
             font-size: 0.72rem;
@@ -3142,8 +3198,9 @@
           }
           #user-home-screen .trips-stat-card {
             background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-            padding: 13px 16px; display: flex; align-items: center; gap: 12px;
+            padding: 12px 13px; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden;
           }
+          #user-home-screen .trips-stat-card > div { min-width: 0; overflow-wrap: break-word; }
           #user-home-screen .task-desktop-grid {
             display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start;
           }
@@ -3598,18 +3655,26 @@
           #user-home-screen .tk-overview-strip {
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px;
           }
-          @media (max-width: 600px) {
-            #user-home-screen .tk-overview-strip { gap: 8px; }
-          }
           #user-home-screen .tk-stat-box {
             background: #FFFFFF; border: 1px solid #E4ECE0; border-radius: 20px; padding: 15px 18px;
             display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;
+            min-width: 0; overflow: hidden;
             box-shadow: 0 4px 14px rgba(27, 59, 43, 0.04); transition: transform 0.18s ease, border-color 0.18s ease;
           }
+          #user-home-screen .tk-stat-box > div { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
           #user-home-screen .tk-stat-box:hover { transform: translateY(-1px); border-color: var(--forest); }
           #user-home-screen .tk-stat-box.on { border-color: var(--forest); background: #F5F9F1; }
           #user-home-screen .tk-stat-ic {
             width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+          }
+          @media (max-width: 640px) {
+            #user-home-screen .tk-overview-strip { gap: 8px; }
+            #user-home-screen .tk-stat-box {
+              flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 11px; border-radius: 18px;
+            }
+            #user-home-screen .tk-stat-ic { width: 32px; height: 32px; border-radius: 10px; }
+            #user-home-screen .tk-seg-bar { width: 100%; display: flex; justify-content: space-between; }
+            #user-home-screen .tk-seg-btn { padding: 6px 9px; font-size: 0.7rem; gap: 4px; flex: 1 1 auto; justify-content: center; }
           }
           #user-home-screen .tk-groups { display: flex; flex-direction: column; gap: 18px; }
           #user-home-screen .tk-trip-card {
@@ -5322,24 +5387,30 @@
                 <!-- KPI 1: Trip Readiness (Forest Green) -->
                 <div class="kpi-hero c-forest" onclick="trGo('task')">
                   <div style="position:relative;z-index:2;">
-                    <div class="kpi-kicker">Trip Readiness</div>
-                    <div class="kpi-val">${readyPct}% <span style="font-size:0.8rem;font-weight:800;color:#131E18;background:#D2F24A;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px;">${actionTasks.length} Left</span></div>
-                    <div class="kpi-sub">${donePrepItems} of ${totalPrepItems} packing &amp; bookings done</div>
-                    <div style="margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">
-                      <div style="height:100%;width:${readyPct}%;border-radius:999px;background:#D2F24A;"></div>
+                    <div class="kpi-head-row">
+                      <div class="kpi-kicker">Readiness</div>
+                      <span class="kpi-pill">${actionTasks.length} Left</span>
                     </div>
+                    <div class="kpi-val">${readyPct}%</div>
+                    <div class="kpi-sub">${donePrepItems}/${totalPrepItems} done</div>
+                  </div>
+                  <div style="position:relative;z-index:2;margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">
+                    <div style="height:100%;width:${readyPct}%;border-radius:999px;background:#D2F24A;"></div>
                   </div>
                 </div>
 
                 <!-- KPI 2: Budget Overview (Sage Green) -->
                 <div class="kpi-hero c-sage" onclick="${spotlight ? `openUserTripById('${esc(spotlight.id)}','budget')` : `trGo('trips')`}">
                   <div style="position:relative;z-index:2;">
-                    <div class="kpi-kicker">Budget Overview</div>
-                    <div class="kpi-val">${esc(primaryCurrency)} ${grandTotalBudget.toLocaleString()} <span style="font-size:0.8rem;font-weight:800;color:#131E18;background:#D2F24A;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px;">${paidPctAll}% Paid</span></div>
-                    <div class="kpi-sub">${esc(primaryCurrency)} ${grandUnpaidBudget.toLocaleString()} remaining · ${totalDaysPlanned} Days Planned</div>
-                    <div style="margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.25);overflow:hidden;">
-                      <div style="height:100%;width:${paidPctAll}%;border-radius:999px;background:#1B3B2B;"></div>
+                    <div class="kpi-head-row">
+                      <div class="kpi-kicker">Budget</div>
+                      <span class="kpi-pill">${paidPctAll}% Paid</span>
                     </div>
+                    <div class="kpi-val">${esc(primaryCurrency)} ${grandTotalBudget.toLocaleString()}</div>
+                    <div class="kpi-sub">${totalDaysPlanned} Days Planned</div>
+                  </div>
+                  <div style="position:relative;z-index:2;margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.25);overflow:hidden;">
+                    <div style="height:100%;width:${paidPctAll}%;border-radius:999px;background:#1B3B2B;"></div>
                   </div>
                 </div>
               </div>
@@ -5357,7 +5428,27 @@
                 </div>
 
                 ${tableTrips.length ? `
-                  <div style="overflow-x:auto;">
+                  <!-- Mobile Swipeable Trip Cards (No cramped table truncation) -->
+                  <div class="sm:hidden mob-trips-rail no-scrollbar">
+                    ${tableTrips.map((t, i) => `
+                      <button type="button" class="mob-trip-card" onclick="openUserTripById('${esc(t.id)}')">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                          <img class="trip-thumb" src="${esc(t.coverImg)}" alt="" onerror="this.src='https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=160&q=75'" />
+                          <div style="min-width:0;flex:1;">
+                            <div class="trip-name truncate">${esc(t.name)}</div>
+                            <div class="trip-dates truncate">${esc(t.country || t.subtitle || 'Custom')}</div>
+                          </div>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #E4ECE0;font-size:0.74rem;">
+                          <span style="color:var(--muted);font-weight:600;">${esc(t.dateBadge || t.departureDate || 'Dates TBD')}</span>
+                          <span class="price-cell">${esc(t.currency)} ${(t.totalBudget || 0).toLocaleString()}</span>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <!-- Desktop / Tablet Table -->
+                  <div class="hidden sm:block" style="overflow-x:auto;">
                     <table class="trips-table">
                       <thead>
                         <tr>
@@ -6010,7 +6101,7 @@
       document.getElementById('trip-wizard-overlay')?.remove();
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
-      el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
+      el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-none flex flex-col bg-[#e4e9d5]';
 
       let bodyHtml = '';
 

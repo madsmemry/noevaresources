@@ -15320,6 +15320,100 @@
       showToast('Transaction deleted');
     }
 
+    const CURRENCY_ISO_MAP = {
+      'RM': 'MYR', 'MYR': 'MYR',
+      '¥': 'JPY', 'JPY': 'JPY',
+      '£': 'GBP', 'GBP': 'GBP',
+      '€': 'EUR', 'EUR': 'EUR',
+      '$': 'USD', 'USD': 'USD',
+      'SGD': 'SGD', 'KRW': 'KRW', 'THB': 'THB',
+      'IDR': 'IDR', 'AUD': 'AUD', 'CNY': 'CNY', 'HKD': 'HKD'
+    };
+    const FALLBACK_USD_RATES = {
+      USD: 1, MYR: 4.45, JPY: 155, GBP: 0.79, EUR: 0.95,
+      SGD: 1.35, KRW: 1430, THB: 34.5, IDR: 16100, AUD: 1.58, CNY: 7.28, HKD: 7.78
+    };
+    const _fxCache = {};
+
+    function toIsoCurrency(c) {
+      const k = String(c || '').trim().toUpperCase();
+      return CURRENCY_ISO_MAP[c] || CURRENCY_ISO_MAP[k] || k;
+    }
+
+    function formatRateNum(r) {
+      if (!r || isNaN(r)) return '1';
+      if (r >= 100) return Number(r.toFixed(2)).toString();
+      if (r >= 1) return Number(r.toFixed(4)).toString();
+      return Number(r.toFixed(6)).toString();
+    }
+
+    async function autoFillExchangeRate(forceFetch = false) {
+      const curSel = document.getElementById('f-w-cur');
+      const homeSel = document.getElementById('f-w-home');
+      const rateInput = document.getElementById('f-w-rate');
+      const statusEl = document.getElementById('f-w-rate-status');
+      if (!curSel || !homeSel || !rateInput) return;
+
+      const fromRaw = curSel.value;
+      const toRaw = homeSel.value;
+      const fromIso = toIsoCurrency(fromRaw);
+      const toIso = toIsoCurrency(toRaw);
+
+      if (fromIso === toIso) {
+        rateInput.value = '1';
+        if (statusEl) statusEl.textContent = `Same currency (1 ${fromRaw} = 1 ${toRaw})`;
+        return;
+      }
+
+      const cacheKey = `${fromIso}_${toIso}`;
+      if (!forceFetch && _fxCache[cacheKey]) {
+        const r = _fxCache[cacheKey];
+        rateInput.value = formatRateNum(r);
+        if (statusEl) statusEl.textContent = `Live rate: 1 ${fromRaw} ≈ ${formatRateNum(r)} ${toRaw}`;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = `Fetching live ${fromIso} → ${toIso} rate…`;
+
+      let rate = null;
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(fromIso)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates && typeof data.rates[toIso] === 'number') {
+            rate = data.rates[toIso];
+          }
+        }
+      } catch (e) {}
+
+      if (rate === null) {
+        try {
+          const res2 = await fetch(`https://api.frankfurter.app/latest?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`);
+          if (res2.ok) {
+            const d2 = await res2.json();
+            if (d2 && d2.rates && typeof d2.rates[toIso] === 'number') {
+              rate = d2.rates[toIso];
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Guard in case user switched currencies while fetch was in flight
+      if (curSel.value !== fromRaw || homeSel.value !== toRaw) return;
+
+      if (rate !== null && rate > 0) {
+        _fxCache[cacheKey] = rate;
+        rateInput.value = formatRateNum(rate);
+        if (statusEl) statusEl.textContent = `Live rate: 1 ${fromRaw} ≈ ${formatRateNum(rate)} ${toRaw} (editable)`;
+      } else if (FALLBACK_USD_RATES[fromIso] && FALLBACK_USD_RATES[toIso]) {
+        const approx = FALLBACK_USD_RATES[toIso] / FALLBACK_USD_RATES[fromIso];
+        rateInput.value = formatRateNum(approx);
+        if (statusEl) statusEl.textContent = `Offline estimate: 1 ${fromRaw} ≈ ${formatRateNum(approx)} ${toRaw} (editable)`;
+      } else {
+        if (statusEl) statusEl.textContent = 'Could not fetch live rate — please enter manually.';
+      }
+    }
+
     function openWalletSettingsModal() {
       if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
@@ -15336,26 +15430,32 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Travel Currency</label>
-              <select id="f-w-cur" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+              <select id="f-w-cur" onchange="autoFillExchangeRate()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
                 ${[...new Set([w.currency, ...curs])].map(c => `<option value="${esc(c)}" ${w.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
               </select>
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Home Currency</label>
-              <select id="f-w-home" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
+              <select id="f-w-home" onchange="autoFillExchangeRate()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
                 ${[...new Set([w.homeCurrency, ...curs])].map(c => `<option value="${esc(c)}" ${w.homeCurrency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
               </select>
             </div>
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Exchange Rate (1 Travel Currency = ? Home Currency)</label>
-            <input id="f-w-rate" type="number" step="any" min="0.0001" required value="${w.exchangeRate}" placeholder="e.g. 0.03"
+            <div class="flex items-center justify-between gap-2">
+              <label class="font-bold text-muted uppercase text-[10px]">Exchange Rate (1 Travel = ? Home)</label>
+              <button type="button" onclick="autoFillExchangeRate(true)" class="text-[10.5px] font-bold text-forest hover:underline">Refresh rate</button>
+            </div>
+            <input id="f-w-rate" type="number" step="any" min="0.000001" required value="${w.exchangeRate}" placeholder="e.g. 0.03"
               class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-mono" />
-            <p class="text-[11px] text-muted mt-1">Example: If 100 JPY ≈ 3 RM, enter <b>0.03</b>.</p>
+            <p id="f-w-rate-status" class="text-[11px] text-muted mt-1">Auto-fills when you pick currencies. You can still edit manually.</p>
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">Save Currency Settings</button>
         </form>
       `);
+      if (Number(w.exchangeRate) === 1 && toIsoCurrency(w.currency) !== toIsoCurrency(w.homeCurrency)) {
+        autoFillExchangeRate();
+      }
     }
 
     function saveWalletSettings(e) {

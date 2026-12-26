@@ -11286,10 +11286,11 @@
                       const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
                       const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
                       const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
+                      const pillColor = normalizeLineColor((tr.transferSteps && tr.transferSteps[0]?.lineColor) || tr.lineColor) || getTransitLineVisual(tr.line).bg;
                       return `
                       <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px]">
                         <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/10 transition font-semibold">
-                          <i data-lucide="train-front" class="w-3.5 h-3.5 text-lime"></i>
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/25" style="background:${esc(pillColor)};"></span>
                           <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
                         </button>
                         ${showMapBtn ? `
@@ -11302,10 +11303,22 @@
                   </div>
 
                   ${isAdmin ? `
-                    <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
-                      <i data-lucide="train-front" class="w-3 h-3"></i>
-                      <span>${linkedTrains.length ? 'Edit Train' : '+ Add Train'}</span>
-                    </button>
+                    <div class="inline-flex items-center gap-1.5">
+                      ${linkedTrains.length === 1 ? `
+                        <button onclick="_returnToPicker=null; openTrainModal('${linkedTrains[0].id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+                          <i data-lucide="pencil" class="w-3 h-3"></i>
+                          <span>Edit Train</span>
+                        </button>
+                        <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" title="Switch or link another train route" aria-label="Switch or link another train route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center transition">
+                          <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      ` : `
+                        <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
+                          <i data-lucide="train-front" class="w-3 h-3"></i>
+                          <span>${linkedTrains.length ? 'Edit Trains' : '+ Add Train'}</span>
+                        </button>
+                      `}
+                    </div>
                   ` : ''}
                 </div>
               ` : ''}
@@ -11391,34 +11404,69 @@
         </div>`;
     }
 
-    function getTransitLineVisual(lineName) {
+    function normalizeLineColor(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s)) return '#' + s.toUpperCase();
+      if (/^#[0-9a-f]{3}([0-9a-f]{1}|[0-9a-f]{3}|[0-9a-f]{5})?$/i.test(s)) return s.toUpperCase();
+      if (/^rgba?\(\s*[\d.%\s,/]+\)$/i.test(s) && (!window.CSS || CSS.supports('color', s))) return s;
+      if (/^hsla?\(\s*[\d.%a-z\s,/]+\)$/i.test(s) && (!window.CSS || CSS.supports('color', s))) return s;
+      return '';
+    }
+
+    function renderLineColorPickerHtml(currentColor, inputAttr) {
+      const cur = normalizeLineColor(currentColor) || '';
+      const preview = cur || '#0284C7';
+      return `
+        <div class="flex items-center gap-2 mt-1" data-color-picker="1">
+          <span data-cpreview class="w-8 h-8 rounded-xl border border-hairline shrink-0 shadow-2xs transition" style="background:${esc(preview)};"></span>
+          <input type="text" ${inputAttr} value="${esc(cur)}" oninput="syncLineColorInput(this)"
+            placeholder="e.g. #0078BE, rgb(0, 120, 190), hsl(202, 100%, 37%)"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-hairline font-mono text-[11px] text-ink" />
+        </div>`;
+    }
+
+    function syncLineColorInput(input) {
+      const wrap = input.closest('[data-color-picker]');
+      if (!wrap) return;
+      const preview = wrap.querySelector('[data-cpreview]');
+      if (!preview) return;
+      const valid = normalizeLineColor(input.value);
+      preview.style.background = valid || '#CBD5CE';
+    }
+
+    function getTransitLineVisual(lineName, customColor) {
       const s = String(lineName || '').toLowerCase();
-      if (s.includes('yotsubashi')) return { code: 'Y', bg: '#0078BE', line: '#0078BE' };
-      if (s.includes('midosuji')) return { code: 'M', bg: '#E5171F', line: '#E5171F' };
-      if (s.includes('chuo')) return { code: 'C', bg: '#019A66', line: '#019A66' };
-      if (s.includes('tanimachi')) return { code: 'T', bg: '#522886', line: '#522886' };
-      if (s.includes('sennichimae')) return { code: 'S', bg: '#E44D93', line: '#E44D93' };
-      if (s.includes('sakaisuji')) return { code: 'K', bg: '#814721', line: '#814721' };
-      if (s.includes('nagahori')) return { code: 'N', bg: '#A9CC51', line: '#A9CC51' };
-      if (s.includes('imazatosuji')) return { code: 'I', bg: '#EE7B1A', line: '#EE7B1A' };
-      if (s.includes('nankai') || s.includes('rapi:t')) return { code: 'NK', bg: '#005BAC', line: '#005BAC' };
-      if (s.includes('kintetsu')) return { code: 'A', bg: '#D11A2A', line: '#D11A2A' };
-      if (s.includes('hankyu')) return { code: 'HK', bg: '#7A1C24', line: '#7A1C24' };
-      if (s.includes('shinkansen') || s.includes('nozomi')) return { code: 'JR', bg: '#0068B7', line: '#0068B7' };
-      if (s.includes('yamanote')) return { code: 'JY', bg: '#80C241', line: '#80C241' };
-      if (s.includes('keiyo')) return { code: 'JE', bg: '#C9242F', line: '#C9242F' };
-      if (s.includes('ginza')) return { code: 'G', bg: '#FF9500', line: '#FF9500' };
-      if (s.includes('hibiya')) return { code: 'H', bg: '#89A1AD', line: '#89A1AD' };
-      if (s.includes('chiyoda')) return { code: 'C', bg: '#00BB85', line: '#00BB85' };
-      if (s.includes('yurakucho')) return { code: 'Y', bg: '#C1A470', line: '#C1A470' };
-      if (s.includes('yurikamome')) return { code: 'U', bg: '#004F8B', line: '#004F8B' };
-      if (s.includes('monorail')) return { code: 'MO', bg: '#00A0E9', line: '#00A0E9' };
-      if (s.includes('disney')) return { code: 'DR', bg: '#00A7E1', line: '#00A7E1' };
-      if (s.includes('seibu')) return { code: 'SS', bg: '#00A0E9', line: '#00A0E9' };
-      if (s.includes('fuji')) return { code: 'FJ', bg: '#0068B7', line: '#0068B7' };
+      const applyCustom = (res) => {
+        const c = normalizeLineColor(customColor);
+        return c ? { ...res, bg: c, line: c } : res;
+      };
+      if (s.includes('yotsubashi')) return applyCustom({ code: 'Y', bg: '#0078BE', line: '#0078BE' });
+      if (s.includes('midosuji')) return applyCustom({ code: 'M', bg: '#E5171F', line: '#E5171F' });
+      if (s.includes('chuo')) return applyCustom({ code: 'C', bg: '#019A66', line: '#019A66' });
+      if (s.includes('tanimachi')) return applyCustom({ code: 'T', bg: '#522886', line: '#522886' });
+      if (s.includes('sennichimae')) return applyCustom({ code: 'S', bg: '#E44D93', line: '#E44D93' });
+      if (s.includes('sakaisuji')) return applyCustom({ code: 'K', bg: '#814721', line: '#814721' });
+      if (s.includes('nagahori')) return applyCustom({ code: 'N', bg: '#A9CC51', line: '#A9CC51' });
+      if (s.includes('imazatosuji')) return applyCustom({ code: 'I', bg: '#EE7B1A', line: '#EE7B1A' });
+      if (s.includes('nankai') || s.includes('rapi:t')) return applyCustom({ code: 'NK', bg: '#005BAC', line: '#005BAC' });
+      if (s.includes('kintetsu')) return applyCustom({ code: 'A', bg: '#D11A2A', line: '#D11A2A' });
+      if (s.includes('hankyu')) return applyCustom({ code: 'HK', bg: '#7A1C24', line: '#7A1C24' });
+      if (s.includes('shinkansen') || s.includes('nozomi')) return applyCustom({ code: 'JR', bg: '#0068B7', line: '#0068B7' });
+      if (s.includes('yamanote')) return applyCustom({ code: 'JY', bg: '#80C241', line: '#80C241' });
+      if (s.includes('keiyo')) return applyCustom({ code: 'JE', bg: '#C9242F', line: '#C9242F' });
+      if (s.includes('ginza')) return applyCustom({ code: 'G', bg: '#FF9500', line: '#FF9500' });
+      if (s.includes('hibiya')) return applyCustom({ code: 'H', bg: '#89A1AD', line: '#89A1AD' });
+      if (s.includes('chiyoda')) return applyCustom({ code: 'C', bg: '#00BB85', line: '#00BB85' });
+      if (s.includes('yurakucho')) return applyCustom({ code: 'Y', bg: '#C1A470', line: '#C1A470' });
+      if (s.includes('yurikamome')) return applyCustom({ code: 'U', bg: '#004F8B', line: '#004F8B' });
+      if (s.includes('monorail')) return applyCustom({ code: 'MO', bg: '#00A0E9', line: '#00A0E9' });
+      if (s.includes('disney')) return applyCustom({ code: 'DR', bg: '#00A7E1', line: '#00A7E1' });
+      if (s.includes('seibu')) return applyCustom({ code: 'SS', bg: '#00A0E9', line: '#00A0E9' });
+      if (s.includes('fuji')) return applyCustom({ code: 'FJ', bg: '#0068B7', line: '#0068B7' });
       const letters = String(lineName || 'TR').replace(/[^A-Za-z]/g, '').toUpperCase();
       const code = (letters.slice(0, 2) || 'TR');
-      return { code, bg: '#0284C7', line: '#0284C7' };
+      return applyCustom({ code, bg: '#0284C7', line: '#0284C7' });
     }
 
     function openTrainDetailPopup(trainId) {
@@ -11446,6 +11494,7 @@
             to: firstTo,
             toPlatform: '',
             line: firstLine,
+            lineColor: tr.lineColor || '',
             stops: firstStops,
             duration: '',
             fare: '',
@@ -11460,6 +11509,7 @@
             to: st.to || (rawSteps[i + 1]?.from || tr.to),
             toPlatform: st.toPlatform || '',
             line: st.line || tr.line,
+            lineColor: st.lineColor || tr.lineColor || '',
             stops: st.stops,
             duration: st.duration,
             fare: st.fare,
@@ -11475,6 +11525,7 @@
           to: tr.to,
           toPlatform: tr.toPlatform || '',
           line: tr.line,
+          lineColor: tr.lineColor || '',
           stops: tr.stops,
           duration: tr.duration,
           fare: tr.fare,
@@ -11484,7 +11535,7 @@
       }
 
       const timelineHtml = legs.map((leg, i) => {
-        const vis = getTransitLineVisual(leg.line);
+        const vis = getTransitLineVisual(leg.line, leg.lineColor);
         const isLast = i === legs.length - 1;
         const prevArrPf = i > 0 ? formatPlatformLabel(legs[i - 1]?.toPlatform) : '';
         const depPf = formatPlatformLabel(leg.fromPlatform);
@@ -11812,7 +11863,7 @@
         </div>
         <form onsubmit="saveLinkedTrains(event, '${dayId}', '${actId}')" class="space-y-3 text-xs">
           <div class="max-h-64 overflow-y-auto space-y-2 pr-1">
-            ${appState.trains.map(tr => `
+            ${[...appState.trains].sort((a, b) => (linked.has(b.id) ? 1 : 0) - (linked.has(a.id) ? 1 : 0)).map(tr => `
               <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline cursor-pointer hover:border-ink">
                 <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
                 <div class="min-w-0 flex-1">
@@ -12330,6 +12381,7 @@
         const rev = steps.slice().reverse().map(x => ({ ...x, from: x.to, fromPlatform: x.toPlatform || '', to: x.from, toPlatform: x.fromPlatform || '' }));
         copy.transferSteps = JSON.parse(JSON.stringify(rev));
         copy.line = rev.map(x => x.line).filter(Boolean).join(' → ');
+        copy.lineColor = rev[0]?.lineColor || src.lineColor || '';
         copy.from = rev[0]?.from || src.to;
         copy.fromPlatform = rev[0]?.fromPlatform || '';
         copy.to = rev[rev.length - 1]?.to || src.from;
@@ -12453,6 +12505,10 @@
               <input id="f-tr-line" required value="${existing ? esc(existing.line) : ''}" placeholder="Nankai Airport Express" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
+          <div id="f-tr-color-wrap" class="rounded-2xl bg-canvas border border-hairline px-3 py-2.5">
+            <label class="font-bold text-muted uppercase text-[10px] block">Line Color (HEX / RGB / HSL)</label>
+            ${renderLineColorPickerHtml(existing?.lineColor || getTransitLineVisual(existing?.line || '').bg, 'id="f-tr-line-color"')}
+          </div>
           <div id="f-tr-stations-wrap" class="space-y-2.5">
             <div class="grid grid-cols-12 gap-2.5">
               <div class="col-span-7 sm:col-span-8">
@@ -12551,6 +12607,7 @@
       const hasNew = x.line !== undefined || x.from !== undefined || x.to !== undefined || x.stops !== undefined || x.duration !== undefined || x.fare !== undefined;
       if (hasNew) return {
         line: x.line || '',
+        lineColor: x.lineColor || '',
         from: x.from || '',
         fromPlatform: x.fromPlatform || '',
         to: x.to || '',
@@ -12582,6 +12639,10 @@
         <div>
           <label data-xline-lbl class="font-bold text-muted uppercase text-[10px]">Line / Train</label>
           <input data-xf="line" required oninput="updateTransferTally()" value="${esc(v.line)}" placeholder="e.g. Yotsubashi Line" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <div class="mt-1.5">
+            <span class="font-bold text-muted uppercase text-[9.5px] block">Line Color (HEX / RGB / HSL)</span>
+            ${renderLineColorPickerHtml(v.lineColor || getTransitLineVisual(v.line || '').bg, 'data-xf="lineColor"')}
+          </div>
         </div>
         <div class="grid grid-cols-12 gap-2">
           <div class="col-span-7 sm:col-span-8">
@@ -12712,6 +12773,7 @@
         const g = k => r.querySelector(`[data-xf="${k}"]`)?.value.trim() || '';
         return {
           line: g('line'),
+          lineColor: normalizeLineColor(g('lineColor')),
           from: g('from'),
           fromPlatform: g('fromPlatform'),
           to: g('to'),
@@ -12784,6 +12846,7 @@
       document.getElementById('f-tr-xfer-section')?.classList.toggle('hidden', !yes);
       // With transfers, only city is asked up top — stations, lines, stops, duration & fare live in each transfer
       document.getElementById('f-tr-line-wrap')?.classList.toggle('hidden', !!yes);
+      document.getElementById('f-tr-color-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-stations-wrap')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-direct-fields')?.classList.toggle('hidden', !!yes);
       document.getElementById('f-tr-map-wrap')?.classList.toggle('hidden', !!yes);
@@ -12836,6 +12899,7 @@
         id: trainId || ('tr-' + Date.now()),
         city: document.getElementById('f-tr-city').value.trim(),
         line: lineName,
+        lineColor: yes ? (steps[0]?.lineColor || '') : normalizeLineColor(document.getElementById('f-tr-line-color')?.value || ''),
         from: fromStation,
         fromPlatform,
         to: toStation,

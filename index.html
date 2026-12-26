@@ -444,6 +444,45 @@
   .hx-grid b{font-size:.82rem}
   .hx-fact{font-size:1.15rem;font-weight:700;line-height:1.5;margin:8px 0 16px;color:#131E18}
 </style>
+<style>
+  .trip-folder.tm{text-align:left;cursor:default}
+  #user-home-screen .trip-folder.tm:hover{transform:none}
+  .tm-acts{display:flex;gap:6px;flex:none;position:relative;z-index:2;height:24px}
+  .tm-acts button{width:24px;height:24px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;background:#fff;color:#1B3B2B;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+  .tm-acts button.danger{color:#B91C1C}
+  .tm-acts svg{width:13px;height:13px}
+  .tm .folder-name input{display:block;width:100%;height:1.2em;margin:0;padding:0 6px;border:0;border-radius:6px;outline:2px solid #1B3B2B;background:#fff;color:#131E18;font:inherit;line-height:inherit}
+</style>
+<style>
+  #trip-wizard-overlay{background:rgba(14,28,20,.6);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px}
+  #trip-wizard-overlay > main{flex:0 1 auto!important;width:100%;max-width:660px;min-height:0;max-height:100%;overflow-y:auto!important;background:#e4e9d5;border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  @media(max-width:600px){#trip-wizard-overlay{justify-content:flex-end;padding:40px 0 0}#trip-wizard-overlay > main{border-radius:30px 30px 0 0}}
+  .wz-wrap{padding:22px 22px 6px;color:#131E18}
+  .wz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .wz-top h1{font-size:1.8rem;font-weight:800}
+  .wz-top button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center}
+  .wz-step{display:flex;gap:16px;scroll-margin-top:16px}
+  .wz-mark{display:flex;flex-direction:column;align-items:center;width:28px;flex:none}
+  .wz-mark span{width:28px;min-height:28px;border-radius:999px;display:grid;place-items:center;background:#B8C0B2;color:#fff;font-size:.75rem;font-weight:800}
+  .wz-step.on .wz-mark span{flex:1;align-content:start;padding-top:6px;background:#1B3B2B;color:#D2F24A;margin-bottom:24px}
+  .wz-content{flex:1;min-width:0;padding-bottom:24px}
+  .wz-head{display:flex;justify-content:space-between;align-items:center;min-height:28px}
+  .wz-head h2{font-size:1.05rem;font-weight:800}
+  .wz-head button{border:0;background:none;text-decoration:underline;font-size:.75rem;font-weight:700;color:#4B5A50}
+  .wz-step.done h2,.wz-step.done p,.wz-step.todo h2{color:#6B756C}
+  .wz-step.done p{font-size:.85rem}
+  .wz-card{margin-top:12px;padding:16px;border-radius:24px;background:#FBFCF8;display:flex;flex-direction:column;gap:12px}
+  .wz-card label{display:block;font-size:.72rem;font-weight:700;min-width:0}
+  .wz-input{display:block;width:100%;margin-top:4px;padding:11px 14px;border-radius:14px;border:1px solid #DDE5D6;background:#fff;font-size:.85rem}
+  #wiz-country-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;max-height:min(340px,45vh);overflow-y:auto}
+  .wz-count{display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
+  .wz-count span{display:flex;gap:12px;align-items:center}
+  .wz-count button{width:32px;height:32px;border-radius:50%;border:0;background:#D2F24A;font-weight:800}
+  .wz-city{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:#EAF0E5}
+  .wz-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .wz-err{font-size:.78rem;font-weight:700;color:#B91C1C}
+  .wz-go{padding:13px;border-radius:999px;border:0;background:#1B3B2B;color:#D2F24A;font-weight:800;cursor:pointer}
+</style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -5073,7 +5112,7 @@
             <h1 class="page-title">Trips</h1>
             <div class="trips-meta-right">
               <span class="folder-count">${list.length} folder${list.length === 1 ? '' : 's'}</span>
-              ${list.length ? `<button type="button" class="filter-pill" onclick="openPlannersModal()">Manage</button>` : ''}
+              ${list.length ? `<button type="button" class="filter-pill" onclick="window._tripsManage = !window._tripsManage; renderTripriseDashboard(); lucide.createIcons();">${window._tripsManage ? 'Done' : 'Manage'}</button>` : ''}
               <button type="button" class="add-folder-btn" aria-label="Create new trip" onclick="openTemplateChoiceModal(currentUser)">
                 <i data-lucide="plus" class="w-5 h-5"></i>
               </button>
@@ -5151,6 +5190,7 @@
             </div>
           `}
         `;
+        if (window._tripsManage) tripsManageUI(list);
       }
 
       // ---- TAB 3: TASK (Revamped Action Needed) ----
@@ -5458,6 +5498,7 @@
 
     function trGo(page) {
       if (page === 'profile') { openProfilePopup(); return; }
+      if (page !== 'trips' && page !== 'planners') window._tripsManage = false;
       const normalized = page === 'dashboard' ? 'home' : (page === 'planners' ? 'trips' : page);
       window._trPage = normalized;
       document.querySelectorAll('#user-home-screen .desktop-sidebar [data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === normalized));
@@ -5638,152 +5679,15 @@
     }
 
     function renderTripWizard() {
+      if (_wiz.step < 4) return renderWizardTimeline();
       document.getElementById('trip-wizard-overlay')?.remove();
       const el = document.createElement('div');
       el.id = 'trip-wizard-overlay';
       el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-hidden overscroll-none flex flex-col';
-      el.style.background = '#e4e9d5';
-
-      const stepHeader = (backJs, stepNum) => `
-        <header class="shrink-0 flex items-center justify-between px-4 sm:px-8 py-3 bg-white/90 backdrop-blur-md border-b border-hairline">
-          <button type="button" onclick="${backJs}" class="w-9 h-9 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
-            <i data-lucide="${stepNum === 1 ? 'x' : 'arrow-left'}" class="w-4 h-4 text-ink"></i>
-          </button>
-          <div class="flex items-center gap-1.5">
-            ${[1, 2, 3].map(n => `<span class="h-2 rounded-full transition-all ${stepNum === n ? 'w-8 bg-forest' : (stepNum > n ? 'w-4 bg-lime' : 'w-2.5 bg-hairline')}"></span>`).join('')}
-          </div>
-          <span class="font-display font-bold text-[11px] text-muted">${stepNum <= 3 ? `${stepNum}/3` : ''}</span>
-        </header>`;
 
       let bodyHtml = '';
 
-      if (_wiz.step === 1) {
-        bodyHtml = `
-          ${stepHeader('closeTripWizard()', 1)}
-          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col gap-4 overflow-hidden">
-            <div class="shrink-0 space-y-1">
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-softpill text-[10px] font-display font-extrabold uppercase tracking-wider text-forest">Step 1 · Destination</span>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Where are you headed?</h1>
-              <p class="text-xs text-muted">Pick a country for your trip folder and currency.</p>
-            </div>
-
-            <div class="flex-1 min-h-0 bg-card rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_12px_32px_rgba(27,59,43,0.06)] flex flex-col gap-3 overflow-hidden">
-              <div class="relative shrink-0">
-                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="wiz-country-search" type="text" placeholder="Search country (e.g. Japan, UK, Bali)..."
-                  oninput="filterWizardCountries(this.value)"
-                  class="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink shadow-2xs focus:outline-none focus:border-forest" />
-              </div>
-              <div id="wiz-country-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-hairline/60 pr-1"></div>
-            </div>
-          </main>`;
-      } else if (_wiz.step === 2) {
-        const c = _wiz.country;
-        bodyHtml = `
-          ${stepHeader('_wiz.step=1; renderTripWizard()', 2)}
-          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-7 flex flex-col gap-4 overflow-hidden">
-            <div class="shrink-0 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-block px-3 py-1 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">Step 2 · Stops &amp; Dates</span>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-hairline">
-                  <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-4 h-3 object-cover rounded-[2px]" />
-                  <span class="text-[11px] font-display font-bold text-ink">${esc(c.name)}</span>
-                </div>
-              </div>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Cities &amp; dates</h1>
-              <p class="text-xs text-muted">Fill in every city name, start date, and end date in ${esc(c.name)}.</p>
-            </div>
-
-            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-5 border border-hairline shadow-[0_14px_34px_rgba(27,59,43,0.08)] flex flex-col justify-between gap-3 overflow-hidden">
-              <div class="shrink-0 flex items-center justify-between bg-forest text-white px-4 py-2.5 rounded-2xl">
-                <span class="font-display font-bold text-xs sm:text-sm">Number of cities</span>
-                <div class="flex items-center gap-2.5">
-                  <button type="button" onclick="adjustWizCityCount(-1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-base text-white flex items-center justify-center transition">−</button>
-                  <span class="font-display font-extrabold text-base text-lime w-5 text-center">${_wiz.cityCount}</span>
-                  <button type="button" onclick="adjustWizCityCount(1)" class="w-8 h-8 rounded-full bg-lime hover:bg-lime-dark text-ink font-bold text-base flex items-center justify-center transition">+</button>
-                </div>
-              </div>
-
-              <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-0.5" id="wiz-cities-list">
-                ${_wiz.cities.map((ct, idx) => `
-                  <div class="rounded-2xl bg-card border border-hairline p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">City 0${idx + 1}</span>
-                      <span class="text-[10px] font-semibold text-muted">Required *</span>
-                    </div>
-                    <input type="text" required placeholder="City name (e.g. ${idx === 0 ? 'Osaka' : 'Tokyo'}) *" value="${esc(ct.name)}"
-                      oninput="_wiz.cities[${idx}].name = this.value; clearWizErr('wiz-step2-err')"
-                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-forest" />
-                    <div class="grid grid-cols-2 gap-2.5">
-                      <div class="min-w-0">
-                        <label class="block text-[10px] font-bold uppercase text-forest mb-1">Start date *</label>
-                        <input type="date" required value="${esc(ct.start)}" onchange="_wiz.cities[${idx}].start = this.value; clearWizErr('wiz-step2-err')"
-                          style="min-height: 40px; background-color: #FFFFFF;"
-                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left focus:outline-none focus:border-forest" />
-                      </div>
-                      <div class="min-w-0">
-                        <label class="block text-[10px] font-bold uppercase text-forest mb-1">End date *</label>
-                        <input type="date" required value="${esc(ct.end)}" onchange="_wiz.cities[${idx}].end = this.value; clearWizErr('wiz-step2-err')"
-                          style="min-height: 40px; background-color: #FFFFFF;"
-                          class="block w-full max-w-full min-w-0 box-border px-2.5 py-2 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink text-left focus:outline-none focus:border-forest" />
-                      </div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="shrink-0 space-y-2">
-                <div id="wiz-step2-err" class="hidden px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-                <button type="button" onclick="proceedWizToStep3()" class="w-full py-3.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs sm:text-sm transition shadow-md">
-                  Continue →
-                </button>
-              </div>
-            </div>
-          </main>`;
-      } else if (_wiz.step === 3) {
-        const c = _wiz.country;
-        bodyHtml = `
-          ${stepHeader('_wiz.step=2; renderTripWizard()', 3)}
-          <main class="flex-1 min-h-0 max-w-xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col justify-between gap-4 overflow-hidden">
-            <div class="shrink-0 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-block px-3 py-1 rounded-full bg-forest text-lime text-[10px] font-display font-extrabold uppercase tracking-wider">Step 3 · Final Touch</span>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-hairline">
-                  <img src="https://flagcdn.com/w40/${esc(c.code)}.png" alt="${esc(c.name)}" class="w-4 h-3 object-cover rounded-[2px]" />
-                  <span class="text-[11px] font-display font-bold text-ink">${esc(c.name)}</span>
-                </div>
-              </div>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight leading-tight">Name your trip</h1>
-              <p class="text-xs text-muted">Give your ${esc(c.name)} folder a title and short trip description to finish.</p>
-            </div>
-
-            <div class="flex-1 min-h-0 bg-white rounded-[26px] p-4 sm:p-6 border border-hairline shadow-[0_14px_34px_rgba(27,59,43,0.08)] flex flex-col justify-between gap-4">
-              <div class="space-y-4">
-                <div class="rounded-2xl bg-card border border-hairline p-4 space-y-3.5">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase text-forest mb-1.5">Trip name *</label>
-                    <input id="wiz-trip-name" type="text" required maxlength="60" value="${esc(_wiz.tripName)}"
-                      oninput="_wiz.tripName = this.value; clearWizErr('wiz-step3-err')"
-                      placeholder="e.g. ${esc(c.name)} Adventure 2027"
-                      class="w-full px-4 py-3 rounded-xl bg-white border border-hairline text-sm font-semibold text-ink focus:outline-none focus:border-forest" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase text-forest mb-1.5">Trip notes *</label>
-                    <textarea id="wiz-trip-notes" rows="3" required placeholder="e.g. Family trip with kids, food & sightseeing..."
-                      oninput="_wiz.notes = this.value; clearWizErr('wiz-step3-err')"
-                      class="w-full px-4 py-3 rounded-xl bg-white border border-hairline text-xs sm:text-sm text-ink focus:outline-none focus:border-forest">${esc(_wiz.notes)}</textarea>
-                  </div>
-                </div>
-              </div>
-              <div class="shrink-0 space-y-2">
-                <div id="wiz-step3-err" class="hidden px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-                <button type="button" id="wiz-finish-btn" onclick="finalizeNewWizardTrip()" class="w-full py-3.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs sm:text-sm transition shadow-md">
-                  Create Trip Folder
-                </button>
-              </div>
-            </div>
-          </main>`;
-      } else if (_wiz.step === 4) {
+      if (_wiz.step === 4) {
         const c = _wiz.country;
         const cityNames = _wiz.cities.map(x => x.name.trim()).filter(Boolean).join(' · ');
         const firstStart = _wiz.cities.map(x => x.start).filter(Boolean).sort()[0];
@@ -5843,7 +5747,57 @@
       el.innerHTML = bodyHtml;
       document.body.appendChild(el);
       if (window.lucide) lucide.createIcons();
-      if (_wiz.step === 1) filterWizardCountries('');
+    }
+
+    // Steps 1-3 live on one page: finished steps turn grey, the next one opens below
+    function renderWizardTimeline() {
+      let el = document.getElementById('trip-wizard-overlay');
+      if (!el || !el.querySelector('#wz-line')) {
+        el?.remove();
+        el = document.createElement('div');
+        el.id = 'trip-wizard-overlay';
+        el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full overflow-hidden flex flex-col';
+        el.innerHTML = `<main class="wz-main"><div class="wz-wrap">
+          <div class="wz-top"><h1>New trip</h1><button type="button" onclick="closeTripWizard()" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <div id="wz-line"></div></div></main>`;
+        document.body.appendChild(el);
+      }
+      const now = _wiz.step, c = _wiz.country;
+      const cityText = _wiz.cities.map(x => x.name.trim()).filter(Boolean).join(', ');
+      const step = (n, title, summary, body) => {
+        const state = n === now ? 'on' : (n < now ? 'done' : 'todo');
+        return `<section class="wz-step ${state}" id="wz-s${n}">
+          <div class="wz-mark"><span>${state === 'done' ? '✓' : n}</span></div>
+          <div class="wz-content">
+            <div class="wz-head"><h2>${title}</h2>${state === 'done' ? `<button type="button" onclick="_wiz.step=${n}; renderTripWizard()">Change</button>` : ''}</div>
+            ${state === 'done' ? `<p>${esc(summary)}</p>` : ''}${state === 'on' ? `<div class="wz-card">${body()}</div>` : ''}
+          </div></section>`;
+      };
+      const countryBody = () => `<input id="wiz-country-search" type="text" class="wz-input" aria-label="Search country" placeholder="Search country" oninput="filterWizardCountries(this.value)">
+        <div id="wiz-country-list"></div>`;
+      const dateField = (i, key, label, v) => `<label>${label}<input type="date" class="wz-input" value="${esc(v)}" onchange="_wiz.cities[${i}].${key} = this.value; clearWizErr('wiz-step2-err')"></label>`;
+      const cityBody = () => `<div class="wz-count"><b>Number of cities</b><span><button type="button" aria-label="Fewer cities" onclick="adjustWizCityCount(-1)">−</button><b>${_wiz.cityCount}</b><button type="button" aria-label="More cities" onclick="adjustWizCityCount(1)">+</button></span></div>
+        ${_wiz.cities.map((ct, i) => `<div class="wz-city">
+          <label>City ${i + 1}<input type="text" class="wz-input" value="${esc(ct.name)}" placeholder="City name" oninput="_wiz.cities[${i}].name = this.value; clearWizErr('wiz-step2-err')"></label>
+          <div class="wz-dates">${dateField(i, 'start', 'Start date', ct.start)}${dateField(i, 'end', 'End date', ct.end)}</div></div>`).join('')}
+        <div id="wiz-step2-err" class="hidden wz-err" role="alert"></div>
+        <button type="button" class="wz-go" onclick="proceedWizToStep3()">Continue</button>`;
+      const nameBody = () => `<label>Trip name<input id="wiz-trip-name" class="wz-input" maxlength="60" value="${esc(_wiz.tripName)}" placeholder="e.g. ${esc(c.name)} Adventure 2027" oninput="_wiz.tripName = this.value; clearWizErr('wiz-step3-err')" onkeydown="if(event.key==='Enter')finalizeNewWizardTrip()"></label>
+        <label>Notes (optional)<textarea id="wiz-trip-notes" class="wz-input" rows="2" oninput="_wiz.notes = this.value">${esc(_wiz.notes)}</textarea></label>
+        <div id="wiz-step3-err" class="hidden wz-err" role="alert"></div>
+        <button type="button" id="wiz-finish-btn" class="wz-go" onclick="finalizeNewWizardTrip()">Complete</button>`;
+
+      el.querySelector('#wz-line').innerHTML =
+        step(1, 'Where are you headed?', c?.name || '', countryBody)
+        + step(2, 'Cities and dates', cityText, cityBody)
+        + step(3, 'Name your trip', '', nameBody);
+      if (now === 1) filterWizardCountries('');
+      if (window.lucide) lucide.createIcons();
+      // Glide down to the newly opened step (not when only the city count changes)
+      if (el.dataset.step && el.dataset.step !== String(now)) {
+        el.querySelector('#wz-s' + now).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      el.dataset.step = now;
     }
 
     function filterWizardCountries(query) {
@@ -5958,11 +5912,6 @@
       if (!name) {
         showWizErr('wiz-step3-err', 'Please enter a trip name before continuing.');
         document.getElementById('wiz-trip-name')?.focus();
-        return;
-      }
-      if (!notes) {
-        showWizErr('wiz-step3-err', 'Please add trip notes before continuing.');
-        document.getElementById('wiz-trip-notes')?.focus();
         return;
       }
       const btn = document.getElementById('wiz-finish-btn');
@@ -6227,8 +6176,78 @@
       openProfilePopup(true);
     }
 
+    // Rename / delete controls shown directly on the Trips page
+    function tripsManageUI(list) {
+      document.querySelectorAll('#tr-bento-body .folders-grid > .trip-folder').forEach((old, i) => {
+        const t = list[i];
+        if (!t) return;
+        // A <div> in manage mode, so the folder can hold its own buttons and text box
+        const card = document.createElement('div');
+        card.className = old.className + ' tm';
+        card.dataset.plannerCard = t.id;
+        card.append(...old.childNodes);
+        old.replaceWith(card);
+        const name = card.querySelector('.folder-name');
+        const sub = card.querySelector('.folder-sub');
+        const acts = document.createElement('span');
+        acts.className = 'tm-acts';
+        card.querySelector('.folder-open-dot').replaceWith(acts);
+        const subHtml = sub.innerHTML;
+        const btn = (icon, label, fn, cls = '') => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = cls; b.title = label; b.setAttribute('aria-label', label);
+          b.innerHTML = `<i data-lucide="${icon}"></i>`; b.onclick = fn;
+          return b;
+        };
+        const paint = () => { if (window.lucide) lucide.createIcons(); };
+        const idle = () => {
+          name.textContent = t.name;
+          sub.innerHTML = subHtml;
+          acts.replaceChildren(btn('pencil', 'Rename trip', edit), btn('trash-2', 'Delete trip', ask, 'danger'));
+          paint();
+        };
+        const ask = () => {
+          document.querySelector('.tm [data-cancel]')?.click();
+          name.textContent = 'Delete this trip?';
+          sub.textContent = 'This is permanent';
+          const no = btn('x', 'Keep trip', idle);
+          no.dataset.cancel = '1';
+          acts.replaceChildren(btn('check', `Yes, delete ${t.name}`, () => deletePlanner(t.id, t.name, true), 'danger'), no);
+          paint();
+          no.focus();
+        };
+        const edit = () => {
+          document.querySelector('.tm [data-cancel]')?.click();
+          const input = document.createElement('input');
+          input.id = 'inline-rename-input';
+          input.maxLength = 60;
+          input.value = t.name;
+          input.setAttribute('aria-label', 'Trip name');
+          const save = e => input.value.trim() && saveInlineRename(e, t.id);
+          input.onkeydown = e => {
+            if (e.key === 'Enter') save(e);
+            if (e.key === 'Escape') idle();
+          };
+          name.replaceChildren(input);
+          const no = btn('x', 'Cancel', idle);
+          no.dataset.cancel = '1';
+          acts.replaceChildren(btn('check', 'Save name', save), no);
+          paint();
+          input.select();
+        };
+        idle();
+      });
+    }
+
     async function openPlannersModal() {
       if (!currentUser) { openAdminAuthModal(); return; }
+      // On the home screen, manage trips on the page itself instead of in a pop-up
+      if (document.getElementById('tr-bento-body')?.offsetParent) {
+        closeModal();
+        window._tripsManage = true;
+        trGo('trips');
+        return;
+      }
       let list;
       try { list = await getPlannerList(); }
       catch (e) { showToast('Could not load your planners'); return; }
@@ -6368,6 +6387,7 @@
           persist();
           renderHome();
         }
+        (window._uhTripList || []).forEach(p => { if (p.id === id) p.name = name; });
         await openPlannersModal();
         showToast('Planner renamed');
       } catch (err) {
@@ -6375,9 +6395,9 @@
       }
     }
 
-    async function deletePlanner(id, name) {
+    async function deletePlanner(id, name, confirmed) {
       if (!currentUser) return;
-      const ok = confirm(`Delete "${name || 'this planner'}" permanently?\n\nThis will remove all its days, flights, stays, and budget data.`);
+      const ok = confirmed || confirm(`Delete "${name || 'this planner'}" permanently?\n\nThis will remove all its days, flights, stays, and budget data.`);
       if (!ok) return;
       try {
         const rootRef = getUserPlannerPath(currentUser.uid);
@@ -6411,6 +6431,7 @@
           window.location.href = baseUrl;
           return;
         }
+        window._uhTripList = (window._uhTripList || []).filter(p => p.id !== id);
         await openPlannersModal();
       } catch (err) {
         console.error(err);

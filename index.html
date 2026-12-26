@@ -928,7 +928,7 @@
         <div id="checklist-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Unified Checklist Container -->
-        <div id="checklist-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
+        <div id="checklist-container" class="space-y-3"></div>
           </div>
 
     <!-- VIEW 5: BOOK EARLY PAGE -->
@@ -960,7 +960,7 @@
         <div id="bookearly-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Unified Early Bookings List -->
-        <div id="bookearly-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
+        <div id="bookearly-container" class="space-y-3"></div>
           </div>
 
     <!-- VIEW 6: BUDGET PAGE -->
@@ -995,7 +995,7 @@
         <div id="budget-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Unified Budget List -->
-        <div id="budget-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
+        <div id="budget-list-container" class="space-y-3"></div>
           </div>
 
     <!-- VIEW 7: TRAVEL WALLET PAGE -->
@@ -12885,33 +12885,34 @@
 
       box.innerHTML = `
         ${listHeaderHtml}
-        <div class="rounded-[24px] bg-white card-shadow border border-hairline/80 divide-y divide-hairline/70 overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           ${visible.map(i => {
             const isDone = !!done[i.id];
             const grp = i.group || 'Other';
             const badge = checklistCategoryBadgeStyle(grp);
-            const subLine = i.note ? `${i.note} • ${grp}` : `${isDone ? 'Packed' : 'To pack'} • ${grp}`;
+            const subLine = i.note ? i.note : (isDone ? 'Packed' : 'To pack');
             return `
-              <div class="flex items-center gap-3.5 px-4 sm:px-5 py-3.5 sm:py-4 hover:bg-canvas/60 transition">
+              <div class="flex items-start gap-3 px-4 py-3.5 rounded-[20px] bg-white card-shadow border border-hairline/80 hover:border-forest/40 hover:bg-canvas/40 transition">
                 <button type="button" onclick="toggleChecklistItem('${i.id}')" aria-label="Toggle ${esc(i.text)}"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 shrink-0 flex items-center justify-center transition ${isDone
+                  class="mt-0.5 w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center transition ${isDone
                     ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
                     : 'bg-white border-[#CBD5CE] hover:border-forest text-transparent'}">
-                  <i data-lucide="check" class="w-4 h-4 stroke-[2.6]"></i>
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.6]"></i>
                 </button>
 
-                <button type="button" onclick="toggleChecklistItem('${i.id}')" class="flex-1 min-w-0 text-left">
-                  <div class="font-display font-semibold text-sm sm:text-[15px] leading-snug ${isDone ? 'line-through text-muted/75' : 'text-ink'}">${esc(i.text)}</div>
-                  <div class="text-xs text-muted mt-0.5 truncate">${esc(subLine)}</div>
-                </button>
-
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-3 py-1 rounded-full text-[11px] font-display font-bold whitespace-nowrap"
-                        style="background:${badge.bg};color:${badge.ink};">${esc(grp)}</span>
-                  <button type="button" onclick="openChecklistModal('${i.id}')" title="Edit Item" aria-label="Edit Item"
-                    class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center shrink-0 transition">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <div class="flex-1 min-w-0">
+                  <button type="button" onclick="toggleChecklistItem('${i.id}')" class="w-full text-left">
+                    <div class="font-display font-semibold text-sm leading-snug ${isDone ? 'line-through text-muted/75' : 'text-ink'}">${esc(i.text)}</div>
+                    <div class="text-xs text-muted mt-0.5 line-clamp-2">${esc(subLine)}</div>
                   </button>
+                  <div class="mt-2 flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-display font-bold whitespace-nowrap"
+                          style="background:${badge.bg};color:${badge.ink};">${esc(grp)}</span>
+                    <button type="button" onclick="openChecklistModal('${i.id}')" title="Edit Item" aria-label="Edit Item"
+                      class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center shrink-0 transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
                 </div>
               </div>`;
           }).join('')}

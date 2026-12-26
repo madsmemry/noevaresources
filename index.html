@@ -912,10 +912,10 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="admin-only pv-add-pill">
+            <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
             </button>
-            <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+            <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit Checklist" aria-label="Edit Checklist" class="pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1011,6 +1011,10 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <button type="button" onclick="openFamilyMembersModal()" title="Manage Family Members & Wallets"
+              class="admin-only pv-add-pill">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i><span>Members</span>
+            </button>
             <button type="button" id="wallet-currency-pill" onclick="openWalletSettingsModal()"
               class="h-10 px-3.5 rounded-full bg-card border border-hairline hover:border-forest text-ink font-display font-extrabold text-xs inline-flex items-center gap-1.5 transition">
               <i data-lucide="coins" class="w-3.5 h-3.5 text-forest"></i>
@@ -1650,12 +1654,18 @@
     function isFamilyViewOnly() {
       return !isAdmin && !!new URLSearchParams(window.location.search).get('trip');
     }
+    function canEditChecklist() {
+      return isAdmin || isFamilyViewOnly();
+    }
+    function canEditWallet() {
+      return isAdmin || isFamilyViewOnly();
+    }
     function persistFamily() {
       if (isAdmin) { persist(); return; }
       if (!isFamilyViewOnly()) return;
       saveLocal(appState);
       if (typeof cloudPush === 'function') {
-        try { cloudPush(); } catch (e) {}
+        try { cloudPush(false, true); } catch (e) {}
       }
     }
 
@@ -10588,9 +10598,12 @@
       setTxt('hub-count-check', ckItems.length ? `${ckDone} / ${ckItems.length} packed` : '0 items');
       setTxt('hub-count-book', `${bookCount} booking${bookCount === 1 ? '' : 's'}`);
       setTxt('hub-count-budget', money(budgetTotal));
+      const fwHome = ensureFamilyWallets();
       const wData = ensureWalletState();
       const wBal = wData.txs.reduce((acc, t) => acc + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
-      setTxt('hub-count-wallet', wData.txs.length ? `${walletFmt(wBal)} bal` : 'Track spending');
+      setTxt('hub-count-wallet', fwHome.members.length > 1
+        ? `${fwHome.members.length} family wallets`
+        : (wData.txs.length ? `${walletFmt(wBal)} bal` : 'Track spending'));
 
       updateCountdown();
 
@@ -12762,7 +12775,15 @@
 
     function checklistDoneKey() { return 'trip_checklist_done_' + STORAGE_KEY; }
     function getChecklistDone() {
-      try { return JSON.parse(localStorage.getItem(checklistDoneKey()) || '{}') || {}; } catch (e) { return {}; }
+      let localMap = {};
+      try { localMap = JSON.parse(localStorage.getItem(checklistDoneKey()) || '{}') || {}; } catch (e) {}
+      const merged = { ...localMap };
+      (appState.checklist || []).forEach(i => {
+        if (typeof i.done === 'boolean') {
+          if (i.done) merged[i.id] = true; else delete merged[i.id];
+        }
+      });
+      return merged;
     }
     function setChecklistDone(map) {
       try { localStorage.setItem(checklistDoneKey(), JSON.stringify(map)); } catch (e) {}
@@ -12953,10 +12974,14 @@
     }
 
     function toggleChecklistItem(id) {
-      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
+      if (!canEditChecklist()) { showToast('View-only mode'); return; }
       const done = getChecklistDone();
-      if (done[id]) delete done[id]; else done[id] = true;
+      const nextDone = !done[id];
+      if (nextDone) done[id] = true; else delete done[id];
       setChecklistDone(done);
+      const item = (appState.checklist || []).find(i => i.id === id);
+      if (item) item.done = nextDone;
+      if (isAdmin) persist(); else persistFamily();
       renderChecklist();
     }
 
@@ -12966,7 +12991,7 @@
     }
 
     function openChecklistModal(id = '') {
-      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
+      if (!canEditChecklist()) { showToast('View-only mode'); return; }
       const existing = id ? (appState.checklist || []).find(i => i.id === id) : null;
       const used = (appState.checklist || []).map(i => i.group).filter(Boolean);
       const groups = [...new Set(['Documents', 'Money', 'Health', 'Electronics', 'Clothing', 'Toiletries', 'Before You Leave', 'Other', ...used])];
@@ -13002,7 +13027,7 @@
 
     function saveChecklistItem(e, id) {
       e.preventDefault();
-      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
+      if (!canEditChecklist()) { showToast('View-only mode'); return; }
       const text = document.getElementById('f-ck-text').value.trim();
       const group = (document.getElementById('f-ck-newgroup').value.trim() || document.getElementById('f-ck-group').value).trim() || 'Other';
       const note = (document.getElementById('f-ck-note')?.value || '').trim();
@@ -13021,7 +13046,7 @@
     }
 
     function deleteChecklistItem(id) {
-      if (!isAdmin) { showToast('View-only mode — only the organizer can make changes'); return; }
+      if (!canEditChecklist()) { showToast('View-only mode'); return; }
       appState.checklist = (appState.checklist || []).filter(i => i.id !== id);
       if (isAdmin) persist(); else persistFamily();
       renderChecklist();
@@ -14526,20 +14551,209 @@
     let _walletSearch = '';
     let _walletHideBal = false;
 
-    function ensureWalletState() {
-      if (!appState.wallet || typeof appState.wallet !== 'object') {
-        appState.wallet = {
-          currency: appState.meta?.currency || 'RM',
-          homeCurrency: (appState.meta?.currency === 'RM' || appState.meta?.currency === 'MYR') ? 'USD' : 'RM',
-          exchangeRate: 1,
-          txs: []
+    const MEMBER_AVATAR_COLORS = ['#1B3B2B', '#2E6F40', '#0F766E', '#B45309', '#4338CA', '#BE185D', '#0369A1', '#6D28D9'];
+    let _activeWalletMemberId = '';
+
+    function activeWalletPrefKey() {
+      return 'pinvara_active_wallet_' + STORAGE_KEY;
+    }
+
+    function createEmptyWalletObj(baseWallet) {
+      const defCur = (baseWallet && baseWallet.currency) || appState.meta?.currency || 'RM';
+      const defHome = (baseWallet && baseWallet.homeCurrency) || ((defCur === 'RM' || defCur === 'MYR') ? 'USD' : 'RM');
+      const defRate = (baseWallet && Number(baseWallet.exchangeRate) > 0) ? Number(baseWallet.exchangeRate) : 1;
+      return { currency: defCur, homeCurrency: defHome, exchangeRate: defRate, txs: [] };
+    }
+
+    function ensureFamilyWallets() {
+      if (!Array.isArray(appState.members)) appState.members = [];
+      if (!appState.wallets || typeof appState.wallets !== 'object') appState.wallets = {};
+
+      // Migrate legacy single wallet into a default wallet if no family members exist yet
+      if (appState.members.length === 0) {
+        const legacy = (appState.wallet && typeof appState.wallet === 'object') ? appState.wallet : createEmptyWalletObj();
+        const defId = 'mem-default';
+        appState.members.push({ id: defId, name: 'My Wallet', color: MEMBER_AVATAR_COLORS[0] });
+        appState.wallets[defId] = {
+          currency: legacy.currency || appState.meta?.currency || 'RM',
+          homeCurrency: legacy.homeCurrency || ((legacy.currency === 'RM' || legacy.currency === 'MYR') ? 'USD' : 'RM'),
+          exchangeRate: Number(legacy.exchangeRate) > 0 ? Number(legacy.exchangeRate) : 1,
+          txs: Array.isArray(legacy.txs) ? legacy.txs : []
         };
       }
-      if (!Array.isArray(appState.wallet.txs)) appState.wallet.txs = [];
-      if (!appState.wallet.currency) appState.wallet.currency = appState.meta?.currency || 'RM';
-      if (!appState.wallet.homeCurrency) appState.wallet.homeCurrency = 'RM';
-      if (!appState.wallet.exchangeRate || Number(appState.wallet.exchangeRate) <= 0) appState.wallet.exchangeRate = 1;
-      return appState.wallet;
+
+      // Ensure every member has a valid wallet object
+      const baseW = appState.wallets[appState.members[0]?.id] || appState.wallet || null;
+      appState.members.forEach((m, idx) => {
+        if (!m.color) m.color = MEMBER_AVATAR_COLORS[idx % MEMBER_AVATAR_COLORS.length];
+        if (!appState.wallets[m.id] || typeof appState.wallets[m.id] !== 'object') {
+          appState.wallets[m.id] = createEmptyWalletObj(baseW);
+        }
+        const mw = appState.wallets[m.id];
+        if (!Array.isArray(mw.txs)) mw.txs = [];
+        if (!mw.currency) mw.currency = appState.meta?.currency || 'RM';
+        if (!mw.homeCurrency) mw.homeCurrency = 'RM';
+        if (!mw.exchangeRate || Number(mw.exchangeRate) <= 0) mw.exchangeRate = 1;
+      });
+
+      // Resolve active wallet member (remembered per device so each family member lands on their own wallet)
+      if (!_activeWalletMemberId || !appState.members.some(m => m.id === _activeWalletMemberId)) {
+        let savedId = '';
+        try { savedId = localStorage.getItem(activeWalletPrefKey()) || ''; } catch (e) {}
+        _activeWalletMemberId = appState.members.some(m => m.id === savedId) ? savedId : appState.members[0].id;
+      }
+      return {
+        members: appState.members,
+        activeMember: appState.members.find(m => m.id === _activeWalletMemberId) || appState.members[0],
+        wallets: appState.wallets
+      };
+    }
+
+    function ensureWalletState() {
+      const fw = ensureFamilyWallets();
+      const w = fw.wallets[fw.activeMember.id];
+      appState.wallet = w;
+      return w;
+    }
+
+    function selectActiveWallet(memberId) {
+      const fw = ensureFamilyWallets();
+      const target = fw.members.find(m => m.id === memberId);
+      if (!target) return;
+      _activeWalletMemberId = target.id;
+      try { localStorage.setItem(activeWalletPrefKey(), target.id); } catch (e) {}
+      _walletFilter = 'all';
+      _walletSearch = '';
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+    }
+
+    function openFamilyMembersModal() {
+      if (!requireAdmin()) return;
+      const fw = ensureFamilyWallets();
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Auto-Creates Personal Wallets</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Family Members</h3>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <p class="text-xs text-muted mb-3">Add everyone joining this trip. Each member automatically gets their own personal wallet they can update from the shared link without logging in.</p>
+
+        <form onsubmit="addFamilyMemberForm(event)" class="flex items-center gap-2 mb-4">
+          <input id="f-member-name" required maxlength="30" placeholder="e.g. Ayah, Ibu, Ainul, Adik..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-xs font-semibold" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs shrink-0 transition">
+            + Add
+          </button>
+        </form>
+
+        <div class="space-y-2 max-h-[46vh] overflow-y-auto pr-0.5">
+          ${fw.members.map(m => {
+            const mw = fw.wallets[m.id] || { txs: [] };
+            const bal = mw.txs.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+            const spent = mw.txs.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+            return `
+              <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${esc(m.color || '#1B3B2B')}">
+                    ${esc((m.name || '?').charAt(0).toUpperCase())}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm text-ink truncate">${esc(m.name)}</div>
+                    <div class="text-[11px] text-muted">${mw.txs.length} tx · Spent ${walletFmt(spent, mw.currency)} · Bal ${walletFmt(bal, mw.currency)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="renameFamilyMember('${esc(m.id)}')" title="Rename"
+                    class="w-8 h-8 rounded-full bg-white hover:bg-softpill border border-hairline flex items-center justify-center text-ink transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  ${fw.members.length > 1 ? `
+                    <button type="button" onclick="removeFamilyMember('${esc(m.id)}')" title="Remove Member & Wallet"
+                      class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-hairline flex justify-end">
+          <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">Done</button>
+        </div>
+      `);
+      lucide.createIcons();
+    }
+
+    function addFamilyMemberForm(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const inp = document.getElementById('f-member-name');
+      const name = (inp?.value || '').trim();
+      if (!name) return;
+      const fw = ensureFamilyWallets();
+      const baseW = fw.wallets[fw.activeMember.id] || createEmptyWalletObj();
+
+      // If only the untouched default placeholder "My Wallet" with 0 transactions exists, replace it cleanly with the first real member
+      if (fw.members.length === 1 && fw.members[0].id === 'mem-default' && fw.members[0].name === 'My Wallet' && (fw.wallets['mem-default']?.txs || []).length === 0) {
+        const newId = 'mem-' + Date.now();
+        appState.members = [{ id: newId, name, color: MEMBER_AVATAR_COLORS[0] }];
+        appState.wallets[newId] = appState.wallets['mem-default'] || createEmptyWalletObj(baseW);
+        delete appState.wallets['mem-default'];
+        _activeWalletMemberId = newId;
+      } else {
+        const newId = 'mem-' + Date.now();
+        const color = MEMBER_AVATAR_COLORS[appState.members.length % MEMBER_AVATAR_COLORS.length];
+        appState.members.push({ id: newId, name, color });
+        appState.wallets[newId] = createEmptyWalletObj(baseW);
+        _activeWalletMemberId = newId;
+      }
+      try { localStorage.setItem(activeWalletPrefKey(), _activeWalletMemberId); } catch (err) {}
+      persist();
+      renderWallet();
+      renderHome();
+      openFamilyMembersModal();
+      showToast(`Added ${name} & created their wallet!`);
+    }
+
+    function renameFamilyMember(memberId) {
+      if (!requireAdmin()) return;
+      const fw = ensureFamilyWallets();
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+      const next = prompt('Rename family member:', m.name);
+      if (!next || !next.trim()) return;
+      m.name = next.trim();
+      persist();
+      renderWallet();
+      renderHome();
+      openFamilyMembersModal();
+      showToast('Member renamed');
+    }
+
+    function removeFamilyMember(memberId) {
+      if (!requireAdmin()) return;
+      const fw = ensureFamilyWallets();
+      if (fw.members.length <= 1) { showToast('At least one wallet is required'); return; }
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!confirm(`Remove "${m.name}" and their wallet transactions?`)) return;
+      appState.members = appState.members.filter(x => x.id !== memberId);
+      delete appState.wallets[memberId];
+      if (_activeWalletMemberId === memberId) {
+        _activeWalletMemberId = appState.members[0].id;
+        try { localStorage.setItem(activeWalletPrefKey(), _activeWalletMemberId); } catch (e) {}
+      }
+      persist();
+      renderWallet();
+      renderHome();
+      openFamilyMembersModal();
+      showToast(`Removed ${m.name}`);
     }
 
     function walletFmt(amount, curOverride) {
@@ -14575,6 +14789,8 @@
     function renderWallet() {
       const root = document.getElementById('wallet-content-root');
       if (!root) return;
+      const fw = ensureFamilyWallets();
+      const activeMember = fw.activeMember;
       const w = ensureWalletState();
       const curLbl = document.getElementById('wallet-currency-label');
       if (curLbl) curLbl.textContent = w.currency;
@@ -14658,7 +14874,51 @@
       const catRanked = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       const biggestTx = txs.filter(t => t.type === 'out').sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0] || null;
 
+      const memberCardsHtml = `
+        <!-- 0. FAMILY WALLETS SWITCHER (Pick your own wallet — no login needed) -->
+        <div class="rounded-[24px] bg-card border border-hairline p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-display font-extrabold text-xs sm:text-sm text-ink">Family Wallets (${fw.members.length})</div>
+              <div class="text-[11px] text-muted">Tap your name to view &amp; log your own spendings</div>
+            </div>
+            ${isAdmin ? `
+              <button type="button" onclick="openFamilyMembersModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-[11px] transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Manage</span>
+              </button>
+            ` : `
+              <span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">No login needed</span>
+            `}
+          </div>
+          <div class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${fw.members.map(m => {
+              const mw = fw.wallets[m.id] || { txs: [], currency: w.currency };
+              const mBal = mw.txs.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+              const mOut = mw.txs.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+              const isSelected = m.id === activeMember.id;
+              return `
+                <button type="button" onclick="selectActiveWallet('${esc(m.id)}')"
+                  class="shrink-0 min-w-[136px] max-w-[180px] text-left rounded-[18px] px-3 py-2.5 border transition flex items-center gap-2.5 ${isSelected
+                    ? 'bg-forest text-white border-forest shadow-md'
+                    : 'bg-white text-ink border-hairline hover:border-forest'}">
+                  <span class="w-8 h-8 rounded-full font-display font-extrabold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-lime text-ink' : 'text-white'}"
+                    style="${isSelected ? '' : `background:${esc(m.color || '#1B3B2B')}`}">
+                    ${esc((m.name || '?').charAt(0).toUpperCase())}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-display font-extrabold text-xs truncate ${isSelected ? 'text-white' : 'text-ink'}">${esc(m.name)}</div>
+                    <div class="text-[10.5px] truncate mt-0.5 ${isSelected ? 'text-lime font-semibold' : 'text-muted'}">
+                      ${mw.txs.length ? `Spent ${walletFmt(mOut, mw.currency)}` : walletFmt(mBal, mw.currency)}
+                    </div>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
       root.innerHTML = `
+        ${memberCardsHtml}
         <!-- HERO BALANCE CARD (Inspired by Wallet Page.jpg + Pinvara Forest/Lime) -->
         <div class="relative rounded-[28px] p-5 sm:p-6 bg-card border border-hairline overflow-hidden shadow-[0_14px_34px_rgba(27,59,43,0.08)]">
           <div class="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full"
@@ -14912,7 +15172,7 @@
     }
 
     function openWalletTxModal(defaultType = 'out', txId = '', prefillAmount = '') {
-      if (!isAdmin) { showToast('View-only mode — only the organizer can add transactions'); return; }
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
       const existing = txId ? w.txs.find(x => x.id === txId) : null;
       const type = existing ? existing.type : defaultType;
@@ -15020,7 +15280,7 @@
 
     function saveWalletTxForm(e, txId) {
       e.preventDefault();
-      if (!requireAdmin()) return;
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
       const obj = {
         id: txId || ('wtx-' + Date.now()),
@@ -15040,7 +15300,7 @@
       } else {
         w.txs.unshift(obj);
       }
-      persist();
+      if (isAdmin) persist(); else persistFamily();
       renderWallet();
       renderHome();
       lucide.createIcons();
@@ -15049,10 +15309,10 @@
     }
 
     function deleteWalletTx(txId) {
-      if (!requireAdmin()) return;
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
       w.txs = w.txs.filter(x => x.id !== txId);
-      persist();
+      if (isAdmin) persist(); else persistFamily();
       renderWallet();
       renderHome();
       lucide.createIcons();
@@ -15061,7 +15321,7 @@
     }
 
     function openWalletSettingsModal() {
-      if (!isAdmin) { showToast('View-only mode'); return; }
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
       const curs = ['RM', '¥', 'JPY', '£', 'GBP', 'EUR', '€', 'USD', '$', 'SGD', 'KRW', 'THB', 'IDR', 'AUD', 'CNY', 'HKD'];
       openModal(`
@@ -15100,12 +15360,12 @@
 
     function saveWalletSettings(e) {
       e.preventDefault();
-      if (!requireAdmin()) return;
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
       const w = ensureWalletState();
       w.currency = document.getElementById('f-w-cur').value;
       w.homeCurrency = document.getElementById('f-w-home').value;
       w.exchangeRate = Number(document.getElementById('f-w-rate').value || 1);
-      persist();
+      if (isAdmin) persist(); else persistFamily();
       renderWallet();
       renderHome();
       lucide.createIcons();
@@ -15328,8 +15588,8 @@
       }
     }
 
-    function cloudPush(immediate) {
-      if (!cloudRef || !isAdmin) return;
+    function cloudPush(immediate, allowFamily = false) {
+      if (!cloudRef || (!isAdmin && !(allowFamily && isFamilyViewOnly()))) return;
       clearTimeout(cloudTimer);
       cloudTimer = setTimeout(async () => {
         const json = cloudSerialize(appState);
@@ -15396,8 +15656,26 @@
       if (snap.metadata.hasPendingWrites || data.json === cloudLastJson) { setCloudStatus('synced'); return; }
       cloudLastJson = data.json;
       setCloudStatus('synced');
-      // The admin's device is the source of truth, so only viewers take over what's in the cloud.
-      if (isAdmin && hadCache) return;
+      // The admin's device is the source of truth for trip structure/maps,
+      // but still merge family-editable Checklist & Wallets updates from the cloud.
+      if (isAdmin && hadCache) {
+        try {
+          const remote = JSON.parse(data.json);
+          let changed = false;
+          if (Array.isArray(remote.checklist)) { appState.checklist = remote.checklist; changed = true; }
+          if (remote.wallets && typeof remote.wallets === 'object') { appState.wallets = remote.wallets; changed = true; }
+          if (Array.isArray(remote.members) && remote.members.length) { appState.members = remote.members; changed = true; }
+          if (changed) {
+            ensureWalletState();
+            saveLocal(appState);
+            if (currentHomeTab === 'checklist') renderChecklist();
+            else if (currentHomeTab === 'wallet') renderWallet();
+            renderHome();
+            if (window.lucide) lucide.createIcons();
+          }
+        } catch (e) {}
+        return;
+      }
       hadCache = true;
       try { applyRemoteState(JSON.parse(data.json)); } catch (e) { console.error('Bad cloud data', e); }
     }
@@ -15755,7 +16033,7 @@
     function addEditButtons() {
       if (!document.body.classList.contains('admin-unlocked')) {
         shell.querySelectorAll('.card-edit-row').forEach(r => r.remove());
-        shell.querySelectorAll('.card-editing').forEach(c => c.classList.remove('card-editing'));
+        shell.querySelectorAll('.card-editing:not(#view-checklist)').forEach(c => c.classList.remove('card-editing'));
         return;
       }
       shell.querySelectorAll('.edit-only, .edit-only-inline, .edit-only-block').forEach(el => {

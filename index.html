@@ -391,6 +391,15 @@
 
 
     #itin-add summary::-webkit-details-marker { display: none; }
+
+    /* Prevent iOS Safari / mobile browsers from auto-zooming on input focus */
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   </style>
 <style>
   #pf-pop{position:fixed;inset:0;z-index:89;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,28,20,.6);backdrop-filter:blur(8px);animation:pf-fade .2s}
@@ -2503,7 +2512,7 @@
             overflow-x: hidden;
             overscroll-behavior-x: none;
             -webkit-overflow-scrolling: touch;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
           }
           #user-home-screen .dash-shell {
             position: relative;

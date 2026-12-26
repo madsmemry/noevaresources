@@ -10221,7 +10221,7 @@
       const items = getMapLibrary();
       if (!items.length) return '<span class="text-[11px] text-muted">Add maps first: Settings → Map Library</span>';
       return `<div class="map-picker contents">
-        <button type="button" onclick="this.closest('.map-picker').querySelector('.map-picker-grid').classList.toggle('hidden')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition"><i data-lucide="images" class="w-3 h-3"></i>Choose from library</button>
+        <button type="button" onclick="this.closest('.map-picker').querySelector('.map-picker-grid').classList.toggle('hidden')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-bold text-[11px] shadow-xs transition"><i data-lucide="images" class="w-3 h-3"></i>Choose from library</button>
         <div class="map-picker-grid hidden w-full basis-full grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pt-1">
           ${items.map(m => `
             <button type="button" onclick="${handler}('${m.id}', this)" class="text-left rounded-xl border border-hairline overflow-hidden hover:border-ink transition">
@@ -12490,19 +12490,13 @@
               <input id="f-tr-km" value="${existing ? esc(existing.km || '') : ''}" placeholder="e.g. 8.5 km" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
-              <div class="flex items-center gap-1.5 mt-1">
-                <select id="f-tr-currency" class="px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink shrink-0">
-                  ${currencyOpts.map(c => `<option value="${esc(c)}" ${parsedFare.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-                </select>
-                <input id="f-tr-fare" value="${esc(parsedFare.amount)}" placeholder="370" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-              </div>
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Transfers</label>
-              <input id="f-tr-trans" readonly value="${existing ? esc(existing.transfers) : '0 transfers (Direct)'}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline cursor-default" />
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
+            <div class="flex items-center gap-2 mt-1">
+              <select id="f-tr-currency" class="!w-[88px] shrink-0 px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink">
+                ${currencyOpts.map(c => `<option value="${esc(c)}" ${parsedFare.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+              <input id="f-tr-fare" value="${esc(parsedFare.amount)}" placeholder="370" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
           </div>
           </div>
@@ -12628,11 +12622,11 @@
         </div>
         <div>
           <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
-          <div class="flex items-center gap-1.5 mt-1">
-            <select data-xf="currency" class="px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink shrink-0">
+          <div class="flex items-center gap-2 mt-1">
+            <select data-xf="currency" class="!w-[88px] shrink-0 px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink">
               ${opts.map(c => `<option value="${esc(c)}" ${pf.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
             </select>
-            <input data-xf="fare" value="${esc(pf.amount)}" placeholder="180" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input data-xf="fare" value="${esc(pf.amount)}" placeholder="180" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
         <div class="rounded-xl bg-canvas border border-hairline p-2 space-y-1.5">

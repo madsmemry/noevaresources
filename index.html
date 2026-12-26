@@ -431,6 +431,19 @@
   @keyframes pf-rise{from{transform:translateY(40px);opacity:0}}
   @media(prefers-reduced-motion:reduce){#pf-pop,.pf-card,.pf-right.fade{animation:none}}
 </style>
+<style>
+  .hx-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 14px;margin-top:8px;border:1px solid #DDE5D6;border-radius:16px;background:#FBFCF8;text-align:left;cursor:pointer}
+  .hx-row:hover{background:#EAF0E5}
+  .hx-row small,.hx-grid small{display:block;font-size:.7rem;color:#65756B}
+  .hx-row b{font-size:1rem}.hx-row em{font-size:.75rem;font-style:normal;color:#1B3B2B;text-align:right}
+  .hx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .hx-chips button,.hx-more{padding:7px 14px;border-radius:999px;border:1px solid #DDE5D6;background:#fff;font-size:.72rem;font-weight:800;cursor:pointer}
+  .hx-chips button.on,.hx-more{background:#1B3B2B;border-color:#1B3B2B;color:#D2F24A}
+  .hx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hx-grid>div{padding:10px 12px;border-radius:16px;background:#EAF0E5}
+  .hx-grid b{font-size:.82rem}
+  .hx-fact{font-size:1.15rem;font-weight:700;line-height:1.5;margin:8px 0 16px;color:#131E18}
+</style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -4934,6 +4947,7 @@
 
         const tableTrips = list.slice(0, 4);
 
+        const hx = hxCards(list);
         bodyBox.innerHTML = `
           <!-- Mobile-only Header (Hidden on Desktop where Sidebar shows Avatar) -->
           <div class="home-top-row home-mobile-header">
@@ -4956,23 +4970,7 @@
               ${spotlightHtml}
 
               <div class="kpi-stack">
-                <!-- KPI 1: Total Planned Budget (Deep Forest) -->
-                <div class="kpi-hero c-forest" onclick="trGo('trips')">
-                  <div>
-                    <div class="kpi-kicker">Total Planned Budget</div>
-                    <div class="kpi-val">${esc(primaryCurrency)} ${grandTotalBudget.toLocaleString()}</div>
-                    <div class="kpi-sub">${list.length} Active Trip Folder${list.length === 1 ? '' : 's'}</div>
-                  </div>
-                  <svg class="kpi-art" width="88" height="60" viewBox="0 0 88 60" fill="none">
-                    <path d="M6 48 Q40 36 74 14" stroke="rgba(210,242,74,0.42)" stroke-width="1.6" stroke-dasharray="4 4"/>
-                    <g transform="translate(42,14) rotate(-20)">
-                      <path d="M2 12 L28 10 L36 13 L28 16 L2 14 Z" fill="#FFFFFF"/>
-                      <path d="M12 12 L20 2 L24 2 L19 12 Z" fill="#D2F24A"/>
-                      <path d="M12 14 L20 24 L24 24 L19 14 Z" fill="#7AC276"/>
-                      <path d="M2 12 L-2 7 L1 7 L6 12 Z" fill="#D2F24A"/>
-                    </g>
-                  </svg>
-                </div>
+                ${hx.clock}
 
                 <!-- KPI 2: Countries Pinned & Days (Sage Green) -->
                 <div class="kpi-hero c-sage" onclick="trGo('map')">
@@ -5047,110 +5045,12 @@
                 `}
               </div>
 
-              <div class="white-card">
-                <div class="card-head">
-                  <div>
-                    <div class="card-title">Travel Statistics</div>
-                    <div class="card-sub">Planned days by month</div>
-                  </div>
-                </div>
-                <div class="bar-chart-wrap">
-                  <div class="bar-y-axis">
-                    <span>${maxMonthDays}</span><span>${Math.round(maxMonthDays * 0.66)}</span><span>${Math.round(maxMonthDays * 0.33)}</span><span>0</span>
-                  </div>
-                  <div class="bars-area">
-                    ${chartMonths.map((cm, idx) => {
-                      const pct = cm.v > 0 ? Math.max(18, Math.round((cm.v / maxMonthDays) * 92)) : (18 + (idx * 7) % 24);
-                      const botH = Math.round(pct * 0.56);
-                      const topH = Math.max(8, pct - botH);
-                      const dimStyle = cm.v === 0 ? 'opacity:0.28;' : '';
-                      return `
-                        <div class="bar-col" title="${monthNames[cm.m]}: ${cm.v} days">
-                          <div class="bar-track" style="${dimStyle}">
-                            <div class="bar-fill-top" style="height:${topH}%;"></div>
-                            <div class="bar-fill-bot" style="height:${botH}%;"></div>
-                          </div>
-                          <span class="bar-lbl">${monthNames[cm.m]}</span>
-                        </div>`;
-                    }).join('')}
-                  </div>
-                </div>
-              </div>
+              ${hx.phrases}
             </section>
 
-            <!-- BOTTOM ROW: BUDGET SHARE DONUT + TRIP SCHEDULE & PREP WAVE -->
             <section class="bot-row">
-              <div class="white-card">
-                <div class="card-head" style="margin-bottom:8px;">
-                  <div>
-                    <div class="card-title">Budget Share</div>
-                    <div class="card-sub">${catTotal > 0 ? 'Breakdown across all trips' : 'Sample category breakdown'}</div>
-                  </div>
-                </div>
-                <div class="donut-wrap">
-                  <svg width="142" height="142" viewBox="0 0 142 142">
-                    <circle cx="71" cy="71" r="52" fill="none" stroke="#E5EFE0" stroke-width="20"/>
-                    ${donutCircles}
-                    <text x="71" y="68" text-anchor="middle" fill="#131E18" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Budget</text>
-                    <text x="71" y="83" text-anchor="middle" fill="#6C7D72" font-family="DM Sans, sans-serif" font-size="10" font-weight="600">Share</text>
-                  </svg>
-                  <div class="donut-legend">
-                    <span><i class="legend-dot" style="background:#1B3B2B;"></i>Flights</span>
-                    <span><i class="legend-dot" style="background:#7AC276;"></i>Stays</span>
-                    <span><i class="legend-dot" style="background:#E8C56B;"></i>Food</span>
-                    <span><i class="legend-dot" style="background:#D2F24A;"></i>Tickets</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="white-card">
-                <div class="card-head" style="margin-bottom:4px;">
-                  <div>
-                    <div class="card-title">Trip Schedule &amp; Prep</div>
-                    <div class="card-sub">Activities &amp; tasks across upcoming trips</div>
-                  </div>
-                  <button type="button" class="card-link" onclick="trGo('task')">Open Tasks</button>
-                </div>
-
-                <div class="wave-wrap">
-                  <div class="wave-tooltip">
-                    <strong>${actionTasks.length} Pending</strong>
-                    <span>Tasks &amp; Bookings</span>
-                  </div>
-                  <svg width="100%" height="100%" viewBox="0 0 460 176" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="waveFill1Live" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#7AC276" stop-opacity="0.28"/>
-                        <stop offset="100%" stop-color="#7AC276" stop-opacity="0.01"/>
-                      </linearGradient>
-                      <linearGradient id="waveFill2Live" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#1B3B2B" stop-opacity="0.16"/>
-                        <stop offset="100%" stop-color="#1B3B2B" stop-opacity="0.0"/>
-                      </linearGradient>
-                    </defs>
-                    <line x1="28" y1="32" x2="450" y2="32" stroke="#EDF3E9" stroke-width="1"/>
-                    <line x1="28" y1="68" x2="450" y2="68" stroke="#EDF3E9" stroke-width="1"/>
-                    <line x1="28" y1="104" x2="450" y2="104" stroke="#EDF3E9" stroke-width="1"/>
-                    <line x1="28" y1="140" x2="450" y2="140" stroke="#EDF3E9" stroke-width="1"/>
-                    <text x="8" y="36" fill="#6C7D72" font-size="10" font-family="DM Sans, sans-serif">15</text>
-                    <text x="8" y="72" fill="#6C7D72" font-size="10" font-family="DM Sans, sans-serif">10</text>
-                    <text x="12" y="108" fill="#6C7D72" font-size="10" font-family="DM Sans, sans-serif">5</text>
-                    <text x="12" y="144" fill="#6C7D72" font-size="10" font-family="DM Sans, sans-serif">0</text>
-                    <path d="M28,118 C82,66 126,118 184,82 C238,48 286,98 346,44 C394,2 424,62 450,52 L450,140 L28,140 Z" fill="url(#waveFill1Live)"/>
-                    <path d="M28,118 C82,66 126,118 184,82 C238,48 286,98 346,44 C394,2 424,62 450,52" fill="none" stroke="#7AC276" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M28,88 C88,132 132,70 198,64 C264,58 308,118 368,94 C410,78 430,54 450,64 L450,140 L28,140 Z" fill="url(#waveFill2Live)"/>
-                    <path d="M28,88 C88,132 132,70 198,64 C264,58 308,118 368,94 C410,78 430,54 450,64" fill="none" stroke="#1B3B2B" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="198" cy="64" r="5" fill="#1B3B2B" stroke="#D2F24A" stroke-width="2.5"/>
-                    <circle cx="346" cy="44" r="4.5" fill="#7AC276" stroke="#FFFFFF" stroke-width="2"/>
-                    <text x="36" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">Jan</text>
-                    <text x="116" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">Feb</text>
-                    <text x="196" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">Mar</text>
-                    <text x="276" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">Apr</text>
-                    <text x="356" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">May</text>
-                    <text x="426" y="164" fill="#6C7D72" font-size="10.5" font-weight="600" font-family="DM Sans, sans-serif">Jun</text>
-                  </svg>
-                </div>
-              </div>
+              ${hx.know}
+              ${hx.fact}
             </section>
           </div>
         `;
@@ -5510,6 +5410,43 @@
       if (window.lucide) lucide.createIcons();
       el.querySelector(editing ? '#f-me-name' : '.pf-x').focus();
     }
+
+    // ---- HOME: destination cards ----
+    // name, time zone, plug, emergency, traffic side, tipping, speech code, phrases [meaning, local, say], facts
+    const HX = {
+      jp: ['Japan','Asia/Tokyo','Type A / B','Police 110, ambulance 119','Left','Not expected','ja-JP',[['Hello','こんにちは','Konnichiwa'],['Thank you','ありがとう','Arigatou'],['Excuse me','すみません','Sumimasen']],['Japan is made up of more than 14,000 islands.','Japan has had hundreds of KitKat flavours, including matcha and wasabi.']],
+      kr: ['South Korea','Asia/Seoul','Type C / F','Police 112, ambulance 119','Right','Not expected','ko-KR',[['Hello','안녕하세요','Annyeonghaseyo'],['Thank you','감사합니다','Gamsahamnida'],['Excuse me','저기요','Jeogiyo']],['The Korean alphabet, Hangul, was created in the 15th century under King Sejong.','Since 2023, South Korea officially counts age the international way.']],
+      gb: ['United Kingdom','Europe/London','Type G','999','Left','About 10% if not included','en-GB',[['Hello','Hiya','Hi-ya'],['Thank you','Cheers','Cheerz'],['Excuse me','Sorry','Sorry']],['The London Underground opened in 1863, the first underground railway in the world.','British postage stamps do not print the country’s name.']],
+      my: ['Malaysia','Asia/Kuala_Lumpur','Type G','999','Left','Not expected','ms-MY',[['Hello','Helo','Heh-lo'],['Thank you','Terima kasih','Te-ri-ma ka-seh'],['Excuse me','Maafkan saya','Ma-af-kan sa-ya']],['The Rafflesia of Malaysia’s rainforests is among the largest flowers on Earth.','The Petronas Towers were the world’s tallest buildings from 1998 to 2004.']],
+      id: ['Indonesia','Asia/Jakarta','Type C / F','112','Left','Small tips appreciated','id-ID',[['Hello','Halo','Ha-lo'],['Thank you','Terima kasih','Te-ri-ma ka-sih'],['Excuse me','Permisi','Per-mi-si']],['Indonesia has more than 17,000 islands.','Komodo dragons live in the wild only in Indonesia.']],
+      th: ['Thailand','Asia/Bangkok','Type A / B / C / O','Police 191, ambulance 1669','Left','Small tips appreciated','th-TH',[['Hello','สวัสดี','Sa-wat-dee'],['Thank you','ขอบคุณ','Khop khun'],['Excuse me','ขอโทษ','Kho thot']],['Bangkok’s full ceremonial name is one of the longest place names in the world.','Thailand was never colonised by a European power.']],
+      sg: ['Singapore','Asia/Singapore','Type G','Police 999, ambulance 995','Left','Not expected','en-SG',[['Hello','Hello','Hello'],['Thank you','Thank you','Thank you'],['Can?','Can or not?','Can or not']],['Singapore is a city, an island and a country all at once.','Changi Airport’s Jewel has a giant indoor waterfall.']]
+    };
+    let hxCountry = null, hxFactNo = 0;
+    function hxTime(cc) { return new Intl.DateTimeFormat('en-GB', { timeZone: HX[cc][1], hour: '2-digit', minute: '2-digit' }).format(new Date()); }
+    function hxCards(list) {
+      const codes = [...new Set(list.map(t => (t.countryCode || '').toLowerCase()).filter(c => HX[c]))];
+      if (!codes.length) codes.push('jp', 'kr', 'gb');
+      const cc = codes.includes(hxCountry) ? hxCountry : (codes.find(c => c !== 'my') || codes[0]);
+      hxCountry = cc;
+      const [name,, plug, sos, side, tip, , phrases, facts] = HX[cc];
+      const head = (title, sub) => `<div class="card-head"><div><div class="card-title">${title}</div><div class="card-sub">${sub}</div></div></div>`;
+      return {
+        clock: `<div class="kpi-hero c-forest"><div><div class="kpi-kicker">Time now in ${name}</div><div class="kpi-val" id="hx-clock">${hxTime(cc)}</div><div class="kpi-sub">${new Intl.DateTimeFormat('en-GB', { timeZone: HX[cc][1], weekday: 'long', day: 'numeric', month: 'short' }).format(new Date())}</div></div></div>`,
+        phrases: `<div class="white-card">${head('Say it like a local', 'Tap a phrase to hear it')}${phrases.map((p, i) => `<button type="button" class="hx-row" onclick="hxSpeak(${i})"><span><small>${p[0]}</small><b>${p[1]}</b></span><em>${p[2]} 🔊</em></button>`).join('')}</div>`,
+        know: `<div class="white-card">${head('Know before you go', name)}<div class="hx-chips">${codes.map(c => `<button type="button" class="${c === cc ? 'on' : ''}" onclick="hxPick('${c}')">${HX[c][0]}</button>`).join('')}</div><div class="hx-grid">${[['🔌 Plug', plug], ['🚑 Emergency', sos], ['🚗 Drives on the', side], ['💴 Tipping', tip]].map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div></div>`,
+        fact: `<div class="white-card">${head('Did you know?', 'A little something about ' + name)}<p class="hx-fact" id="hx-fact" aria-live="polite">${facts[hxFactNo % facts.length]}</p><button type="button" class="hx-more" onclick="hxNextFact()">Tell me another</button></div>`
+      };
+    }
+    function hxPick(cc) { hxCountry = cc; hxFactNo = 0; renderTripriseDashboard(); if (window.lucide) lucide.createIcons(); }
+    function hxNextFact() { const f = HX[hxCountry][8]; document.getElementById('hx-fact').textContent = f[++hxFactNo % f.length]; }
+    function hxSpeak(i) {
+      if (!window.speechSynthesis) { showToast('Audio is not supported on this browser'); return; }
+      const u = new SpeechSynthesisUtterance(HX[hxCountry][7][i][1]);
+      u.lang = HX[hxCountry][6];
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    setInterval(() => { const el = document.getElementById('hx-clock'); if (el && hxCountry) el.textContent = hxTime(hxCountry); }, 15000);
 
     function trKind(type) { return type === 'Booking' || type === 'Payment' ? type : 'Prep'; }
 
@@ -9628,15 +9565,6 @@
         box.innerHTML = widths.map(w => `<span style="flex:${w};"></span>`).join('');
       };
       pvBuildBarcode();
-
-      // Names of people who have signed in on this device, keyed by email
-      const pvNames = () => { try { return JSON.parse(localStorage.getItem('pinvara_pax_names') || '{}') || {}; } catch (e) { return {}; } };
-      window.pvRememberName = user => {
-        if (!user?.email || !user.displayName) return;
-        const all = pvNames();
-        all[user.email.toLowerCase()] = user.displayName;
-        try { localStorage.setItem('pinvara_pax_names', JSON.stringify(all)); } catch (e) {}
-      };
 
       window.pvSyncTicketStub = () => {
         const name = ($pv('pv-name')?.value || '').trim();
@@ -15022,6 +14950,15 @@
     function getUserPlannerPath(tripId) {
       return firebase.firestore().collection('trips').doc(tripId);
     }
+
+    // Names of people who have signed in on this device, keyed by email
+    function pvNames() { try { return JSON.parse(localStorage.getItem('pinvara_pax_names') || '{}') || {}; } catch (e) { return {}; } }
+    window.pvRememberName = user => {
+      if (!user?.email || !user.displayName) return;
+      const all = pvNames();
+      all[user.email.toLowerCase()] = user.displayName;
+      try { localStorage.setItem('pinvara_pax_names', JSON.stringify(all)); } catch (e) {}
+    };
 
     function initCloud() {
       if (typeof firebase === 'undefined' || !firebase.firestore) { setCloudStatus('offline'); return; }

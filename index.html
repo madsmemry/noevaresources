@@ -6972,9 +6972,12 @@
           #intro-screen .pv-page.exit-left { opacity: 0; transform: translateX(-22px); pointer-events: none; }
 
           #intro-screen .sage-canvas {
-            background-color: var(--bg);
-            background-image: radial-gradient(rgba(27, 59, 43, 0.06) 1px, transparent 1px);
-            background-size: 22px 22px;
+            background-color: #FFFFFF;
+            background-image:
+              radial-gradient(circle at 86% 14%, rgba(210, 242, 74, 0.2) 0%, transparent 34%),
+              radial-gradient(circle at 12% 86%, rgba(27, 59, 43, 0.07) 0%, transparent 36%),
+              radial-gradient(rgba(27, 59, 43, 0.09) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 26px 26px;
           }
 
           /* PAGE 1: EDITORIAL MANILA FOLDER LANDING ON GRAPH-PAPER CANVAS */
@@ -7424,7 +7427,7 @@
           #intro-screen .pv-anim-float { animation: pvFloatY 3.4s ease-in-out infinite; }
           #intro-screen .pv-anim-float-d1 { animation: pvFloatY 3.6s ease-in-out 0.5s infinite; }
           #intro-screen .pv-anim-float-d2 { animation: pvFloatY 3.8s ease-in-out 1s infinite; }
-          #intro-screen .pv-anim-tilt { animation: pvFloatTilt 4.2s ease-in-out infinite; }
+          #intro-screen .pv-anim-tilt { transform: rotate(var(--r, 0deg)); animation: pvFloatTilt 4.2s ease-in-out infinite both; }
           #intro-screen .pv-anim-dash { stroke-dasharray: 6 6; animation: pvDashFlow 1.6s linear infinite; }
           #intro-screen .pv-anim-plane { animation: pvPlaneGlide 3.2s ease-in-out infinite; }
           #intro-screen .pv-anim-pop { animation: pvCheckPop 2.4s ease-in-out infinite; }
@@ -7463,7 +7466,7 @@
           #intro-screen .intro-cta.final:hover { background: var(--lime-hover); }
 
           @media (min-width: 900px) {
-            #intro-screen .intro-inner { max-width: 1120px; padding: 36px 56px 48px; }
+            #intro-screen .intro-inner { z-index: 5; max-width: 1020px; padding: 36px 56px 48px; }
             #intro-screen .intro-brand-desktop { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--forest); }
             #intro-screen .intro-content { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 64px; }
             #intro-screen .intro-stage { height: 440px; border-radius: 32px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(27, 59, 43, 0.05); }
@@ -8341,6 +8344,60 @@
 
         <!-- PAGE 2: INTRO PAGE -->
         <section id="pv-page-intro" class="pv-page sage-canvas" aria-label="App Introduction">
+          <!-- Desktop Ambient Travel Backdrop (Hidden on Mobile) -->
+          <div class="pv-desk-decor" aria-hidden="true">
+            <svg class="pv-bg-flight-paths" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+              <path d="M -40 260 C 260 110, 560 40, 820 150 C 1060 250, 1220 140, 1480 90" stroke="#1B3B2B" stroke-width="1.5" stroke-dasharray="7 8" opacity="0.22"/>
+              <path d="M -40 720 C 280 820, 620 790, 920 670 C 1150 580, 1300 640, 1490 540" stroke="#1B3B2B" stroke-width="1.5" stroke-dasharray="7 8" opacity="0.22"/>
+              <circle cx="148" cy="186" r="5" fill="#D2F24A" stroke="#1B3B2B" stroke-width="2"/>
+              <circle cx="1308" cy="605" r="5" fill="#D2F24A" stroke="#1B3B2B" stroke-width="2"/>
+            </svg>
+
+            <span class="pv-edge-rail left">PINVARA AIR · BOARDING TERMINAL 01</span>
+            <span class="pv-edge-rail right">35.6762° N · 139.6503° E · DEPARTURE</span>
+
+            <div class="pv-side-props">
+              <div class="pv-polaroid-prop pv-polaroid-left">
+                <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=400&q=80" alt="" />
+                <span class="pv-polaroid-cap">Kyoto '27</span>
+              </div>
+
+              <div class="pv-float-tag pv-float-tag-left">
+                <span class="pv-float-tag-dot"></span>
+                <span>KUL &rarr; NRT &middot; DIRECT</span>
+              </div>
+
+              <svg class="pv-passport-stamp pv-stamp-left-bot" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="1.5"/>
+                <text x="60" y="47" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" letter-spacing="2">PINVARA</text>
+                <line x1="26" y1="56" x2="94" y2="56" stroke="currentColor" stroke-width="1.4"/>
+                <text x="60" y="69" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" letter-spacing="1.5">DEPARTED</text>
+                <line x1="26" y1="75" x2="94" y2="75" stroke="currentColor" stroke-width="1.4"/>
+                <text x="60" y="88" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="8.5" font-weight="700" letter-spacing="1.5">GATE PV-01</text>
+              </svg>
+
+              <svg class="pv-passport-stamp pv-stamp-right-top" viewBox="0 0 150 96" fill="none">
+                <rect x="4" y="4" width="142" height="88" rx="12" stroke="currentColor" stroke-width="2.4" stroke-dasharray="8 4"/>
+                <rect x="11" y="11" width="128" height="74" rx="8" stroke="currentColor" stroke-width="1.4"/>
+                <text x="75" y="36" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="800" letter-spacing="2">PASSPORT CONTROL</text>
+                <line x1="24" y1="45" x2="126" y2="45" stroke="currentColor" stroke-width="1.2"/>
+                <text x="75" y="61" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" letter-spacing="2">APPROVED</text>
+                <text x="75" y="76" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="8.5" font-weight="700" letter-spacing="1.5">2027 · VALID ENTRY</text>
+              </svg>
+
+              <div class="pv-float-tag pv-float-tag-right">
+                <span class="pv-float-tag-dot"></span>
+                <span>SEAT 12A &middot; WINDOW</span>
+              </div>
+
+              <div class="pv-polaroid-prop pv-polaroid-right">
+                <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=400&q=80" alt="" />
+                <span class="pv-polaroid-cap">Next Stop</span>
+              </div>
+            </div>
+          </div>
+
           <div class="intro-inner">
             <div class="intro-topbar">
               <button type="button" class="circle-icon-btn" aria-label="Back" onclick="pvIntroBack()">
@@ -8349,7 +8406,7 @@
                 </svg>
               </button>
               
-              <button type="button" class="intro-skip-btn" onclick="pvShowAuth('signup')">Skip</button>
+              <button type="button" class="intro-skip-btn" onclick="pvShowAuth('login')">Skip</button>
             </div>
 
             <div class="intro-content">
@@ -8619,8 +8676,8 @@
                   <span style="padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.12);font-size:0.65rem;font-weight:700;">4 Stops</span>
                 </div>
                 <div style="position:relative;padding-left:22px;display:flex;flex-direction:column;gap:10px;">
-                  <svg style="position:absolute;left:5px;top:8px;width:12px;height:112px;" viewBox="0 0 12 112" fill="none">
-                    <path class="pv-anim-dash" d="M6 4 V108" stroke="#D2F24A" stroke-width="2.2" stroke-linecap="round"/>
+                  <svg style="position:absolute;left:1px;top:22px;bottom:22px;width:12px;height:calc(100% - 44px);z-index:0;" viewBox="0 0 12 120" preserveAspectRatio="none" fill="none">
+                    <path class="pv-anim-dash" d="M6 0 V120" stroke="#D2F24A" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
                   </svg>
                   <div style="position:relative;background:rgba(255,255,255,0.1);border-radius:14px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">
                     <span style="position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:#D2F24A;box-shadow:0 0 0 4px rgba(210,242,74,0.25);"></span>
@@ -8707,9 +8764,11 @@
               <div class="pv-anim-float" style="position:relative;z-index:4;width:136px;background:#fff;padding:6px 6px 20px;border-radius:10px;border:2px solid #D2F24A;box-shadow:0 20px 40px rgba(27,59,43,0.22);">
                 <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=420&q=80" alt="" style="width:100%;height:112px;object-fit:cover;border-radius:6px;display:block;"/>
               </div>
-              <div class="pv-anim-float-d1" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;background:#1B3B2B;color:#fff;padding:7px 14px;border-radius:999px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.72rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 12px 24px rgba(27,59,43,0.26);white-space:nowrap;">
-                <span style="width:8px;height:8px;border-radius:50%;background:#D2F24A;box-shadow:0 0 8px #D2F24A;"></span>
-                <span>Live Link · 4 Travelers</span>
+              <div style="position:absolute;bottom:8px;left:0;right:0;z-index:6;display:flex;justify-content:center;pointer-events:none;">
+                <div class="pv-anim-float-d1" style="background:#1B3B2B;color:#fff;padding:7px 14px;border-radius:999px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.72rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 12px 24px rgba(27,59,43,0.26);white-space:nowrap;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#D2F24A;box-shadow:0 0 8px #D2F24A;"></span>
+                  <span>Live Link · 4 Travelers</span>
+                </div>
               </div>
             </div>`
         }

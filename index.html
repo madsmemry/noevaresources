@@ -1026,10 +1026,6 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openFamilyMembersModal()" title="Manage Family Members & Wallets"
-              class="admin-only pv-add-pill">
-              <i data-lucide="users" class="w-3.5 h-3.5"></i><span>Members</span>
-            </button>
             <button type="button" id="wallet-currency-pill" onclick="openWalletSettingsModal()"
               class="h-10 px-3.5 rounded-full bg-card border border-hairline hover:border-forest text-ink font-display font-extrabold text-xs inline-flex items-center gap-1.5 transition">
               <i data-lucide="coins" class="w-3.5 h-3.5 text-forest"></i>
@@ -10660,20 +10656,44 @@
       setTxt('hero-pax-text', paxNum > 0 ? `${paxNum} Pax` : '0 Pax');
       document.querySelectorAll('.subpage-trip-kicker').forEach(el => { el.textContent = m.heroTitle || 'Trip Planner'; });
 
+      const fwBanner = ensureFamilyWallets();
+      const namedMembers = fwBanner.members.filter(mem => !(mem.id === 'mem-default' && mem.name === 'My Wallet'));
+      const displayPax = namedMembers.length > 0 ? namedMembers.length : paxNum;
+      setTxt('hero-pax-text', displayPax > 0 ? `${displayPax} Pax` : '0 Pax');
+
       const paxBox = document.getElementById('hero-pax-cluster');
       if (paxBox) {
-        const pax = Math.max(0, paxNum);
         const bgs = ['#D2F24A', '#EAF0E5', '#A7F3D0', '#FDE68A'];
-        const showN = Math.min(Math.max(pax, 1), 4);
-        const extra = pax > 4 ? pax - 4 : 0;
-        let html = '';
-        for (let i = 0; i < showN; i++) {
-          html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] flex items-center justify-center font-display font-extrabold text-[11px] text-[#131E18] ${i > 0 ? '-ml-2' : ''}" style="background:${bgs[i % bgs.length]}"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>`;
+        let circlesHtml = '';
+        if (namedMembers.length > 0) {
+          const shown = namedMembers.slice(0, 4);
+          const extra = namedMembers.length > 4 ? namedMembers.length - 4 : 0;
+          shown.forEach((mem, i) => {
+            circlesHtml += `<span title="${esc(mem.name)}" class="w-8 h-8 rounded-full border-2 border-[#131E18] flex items-center justify-center font-display font-extrabold text-[11px] text-white ${i > 0 ? '-ml-2' : ''}" style="background:${esc(mem.color || '#1B3B2B')}">${esc((mem.name || '?').charAt(0).toUpperCase())}</span>`;
+          });
+          if (extra > 0) {
+            circlesHtml += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center font-display font-extrabold text-[11px] bg-[#1B3B2B] text-[#D2F24A]">+${extra}</span>`;
+          }
+        } else {
+          const pax = Math.max(0, paxNum);
+          const showN = Math.min(Math.max(pax, 1), 4);
+          const extra = pax > 4 ? pax - 4 : 0;
+          for (let i = 0; i < showN; i++) {
+            circlesHtml += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] flex items-center justify-center font-display font-extrabold text-[11px] text-[#131E18] ${i > 0 ? '-ml-2' : ''}" style="background:${bgs[i % bgs.length]}"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>`;
+          }
+          if (extra > 0) {
+            circlesHtml += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center font-display font-extrabold text-[11px] bg-[#1B3B2B] text-[#D2F24A]">+${extra}</span>`;
+          }
         }
-        if (extra > 0) {
-          html += `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center font-display font-extrabold text-[11px] bg-[#1B3B2B] text-[#D2F24A]">+${extra}</span>`;
-        }
-        paxBox.innerHTML = html;
+        const addBtnHtml = isAdmin
+          ? `<span class="w-8 h-8 rounded-full border-2 border-[#131E18] -ml-2 flex items-center justify-center bg-[#D2F24A] text-[#131E18] font-display font-extrabold text-sm shadow-sm group-hover:scale-105 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i></span>`
+          : '';
+        paxBox.innerHTML = `
+          <button type="button" onclick="openFamilyMembersModal()" title="${isAdmin ? 'Manage Trip Members & Auto-Wallets' : 'View Trip Members'}"
+            class="group inline-flex items-center cursor-pointer rounded-full focus:outline-none">
+            ${circlesHtml}${addBtnHtml}
+          </button>
+        `;
       }
 
       const passesCount = (appState.passes || []).length;
@@ -14729,26 +14749,30 @@
     }
 
     function openFamilyMembersModal() {
-      if (!requireAdmin()) return;
       const fw = ensureFamilyWallets();
+      const namedCount = fw.members.filter(m => !(m.id === 'mem-default' && m.name === 'My Wallet')).length;
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Auto-Creates Personal Wallets</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">Family Members</h3>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">${isAdmin ? 'Auto-Creates Personal Wallets' : 'Travelers on This Trip'}</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">Trip Members (${namedCount || fw.members.length})</h3>
           </div>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
 
-        <p class="text-xs text-muted mb-3">Add everyone joining this trip. Each member automatically gets their own personal wallet they can update from the shared link without logging in.</p>
+        <p class="text-xs text-muted mb-3">${isAdmin
+          ? 'Add everyone joining this trip. Each member automatically gets their own personal wallet in Essentials → Wallet.'
+          : 'Everyone joining this trip. Tap any member to open their personal travel wallet.'}</p>
 
-        <form onsubmit="addFamilyMemberForm(event)" class="flex items-center gap-2 mb-4">
-          <input id="f-member-name" required maxlength="30" placeholder="e.g. Ayah, Ibu, Ainul, Adik..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-xs font-semibold" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs shrink-0 transition">
-            + Add
-          </button>
-        </form>
+        ${isAdmin ? `
+          <form onsubmit="addFamilyMemberForm(event)" class="flex items-center gap-2 mb-4">
+            <input id="f-member-name" required maxlength="30" placeholder="e.g. Ayah, Ibu, Ainul, Adik..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-xs font-semibold" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs shrink-0 transition">
+              + Add
+            </button>
+          </form>
+        ` : ''}
 
         <div class="space-y-2 max-h-[46vh] overflow-y-auto pr-0.5">
           ${fw.members.map(m => {
@@ -14767,16 +14791,23 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="renameFamilyMember('${esc(m.id)}')" title="Rename"
-                    class="w-8 h-8 rounded-full bg-white hover:bg-softpill border border-hairline flex items-center justify-center text-ink transition">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  ${fw.members.length > 1 ? `
-                    <button type="button" onclick="removeFamilyMember('${esc(m.id)}')" title="Remove Member & Wallet"
-                      class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  ${isAdmin ? `
+                    <button type="button" onclick="renameFamilyMember('${esc(m.id)}')" title="Rename"
+                      class="w-8 h-8 rounded-full bg-white hover:bg-softpill border border-hairline flex items-center justify-center text-ink transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                  ` : ''}
+                    ${fw.members.length > 1 ? `
+                      <button type="button" onclick="removeFamilyMember('${esc(m.id)}')" title="Remove Member & Wallet"
+                        class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    ` : ''}
+                  ` : `
+                    <button type="button" onclick="closeModal(); selectActiveWallet('${esc(m.id)}'); switchView('wallet');"
+                      class="px-3 py-1.5 rounded-full bg-forest text-lime font-display font-bold text-[11px] transition">
+                      Wallet
+                    </button>
+                  `}
                 </div>
               </div>`;
           }).join('')}
@@ -14812,10 +14843,12 @@
         appState.wallets[newId] = createEmptyWalletObj(baseW);
         _activeWalletMemberId = newId;
       }
+      appState.meta.paxCount = appState.members.length;
       try { localStorage.setItem(activeWalletPrefKey(), _activeWalletMemberId); } catch (err) {}
       persist();
       renderWallet();
       renderHome();
+      renderBudget();
       openFamilyMembersModal();
       showToast(`Added ${name} & created their wallet!`);
     }
@@ -14844,6 +14877,7 @@
       if (!confirm(`Remove "${m.name}" and their wallet transactions?`)) return;
       appState.members = appState.members.filter(x => x.id !== memberId);
       delete appState.wallets[memberId];
+      appState.meta.paxCount = appState.members.length;
       if (_activeWalletMemberId === memberId) {
         _activeWalletMemberId = appState.members[0].id;
         try { localStorage.setItem(activeWalletPrefKey(), _activeWalletMemberId); } catch (e) {}
@@ -14851,6 +14885,7 @@
       persist();
       renderWallet();
       renderHome();
+      renderBudget();
       openFamilyMembersModal();
       showToast(`Removed ${m.name}`);
     }
@@ -14963,13 +14998,7 @@
               <div class="font-display font-extrabold text-xs sm:text-sm text-ink">Family Wallets (${fw.members.length})</div>
               <div class="text-[11px] text-muted">Tap your name to view &amp; log your own spendings</div>
             </div>
-            ${isAdmin ? `
-              <button type="button" onclick="openFamilyMembersModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-[11px] transition">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Manage</span>
-              </button>
-            ` : `
-              <span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">No login needed</span>
-            `}
+            <span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">${isAdmin ? 'Auto-synced from Trip Banner' : 'No login needed'}</span>
           </div>
           <div class="flex items-center gap-2 min-w-0">
             <button type="button" onclick="scrollFamilyWallets(-240)" aria-label="Scroll members left"

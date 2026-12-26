@@ -734,7 +734,7 @@
 
         <!-- Lower White Sheet: Responsive Desktop 2-Column Workspace (Main Content + Right Summary Rail) -->
         <div class="bg-white px-5 sm:px-8 lg:px-10 py-6 sm:py-8 pv-desktop-body">
-          <div class="min-w-0 space-y-6">
+          <div class="min-w-0">
           <!-- TAB PANEL 1: FLIGHT (Default) -->
           <div id="home-flight-section" class="pv-tab-panel space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -898,17 +898,9 @@
               </button>
             </div>
           </div>
-          </div>
 
-          <!-- DESKTOP RIGHT SUMMARY RAIL (Fills desktop space with live Trip at a Glance, Quick Jump & Notes) -->
-          <aside id="pv-desktop-rail" class="pv-desktop-rail" aria-label="Trip Summary Sidebar"></aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: CHECKLIST PAGE -->
-    <section id="view-checklist" class="hidden w-full">
-      <div class="pv-subpage-shell space-y-5">
+<!-- VIEW 4: CHECKLIST PAGE -->
+    <div id="view-checklist" class="hidden pv-tab-panel space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('essentials')">
@@ -923,7 +915,7 @@
             <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="admin-only pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
             </button>
-            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+            <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
           </div>
@@ -937,12 +929,10 @@
 
         <!-- Unified Checklist Container -->
         <div id="checklist-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
-      </div>
-    </section>
+          </div>
 
     <!-- VIEW 5: BOOK EARLY PAGE -->
-    <section id="view-bookearly" class="hidden w-full">
-      <div class="pv-subpage-shell space-y-5">
+    <div id="view-bookearly" class="hidden pv-tab-panel space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('essentials')">
@@ -957,7 +947,7 @@
             <button type="button" onclick="openBookEarlyModal()" class="admin-only pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Booking</span>
             </button>
-            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+            <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
           </div>
@@ -971,12 +961,10 @@
 
         <!-- Unified Early Bookings List -->
         <div id="bookearly-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
-      </div>
-    </section>
+          </div>
 
     <!-- VIEW 6: BUDGET PAGE -->
-    <section id="view-budget" class="hidden w-full">
-      <div class="pv-subpage-shell space-y-5">
+    <div id="view-budget" class="hidden pv-tab-panel space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('essentials')">
@@ -994,7 +982,7 @@
             <button type="button" onclick="openExpenseModal()" class="admin-only pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Expense</span>
             </button>
-            <button type="button" data-pen="section" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
+            <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1008,12 +996,10 @@
 
         <!-- Unified Budget List -->
         <div id="budget-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start"></div>
-      </div>
-    </section>
+          </div>
 
     <!-- VIEW 7: TRAVEL WALLET PAGE -->
-    <section id="view-wallet" class="hidden w-full">
-      <div class="pv-subpage-shell space-y-5">
+    <div id="view-wallet" class="hidden pv-tab-panel space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <button type="button" class="pv-back-btn" aria-label="Back to Essentials" onclick="switchView('essentials')">
@@ -1039,9 +1025,16 @@
         </div>
 
         <div id="wallet-content-root" class="space-y-5"></div>
+          </div>
+          </div>
+
+          <!-- DESKTOP RIGHT SUMMARY RAIL (Fills desktop space with live Trip at a Glance, Quick Jump & Notes) -->
+          <aside id="pv-desktop-rail" class="pv-desktop-rail" aria-label="Trip Summary Sidebar"></aside>
+        </div>
       </div>
     </section>
-  </div>
+
+</div>
 
   <!-- UNIVERSAL MODAL -->
   <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeModal()">
@@ -7031,31 +7024,52 @@
     // =========================================================================
     let currentHomeTab = 'flight';
 
+    const ESSENTIAL_SUBTABS = ['checklist', 'bookearly', 'budget', 'wallet'];
+
     function syncHomeTabsUI() {
       const panels = {
         flight: document.getElementById('home-flight-section'),
         stay: document.getElementById('home-stay-section'),
         itinerary: document.getElementById('home-itinerary-section'),
-        essentials: document.getElementById('home-essentials-section')
+        essentials: document.getElementById('home-essentials-section'),
+        checklist: document.getElementById('view-checklist'),
+        bookearly: document.getElementById('view-bookearly'),
+        budget: document.getElementById('view-budget'),
+        wallet: document.getElementById('view-wallet')
       };
       Object.entries(panels).forEach(([key, el]) => {
         if (el) el.classList.toggle('hidden', key !== currentHomeTab);
       });
+      const activeHeroKey = ESSENTIAL_SUBTABS.includes(currentHomeTab) ? 'essentials' : currentHomeTab;
       document.querySelectorAll('[data-home-tab]').forEach(btn => {
-        const active = btn.dataset.homeTab === currentHomeTab;
+        const active = btn.dataset.homeTab === activeHeroKey;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
 
     function setHomeTab(tab) {
-      currentHomeTab = ['flight', 'stay', 'itinerary', 'essentials'].includes(tab) ? tab : 'flight';
+      const allowed = ['flight', 'stay', 'itinerary', 'essentials', 'checklist', 'bookearly', 'budget', 'wallet'];
+      currentHomeTab = allowed.includes(tab) ? tab : 'flight';
+      currentView = 'home';
       syncHomeTabsUI();
       if (currentHomeTab === 'itinerary') {
         renderItinerary();
         renderItinTrainMaps();
       } else if (currentHomeTab === 'essentials') {
         renderHome();
+      } else if (currentHomeTab === 'checklist') {
+        renderHome();
+        renderChecklist();
+      } else if (currentHomeTab === 'bookearly') {
+        renderHome();
+        renderBookEarly();
+      } else if (currentHomeTab === 'budget') {
+        renderHome();
+        renderBudget();
+      } else if (currentHomeTab === 'wallet') {
+        renderHome();
+        renderWallet();
       } else {
         renderSidebar();
       }
@@ -7063,34 +7077,29 @@
     }
 
     function switchView(view) {
-      let normalized = view;
-      if (view === 'flight') { normalized = 'home'; currentHomeTab = 'flight'; }
-      else if (view === 'stay' || view === 'stays' || view === 'accommodation') { normalized = 'home'; currentHomeTab = 'stay'; }
-      else if (view === 'itinerary') { normalized = 'home'; currentHomeTab = 'itinerary'; }
-      else if (view === 'essentials' || view === 'others') { normalized = 'home'; currentHomeTab = 'essentials'; }
-      currentView = normalized;
-      ['home', 'checklist', 'bookearly', 'budget', 'wallet'].forEach(v => {
-        const sec = document.getElementById(`view-${v}`);
-        if (sec) sec.classList.toggle('hidden', v !== normalized);
-      });
+      if (view === 'flight') currentHomeTab = 'flight';
+      else if (view === 'stay' || view === 'stays' || view === 'accommodation') currentHomeTab = 'stay';
+      else if (view === 'itinerary') currentHomeTab = 'itinerary';
+      else if (view === 'essentials' || view === 'others') currentHomeTab = 'essentials';
+      else if (ESSENTIAL_SUBTABS.includes(view)) currentHomeTab = view;
+      currentView = 'home';
+      const homeSec = document.getElementById('view-home');
+      if (homeSec) homeSec.classList.remove('hidden');
       renderCurrentView();
       lucide.createIcons();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function syncBottomNav() {}
 
     function renderCurrentView() {
-      if (currentView === 'home') {
-        renderHome();
-        renderSidebar();
-        syncHomeTabsUI();
-        if (currentHomeTab === 'itinerary') { renderItinerary(); renderItinTrainMaps(); }
-      }
-      if (currentView === 'checklist') renderChecklist();
-      if (currentView === 'bookearly') renderBookEarly();
-      if (currentView === 'budget') renderBudget();
-      if (currentView === 'wallet') renderWallet();
+      renderHome();
+      renderSidebar();
+      syncHomeTabsUI();
+      if (currentHomeTab === 'itinerary') { renderItinerary(); renderItinTrainMaps(); }
+      else if (currentHomeTab === 'checklist') renderChecklist();
+      else if (currentHomeTab === 'bookearly') renderBookEarly();
+      else if (currentHomeTab === 'budget') renderBudget();
+      else if (currentHomeTab === 'wallet') renderWallet();
     }
 
     // =========================================================================

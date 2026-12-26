@@ -5153,6 +5153,16 @@
         const totalDaysPlanned = list.reduce((sum, t) => sum + (t.daysCount || 0), 0);
         const primaryCurrency = (list.find(t => t.currency)?.currency) || 'RM';
         const grandTotalBudget = list.reduce((sum, t) => sum + (t.totalBudget || 0), 0);
+        const grandPaidBudget = list.reduce((sum, t) => sum + (t.paidBudget || 0), 0);
+        const grandUnpaidBudget = Math.max(0, grandTotalBudget - grandPaidBudget);
+        const paidPctAll = grandTotalBudget > 0 ? Math.min(100, Math.round((grandPaidBudget / grandTotalBudget) * 100)) : 0;
+
+        const totalPrepItems = list.reduce((s, t) => s + (t.checklist || []).length + (t.bookEarly || []).length, 0);
+        const donePrepItems = list.reduce((s, t) => s
+          + (t.checklist || []).filter(c => c.done).length
+          + (t.bookEarly || []).filter(b => b.status === 'Booked').length, 0);
+        const readyPct = totalPrepItems > 0 ? Math.round((donePrepItems / totalPrepItems) * 100) : 100;
+        const topTasks = actionTasks.slice(0, 3);
 
         // Compute monthly days for Travel Statistics bar chart (6 active months)
         const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -5294,28 +5304,28 @@
               ${spotlightHtml}
 
               <div class="kpi-stack">
-                ${hx.clock}
-
-                <!-- KPI 2: Countries Pinned & Days (Sage Green) -->
-                <div class="kpi-hero c-sage" onclick="trGo('map')">
-                  <div>
-                    <div class="kpi-kicker">Countries Pinned</div>
-                    <div class="kpi-val">${uniqCountries.size} <span style="font-size:0.88rem;font-weight:800;color:#131E18;background:#D2F24A;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px;">${worldPct}% World</span></div>
-                    <div class="kpi-sub">${totalDaysPlanned} Days Planned · ${actionTasks.length} Pending Tasks</div>
+                <!-- KPI 1: Trip Readiness (Forest Green) -->
+                <div class="kpi-hero c-forest" onclick="trGo('task')">
+                  <div style="position:relative;z-index:2;">
+                    <div class="kpi-kicker">Trip Readiness</div>
+                    <div class="kpi-val">${readyPct}% <span style="font-size:0.8rem;font-weight:800;color:#131E18;background:#D2F24A;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px;">${actionTasks.length} Left</span></div>
+                    <div class="kpi-sub">${donePrepItems} of ${totalPrepItems} packing &amp; bookings done</div>
+                    <div style="margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">
+                      <div style="height:100%;width:${readyPct}%;border-radius:999px;background:#D2F24A;"></div>
+                    </div>
                   </div>
-                  <svg class="kpi-art" width="106" height="68" viewBox="0 0 120 76" fill="none" style="right:10px;bottom:6px;opacity:0.8;">
-                    <defs>
-                      <pattern id="card-dots-live" width="5" height="5" patternUnits="userSpaceOnUse">
-                        <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.45)" />
-                      </pattern>
-                    </defs>
-                    <path d="M8,16 L36,12 L48,28 L26,42 L10,34 Z" fill="url(#card-dots-live)" />
-                    <path d="M52,14 L96,12 L112,30 L94,54 L60,46 L50,28 Z" fill="url(#card-dots-live)" />
-                    <path d="M84,54 L108,56 L106,70 L86,68 Z" fill="url(#card-dots-live)" />
-                    <path d="M86,44 Q64,14 38,24" stroke="#D2F24A" stroke-width="1.4" stroke-dasharray="3 3" />
-                    <circle cx="86" cy="44" r="2.8" fill="#D2F24A" />
-                    <circle cx="38" cy="24" r="2.5" fill="#FFFFFF" />
-                  </svg>
+                </div>
+
+                <!-- KPI 2: Budget Overview (Sage Green) -->
+                <div class="kpi-hero c-sage" onclick="${spotlight ? `openUserTripById('${esc(spotlight.id)}','budget')` : `trGo('trips')`}">
+                  <div style="position:relative;z-index:2;">
+                    <div class="kpi-kicker">Budget Overview</div>
+                    <div class="kpi-val">${esc(primaryCurrency)} ${grandTotalBudget.toLocaleString()} <span style="font-size:0.8rem;font-weight:800;color:#131E18;background:#D2F24A;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:4px;">${paidPctAll}% Paid</span></div>
+                    <div class="kpi-sub">${esc(primaryCurrency)} ${grandUnpaidBudget.toLocaleString()} remaining · ${totalDaysPlanned} Days Planned</div>
+                    <div style="margin-top:10px;height:6px;width:100%;border-radius:999px;background:rgba(255,255,255,0.25);overflow:hidden;">
+                      <div style="height:100%;width:${paidPctAll}%;border-radius:999px;background:#1B3B2B;"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -5369,7 +5379,43 @@
                 `}
               </div>
 
-              ${hx.phrases}
+              <div class="white-card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Up Next</div>
+                    <div class="card-sub">Priority items before you fly</div>
+                  </div>
+                  <button type="button" class="card-link" onclick="trGo('task')">See All</button>
+                </div>
+
+                ${topTasks.length ? `
+                  <div class="mini-task-list">
+                    ${topTasks.map(tk => {
+                      const k = trKind(tk.type);
+                      const [icCls, icName, view] = k === 'Booking'
+                        ? ['ti-book', 'ticket', 'bookearly']
+                        : k === 'Payment'
+                        ? ['ti-pay', 'wallet', 'budget']
+                        : ['ti-prep', 'list-checks', 'checklist'];
+                      return `
+                        <button type="button" class="mini-task-item" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">
+                          <div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1;">
+                            <span class="task-icon-box ${icCls}"><i data-lucide="${icName}" class="w-4 h-4"></i></span>
+                            <div style="min-width:0;flex:1;">
+                              <div class="truncate" style="font-family:var(--font-display);font-weight:700;font-size:0.82rem;color:var(--ink);">${esc(tk.title)}</div>
+                              <div class="truncate" style="font-size:0.7rem;color:var(--muted);margin-top:1px;">${esc(tk.tripName)} · ${esc(tk.dueText)}</div>
+                            </div>
+                          </div>
+                          <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#1B3B2B] shrink-0"></i>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                ` : `
+                  <div style="text-align:center;padding:28px 10px;color:var(--muted);font-size:0.82rem;">
+                    All caught up! No pending tasks right now.
+                  </div>
+                `}
+              </div>
             </section>
 
             <section class="bot-row">

@@ -356,6 +356,81 @@
 
     #itin-add summary::-webkit-details-marker { display: none; }
   </style>
+<style>
+  #pf-pop{position:fixed;inset:0;z-index:89;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,28,20,.6);backdrop-filter:blur(8px);animation:pf-fade .2s}
+  #pf-pop button{cursor:pointer;font:inherit}
+  #pf-pop button:focus-visible{outline:3px solid #8fae1b;outline-offset:2px}
+  #pf-pop svg{width:18px;height:18px;flex:none}
+  .pf-card{width:100%;max-width:400px;max-height:92vh;max-height:92dvh;overflow-y:auto;background:#FBFCF8;color:#131E18;border-radius:32px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pf-rise .35s cubic-bezier(.2,.9,.3,1.2)}
+  .pf-cover{position:relative;text-align:center;color:#fff;padding:28px 20px 46px;background:repeating-radial-gradient(circle at 100% 0,transparent 0 17px,rgba(210,242,74,.13) 17px 18px),#1B3B2B}
+  .pf-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+  .pf-ring{width:108px;height:108px;border-radius:50%;border:0;padding:5px;background:conic-gradient(#D2F24A calc(var(--p)*1%),rgba(255,255,255,.2) 0)}
+  .pf-ring>span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:4px solid #1B3B2B;background:#EAF0E5;color:#1B3B2B}
+  .pf-cover h2{font-size:1.5rem;font-weight:800;margin:10px 0 0;overflow-wrap:anywhere}
+  .pf-cover p{font-size:.78rem;opacity:.75;margin:2px 0 0;overflow-wrap:anywhere}
+  .pf-cover .pf-world{color:#D2F24A;opacity:1;font-weight:700;margin-top:8px}
+  .pf-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:-28px 20px 0;padding:12px 0;border-radius:20px;background:#D2F24A;text-align:center;font-size:.72rem;font-weight:700}
+  .pf-stats b{display:block;font-size:1.5rem;line-height:1.1}
+  .pf-stats div+div{border-left:2px dashed rgba(19,30,24,.2)}
+  .pf-body{padding:18px 20px 20px}
+  .pf-head{display:flex;justify-content:space-between;align-items:center}
+  .pf-head h3{font-size:.95rem;font-weight:800;margin:0}
+  .pf-head button{display:flex;align-items:center;gap:6px;padding:8px 16px;border:0;border-radius:999px;background:#1B3B2B;color:#D2F24A;font-size:.75rem!important;font-weight:800!important;box-shadow:0 4px 12px rgba(27,59,43,.25);transition:transform .15s,box-shadow .15s}
+  .pf-head button:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(27,59,43,.32)}
+  #pf-pop .pf-head svg{width:15px;height:15px}
+  .pf-stamps{display:flex;gap:10px;align-items:center;overflow-x:auto;padding:12px 4px}
+  .pf-stamp{flex:none;width:76px;height:76px;border-radius:50%;border:2px solid #1B3B2B;outline:1px dashed #1B3B2B;outline-offset:-7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:rotate(-8deg);color:#1B3B2B}
+  .pf-stamp:nth-child(even){transform:rotate(7deg);border-color:#9A4B2F;outline-color:#9A4B2F;color:#9A4B2F}
+  .pf-stamp img{width:54px;height:54px;object-fit:cover;border-radius:50%}
+  .pf-stamp span{font-size:.6rem;font-weight:800;max-width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .pf-stamp.empty{opacity:.45;border-style:dashed}
+  .pf-stamps p,.pf-note{font-size:.72rem;color:#65756B;margin:0}
+  .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .pf-tile{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:12px;border-radius:18px;border:1px solid #DDE5D6;background:#fff}
+  .pf-tile:hover{background:#EAF0E5}
+  .pf-tile svg{grid-row:span 2;color:#1B3B2B}
+  .pf-tile b{font-size:.8rem}
+  .pf-tile small{font-size:.68rem;color:#65756B}
+  .pf-tile small.warn{color:#B91C1C;font-weight:700}
+  .pf-foot{display:flex;gap:10px;margin-top:14px}
+  .pf-foot button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:999px;font-size:.82rem!important;font-weight:800!important}
+  .pf-edit{flex:1;border:0;background:#1B3B2B;color:#D2F24A}
+  .pf-out{border:1px solid #F3C4C4;background:#fff;color:#B91C1C}
+  @media(max-width:600px){#pf-pop{align-items:flex-end;padding:0}.pf-card{border-radius:32px 32px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+  @media(min-width:720px){
+    #pf-pop .pf-card{max-width:800px;display:grid;grid-template-columns:300px minmax(0,1fr)}
+    .pf-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px}
+    .pf-x{position:absolute}
+    .pf-stats{margin:20px 24px 0;align-self:start}
+    .pf-body{padding:16px 24px 24px;min-width:0}
+    #pf-pop .pf-x{left:14px;right:auto}
+  }
+  @media(min-width:720px) and (max-height:600px){
+    .pf-stats{margin-top:12px;padding:8px 0}
+    .pf-body{padding-top:10px;padding-bottom:14px}
+    .pf-stamps{padding:8px 4px}
+    .pf-stamp{width:66px;height:66px}
+    .pf-stamp img{width:46px;height:46px}
+    .pf-grid,.pf-foot{margin-top:8px}
+    .pf-tile{padding:8px 12px}
+  }
+  label.pf-ring{display:block;position:relative;margin:0 auto;cursor:pointer}
+  .pf-ring em{position:absolute;right:0;bottom:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#D2F24A;color:#131E18}
+  .pf-form{display:flex;flex-direction:column;gap:12px}
+  .pf-form h3{padding:6px 0}
+  .pf-form label{font-size:.75rem;font-weight:700}
+  .pf-form input:not([type=file]){display:block;width:100%;margin-top:5px;padding:12px 14px;border-radius:14px;border:1px solid #DDE5D6;background:#fff;color:#131E18;font-size:.85rem;font-weight:500}
+  .pf-form input:focus{outline:2px solid #1B3B2B}
+  .pf-cancel{border:1px solid #DDE5D6;background:#fff;color:#1B3B2B}
+  @media(min-width:720px){
+    .pf-card.editing .pf-right{display:flex;flex-direction:column;justify-content:center}
+  }
+  .pf-right{min-width:0}
+  .pf-right.fade{animation:pf-fade .35s ease}
+  @keyframes pf-fade{from{opacity:0}}
+  @keyframes pf-rise{from{transform:translateY(40px);opacity:0}}
+  @media(prefers-reduced-motion:reduce){#pf-pop,.pf-card,.pf-right.fade{animation:none}}
+</style>
 </head>
 <body class="antialiased selection:bg-lime selection:text-white">
     <!-- ========================================================================= -->
@@ -5312,163 +5387,128 @@
           </div>
         `;
       }
+    }
 
-      // ---- TAB 4: PROFILE (Traveler Passport & Activity Hub) ----
-      else if (page === 'profile') {
-        const docsCount = userDocs.length;
-        const alertDocs = userDocs.filter(d => evaluateDocumentStatus(d, list).urgency <= 2).length;
-        const uniqCountriesMap = {};
-        const uniqCitiesSet = new Set();
-        list.forEach(t => {
-          const code = (t.countryCode || '').toLowerCase();
-          const label = t.country || (code && WORLD_COUNTRIES_COORDS[code]?.label) || '';
-          if (code || label) uniqCountriesMap[code || label] = { code, label: label || code.toUpperCase() };
-          (t.cities || []).forEach(c => { if (c && c.name) uniqCitiesSet.add(c.name.trim().toLowerCase()); });
-        });
-        const visitedCountries = Object.values(uniqCountriesMap);
-        const worldPct = Math.max(visitedCountries.length ? 1 : 0, Math.round((visitedCountries.length / 195) * 100));
-        const scData = getSuitcaseData(currentUser?.uid);
-        const pendingCount = actionTasks.length;
+    // ---- PROFILE POP-UP ----
+    function closeProfilePopup() {
+      const el = document.getElementById('pf-pop');
+      if (!el) return;
+      el.remove();
+      document.removeEventListener('keydown', pfKeys);
+      el._opener?.focus?.();
+    }
+    function pfKeys(e) {
+      if (e.key === 'Escape') return closeProfilePopup();
+      if (e.key !== 'Tab') return;
+      const f = document.querySelectorAll('#pf-pop button, #pf-pop input:not([type=file]), #pf-pop [tabindex]');
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function openProfilePopup(editing) {
+      if (!currentUser) { openAdminAuthModal(); return; }
+      const old = document.getElementById('pf-pop');
+      const opener = old?._opener || document.activeElement;
+      const list = window._uhTripList || [];
+      const docs = getUserDocuments(currentUser.uid);
+      const alerts = docs.filter(d => evaluateDocumentStatus(d, list).urgency <= 2).length;
+      const who = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Traveler');
+      const countries = {}, cities = new Set();
+      list.forEach(t => {
+        const code = (t.countryCode || '').toLowerCase();
+        const label = t.country || WORLD_COUNTRIES_COORDS[code]?.label || code.toUpperCase();
+        if (code || label) countries[code || label] = { code, label };
+        (t.cities || []).forEach(c => c?.name && cities.add(c.name.trim().toLowerCase()));
+      });
+      const visited = Object.values(countries);
+      const pct = visited.length ? Math.max(1, Math.round(visited.length / 195 * 100)) : 0;
+      const pending = list.reduce((n, t) => n
+        + (t.bookEarly || []).filter(b => b.status !== 'Booked').length
+        + (t.budget || []).filter(x => !x.paid).length
+        + (t.checklist || []).filter(c => !c.done).length, 0);
+      const stickers = getSuitcaseData(currentUser.uid).stickers.length;
+      const tile = (icon, title, sub, action, warn) => `<button type="button" class="pf-tile" data-go="${action}"><i data-lucide="${icon}"></i><b>${title}</b><small${warn ? ' class="warn"' : ''}>${sub}</small></button>`;
 
-        bodyBox.innerHTML = `
-          <div class="profile-wrap">
-            <div class="page-header" style="margin-bottom:14px;">
-              <h1 class="page-title">Profile</h1>
-              <button type="button" class="filter-pill" onclick="openAccountCard()" style="background:#FFFFFF;">
-                <i data-lucide="pencil" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>
-                <span>Edit</span>
-              </button>
+      const el = document.createElement('div');
+      el.id = 'pf-pop';
+      el._opener = opener;
+      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
+      const photo = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+      const field = (id, label, type, value, extra) => `<label>${label}<input id="${id}" type="${type}" value="${esc(value)}" ${extra || ''}></label>`;
+      const form = `<form class="pf-form" onsubmit="saveProfile(event)">
+          <div class="pf-head"><h3>Edit profile</h3></div>
+          ${field('f-me-name', 'Display name', 'text', currentUser.displayName || who, 'required')}
+          ${byPassword ? field('f-me-email', 'Email address', 'email', currentUser.email || '', 'required')
+            + field('f-me-new', 'New password (optional)', 'password', '', 'minlength="6" placeholder="6 characters or more" autocomplete="new-password"')
+            + field('f-me-old', 'Current password', 'password', '', 'placeholder="Needed to change email or password"') : ''}
+          <div class="pf-foot">
+            <button type="submit" class="pf-edit">Save changes</button>
+            <button type="button" class="pf-cancel" data-go="back">Cancel</button>
+          </div>
+        </form>`;
+      el.innerHTML = `
+        <div class="pf-card${editing ? ' editing' : ''}" role="dialog" aria-modal="true" aria-labelledby="pf-name">
+          <div class="pf-cover">
+            <button type="button" class="pf-x" data-go="close" aria-label="Close profile"><i data-lucide="x"></i></button>
+            ${editing
+              ? `<label class="pf-ring" style="--p:${pct}" tabindex="0" aria-label="Upload profile photo" onkeydown="if(event.key==='Enter')this.click()"><span id="account-avatar">${photo}</span><em><i data-lucide="camera"></i></em><input type="file" accept="image/*" hidden onchange="handleProfilePhotoUpload(event)"></label>`
+              : `<button type="button" class="pf-ring" style="--p:${pct}" data-go="edit" aria-label="Edit profile and photo"><span>${photo}</span></button>`}
+            <h2 id="pf-name">${esc(who)}</h2>
+            <p>${esc(currentUser.email || '')}</p>
+            <p class="pf-world">${pct}% of the world explored</p>
+          </div>
+          <div class="pf-right">${editing ? `<div class="pf-body">${form}</div>` : `
+          <div class="pf-stats">
+            <div><b>${list.length}</b>Trips</div><div><b>${visited.length}</b>Countries</div><div><b>${cities.size}</b>Cities</div>
+          </div>
+          <div class="pf-body">
+            <div class="pf-head"><h3>Passport stamps</h3><button type="button" data-go="map"><i data-lucide="map"></i>View map</button></div>
+            <div class="pf-stamps">${visited.length ? visited.map(v => `<div class="pf-stamp" role="img" title="${esc(v.label)}" aria-label="${esc(v.label)}">${/^[a-z]{2}$/.test(v.code) ? `<img src="https://flagcdn.com/w160/${v.code}.png" alt="">` : '<i data-lucide="map-pin"></i>'}</div>`).join('') : '<div class="pf-stamp empty"><i data-lucide="plane"></i><span>First stamp</span></div><p>Create a trip to earn your first stamp.</p>'}</div>
+            <p class="pf-note">${stickers} suitcase sticker${stickers === 1 ? '' : 's'} collected</p>
+            <div class="pf-grid">
+              ${tile('plus', 'New trip', 'Start planning', 'new')}
+              ${tile('shield-check', 'Doc vault', alerts ? `${alerts} alert${alerts === 1 ? '' : 's'}` : `${docs.length} saved`, 'docs', alerts)}
+              ${tile('check-square', 'Tasks', `${pending} pending`, 'task')}
+              ${tile('folders', 'Trip folders', `${list.length} folder${list.length === 1 ? '' : 's'}`, 'folders')}
             </div>
-
-            <div class="profile-grid">
-              <!-- Left Column: Traveler Passport Card + Visited Stamps -->
-              <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-                <section class="profile-passport-card">
-                  <div class="pp-top">
-                    <div class="profile-avatar-lg" onclick="openAccountCard()" style="cursor:pointer;">
-                      ${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}
-                    </div>
-                    <div style="min-width:0;flex:1;">
-                      <div class="profile-name truncate">${esc(who)}</div>
-                      <div class="profile-handle truncate">${esc(currentUser?.email || '')}</div>
-                      <span class="organizer-pill"><i data-lucide="compass" class="w-3 h-3"></i>Trip Organizer</span>
-                    </div>
-                  </div>
-
-                  <div class="pp-stats">
-                    <div class="pp-stat-box">
-                      <div class="pp-stat-val">${list.length}</div>
-                      <span class="pp-stat-lbl">Trips</span>
-                    </div>
-                    <div class="pp-stat-box">
-                      <div class="pp-stat-val">${visitedCountries.length}</div>
-                      <span class="pp-stat-lbl">Countries</span>
-                    </div>
-                    <div class="pp-stat-box">
-                      <div class="pp-stat-val">${uniqCitiesSet.size}</div>
-                      <span class="pp-stat-lbl">Cities</span>
-                    </div>
-                    <div class="pp-stat-box">
-                      <div class="pp-stat-val">${worldPct}%</div>
-                      <span class="pp-stat-lbl">World</span>
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Passport Stamps & Suitcase Summary -->
-                <section class="profile-section-card">
-                  <div class="profile-sec-head">
-                    <span class="profile-sec-title">Travel Stamps &amp; Collection</span>
-                    <button type="button" class="see-all-btn" onclick="trGo('map')">View Map</button>
-                  </div>
-                  ${visitedCountries.length ? `
-                    <div class="stamp-chips">
-                      ${visitedCountries.map(vc => `
-                        <span class="stamp-chip">
-                          ${vc.code ? `<img src="https://flagcdn.com/w40/${esc(vc.code)}.png" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;" />` : `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#1B3B2B]"></i>`}
-                          <span>${esc(vc.label)}</span>
-                        </span>
-                      `).join('')}
-                      <span class="stamp-chip" style="background:var(--surface-sage);color:var(--forest);">
-                        <i data-lucide="luggage" class="w-3.5 h-3.5"></i>
-                        <span>${scData.stickers.length} sticker${scData.stickers.length === 1 ? '' : 's'}</span>
-                      </span>
-                    </div>
-                  ` : `
-                    <div style="font-size:0.8rem;color:var(--muted);line-height:1.45;">
-                      No destination stamps yet — create your first trip to start collecting stamps!
-                    </div>
-                  `}
-                </section>
-              </div>
-
-              <!-- Right Column: Quick Shortcuts + Document Vault & Account Settings -->
-              <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-                <section class="profile-section-card">
-                  <div class="profile-sec-head">
-                    <span class="profile-sec-title">Quick Actions</span>
-                  </div>
-                  <div class="profile-quick-grid">
-                    <button type="button" class="profile-quick-tile" onclick="openTemplateChoiceModal(currentUser)">
-                      <span class="pq-icon" style="background:var(--lime);color:var(--ink);"><i data-lucide="plus" class="w-4 h-4"></i></span>
-                      <div style="min-width:0;">
-                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">New Trip</div>
-                        <div style="font-size:0.68rem;color:var(--muted);">Start planning</div>
-                      </div>
-                    </button>
-                    <button type="button" class="profile-quick-tile" onclick="openAllDocumentsModal()">
-                      <span class="pq-icon" style="background:var(--forest);color:var(--lime);"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
-                      <div style="min-width:0;">
-                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Doc Vault</div>
-                        <div style="font-size:0.68rem;color:${alertDocs ? '#B91C1C' : 'var(--muted)'};font-weight:${alertDocs ? '700' : '500'};">${alertDocs ? `${alertDocs} alert${alertDocs === 1 ? '' : 's'}` : `${docsCount} saved`}</div>
-                      </div>
-                    </button>
-                    <button type="button" class="profile-quick-tile" onclick="trGo('task')">
-                      <span class="pq-icon" style="background:var(--surface-sage);color:var(--forest);"><i data-lucide="check-square" class="w-4 h-4"></i></span>
-                      <div style="min-width:0;">
-                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Tasks</div>
-                        <div style="font-size:0.68rem;color:var(--muted);">${pendingCount} pending</div>
-                      </div>
-                    </button>
-                    <button type="button" class="profile-quick-tile" onclick="openPlannersModal()">
-                      <span class="pq-icon" style="background:#F4ECDC;color:#5B5344;"><i data-lucide="folder" class="w-4 h-4"></i></span>
-                      <div style="min-width:0;">
-                        <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--ink);">Planners</div>
-                        <div style="font-size:0.68rem;color:var(--muted);">${list.length} folder${list.length === 1 ? '' : 's'}</div>
-                      </div>
-                    </button>
-                  </div>
-                </section>
-
-                <!-- Account & Security Menu -->
-                <div class="pv-card menu-card">
-                  <button type="button" class="menu-row" onclick="openAccountCard()">
-                    <span class="menu-row-left"><i data-lucide="user-pen" class="w-4 h-4 text-[#1B3B2B]"></i>Edit Profile &amp; Photo</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
-                  </button>
-                  <button type="button" class="menu-row" onclick="openAllDocumentsModal()">
-                    <span class="menu-row-left"><i data-lucide="file-lock-2" class="w-4 h-4 text-[#1B3B2B]"></i>Private Document Vault</span>
-                    <span style="display:inline-flex;align-items:center;gap:8px;">
-                      ${alertDocs > 0
-                        ? `<span style="padding:3px 9px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:0.68rem;font-weight:800;">${alertDocs} alert${alertDocs === 1 ? '' : 's'}</span>`
-                        : (docsCount > 0 ? `<span style="padding:3px 9px;border-radius:999px;background:var(--surface-sage);color:var(--forest);font-size:0.68rem;font-weight:800;">${docsCount} saved</span>` : '')}
-                      <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
-                    </span>
-                  </button>
-                  <button type="button" class="menu-row" onclick="openPlannersModal()">
-                    <span class="menu-row-left"><i data-lucide="folders" class="w-4 h-4 text-[#1B3B2B]"></i>Manage Trip Folders</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#65756B]"></i>
-                  </button>
-                  <button type="button" class="menu-row" onclick="signOutUser()" style="color:#B91C1C;">
-                    <span class="menu-row-left"><i data-lucide="log-out" class="w-4 h-4"></i>Log Out</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
+            <div class="pf-foot">
+              <button type="button" class="pf-edit" data-go="edit"><i data-lucide="user-pen"></i>Edit profile</button>
+              <button type="button" class="pf-out" data-go="out"><i data-lucide="log-out"></i>Log out</button>
             </div>
           </div>
-        `;
+          `}</div>
+        </div>`;
+      el._editing = !!editing;
+
+      // Already open: keep the card and left side, fade in the new right side
+      if (old) {
+        const card = old.querySelector('.pf-card');
+        card.style.height = editing ? card.offsetHeight + 'px' : '';
+        card.classList.toggle('editing', !!editing);
+        ['.pf-ring', '#pf-name', '.pf-right'].forEach(q => old.querySelector(q).replaceWith(el.querySelector(q)));
+        old.querySelector('.pf-right').classList.add('fade');
+        old._editing = !!editing;
+        if (window.lucide) lucide.createIcons();
+        card.scrollTop = Math.min(card.scrollTop, old.querySelector('.pf-right').offsetTop);
+        old.querySelector(editing ? '#f-me-name' : '.pf-edit').focus({ preventScroll: true });
+        return;
       }
+
+      const actions = {
+        close: () => {}, map: () => trGo('map'), task: () => trGo('task'),
+        new: () => openTemplateChoiceModal(currentUser), docs: () => openAllDocumentsModal(),
+        folders: () => openPlannersModal(), out: () => signOutUser()
+      };
+      el.addEventListener('click', e => {
+        if (e.target === el) { if (!el._editing) closeProfilePopup(); return; }
+        const go = e.target.closest('[data-go]')?.dataset.go;
+        if (go === 'edit' || go === 'back') return openProfilePopup(go === 'edit');
+        if (go) { closeProfilePopup(); actions[go](); }
+      });
+      document.body.appendChild(el);
+      document.addEventListener('keydown', pfKeys);
+      if (window.lucide) lucide.createIcons();
+      el.querySelector(editing ? '#f-me-name' : '.pf-x').focus();
     }
 
     function trKind(type) { return type === 'Booking' || type === 'Payment' ? type : 'Prep'; }
@@ -5480,6 +5520,7 @@
     }
 
     function trGo(page) {
+      if (page === 'profile') { openProfilePopup(); return; }
       const normalized = page === 'dashboard' ? 'home' : (page === 'planners' ? 'trips' : page);
       window._trPage = normalized;
       document.querySelectorAll('#user-home-screen .desktop-sidebar [data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === normalized));
@@ -6244,101 +6285,9 @@
     }
 
     function openAccountCard() {
-      const who = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Traveler');
-      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
-
-      openModal(`
-        <div class="relative rounded-[24px] overflow-hidden border border-hairline bg-white">
-          <div class="px-5 pt-5 pb-4 bg-canvas relative">
-            <div class="flex items-center justify-end mb-2">
-              <button onclick="closeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-hairline hover:bg-softpill flex items-center justify-center transition">
-                <i data-lucide="x" class="w-4 h-4 text-ink"></i>
-              </button>
-            </div>
-
-            <div class="flex items-center gap-4">
-              <label aria-label="Upload profile photo"
-                class="relative w-[76px] h-[76px] rounded-full p-1 bg-white border-2 border-forest shadow-sm shrink-0 hover:scale-105 transition cursor-pointer">
-                <span id="account-avatar" class="block w-full h-full rounded-full overflow-hidden">${renderUserPhotoHtml(currentUser?.uid, 'text-2xl')}</span>
-                <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-forest text-lime flex items-center justify-center shadow">
-                  <i data-lucide="camera" class="w-3 h-3"></i>
-                </span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
-              </label>
-
-              <div class="min-w-0 flex-1">
-                <h3 id="profile-card-name" class="font-display font-extrabold text-xl text-ink leading-tight break-words">${esc(who)}</h3>
-                <p id="profile-card-email" class="text-xs text-muted truncate mt-0.5">${esc(currentUser.email || '')}</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-5 pt-3 pb-2 bg-white">
-            <div class="grid grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-canvas overflow-hidden select-none">
-              <div class="py-2.5 px-2 text-center">
-                <span id="account-trips" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
-                <span class="block text-[10px] font-semibold text-muted mt-1">Trips</span>
-              </div>
-              <div class="py-2.5 px-2 text-center">
-                <span id="account-countries" class="block font-display font-extrabold text-lg text-forest leading-none">–</span>
-                <span class="block text-[10px] font-semibold text-muted mt-1">Countries</span>
-              </div>
-              <div class="py-2.5 px-2 text-center">
-                <span id="account-cities" class="block font-display font-extrabold text-lg text-ink leading-none">–</span>
-                <span class="block text-[10px] font-semibold text-muted mt-1">Cities</span>
-              </div>
-            </div>
-          </div>
-
-          <form onsubmit="saveProfile(event)" class="p-5 pt-3 space-y-3 bg-white text-xs">
-            <div>
-              <label class="block font-bold text-[10px] uppercase text-muted mb-1">Display Name</label>
-              <input id="f-me-name" required value="${esc(currentUser.displayName || who)}" placeholder="Your name"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline font-medium text-ink focus:outline-none focus:border-forest" />
-            </div>
-
-            ${byPassword ? `
-              <div>
-                <label class="block font-bold text-[10px] uppercase text-muted mb-1">Email Address</label>
-                <input id="f-me-email" type="email" required value="${esc(currentUser.email || '')}"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline font-medium text-ink focus:outline-none focus:border-forest" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block font-bold text-[10px] uppercase text-muted mb-1">New Password</label>
-                  <input id="f-me-new" type="password" minlength="6" placeholder="Optional (6+ chars)"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-ink focus:outline-none focus:border-forest" />
-                </div>
-                <div>
-                  <label class="block font-bold text-[10px] uppercase text-muted mb-1">Current Password</label>
-                  <input id="f-me-old" type="password" placeholder="If changing email/pass"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-ink focus:outline-none focus:border-forest" />
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="pt-1 flex items-center gap-2">
-              <button type="submit" class="flex-1 py-3 rounded-full bg-forest hover:opacity-90 text-lime font-display font-extrabold text-xs shadow-sm transition">
-                Save Changes
-              </button>
-              <button type="button" onclick="signOutUser()" class="px-4 py-3 rounded-full bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs transition">
-                Log Out
-              </button>
-            </div>
-          </form>
-        </div>
-      `);
-
-      getPlannerList().then(list => {
-        const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-        const uniqCountries = new Set(list.map(p => (p.country || '').trim()).filter(Boolean));
-        const totalCities = list.reduce((sum, p) => sum + (Array.isArray(p.cities) ? p.cities.filter(x => x && x.name).length : 0), 0);
-        set('account-trips', list.length);
-        set('account-countries', uniqCountries.size || (list.length ? 1 : 0));
-        set('account-cities', totalCities);
-        const av = document.getElementById('account-avatar');
-        if (av) av.innerHTML = renderUserPhotoHtml(currentUser?.uid, 'text-2xl');
-      }).catch(() => {});
+      if (!currentUser) { openAdminAuthModal(); return; }
+      closeModal();
+      openProfilePopup(true);
     }
 
     async function openPlannersModal() {
@@ -6597,6 +6546,7 @@
         }
         if (newName) {
           await currentUser.updateProfile({ displayName: newName });
+          window.pvRememberName?.(currentUser);
           const nameEl = document.getElementById('profile-card-name');
           if (nameEl) nameEl.textContent = newName;
         }
@@ -6604,6 +6554,7 @@
         if (emailChanged) await currentUser.verifyBeforeUpdateEmail(email);
         syncRoleUI();
         closeModal();
+        if (document.getElementById('pf-pop')) openProfilePopup();
         showToast(emailChanged ? 'Saved! Confirm the link sent to your new email.' : 'Profile updated!');
       } catch (err) {
         console.error(err);
@@ -7810,6 +7761,9 @@
             overflow-y: auto; overflow-x: hidden;
           }
           #intro-screen .pv-page.active { opacity: 1; pointer-events: auto; transform: translateX(0); z-index: 10; }
+          #intro-screen .pv-page.pv-static { transition: none; }
+          #intro-screen .pv-page.pv-content-fade > :not(.pv-desk-decor) { animation: pvOverlayFadeIn 0.45s ease both; }
+          @media (prefers-reduced-motion: reduce) { #intro-screen .pv-page.pv-content-fade > :not(.pv-desk-decor) { animation: none; } }
           #intro-screen .pv-page.exit-left { opacity: 0; transform: translateX(-22px); pointer-events: none; }
 
           #intro-screen .sage-canvas {
@@ -9495,6 +9449,20 @@
         const prev = document.getElementById(pvCurPage);
         const next = document.getElementById(targetId);
         if (!next) return;
+        // Intro and login share a backdrop: swap it instantly and fade in only the content
+        const sharedBg = ['pv-page-intro', 'pv-page-auth'];
+        const sameBg = sharedBg.includes(pvCurPage) && sharedBg.includes(targetId);
+        [prev, next].forEach(p => p?.classList.remove('pv-content-fade'));
+        if (sameBg) {
+          [prev, next].forEach(p => p.classList.add('pv-static'));
+          prev.classList.remove('active');
+          if (targetId === 'pv-page-intro') window.pvSetIntroSlide(0, true);
+          next.classList.add('active', 'pv-content-fade');
+          pvCurPage = targetId;
+          void next.offsetWidth;
+          requestAnimationFrame(() => requestAnimationFrame(() => [prev, next].forEach(p => p.classList.remove('pv-static'))));
+          return;
+        }
         if (prev) {
           prev.classList.remove('active');
           prev.classList.add('exit-left');
@@ -9638,7 +9606,7 @@
         vBox.classList.add('fading'); copyBox.classList.add('fading');
         setTimeout(() => { applyContent(); vBox.classList.remove('fading'); copyBox.classList.remove('fading'); }, 200);
       };
-      window.pvIntroNext = () => pvIntroIdx < INTRO_SLIDES.length - 1 ? window.pvSetIntroSlide(pvIntroIdx + 1) : window.pvShowAuth('signup');
+      window.pvIntroNext = () => pvIntroIdx < INTRO_SLIDES.length - 1 ? window.pvSetIntroSlide(pvIntroIdx + 1) : window.pvShowAuth('login');
       window.pvIntroBack = () => pvIntroIdx > 0 ? window.pvSetIntroSlide(pvIntroIdx - 1) : window.pvGoPage('pv-page-landing');
       window.pvSetIntroSlide(0, true);
 
@@ -9661,10 +9629,19 @@
       };
       pvBuildBarcode();
 
+      // Names of people who have signed in on this device, keyed by email
+      const pvNames = () => { try { return JSON.parse(localStorage.getItem('pinvara_pax_names') || '{}') || {}; } catch (e) { return {}; } };
+      window.pvRememberName = user => {
+        if (!user?.email || !user.displayName) return;
+        const all = pvNames();
+        all[user.email.toLowerCase()] = user.displayName;
+        try { localStorage.setItem('pinvara_pax_names', JSON.stringify(all)); } catch (e) {}
+      };
+
       window.pvSyncTicketStub = () => {
         const name = ($pv('pv-name')?.value || '').trim();
         const email = ($pv('pv-email')?.value || '').trim();
-        const label = name || (email ? email.split('@')[0] : 'Guest');
+        const label = name || pvNames()[email.toLowerCase()] || (email ? email.split('@')[0] : 'Guest');
         const stubP = $pv('pv-stub-passenger');
         const gridP = $pv('pv-stub-grid-pax');
         if (stubP) stubP.textContent = 'PASSENGER · ' + label.toUpperCase().slice(0, 18);
@@ -9719,6 +9696,7 @@
           if (signup && displayName) {
             await cred.user.updateProfile({ displayName });
           }
+          window.pvRememberName(cred.user);
           await routeUserAfterAuth(cred.user, signup);
         } catch (er) {
           pvErr(pvErrText(er));
@@ -15055,6 +15033,7 @@
         if (firebase.auth) {
           firebase.auth().onAuthStateChanged(async user => {
             currentUser = user || null;
+            window.pvRememberName?.(user);
             let ownsTrip = !!(currentUser && currentUser.uid === activeTripId.split('_')[0]);
             if (currentUser && !ownsTrip) {
               try {

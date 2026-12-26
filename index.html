@@ -7362,30 +7362,30 @@
       const imgSrc = getStayImageSrc(s, idx);
 
       openModal(`
-        <div class="relative w-full bg-[#F2F5F0] overflow-hidden">
-          <!-- Hero Image Top Section -->
-          <div class="relative h-64 sm:h-72 w-full bg-forest overflow-hidden">
+        <div class="relative w-full bg-[#F2F5F0] overflow-hidden pb-3">
+          <!-- Hero Image Top Section (Compact so full card fits without scrolling) -->
+          <div class="relative h-44 sm:h-48 w-full bg-forest overflow-hidden">
             <img id="stay-detail-hero-img" src="${esc(imgSrc)}" alt="${esc(s.name)}"
                  onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
                  class="w-full h-full object-cover object-center" />
             <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/20 pointer-events-none"></div>
 
             <!-- Top Floating Controls -->
-            <div class="absolute top-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+            <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
               <button type="button" onclick="closeModal()" aria-label="Close"
-                      class="w-10 h-10 rounded-full bg-white/95 hover:bg-white text-ink flex items-center justify-center shadow-md transition">
+                      class="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-ink flex items-center justify-center shadow-md transition">
                 <i data-lucide="chevron-left" class="w-5 h-5"></i>
               </button>
 
               ${isAdmin ? `
                 <div class="flex items-center gap-2">
                   <label title="Upload Stay Photo" aria-label="Upload Stay Photo"
-                         class="cursor-pointer w-10 h-10 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                         class="cursor-pointer w-9 h-9 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
                     <i data-lucide="camera" class="w-4 h-4"></i>
                     <input type="file" accept="image/*" class="hidden" onchange="quickUploadStayPhoto(event, '${s.id}')" />
                   </label>
                   <button type="button" onclick="openStayModal('${s.id}')" title="Edit Stay" aria-label="Edit Stay"
-                          class="w-10 h-10 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                          class="w-9 h-9 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
                     <i data-lucide="pencil" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -7394,54 +7394,54 @@
           </div>
 
           <!-- Overlapping Floating White Details Sheet -->
-          <div class="-mt-8 relative z-10 mx-3 rounded-[26px] bg-white p-5 shadow-[0_14px_34px_rgba(19,30,24,0.12)] border border-hairline/70 space-y-4">
+          <div class="-mt-6 relative z-10 mx-3 rounded-[24px] bg-white p-4 shadow-[0_14px_34px_rgba(19,30,24,0.12)] border border-hairline/70 space-y-3">
             <!-- Name, Location & Total Price -->
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <h3 class="font-display font-extrabold text-lg sm:text-xl text-ink leading-snug">${esc(s.name)}</h3>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-ink leading-snug">${esc(s.name)}</h3>
                 <p class="text-xs text-muted mt-0.5">${esc(locationLabel)}</p>
               </div>
               <div class="text-right shrink-0">
-                <span class="font-display font-extrabold text-lg sm:text-xl text-ink leading-none block">${stayMoney(s)}</span>
-                <span class="text-[11px] font-medium text-muted block mt-0.5">total</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-ink leading-none block">${stayMoney(s)}</span>
+                <span class="text-[10.5px] font-medium text-muted block mt-0.5">total</span>
               </div>
             </div>
 
-            <!-- Check-In & Check-Out Cards (Full Date Clearly Visible) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3.5 py-3 flex items-center gap-3">
-                <span class="w-9 h-9 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
-                  <i data-lucide="log-in" class="w-4 h-4"></i>
+            <!-- Check-In & Check-Out Cards -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                 </span>
                 <div class="min-w-0 flex-1">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-muted block leading-none">Check-In</span>
-                  <span class="font-display font-bold text-[13px] text-ink block mt-1 leading-snug">${esc(checkIn)}</span>
-                  ${checkInTime ? `<span class="text-xs font-semibold text-forest block mt-0.5">${esc(checkInTime)}</span>` : ''}
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-muted block leading-none">Check-In</span>
+                  <span class="font-display font-bold text-xs text-ink block mt-0.5 leading-snug">${esc(checkIn)}</span>
+                  ${checkInTime ? `<span class="text-[11px] font-semibold text-forest block leading-tight">${esc(checkInTime)}</span>` : ''}
                 </div>
               </div>
 
-              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3.5 py-3 flex items-center gap-3">
-                <span class="w-9 h-9 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
-                  <i data-lucide="log-out" class="w-4 h-4"></i>
+              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3 py-2.5 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 </span>
                 <div class="min-w-0 flex-1">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-muted block leading-none">Check-Out</span>
-                  <span class="font-display font-bold text-[13px] text-ink block mt-1 leading-snug">${esc(checkOut)}</span>
-                  ${checkOutTime ? `<span class="text-xs font-semibold text-forest block mt-0.5">${esc(checkOutTime)}</span>` : ''}
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-muted block leading-none">Check-Out</span>
+                  <span class="font-display font-bold text-xs text-ink block mt-0.5 leading-snug">${esc(checkOut)}</span>
+                  ${checkOutTime ? `<span class="text-[11px] font-semibold text-forest block leading-tight">${esc(checkOutTime)}</span>` : ''}
                 </div>
               </div>
             </div>
 
             <!-- Full Address -->
             <div>
-              <h4 class="font-display font-bold text-[13px] text-ink">Full Address</h4>
-              <p class="text-xs text-muted leading-relaxed mt-1 whitespace-pre-line">${esc(fullAddress || 'No full address added yet.')}</p>
+              <h4 class="font-display font-bold text-xs text-ink">Full Address</h4>
+              <p class="text-[11.5px] text-muted leading-snug mt-0.5 whitespace-pre-line">${esc(fullAddress || 'No full address added yet.')}</p>
             </div>
 
             <!-- Links: Google Maps & Hotel / Airbnb -->
-            <div class="space-y-2 pt-1">
+            <div class="space-y-1.5 pt-0.5">
               <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer"
-                 class="w-full py-3 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs flex items-center justify-center gap-2 transition">
+                 class="w-full py-2.5 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs flex items-center justify-center gap-2 transition">
                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                 <span>Open Google Maps</span>
                 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -7449,21 +7449,19 @@
 
               ${stayHref ? `
                 <a href="${esc(stayHref)}" target="_blank" rel="noopener noreferrer"
-                   class="w-full py-3.5 px-4 rounded-full bg-[#131E18] hover:bg-forest text-white font-display font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                   class="w-full py-2.5 px-4 rounded-full bg-[#131E18] hover:bg-forest text-white font-display font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                   <span>Open Hotel / Airbnb Link</span>
                 </a>
               ` : (isAdmin ? `
                 <button type="button" onclick="openStayModal('${s.id}')"
-                        class="w-full py-3 px-4 rounded-full border border-dashed border-hairline hover:border-forest bg-canvas text-muted hover:text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        class="w-full py-2.5 px-4 rounded-full border border-dashed border-hairline hover:border-forest bg-canvas text-muted hover:text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="link" class="w-3.5 h-3.5"></i>
                   <span>+ Add Hotel / Airbnb Link</span>
                 </button>
               ` : '')}
             </div>
           </div>
-
-<div class="h-4"></div>
         </div>
       `, { frameless: true });
     }

@@ -457,10 +457,16 @@
   #trip-wizard-overlay{background:rgba(14,28,20,.6);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px}
   #trip-wizard-overlay > main{flex:0 1 auto!important;width:100%;max-width:660px;min-height:0;max-height:100%;overflow-y:auto!important;background:#e4e9d5;border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
   @media(max-width:600px){#trip-wizard-overlay{justify-content:flex-end;padding:40px 0 0}#trip-wizard-overlay > main{border-radius:30px 30px 0 0}}
-  .wz-wrap{padding:22px 22px 6px;color:#131E18}
-  .wz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-  .wz-top h1{font-size:1.8rem;font-weight:800}
-  .wz-top button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center}
+  .wz-wrap{padding:18px 22px 10px;color:#131E18}
+  .wz-hero{position:relative;border-radius:24px;overflow:hidden;min-height:158px;margin-bottom:20px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;background:#163325;color:#fff;box-shadow:0 14px 32px rgba(27,59,43,.18);isolation:isolate}
+  .wz-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+  .wz-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,31,22,.32) 0%,rgba(15,31,22,.56) 55%,rgba(12,24,18,.92) 100%)}
+  .wz-hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .wz-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(210,242,74,.2);border:1px solid rgba(210,242,74,.48);color:#D2F24A;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .wz-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(19,30,24,.55);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .18s ease}
+  .wz-close:hover{background:#D2F24A;color:#131E18;border-color:#D2F24A}
+  .wz-hero h1{font-size:clamp(1.45rem,4vw,1.85rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:24px}
+  .wz-hero p{font-size:.78rem;color:rgba(255,255,255,.84);margin-top:4px}
   .wz-step{display:flex;gap:16px;scroll-margin-top:16px}
   .wz-mark{display:flex;flex-direction:column;align-items:center;width:28px;flex:none}
   .wz-mark span{width:28px;min-height:28px;border-radius:999px;display:grid;place-items:center;background:#B8C0B2;color:#fff;font-size:.75rem;font-weight:800}
@@ -3517,81 +3523,129 @@
             --f-border: #DFD2B8; --f-shadow: rgba(92, 76, 48, 0.14);
           }
 
-          /* TASK PAGE (Revamped) */
-          #user-home-screen .task-hero-summary {
-            border-radius: 26px;
-            background: linear-gradient(155deg, #1E4230 0%, #142E21 100%);
-            color: #FFFFFF;
-            padding: 20px;
-            margin-bottom: 18px;
-            box-shadow: 0 16px 36px rgba(27, 59, 43, 0.2);
-            display: flex; flex-direction: column; gap: 14px;
+          /* TASK PAGE (Clean, Calm, Spacious Redesign) */
+          #user-home-screen .tk-header {
+            display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 20px;
           }
-          #user-home-screen .task-seg-bar {
-            width: 100%; height: 9px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
-            overflow: hidden; display: flex; gap: 2px;
+          #user-home-screen .tk-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+          #user-home-screen .tk-seg-bar {
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+            border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE6D6;
+            box-shadow: 0 4px 12px rgba(27, 59, 43, 0.04); overflow-x: auto; max-width: 100%;
           }
-          #user-home-screen .task-stat-grid {
-            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-          }
-          #user-home-screen .task-stat-pill {
-            border-radius: 16px; padding: 11px 10px; text-align: left;
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #FFFFFF; cursor: pointer; transition: all 0.18s ease;
-          }
-          #user-home-screen .task-stat-pill:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
-          #user-home-screen .task-stat-pill.on { background: var(--lime); color: var(--ink); border-color: var(--lime); }
-          #user-home-screen .task-stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; line-height: 1; }
-          #user-home-screen .task-stat-lbl { font-size: 0.7rem; font-weight: 600; opacity: 0.82; margin-top: 4px; display: block; }
-
-          #user-home-screen .task-filter-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
-          #user-home-screen .filter-pill { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px; }
-          #user-home-screen .filter-pill.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-          #user-home-screen .filter-count { padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; background: rgba(19, 30, 24, 0.08); }
-          #user-home-screen .filter-pill.active .filter-count { background: rgba(19, 30, 24, 0.14); }
-
-          #user-home-screen .task-group-head {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            margin: 18px 2px 10px;
-          }
-          #user-home-screen .task-group-head:first-child { margin-top: 0; }
-          #user-home-screen .task-group-title {
-            display: inline-flex; align-items: center; gap: 8px;
-            font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; color: var(--ink);
-          }
-          #user-home-screen .task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; width: 100%; }
-          @media (min-width: 860px) { #user-home-screen .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-          #user-home-screen .task-card {
-            position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden;
-            padding: 15px 15px 15px 18px; border-radius: 20px; background: var(--surface);
-            border: 1px solid var(--border);
-            box-shadow: 0 4px 14px rgba(27, 59, 43, 0.04);
-            display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
-          }
-          #user-home-screen .task-card::before {
-            content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0;
-            background: var(--tc-accent, #1B3B2B);
-          }
-          #user-home-screen .task-card:hover { border-color: var(--forest); transform: translateY(-1px); box-shadow: 0 10px 22px rgba(27, 59, 43, 0.08); }
-          #user-home-screen .task-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-          #user-home-screen .task-title { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: var(--ink); }
-          #user-home-screen .task-meta { font-size: 0.74rem; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-          #user-home-screen .task-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-family: var(--font-display); font-size: 0.65rem; font-weight: 800; }
-          #user-home-screen .tag-book { background: var(--lime); color: var(--ink); }
-          #user-home-screen .tag-pay { background: var(--forest); color: #FFFFFF; }
-          #user-home-screen .tag-prep { background: var(--surface-sage); color: var(--forest); }
-          #user-home-screen .task-action-btn {
-            padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-            background: #FFFFFF; color: var(--ink);
-            box-shadow: 0 2px 8px rgba(27, 59, 43, 0.06);
-            font-family: var(--font-display); font-size: 0.74rem; font-weight: 800;
-            cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+          #user-home-screen .tk-seg-btn {
+            padding: 7px 14px; border-radius: 999px; border: 0; background: transparent;
+            color: var(--muted); font-family: var(--font-display); font-size: 0.76rem; font-weight: 700;
+            cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.18s ease;
           }
-          #user-home-screen .task-action-btn:hover { background: var(--forest); border-color: var(--forest); color: var(--lime); }
+          #user-home-screen .tk-seg-btn:hover { color: var(--ink); }
+          #user-home-screen .tk-seg-btn.active { background: var(--forest); color: var(--lime); }
+          #user-home-screen .tk-seg-cnt {
+            padding: 1px 7px; border-radius: 999px; font-size: 0.66rem;
+            background: rgba(19, 30, 24, 0.07); color: inherit;
+          }
+          #user-home-screen .tk-seg-btn.active .tk-seg-cnt { background: rgba(210, 242, 74, 0.22); color: var(--lime); }
+          #user-home-screen .tk-overview-strip {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px;
+          }
+          @media (max-width: 600px) {
+            #user-home-screen .tk-overview-strip { gap: 8px; }
+          }
+          #user-home-screen .tk-stat-box {
+            background: #FFFFFF; border: 1px solid #E4ECE0; border-radius: 20px; padding: 15px 18px;
+            display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;
+            box-shadow: 0 4px 14px rgba(27, 59, 43, 0.04); transition: transform 0.18s ease, border-color 0.18s ease;
+          }
+          #user-home-screen .tk-stat-box:hover { transform: translateY(-1px); border-color: var(--forest); }
+          #user-home-screen .tk-stat-box.on { border-color: var(--forest); background: #F5F9F1; }
+          #user-home-screen .tk-stat-ic {
+            width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+          }
+          #user-home-screen .tk-groups { display: flex; flex-direction: column; gap: 18px; }
+          #user-home-screen .tk-trip-card {
+            background: #FFFFFF; border: 1px solid #E4ECE0; border-radius: 24px; overflow: hidden;
+            box-shadow: 0 8px 24px rgba(27, 59, 43, 0.045);
+          }
+          #user-home-screen .tk-trip-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 15px 20px; background: #F8FBF5; border-bottom: 1px solid #EDF3E9;
+          }
+          #user-home-screen .tk-trip-title {
+            display: inline-flex; align-items: center; gap: 9px;
+            font-family: var(--font-display); font-weight: 800; font-size: 0.94rem; color: var(--ink);
+          }
+          #user-home-screen .tk-trip-badge {
+            padding: 3px 10px; border-radius: 999px; background: #EAF2E3; color: var(--forest);
+            font-family: var(--font-display); font-size: 0.7rem; font-weight: 800;
+          }
+          #user-home-screen .tk-rows { display: flex; flex-direction: column; }
+          #user-home-screen .tk-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 14px 20px; border-bottom: 1px solid #F1F6EE;
+            transition: background 0.15s ease; cursor: pointer; text-align: left; background: transparent; border-left: 0; border-right: 0; border-top: 0; width: 100%;
+          }
+          #user-home-screen .tk-row:last-child { border-bottom: 0; }
+          #user-home-screen .tk-row:hover { background: #F9FCF7; }
+          #user-home-screen .tk-row-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+          #user-home-screen .tk-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+          #user-home-screen .tk-row-title { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+          #user-home-screen .tk-row-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+          #user-home-screen .tk-row-due { font-size: 0.74rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+          #user-home-screen .tk-pill {
+            padding: 3px 9px; border-radius: 999px; font-family: var(--font-display); font-size: 0.66rem; font-weight: 800; white-space: nowrap;
+          }
+          #user-home-screen .tk-pill.book { background: var(--lime); color: var(--ink); }
+          #user-home-screen .tk-pill.pay { background: var(--forest); color: #FFFFFF; }
+          #user-home-screen .tk-pill.prep { background: #EAF2E3; color: var(--forest); }
+          #user-home-screen .tk-go-ic {
+            width: 30px; height: 30px; border-radius: 50%; background: #F3F7EE; color: var(--forest);
+            display: inline-flex; align-items: center; justify-content: center; transition: all 0.18s ease;
+          }
+          #user-home-screen .tk-row:hover .tk-go-ic { background: var(--forest); color: var(--lime); }
+          @media (max-width: 640px) {
+            #user-home-screen .tk-row { padding: 13px 14px; gap: 10px; }
+            #user-home-screen .tk-row-due { display: none; }
+          }
+
+          /* DOC VAULT PAGE (Password-Protected Full Page) */
+          #user-home-screen .vault-gate-wrap {
+            min-height: calc(100dvh - 140px); display: flex; align-items: center; justify-content: center; padding: 12px 0;
+          }
+          #user-home-screen .vault-gate-card {
+            width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #DDE6D6; border-radius: 30px;
+            overflow: hidden; box-shadow: 0 22px 54px rgba(27, 59, 43, 0.12);
+          }
+          #user-home-screen .vault-gate-top {
+            background: linear-gradient(155deg, #1E4431 0%, #132A1E 100%); color: #FFFFFF;
+            padding: 28px 24px 24px; text-align: center;
+          }
+          #user-home-screen .vault-shield {
+            width: 60px; height: 60px; border-radius: 20px; margin: 0 auto 14px;
+            background: rgba(210, 242, 74, 0.16); border: 1.5px solid rgba(210, 242, 74, 0.48);
+            color: var(--lime); display: flex; align-items: center; justify-content: center;
+          }
+          #user-home-screen .vault-gate-body { padding: 22px 24px 26px; }
+          #user-home-screen .vault-grid {
+            display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px;
+          }
+          @media (min-width: 720px) { #user-home-screen .vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          @media (min-width: 1180px) { #user-home-screen .vault-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+          #user-home-screen .vault-doc-card {
+            background: #FFFFFF; border: 1px solid #E4ECE0; border-radius: 24px; padding: 18px 20px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+            box-shadow: 0 8px 22px rgba(27, 59, 43, 0.045); transition: transform 0.18s ease, border-color 0.18s ease;
+          }
+          #user-home-screen .vault-doc-card:hover { transform: translateY(-2px); border-color: var(--forest); }
+          #user-home-screen .vault-doc-num {
+            display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 12px;
+            background: #F5F9F1; border: 1px solid #E4ECE0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78rem; font-weight: 700; color: var(--ink);
+          }
+
+          /* Keep filter-pill for Trips Manage button & Profile */
+          #user-home-screen .filter-pill { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px; }
+          #user-home-screen .filter-pill.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
 
           /* PROFILE PAGE (TRAVELER PASSPORT & HUB DESIGN) */
           #user-home-screen .profile-wrap { max-width: 100%; margin: 0 auto; }
@@ -3816,7 +3870,7 @@
               <button type="button" class="sb-nav-btn" data-hub="task" onclick="trGo('task')">
                 <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span>Tasks</span>
               </button>
-              <button type="button" class="sb-nav-btn" onclick="openAllDocumentsModal()">
+              <button type="button" class="sb-nav-btn" data-hub="vault" onclick="trGo('vault')">
                 <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>Doc Vault</span>
               </button>
             </nav>
@@ -3875,6 +3929,9 @@
           </button>
           <button type="button" class="m-nav-btn" data-hub="task" onclick="trGo('task')" aria-label="Task">
             <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Task</span>
+          </button>
+          <button type="button" class="m-nav-btn" data-hub="vault" onclick="trGo('vault')" aria-label="Vault">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Vault</span>
           </button>
           <button type="button" class="m-nav-btn" data-hub="profile" onclick="trGo('profile')" aria-label="Profile">
             <i data-lucide="user" class="w-4 h-4 shrink-0"></i><span class="nav-lbl">Profile</span>
@@ -4203,47 +4260,229 @@
       showToast('Document removed');
     }
 
-    function openAllDocumentsModal() {
+    function isVaultUnlocked() {
+      return !!(currentUser && window._vaultUnlockedUid === currentUser.uid);
+    }
+
+    function lockDocVault() {
+      window._vaultUnlockedUid = null;
+      if (window._trPage === 'vault') renderDocVaultPage();
+      showToast('Document Vault locked');
+    }
+
+    async function unlockDocVault(e) {
+      e.preventDefault();
       if (!currentUser) return;
+      const pwInput = document.getElementById('vault-unlock-pw');
+      const errBox = document.getElementById('vault-unlock-err');
+      const btn = document.getElementById('vault-unlock-btn');
+      const pw = (pwInput?.value || '').trim();
+      if (!pw) {
+        if (errBox) { errBox.textContent = 'Please enter your password.'; errBox.classList.remove('hidden'); }
+        return;
+      }
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying…'; }
+
+      const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
+      try {
+        if (byPassword) {
+          const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pw);
+          await currentUser.reauthenticateWithCredential(cred);
+        } else {
+          const key = 'pinvara_vault_pin_' + currentUser.uid;
+          const savedPin = localStorage.getItem(key);
+          if (!savedPin) {
+            if (pw.length < 4) throw new Error('Set a vault passcode of at least 4 characters.');
+            localStorage.setItem(key, pw);
+          } else if (savedPin !== pw) {
+            throw new Error('Incorrect vault passcode.');
+          }
+        }
+        window._vaultUnlockedUid = currentUser.uid;
+        renderDocVaultPage();
+        if (window.lucide) lucide.createIcons();
+        showToast('Document Vault unlocked');
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
+            ? 'Incorrect password. Please try again.'
+            : (err?.message || 'Could not verify password.');
+          errBox.classList.remove('hidden');
+        }
+        if (btn) { btn.disabled = false; btn.textContent = 'Unlock Vault'; }
+      }
+    }
+
+    function renderDocVaultPage() {
+      const bodyBox = document.getElementById('tr-bento-body');
+      if (!bodyBox || !currentUser) return;
+
+      if (!isVaultUnlocked()) {
+        const byPassword = currentUser.providerData.some(p => p.providerId === 'password');
+        const hasPin = !!localStorage.getItem('pinvara_vault_pin_' + currentUser.uid);
+        bodyBox.innerHTML = `
+          <div class="vault-gate-wrap">
+            <div class="vault-gate-card">
+              <div class="vault-gate-top">
+                <div class="vault-shield"><i data-lucide="shield-lock" class="w-7 h-7"></i></div>
+                <h1 style="font-family:var(--font-display);font-weight:800;font-size:1.35rem;letter-spacing:-0.02em;">Private Document Vault</h1>
+                <p style="font-size:0.78rem;color:rgba(255,255,255,0.74);margin-top:5px;line-height:1.45;">
+                  ${byPassword
+                    ? 'Enter your account password to access your passports, visas, and private scans.'
+                    : (hasPin ? 'Enter your vault passcode to unlock your private documents.' : 'Create a vault passcode (4+ characters) to protect your private documents.')}
+                </p>
+              </div>
+              <form class="vault-gate-body space-y-3.5" onsubmit="unlockDocVault(event)">
+                <div>
+                  <label style="display:block;font-family:var(--font-display);font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:6px;">
+                    ${byPassword ? 'Account Password' : 'Vault Passcode'}
+                  </label>
+                  <div style="position:relative;">
+                    <input id="vault-unlock-pw" type="password" required autocomplete="current-password"
+                      placeholder="${byPassword ? 'Enter your account password' : 'Enter vault passcode'}"
+                      style="width:100%;padding:12px 42px 12px 14px;border-radius:14px;border:1.5px solid #D4E1C8;background:#F7FAF4;font-size:0.86rem;color:var(--ink);outline:none;" />
+                    <button type="button" aria-label="Show or hide password"
+                      onclick="const i=document.getElementById('vault-unlock-pw'); i.type = i.type==='password'?'text':'password';"
+                      style="position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);cursor:pointer;">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="vault-unlock-err" class="hidden" style="padding:9px 12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:0.75rem;font-weight:700;"></div>
+                <button id="vault-unlock-btn" type="submit"
+                  style="width:100%;height:46px;border-radius:999px;border:0;background:var(--forest);color:var(--lime);font-family:var(--font-display);font-weight:800;font-size:0.86rem;cursor:pointer;box-shadow:0 10px 22px rgba(27,59,43,0.18);">
+                  Unlock Vault
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => document.getElementById('vault-unlock-pw')?.focus(), 60);
+        return;
+      }
+
       const docs = getUserDocuments(currentUser.uid);
       const trips = window._uhTripList || [];
       const sorted = [...docs].sort((a, b) => evaluateDocumentStatus(a, trips).urgency - evaluateDocumentStatus(b, trips).urgency);
+      const curType = window._vaultFilter || 'All';
+      const filtered = curType === 'All' ? sorted : sorted.filter(d => d.type === curType);
+      const validCnt = sorted.filter(d => evaluateDocumentStatus(d, trips).status === 'valid').length;
+      const alertCnt = sorted.filter(d => evaluateDocumentStatus(d, trips).urgency <= 2).length;
+      const types = ['All', ...Array.from(new Set(sorted.map(d => d.type).filter(Boolean)))];
 
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
+      bodyBox.innerHTML = `
+        <div class="tk-header">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Private Vault (${sorted.length})</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">All Documents</h3>
+            <h1 class="page-title">Document Vault</h1>
+            <div class="tk-sub">Encrypted to your account · ${sorted.length} document${sorted.length === 1 ? '' : 's'} stored privately</div>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openDocumentModal('', true)" class="px-3.5 py-1.5 rounded-full bg-forest hover:opacity-95 text-lime font-bold text-xs transition">+ Add Doc</button>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" onclick="lockDocVault()"
+              style="height:40px;padding:0 15px;border-radius:999px;border:1px solid #D4E1C8;background:#FFFFFF;color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:0.78rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-[#1B3B2B]"></i><span>Lock Vault</span>
+            </button>
+            <button type="button" onclick="openDocumentModal('', false)"
+              style="height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--lime);color:var(--ink);font-family:var(--font-display);font-weight:800;font-size:0.78rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 6px 16px rgba(27,59,43,0.12);">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Add Document</span>
+            </button>
           </div>
         </div>
-        <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-          ${sorted.length ? sorted.map(doc => {
-            const st = evaluateDocumentStatus(doc, trips);
-            const masked = maskDocNumber(doc.docNumber);
-            return `
-              <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-canvas border border-hairline">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[9.5px] font-extrabold uppercase text-forest">${esc(doc.type)}</span>
-                    ${masked ? `<span class="font-mono text-[10px] text-muted">${esc(masked)}</span>` : ''}
-                    ${doc.hasFile ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-muted"><i data-lucide="paperclip" class="w-2.5 h-2.5"></i>Scan</span>` : ''}
+
+        <div class="tk-overview-strip">
+          <div class="tk-stat-box" style="cursor:default;">
+            <span class="tk-stat-ic" style="background:#DCFCE7;color:#166534;"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${validCnt}</div>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Valid Docs</div>
+            </div>
+          </div>
+          <div class="tk-stat-box" style="cursor:default;">
+            <span class="tk-stat-ic" style="background:${alertCnt ? '#FEE2E2' : '#EAF2E3'};color:${alertCnt ? '#B91C1C' : 'var(--forest)'};"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${alertCnt}</div>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Needs Attention</div>
+            </div>
+          </div>
+          <div class="tk-stat-box" style="cursor:default;">
+            <span class="tk-stat-ic" style="background:var(--forest);color:var(--lime);"><i data-lucide="file-lock-2" class="w-4 h-4"></i></span>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${sorted.length}</div>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Total Saved</div>
+            </div>
+          </div>
+        </div>
+
+        ${types.length > 2 ? `
+          <div class="tk-seg-bar no-scrollbar" style="margin-bottom:18px;">
+            ${types.map(tp => `
+              <button type="button" class="tk-seg-btn ${curType === tp ? 'active' : ''}" onclick="window._vaultFilter='${esc(tp)}'; renderDocVaultPage(); if(window.lucide) lucide.createIcons();">
+                <span>${esc(tp)}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${filtered.length ? `
+          <div class="vault-grid">
+            ${filtered.map(doc => {
+              const st = evaluateDocumentStatus(doc, trips);
+              const masked = maskDocNumber(doc.docNumber);
+              return `
+                <article class="vault-doc-card">
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                      <span style="font-family:var(--font-display);font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--forest);background:#EAF2E3;padding:4px 10px;border-radius:999px;">${esc(doc.type)}</span>
+                      <span class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${st.cls}">${esc(st.label)}</span>
+                    </div>
+                    <h3 style="font-family:var(--font-display);font-weight:800;font-size:1.02rem;color:var(--ink);line-height:1.25;">${esc(doc.title)}</h3>
+                    <p style="font-size:0.76rem;color:var(--muted);margin-top:4px;">${esc(st.sub)}</p>
+                    ${masked ? `
+                      <div style="margin-top:12px;">
+                        <span class="vault-doc-num">
+                          <span data-doc-num="${esc(doc.id)}" data-masked="${esc(masked)}" data-raw="${esc(doc.docNumber || '')}">${esc(masked)}</span>
+                          <button type="button" title="Show / Hide number" onclick="const s=this.previousElementSibling; s.textContent = s.textContent===s.dataset.masked ? s.dataset.raw : s.dataset.masked;" style="border:0;background:none;color:var(--muted);cursor:pointer;display:inline-flex;">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </span>
+                      </div>
+                    ` : ''}
                   </div>
-                  <h4 class="font-extrabold text-sm text-ink truncate">${esc(doc.title)}</h4>
-                  <p class="font-sans text-[11px] text-muted">${esc(st.sub)}</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.cls}">${esc(st.label)}</span>
-                  ${doc.hasFile ? `<button type="button" onclick="previewPrivateDocFile('${esc(doc.id)}')" title="View Scan" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-softpill"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>` : ''}
-                  <button type="button" onclick="openDocumentModal('${esc(doc.id)}', true)" title="Edit" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center hover:bg-softpill"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>`;
-          }).join('') : `<p class="text-xs text-muted text-center py-6">No documents added yet.</p>`}
-        </div>
-      `);
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid #EFF4EC;">
+                    ${doc.hasFile
+                      ? `<button type="button" onclick="previewPrivateDocFile('${esc(doc.id)}')" style="border:0;background:none;color:var(--forest);font-family:var(--font-display);font-weight:700;font-size:0.75rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i><span>View Scan</span></button>`
+                      : `<span style="font-size:0.72rem;color:var(--muted);">No file attached</span>`}
+                    <button type="button" onclick="openDocumentModal('${esc(doc.id)}', false)"
+                      style="padding:7px 14px;border-radius:999px;border:1px solid #DDE6D6;background:#F8FBF5;color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:0.74rem;cursor:pointer;">
+                      Edit
+                    </button>
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="white-card" style="padding:52px 24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div style="width:54px;height:54px;border-radius:18px;background:#EAF2E3;color:var(--forest);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <div style="font-family:var(--font-display);font-weight:800;font-size:1rem;color:var(--ink);">Your vault is empty</div>
+            <div style="color:var(--muted);font-size:0.82rem;max-width:320px;">Store passports, visas, travel insurance, and e-tickets safely in one password-protected place.</div>
+            <button type="button" onclick="openDocumentModal('', false)"
+              style="margin-top:6px;padding:10px 20px;border-radius:999px;border:0;background:var(--forest);color:var(--lime);font-family:var(--font-display);font-weight:800;font-size:0.8rem;cursor:pointer;">
+              + Add First Document
+            </button>
+          </div>
+        `}
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAllDocumentsModal() {
+      if (!currentUser) return;
+      closeModal();
+      trGo('vault');
     }
 
     // =========================================================================
@@ -4379,123 +4618,111 @@
         const activeCountry = selectedCountryCode ? byCountry[selectedCountryCode] : null;
 
         el.innerHTML = `
-          <div class="flex-1 min-h-0 flex flex-col gap-3">
-            <!-- Top Header: Back to Dashboard + Year Filter -->
-            <header class="shrink-0 flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onclick="trGo('dashboard')"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-canvas hover:bg-softpill border border-hairline text-xs font-extrabold text-ink transition">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Back to Dashboard</span>
-              </button>
+          <div class="flex-1 min-h-0 flex flex-col gap-5">
+            <!-- Clean Page Header (No Back to Dashboard button) -->
+            <div class="tk-header" style="margin-bottom:0;">
+              <div>
+                <h1 class="page-title">World Map</h1>
+                <div class="tk-sub">${pins.length} countr${pins.length === 1 ? 'y' : 'ies'} explored · ${uniqueCities.size} cit${uniqueCities.size === 1 ? 'y' : 'ies'} · ${worldPct}% of the world</div>
+              </div>
 
-              <!-- Year Filter -->
-              <div class="flex items-center gap-1 bg-canvas p-1 rounded-full border border-hairline">
-                <button type="button" data-map-yr="All"
-                  class="px-3 py-1 rounded-full text-xs font-display font-extrabold transition ${selectedYear === 'All' ? 'bg-forest text-lime' : 'text-muted hover:text-ink'}">
-                  All Years
-                </button>
+              <!-- Year Filter Pills -->
+              <div class="tk-seg-bar no-scrollbar">
+                <button type="button" data-map-yr="All" class="tk-seg-btn ${selectedYear === 'All' ? 'active' : ''}">All Years</button>
                 ${years.map(yr => `
-                  <button type="button" data-map-yr="${esc(yr)}"
-                    class="px-3 py-1 rounded-full text-xs font-display font-extrabold transition ${selectedYear === yr ? 'bg-forest text-lime' : 'text-muted hover:text-ink'}">
-                    ${esc(yr)}
-                  </button>
+                  <button type="button" data-map-yr="${esc(yr)}" class="tk-seg-btn ${selectedYear === yr ? 'active' : ''}">${esc(yr)}</button>
                 `).join('')}
               </div>
-            </header>
+            </div>
 
-            <!-- Interactive Map + Country Trip Details Drawer (Maximised Full Height) -->
-            <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-              <!-- Left: Map Card -->
-              <div class="lg:col-span-8 min-h-[260px] lg:h-full rounded-[24px] bg-card border border-hairline p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
-                <div class="shrink-0 flex items-center justify-between gap-2 text-xs">
-                  <span class="font-extrabold text-ink">Flight Paths from Malaysia (KUL)</span>
-                  <span class="hidden sm:inline font-sans text-[11px] text-muted">Click any country pin to inspect trips &amp; spending</span>
+            <!-- Interactive Map Stage + Country Dossier Panel -->
+            <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <!-- Left: Elevated Map Canvas -->
+              <div class="lg:col-span-8 min-h-[320px] lg:min-h-[470px] rounded-[26px] bg-white border border-[#E4ECE0] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-[0_8px_24px_rgba(27,59,43,0.045)]">
+                <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
+                  <div class="inline-flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#D2F24A] ring-4 ring-[#1B3B2B]/15"></span>
+                    <span class="font-extrabold text-sm text-ink">Flight Paths from Malaysia (KUL)</span>
+                  </div>
+                  <span class="font-sans text-xs text-muted">Tap any pinned country to inspect trips</span>
                 </div>
-                <div class="relative flex-1 min-h-[210px] w-full rounded-2xl bg-canvas/70 border border-hairline overflow-visible">
-                  <div class="absolute inset-0 overflow-hidden rounded-2xl">
+
+                <div class="relative flex-1 min-h-[250px] w-full rounded-[20px] border border-[#E4ECE0] overflow-visible" style="background:linear-gradient(180deg,#F5F9F1 0%,#ECF3E6 100%);">
+                  <div class="absolute inset-0 overflow-hidden rounded-[20px]">
                     ${buildWorldMapBaseSvg(pins, true)}
                   </div>
                   <!-- Malaysia Home Origin Marker -->
                   <div style="left:${WORLD_COUNTRIES_COORDS.my.x}%; top:${WORLD_COUNTRIES_COORDS.my.y}%;"
-                    title="Malaysia"
-                    class="tr-map-pin px-1.5 sm:px-2 py-0.5 rounded-full bg-forest text-lime text-[8.5px] sm:text-[9.5px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap">
-                    <img src="https://flagcdn.com/w40/my.png" alt="Malaysia" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
-                    <span class="sm:hidden">MY</span>
-                    <span class="hidden sm:inline">Malaysia</span>
+                    title="Malaysia (Home)"
+                    class="tr-map-pin px-2 py-0.5 rounded-full bg-forest text-lime text-[9.5px] font-extrabold shadow-md flex items-center gap-1 whitespace-nowrap">
+                    <img src="https://flagcdn.com/w40/my.png" alt="Malaysia" class="w-3.5 h-2.5 object-cover rounded-[2px] shrink-0" />
+                    <span>Malaysia</span>
                   </div>
                   ${pins.map(mp => `
                     <button type="button" data-map-country="${esc(mp.code)}"
                       title="${esc(mp.label)}"
                       style="left:${mp.x}%; top:${mp.y}%;"
-                      class="tr-map-pin px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-sm border flex items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] font-extrabold whitespace-nowrap transition ${selectedCountryCode === mp.code ? 'bg-forest text-lime border-forest scale-105' : 'bg-white text-ink border-hairline hover:border-forest'}">
-                      <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3 h-2 sm:w-3.5 sm:h-2.5 object-cover rounded-[2px] shrink-0" />
-                      <span class="sm:hidden">${esc(mp.code.toUpperCase())}</span>
-                      <span class="hidden sm:inline max-w-[92px] truncate">${esc(mp.label)}</span>
+                      class="tr-map-pin px-2.5 py-1 rounded-full shadow-md border flex items-center gap-1.5 text-[10px] font-extrabold whitespace-nowrap transition ${selectedCountryCode === mp.code ? 'bg-forest text-lime border-forest scale-110 z-30' : 'bg-white text-ink border-[#D4E1C8] hover:border-forest'}">
+                      <img src="https://flagcdn.com/w40/${esc(mp.code)}.png" class="w-3.5 h-2.5 object-cover rounded-[2px] shrink-0" />
+                      <span class="max-w-[96px] truncate">${esc(mp.label)}</span>
                     </button>
                   `).join('')}
                 </div>
               </div>
 
-              <!-- Right: Travel Stats Strip + Selected Country Details Panel -->
-              <div class="lg:col-span-4 lg:h-full rounded-[24px] bg-card border border-hairline p-4 flex flex-col justify-between gap-3.5 min-h-0">
-                <!-- Clean Emoji-Free Exploration Metrics Strip (Above Total Spent) -->
-                <div class="shrink-0 grid grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-canvas overflow-hidden">
-                  <div class="py-2.5 px-2 text-center">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-muted">
-                      <i data-lucide="globe" class="w-3 h-3 text-forest"></i>
-                      <span>Countries</span>
-                    </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-ink leading-tight mt-0.5">${pins.length}</span>
+              <!-- Right: Exploration Metrics + Selected Country Dossier -->
+              <div class="lg:col-span-4 rounded-[26px] bg-white border border-[#E4ECE0] p-5 flex flex-col justify-between gap-4 shadow-[0_8px_24px_rgba(27,59,43,0.045)] min-h-0">
+                <div class="shrink-0 grid grid-cols-3 gap-2">
+                  <div class="rounded-2xl bg-[#F5F9F1] border border-[#E4ECE0] py-3 px-2 text-center">
+                    <span class="block text-[9.5px] font-bold uppercase tracking-wider text-muted">Countries</span>
+                    <span class="block font-extrabold text-xl text-ink leading-tight mt-1">${pins.length}</span>
                   </div>
-                  <div class="py-2.5 px-2 text-center">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-muted">
-                      <i data-lucide="map-pin" class="w-3 h-3 text-forest"></i>
-                      <span>Cities</span>
-                    </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-ink leading-tight mt-0.5">${uniqueCities.size}</span>
+                  <div class="rounded-2xl bg-[#F5F9F1] border border-[#E4ECE0] py-3 px-2 text-center">
+                    <span class="block text-[9.5px] font-bold uppercase tracking-wider text-muted">Cities</span>
+                    <span class="block font-extrabold text-xl text-ink leading-tight mt-1">${uniqueCities.size}</span>
                   </div>
-                  <div class="py-2.5 px-2 text-center bg-softpill">
-                    <div class="flex items-center justify-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-forest">
-                      <i data-lucide="compass" class="w-3 h-3 text-forest"></i>
-                      <span>World</span>
-                    </div>
-                    <span class="block font-extrabold text-base sm:text-lg text-forest leading-tight mt-0.5">${worldPct}%</span>
+                  <div class="rounded-2xl bg-forest py-3 px-2 text-center text-white">
+                    <span class="block text-[9.5px] font-bold uppercase tracking-wider text-white/75">World</span>
+                    <span class="block font-extrabold text-xl text-lime leading-tight mt-1">${worldPct}%</span>
                   </div>
                 </div>
 
                 ${activeCountry ? `
                   <div class="flex-1 min-h-0 flex flex-col gap-3">
-                    <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+                    <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[#EFF4EC]">
                       <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-9 h-6 object-cover rounded shadow-2xs shrink-0" />
+                        <img src="https://flagcdn.com/w80/${esc(activeCountry.code)}.png" class="w-10 h-7 object-cover rounded-md shadow-xs border border-[#E4ECE0] shrink-0" />
                         <div class="min-w-0">
                           <h3 class="font-extrabold text-base text-ink truncate">${esc(activeCountry.label)}</h3>
-                          <span class="font-sans text-[11px] text-muted">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
+                          <span class="font-sans text-xs text-muted">${activeCountry.trips.length} Trip${activeCountry.trips.length === 1 ? '' : 's'}</span>
                         </div>
                       </div>
                       <div class="text-right shrink-0">
-                        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-muted">Total Spent</span>
-                        <span class="font-extrabold text-sm sm:text-base text-forest">${esc(activeCountry.currency)}${activeCountry.totalSpent.toLocaleString()}</span>
+                        <span class="block text-[9.5px] font-bold uppercase tracking-wider text-muted">Total Budget</span>
+                        <span class="font-extrabold text-sm sm:text-base text-forest">${esc(activeCountry.currency)} ${activeCountry.totalSpent.toLocaleString()}</span>
                       </div>
                     </div>
 
-                    <div class="flex-1 min-h-0 space-y-2 overflow-y-auto no-scrollbar pr-0.5">
+                    <div class="flex-1 min-h-0 space-y-2.5 overflow-y-auto no-scrollbar pr-0.5">
                       ${activeCountry.trips.map(t => `
                         <button type="button" onclick="openUserTripById('${esc(t.id)}')"
-                          class="w-full text-left p-3 rounded-2xl bg-canvas hover:bg-softpill border border-hairline transition space-y-1">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-extrabold text-xs text-ink truncate">${esc(t.name)}</span>
-                            <span class="font-extrabold text-[11px] text-forest shrink-0">${esc(t.currency)}${t.totalBudget.toLocaleString()}</span>
+                          class="w-full text-left p-3.5 rounded-2xl bg-[#F8FBF5] hover:bg-[#EAF2E3] border border-[#E4ECE0] transition flex items-center justify-between gap-3">
+                          <div class="min-w-0">
+                            <span class="font-extrabold text-xs sm:text-sm text-ink truncate block">${esc(t.name)}</span>
+                            <span class="font-sans text-[11px] text-muted block mt-0.5">${esc(t.dateBadge || t.departureDate || 'Flexible dates')}</span>
                           </div>
-                          <p class="font-sans text-[10.5px] text-muted">${esc(t.dateBadge || t.departureDate || 'Flexible dates')}</p>
+                          <span class="w-8 h-8 rounded-full bg-white border border-[#DDE6D6] text-forest flex items-center justify-center shrink-0">
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                          </span>
                         </button>
                       `).join('')}
                     </div>
                   </div>
                 ` : `
-                  <div class="my-auto text-center py-8 space-y-1.5">
-                    <p class="font-extrabold text-sm text-ink">No visited countries yet</p>
-                    <p class="font-sans text-xs text-muted">Add a trip to see flight paths and country details here.</p>
+                  <div class="my-auto text-center py-10 space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-[#EAF2E3] text-forest flex items-center justify-center mx-auto"><i data-lucide="globe" class="w-5 h-5"></i></div>
+                    <p class="font-extrabold text-sm text-ink">No countries pinned yet</p>
+                    <p class="font-sans text-xs text-muted">Create your first trip to see your flight paths here.</p>
                   </div>
                 `}
               </div>
@@ -4539,6 +4766,27 @@
       return `<span class="w-full h-full flex items-center justify-center rounded-full bg-forest text-lime font-display font-extrabold ${textCls}">${esc(initial)}</span>`;
     }
 
+    function syncDashboardProfileUI() {
+      if (!currentUser) return;
+      const who = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Traveler');
+      const sbAv = document.querySelector('#user-home-screen .sb-avatar-inner');
+      if (sbAv) sbAv.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+      const sbName = document.querySelector('#user-home-screen .sb-name');
+      if (sbName) sbName.textContent = who;
+      const sbEmail = document.querySelector('#user-home-screen .sb-email');
+      if (sbEmail) sbEmail.textContent = currentUser.email || '';
+      const mobAv = document.getElementById('uh-profile-btn');
+      if (mobAv) mobAv.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-base');
+      const mobName = document.querySelector('#user-home-screen .greet-name');
+      if (mobName) mobName.textContent = who;
+      const pfAv = document.querySelector('#pf-pop .pf-ring > span');
+      if (pfAv) pfAv.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+      const pfName = document.getElementById('pf-name');
+      if (pfName) pfName.textContent = who;
+      const accAv = document.getElementById('account-avatar');
+      if (accAv) accAv.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+    }
+
     function handleProfilePhotoUpload(e) {
       const file = e.target.files?.[0];
       if (!file || !currentUser) return;
@@ -4554,11 +4802,10 @@
           ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
           const dataUrl = c.toDataURL('image/jpeg', 0.82);
           try { localStorage.setItem('pinvara_photo_' + currentUser.uid, dataUrl); } catch (err) {}
-          try { await getUserPlannerPath(currentUser.uid).set({ photoDataUrl: dataUrl }, { merge: true }); } catch (err) {}
-          const av = document.getElementById('account-avatar');
-          if (av) av.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
+          syncDashboardProfileUI();
           renderTripriseDashboard();
           if (window.lucide) lucide.createIcons();
+          try { await getUserPlannerPath(currentUser.uid).set({ photoDataUrl: dataUrl }, { merge: true }); } catch (err) {}
           showToast('Profile picture updated!');
         };
         img.src = reader.result;
@@ -4817,8 +5064,12 @@
       if (!bodyBox) return;
       const page = window._trPage || 'home';
       if (page === 'map') {
-        bodyBox.className = 'min-h-[70vh] flex flex-col';
+        bodyBox.className = 'min-h-[76vh] flex flex-col';
         return openFullWorldMapPage();
+      }
+      if (page === 'vault') {
+        bodyBox.className = '';
+        return renderDocVaultPage();
       }
       bodyBox.className = '';
 
@@ -5193,17 +5444,15 @@
         if (window._tripsManage) tripsManageUI(list);
       }
 
-      // ---- TAB 3: TASK (Revamped Action Needed) ----
+      // ---- TAB 3: TASK (Clean, Spacious Redesign) ----
       else if (page === 'task') {
         const curFilter = window._trTaskFilter || 'All';
         const bookCnt = actionTasks.filter(t => trKind(t.type) === 'Booking').length;
         const payCnt = actionTasks.filter(t => trKind(t.type) === 'Payment').length;
         const prepCnt = actionTasks.filter(t => trKind(t.type) === 'Prep').length;
         const totalCnt = actionTasks.length;
-        const pctOf = n => totalCnt ? Math.max(n ? 6 : 0, Math.round((n / totalCnt) * 100)) : 0;
         const visible = curFilter === 'All' ? actionTasks : actionTasks.filter(t => trKind(t.type) === curFilter);
 
-        // Group visible tasks by trip for clean structure
         const grouped = [];
         const groupMap = {};
         visible.forEach(tk => {
@@ -5216,115 +5465,98 @@
         });
 
         bodyBox.innerHTML = `
-          <div class="page-header" style="margin-bottom:14px;">
-            <h1 class="page-title">Action Needed</h1>
-            <span class="folder-count">${totalCnt} pending</span>
-          </div>
-
-          <div class="task-desktop-grid">
-            <div class="task-left-sticky">
-          <!-- Revamped Hero Summary Card -->
-          <div class="task-hero-summary">
-            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
-              <div>
-                <div style="font-size:0.74rem; font-weight:600; color:rgba(255,255,255,0.72);">Trip Prep Overview</div>
-                <div style="font-family:var(--font-display); font-weight:800; font-size:1.35rem; letter-spacing:-0.02em; margin-top:2px;">
-                  ${totalCnt ? `${totalCnt} item${totalCnt === 1 ? '' : 's'} to wrap up` : 'Everything is ready to go!'}
-                </div>
-              </div>
-              <span style="padding:6px 12px; border-radius:999px; background:rgba(210,242,74,0.18); border:1px solid rgba(210,242,74,0.4); color:#D2F24A; font-family:var(--font-display); font-size:0.72rem; font-weight:800; white-space:nowrap;">
-                ${list.length} Trip${list.length === 1 ? '' : 's'}
-              </span>
+          <div class="tk-header">
+            <div>
+              <h1 class="page-title">Tasks</h1>
+              <div class="tk-sub">${totalCnt ? `${totalCnt} pending item${totalCnt === 1 ? '' : 's'} across ${list.length} trip${list.length === 1 ? '' : 's'}` : 'All caught up across all trips'}</div>
             </div>
 
-            ${totalCnt ? `
-              <div class="task-seg-bar" aria-hidden="true">
-                ${bookCnt ? `<div style="width:${pctOf(bookCnt)}%; background:#D2F24A; border-radius:999px;"></div>` : ''}
-                ${payCnt ? `<div style="width:${pctOf(payCnt)}%; background:#6EE7B7; border-radius:999px;"></div>` : ''}
-                ${prepCnt ? `<div style="width:${pctOf(prepCnt)}%; background:rgba(255,255,255,0.72); border-radius:999px;"></div>` : ''}
-              </div>
-            ` : ''}
-
-            <div class="task-stat-grid">
-              <button type="button" class="task-stat-pill ${curFilter === 'Booking' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Booking'?'All':'Booking')">
-                <div class="task-stat-num">${bookCnt}</div>
-                <span class="task-stat-lbl">Book Early</span>
-              </button>
-              <button type="button" class="task-stat-pill ${curFilter === 'Payment' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Payment'?'All':'Payment')">
-                <div class="task-stat-num">${payCnt}</div>
-                <span class="task-stat-lbl">Budget</span>
-              </button>
-              <button type="button" class="task-stat-pill ${curFilter === 'Prep' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Prep'?'All':'Prep')">
-                <div class="task-stat-num">${prepCnt}</div>
-                <span class="task-stat-lbl">Checklist</span>
-              </button>
+            <div class="tk-seg-bar no-scrollbar" role="tablist" aria-label="Filter tasks">
+              ${[
+                ['All', 'All', totalCnt],
+                ['Booking', 'Book Early', bookCnt],
+                ['Payment', 'Budget', payCnt],
+                ['Prep', 'Checklist', prepCnt]
+              ].map(([k, lbl, cnt]) => `
+                <button type="button" class="tk-seg-btn ${curFilter === k ? 'active' : ''}" onclick="trFilterActions('${k}')">
+                  <span>${lbl}</span>
+                  <span class="tk-seg-cnt">${cnt}</span>
+                </button>
+              `).join('')}
             </div>
           </div>
 
-            </div>
-            <div style="min-width:0;">
-          <div class="task-filter-bar">
-            ${[
-              ['All', 'All', totalCnt],
-              ['Booking', 'Book Early', bookCnt],
-              ['Payment', 'Budget', payCnt],
-              ['Prep', 'Checklist', prepCnt]
-            ].map(([k, lbl, cnt]) => `
-              <button type="button" class="filter-pill ${curFilter === k ? 'active' : ''}" onclick="trFilterActions('${k}')">
-                <span>${lbl}</span>
-                <span class="filter-count">${cnt}</span>
-              </button>
-            `).join('')}
+          <div class="tk-overview-strip">
+            <button type="button" class="tk-stat-box ${curFilter === 'Booking' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Booking'?'All':'Booking')">
+              <span class="tk-stat-ic" style="background:var(--lime);color:var(--ink);"><i data-lucide="ticket" class="w-4 h-4"></i></span>
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${bookCnt}</div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Book Early</div>
+              </div>
+            </button>
+            <button type="button" class="tk-stat-box ${curFilter === 'Payment' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Payment'?'All':'Payment')">
+              <span class="tk-stat-ic" style="background:var(--forest);color:var(--lime);"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${payCnt}</div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Unpaid Budget</div>
+              </div>
+            </button>
+            <button type="button" class="tk-stat-box ${curFilter === 'Prep' ? 'on' : ''}" onclick="trFilterActions(window._trTaskFilter==='Prep'?'All':'Prep')">
+              <span class="tk-stat-ic" style="background:#EAF2E3;color:var(--forest);"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1;">${prepCnt}</div>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">Checklist</div>
+              </div>
+            </button>
           </div>
 
-          ${grouped.length ? grouped.map(grp => `
-            <div class="task-group-head">
-              <div class="task-group-title">
-                ${grp.countryCode
-                  ? `<img src="https://flagcdn.com/w40/${esc(grp.countryCode)}.png" alt="" style="width:20px;height:14px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgba(0,0,0,0.15);" />`
-                  : `<i data-lucide="map-pin" class="w-4 h-4 text-[#1B3B2B]"></i>`}
-                <span>${esc(grp.tripName)}</span>
-              </div>
-              <span style="font-family:var(--font-display);font-size:0.72rem;font-weight:700;color:var(--muted);">${grp.items.length} left</span>
-            </div>
-            <div class="task-list">
-              ${grp.items.map(tk => {
-                const k = trKind(tk.type);
-                const [icon, iconCls, tagCls, tagLbl, view, btnLbl, accent] = k === 'Booking'
-                  ? ['ticket', 'ti-book', 'tag-book', 'Book Early', 'bookearly', 'Open', '#C4E738']
-                  : k === 'Payment'
-                  ? ['wallet', 'ti-pay', 'tag-pay', 'Budget', 'budget', 'Review', '#1B3B2B']
-                  : ['list-checks', 'ti-prep', 'tag-prep', 'Checklist', 'checklist', 'Open', '#52796F'];
-                return `
-                  <div class="task-card" style="--tc-accent:${accent};">
-                    <div class="task-left">
-                      <div class="task-icon-box ${iconCls}"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
-                      <div style="min-width:0; flex:1;">
-                        <div class="task-title truncate">${esc(tk.title)}</div>
-                        <div class="task-meta">
-                          <span class="task-tag ${tagCls}">${tagLbl}</span>
-                          <span class="truncate">${esc(tk.dueText)}</span>
-                        </div>
-                      </div>
+          ${grouped.length ? `
+            <div class="tk-groups">
+              ${grouped.map(grp => `
+                <section class="tk-trip-card">
+                  <div class="tk-trip-head">
+                    <div class="tk-trip-title">
+                      ${grp.countryCode
+                        ? `<img src="https://flagcdn.com/w40/${esc(grp.countryCode)}.png" alt="" style="width:22px;height:15px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgba(0,0,0,0.14);" />`
+                        : `<i data-lucide="map-pin" class="w-4 h-4 text-[#1B3B2B]"></i>`}
+                      <span>${esc(grp.tripName)}</span>
                     </div>
-                    <button type="button" class="task-action-btn" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">
-                      <span>${btnLbl}</span>
-                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>`;
-              }).join('')}
+                    <span class="tk-trip-badge">${grp.items.length} left</span>
+                  </div>
+                  <div class="tk-rows">
+                    ${grp.items.map(tk => {
+                      const k = trKind(tk.type);
+                      const [dotColor, pillCls, pillLbl, view] = k === 'Booking'
+                        ? ['#C4E738', 'book', 'Book Early', 'bookearly']
+                        : k === 'Payment'
+                        ? ['#1B3B2B', 'pay', 'Budget', 'budget']
+                        : ['#7AC276', 'prep', 'Checklist', 'checklist'];
+                      return `
+                        <button type="button" class="tk-row" onclick="openUserTripById('${esc(tk.tripId)}','${view}')">
+                          <div class="tk-row-main">
+                            <span class="tk-dot" style="background:${dotColor};"></span>
+                            <div class="tk-row-title truncate">${esc(tk.title)}</div>
+                          </div>
+                          <div class="tk-row-right">
+                            <span class="tk-row-due">${esc(tk.dueText)}</span>
+                            <span class="tk-pill ${pillCls}">${pillLbl}</span>
+                            <span class="tk-go-ic"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                          </div>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                </section>
+              `).join('')}
             </div>
-          `).join('') : `
-            <div class="pv-card" style="padding:44px 20px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
-              <div style="width:48px;height:48px;border-radius:16px;background:var(--surface-sage);color:var(--forest);display:flex;align-items:center;justify-content:center;">
+          ` : `
+            <div class="white-card" style="padding:52px 24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <div style="width:52px;height:52px;border-radius:18px;background:#EAF2E3;color:var(--forest);display:flex;align-items:center;justify-content:center;">
                 <i data-lucide="check-circle-2" class="w-6 h-6"></i>
               </div>
-              <div style="font-family:var(--font-display);font-weight:800;font-size:0.96rem;color:var(--ink);">All caught up!</div>
-              <div style="color:var(--muted);font-size:0.82rem;">Nothing pending in this category right now.</div>
+              <div style="font-family:var(--font-display);font-weight:800;font-size:1rem;color:var(--ink);">All caught up!</div>
+              <div style="color:var(--muted);font-size:0.84rem;">No pending items in this category right now.</div>
             </div>
           `}
-            </div>
-          </div>
         `;
       }
     }
@@ -5758,7 +5990,17 @@
         el.id = 'trip-wizard-overlay';
         el.className = 'fixed inset-0 z-[95] h-[100dvh] w-full overflow-hidden flex flex-col';
         el.innerHTML = `<main class="wz-main"><div class="wz-wrap">
-          <div class="wz-top"><h1>New trip</h1><button type="button" onclick="closeTripWizard()" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+          <div class="wz-hero">
+            <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1100&q=80" alt="Plan your next adventure" />
+            <div class="wz-hero-top">
+              <span class="wz-kicker"><i data-lucide="compass" style="width:12px;height:12px;"></i>Next Adventure</span>
+              <button type="button" class="wz-close" onclick="closeTripWizard()" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div>
+              <h1>Where will your passport go next?</h1>
+              <p>Pick a destination, map your cities, and spin up a fresh trip folder.</p>
+            </div>
+          </div>
           <div id="wz-line"></div></div></main>`;
         document.body.appendChild(el);
       }
@@ -6511,8 +6753,11 @@
         if (pass) await currentUser.updatePassword(pass);
         if (emailChanged) await currentUser.verifyBeforeUpdateEmail(email);
         syncRoleUI();
+        syncDashboardProfileUI();
+        renderTripriseDashboard();
         closeModal();
         if (document.getElementById('pf-pop')) openProfilePopup();
+        if (window.lucide) lucide.createIcons();
         showToast(emailChanged ? 'Saved! Confirm the link sent to your new email.' : 'Profile updated!');
       } catch (err) {
         console.error(err);
@@ -6527,6 +6772,7 @@
       closeModal();
       // Reset role state and go back to the public Welcome / Landing page
       currentUser = null;
+      window._vaultUnlockedUid = null;
       isAdmin = false;
       editMode = false;
       document.body.classList.remove('edit-mode', 'admin-unlocked');

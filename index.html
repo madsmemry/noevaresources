@@ -1021,10 +1021,6 @@
               <span id="wallet-currency-label">USD</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted"></i>
             </button>
-            <button type="button" onclick="openWalletConverterModal()" title="Currency Converter & Split Bill" aria-label="Currency Converter"
-              class="pv-back-btn">
-              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-            </button>
           </div>
         </div>
 
@@ -14968,8 +14964,8 @@
             </div>
           </div>
 
-          <!-- 3 Chunky Quick Actions (+ Money In / - Spend / Convert) -->
-          <div class="relative z-10 mt-5 grid grid-cols-3 gap-2.5">
+          <!-- 2 Chunky Quick Actions (+ Money In / - Spend) -->
+          <div class="relative z-10 mt-5 grid grid-cols-2 gap-2.5">
             <button type="button" onclick="openWalletTxModal('in')"
               class="py-3.5 px-2 rounded-2xl bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-xs transition active:scale-95">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -14979,11 +14975,6 @@
               class="py-3.5 px-2 rounded-2xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-xs transition active:scale-95">
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
               <span>Spend</span>
-            </button>
-            <button type="button" onclick="openWalletConverterModal()"
-              class="py-3.5 px-2 rounded-2xl bg-white hover:bg-softpill border border-hairline text-ink font-display font-extrabold text-xs flex flex-col items-center justify-center gap-1 transition active:scale-95">
-              <i data-lucide="arrow-left-right" class="w-4 h-4 text-forest"></i>
-              <span>Convert</span>
             </button>
           </div>
         </div>
@@ -15471,70 +15462,6 @@
       lucide.createIcons();
       closeModal();
       showToast('Wallet currency updated!');
-    }
-
-    function openWalletConverterModal() {
-      const w = ensureWalletState();
-      const pax = Number(appState.meta?.paxCount || 2) || 2;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Smart Travel Tool</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">Converter &amp; Split Bill</h3>
-          </div>
-          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <div class="space-y-3 text-xs">
-          <div class="rounded-2xl bg-card border border-hairline p-4 space-y-3">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Price in ${esc(w.currency)}</label>
-              <input id="conv-amt" type="number" step="any" placeholder="e.g. 4500" oninput="updateWalletConverter()"
-                class="w-full mt-1 px-3.5 py-3 rounded-xl bg-white border border-hairline font-display font-extrabold text-lg text-ink" />
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-bold text-muted uppercase text-[10px]">Split Between (Pax)</label>
-                <input id="conv-pax" type="number" min="1" value="${pax}" oninput="updateWalletConverter()"
-                  class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline font-bold" />
-              </div>
-              <div>
-                <label class="font-bold text-muted uppercase text-[10px]">Rate (1 ${esc(w.currency)} → ${esc(w.homeCurrency)})</label>
-                <input id="conv-rate" type="number" step="any" value="${w.exchangeRate}" oninput="updateWalletConverter()"
-                  class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline font-mono" />
-              </div>
-            </div>
-          </div>
-
-          <div class="rounded-2xl bg-forest text-white p-4 flex items-center justify-between gap-3">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Converted Total</div>
-              <div id="conv-out-total" class="font-display font-extrabold text-xl text-lime mt-0.5">${esc(w.homeCurrency)} 0.00</div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Per Person</div>
-              <div id="conv-out-pax" class="font-display font-extrabold text-base text-white mt-0.5">${esc(w.currency)} 0.00</div>
-            </div>
-          </div>
-
-          ${isAdmin ? `
-            <button type="button" onclick="const v=Number(document.getElementById('conv-amt').value||0); const p=Math.max(1,Number(document.getElementById('conv-pax').value||1)); openWalletTxModal('out','', v>0 ? (v/p).toFixed(2) : '');"
-              class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">
-              Log My Share as Spending →
-            </button>
-          ` : ''}
-        </div>
-      `);
-    }
-
-    function updateWalletConverter() {
-      const w = ensureWalletState();
-      const amt = Number(document.getElementById('conv-amt')?.value || 0);
-      const pax = Math.max(1, Number(document.getElementById('conv-pax')?.value || 1));
-      const rate = Number(document.getElementById('conv-rate')?.value || 1);
-      const outTot = document.getElementById('conv-out-total');
-      const outPax = document.getElementById('conv-out-pax');
-      if (outTot) outTot.textContent = walletFmt(amt * rate, w.homeCurrency);
-      if (outPax) outPax.textContent = walletFmt(amt / pax, w.currency);
     }
 
     function exportWalletCsv() {

@@ -12424,7 +12424,7 @@
       const existing = trainId ? appState.trains.find(t => t.id === trainId) : null;
       _pendingTrainModalMap = undefined;
       _trainModalEditingId = trainId || '';
-      const parsedFare = parseTrainFare(existing?.fare || '');
+      const parsedFare = parseTrainFare(existing?.fare || (existing?.transferSteps?.length ? sumTransferFare(existing.transferSteps) : ''));
       const currencyOpts = ['¥', 'RM', 'USD', 'SGD', 'KRW', 'THB', 'EUR', 'GBP', '$'];
       if (parsedFare.currency && !currencyOpts.includes(parsedFare.currency)) {
         currencyOpts.unshift(parsedFare.currency);
@@ -12476,29 +12476,16 @@
             </div>
           </div>
           <div id="f-tr-direct-fields" class="space-y-3">
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="min-w-0">
-              <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
-              <input id="f-tr-stops" required value="${existing ? esc(existing.stops) : ''}" placeholder="1 stop" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="min-w-0">
+                <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
+                <input id="f-tr-stops" required value="${existing ? esc(existing.stops) : ''}" placeholder="1 stop" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
+              <div class="min-w-0">
+                <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
+                <input id="f-tr-dur" required value="${existing ? esc(existing.duration) : ''}" placeholder="6 min" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
             </div>
-            <div class="min-w-0">
-              <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
-              <input id="f-tr-dur" required value="${existing ? esc(existing.duration) : ''}" placeholder="6 min" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div class="min-w-0">
-              <label class="font-bold text-muted uppercase text-[10px]">Distance (KM)</label>
-              <input id="f-tr-km" value="${existing ? esc(existing.km || '') : ''}" placeholder="e.g. 8.5 km" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-          </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
-            <div class="flex items-center gap-2 mt-1">
-              <select id="f-tr-currency" class="!w-[88px] shrink-0 px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink">
-                ${currencyOpts.map(c => `<option value="${esc(c)}" ${parsedFare.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-              </select>
-              <input id="f-tr-fare" value="${esc(parsedFare.amount)}" placeholder="370" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-          </div>
           </div>
 
           <div id="f-tr-xfer-section" class="hidden rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
@@ -12509,6 +12496,16 @@
               </button>
             </div>
             <div id="f-tr-xfer-list" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Total Fare &amp; Currency</label>
+            <div class="flex items-center gap-2 mt-1">
+              <select id="f-tr-currency" class="!w-[88px] shrink-0 px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink">
+                ${currencyOpts.map(c => `<option value="${esc(c)}" ${parsedFare.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+              <input id="f-tr-fare" value="${esc(parsedFare.amount)}" placeholder="370" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
           </div>
 
           <div id="f-tr-map-wrap" class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
@@ -12606,7 +12603,7 @@
             <input data-xf="toPlatform" value="${esc(v.toPlatform || '')}" placeholder="e.g. 5" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <div class="min-w-0">
             <label class="font-bold text-muted uppercase text-[10px]">Stops</label>
             <input data-xf="stops" required value="${esc(v.stops)}" placeholder="3 stops" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
@@ -12614,19 +12611,6 @@
           <div class="min-w-0">
             <label class="font-bold text-muted uppercase text-[10px]">Duration</label>
             <input data-xf="duration" required value="${esc(v.duration)}" placeholder="8 min" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
-          </div>
-          <div class="min-w-0">
-            <label class="font-bold text-muted uppercase text-[10px]">KM (Opt.)</label>
-            <input data-xf="km" value="${esc(v.km || '')}" placeholder="4.2 km" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-canvas border border-hairline" />
-          </div>
-        </div>
-        <div>
-          <label class="font-bold text-muted uppercase text-[10px]">Fare &amp; Currency</label>
-          <div class="flex items-center gap-2 mt-1">
-            <select data-xf="currency" class="!w-[88px] shrink-0 px-2.5 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold text-ink">
-              ${opts.map(c => `<option value="${esc(c)}" ${pf.currency === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-            </select>
-            <input data-xf="fare" value="${esc(pf.amount)}" placeholder="180" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
         </div>
         <div class="rounded-xl bg-canvas border border-hairline p-2 space-y-1.5">
@@ -12725,8 +12709,7 @@
 
     function readTransferRows() {
       return [...document.querySelectorAll('#f-tr-xfer-list [data-xfer-row]')].map(r => {
-        const g = k => r.querySelector(`[data-xf="${k}"]`).value.trim();
-        const cur = g('currency'), amt = g('fare');
+        const g = k => r.querySelector(`[data-xf="${k}"]`)?.value.trim() || '';
         return {
           line: g('line'),
           from: g('from'),
@@ -12735,8 +12718,7 @@
           toPlatform: g('toPlatform'),
           stops: g('stops'),
           duration: g('duration'),
-          km: g('km'),
-          fare: amt ? (amt.startsWith(cur) ? amt : `${cur}${cur.length > 1 ? ' ' : ''}${amt}`) : '',
+          fare: '',
           mapFile: r._mapFile || null
         };
       });
@@ -12860,8 +12842,7 @@
         toPlatform,
         stops: yes ? sumTransferStops(steps) : document.getElementById('f-tr-stops').value.trim(),
         duration: yes ? sumTransferDuration(steps) : document.getElementById('f-tr-dur').value.trim(),
-        km: yes ? sumTransferKm(steps) : (document.getElementById('f-tr-km')?.value.trim() || ''),
-        fare: yes ? sumTransferFare(steps) : formattedFare,
+        fare: formattedFare,
         transfers: formatTransferText(steps),
         transferSteps: steps,
         tip: existing?.tip,

@@ -14625,6 +14625,11 @@
       lucide.createIcons();
     }
 
+    function scrollFamilyWallets(dx) {
+      const strip = document.getElementById('family-wallets-strip');
+      if (strip) strip.scrollBy({ left: dx, behavior: 'smooth' });
+    }
+
     function openFamilyMembersModal() {
       if (!requireAdmin()) return;
       const fw = ensureFamilyWallets();
@@ -14812,24 +14817,6 @@
       const spendDates = Array.from(new Set(txs.filter(t => t.type === 'out' && t.date).map(t => t.date)));
       const dailyAvg = spendDates.length ? (totalOut / spendDates.length) : 0;
 
-      // Mini 7-bar activity chart (last 7 distinct dates or 7 placeholder bars)
-      const byDayOut = {};
-      txs.filter(t => t.type === 'out' && t.date).forEach(t => {
-        byDayOut[t.date] = (byDayOut[t.date] || 0) + Number(t.amount || 0);
-      });
-      const sortedDays = Object.keys(byDayOut).sort().slice(-7);
-      const maxBar = Math.max(1, ...sortedDays.map(d => byDayOut[d]));
-      const bars = sortedDays.length
-        ? sortedDays.map((d, i) => ({
-            label: d.slice(5),
-            val: byDayOut[d],
-            h: Math.max(18, Math.round((byDayOut[d] / maxBar) * 100)),
-            isLatest: i === sortedDays.length - 1,
-            isPeak: byDayOut[d] === maxBar
-          }))
-        : [28, 44, 34, 58, 42, 72, 86].map((h, i) => ({
-            label: '', val: 0, h, isLatest: i === 6, isPeak: i === 5
-          }));
 
       // Balance whole + decimals split (like Wallet Page.jpg)
       const absBal = Math.abs(balance);
@@ -14886,7 +14873,14 @@
               <span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">No login needed</span>
             `}
           </div>
-          <div class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="scrollFamilyWallets(-240)" aria-label="Scroll members left"
+              class="w-8 h-8 rounded-full bg-white hover:bg-lime border border-hairline text-ink flex items-center justify-center shrink-0 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div id="family-wallets-strip"
+              onwheel="if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){this.scrollLeft+=event.deltaY;event.preventDefault();}"
+              class="flex-1 min-w-0 flex items-stretch gap-2.5 overflow-x-auto scroll-smooth no-scrollbar py-0.5">
             ${fw.members.map(m => {
               const mw = fw.wallets[m.id] || { txs: [], currency: w.currency };
               const mBal = mw.txs.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
@@ -14909,6 +14903,11 @@
                   </div>
                 </button>`;
             }).join('')}
+            </div>
+            <button type="button" onclick="scrollFamilyWallets(240)" aria-label="Scroll members right"
+              class="w-8 h-8 rounded-full bg-white hover:bg-lime border border-hairline text-ink flex items-center justify-center shrink-0 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
       `;
@@ -14952,17 +14951,6 @@
             </div>
           </div>
 
-          <!-- Mini 7-Day Spending Activity Bars -->
-          <div class="relative z-10 mt-5 pt-2">
-            <div class="grid grid-cols-7 gap-2 items-end h-14">
-              ${bars.map(b => `
-                <div class="flex flex-col items-center justify-end h-full" title="${b.label ? `${b.label}: ${walletFmt(b.val)}` : 'Add expenses to see your daily trend'}">
-                  <div class="w-full rounded-lg transition-all"
-                       style="height:${b.h}%; background:${b.isLatest ? '#1B3B2B' : (b.isPeak ? '#D2F24A' : '#DCE7D3')};"></div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
 
           <!-- 2 Chunky Quick Actions (+ Money In / - Spend) -->
           <div class="relative z-10 mt-5 grid grid-cols-2 gap-2.5">

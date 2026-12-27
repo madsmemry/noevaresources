@@ -915,17 +915,17 @@
 
 <!-- VIEW 4: CHECKLIST PAGE -->
     <div id="view-checklist" class="hidden pv-tab-panel space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
-            <button type="button" class="pv-back-btn" aria-label="Back to Trip" onclick="switchView('essentials')">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button type="button" class="pv-back-btn shrink-0" aria-label="Back to Trip" onclick="switchView('essentials')">
               <i data-lucide="chevron-left" class="w-5 h-5"></i>
             </button>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="subpage-trip-kicker text-xs font-semibold text-muted truncate">Trip Planner</div>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight">Checklist</h1>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-tight truncate">Checklist</h1>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center justify-end gap-2 shrink-0 flex-wrap">
             <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-sec-pill">
               <i data-lucide="share" class="w-3.5 h-3.5"></i><span>Notes</span>
             </button>
@@ -11361,21 +11361,29 @@
               <!-- Linked Train Guides + Train Map Buttons -->
               ${(linkedTrains.length || isAdmin) ? `
                 <div class="pt-2.5 border-t border-dashed border-hairline flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap gap-2">
                     ${linkedTrains.map(tr => {
                       const hasTransfers = ((tr.transferSteps || []).some(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile)) || !isDirectTransfer(tr.transfers);
                       const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
                       const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
                       const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
-                      const linesHtml = renderTrainLinesWithDots(tr, 'w-3 h-3');
+                      const linesHtml = renderTrainLinesWithDots(tr, 'w-2.5 h-2.5');
+                      const metaParts = [
+                        tr.stops ? esc(tr.stops) : '',
+                        tr.duration ? esc(tr.duration) : '',
+                        tr.fare ? esc(tr.fare) : ''
+                      ].filter(Boolean).join(' · ');
                       return `
-                      <div class="inline-flex items-center rounded-full bg-white text-ink border border-hairline shadow-2xs overflow-hidden text-[11px]">
-                        <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center flex-wrap gap-y-0.5 hover:bg-canvas transition font-semibold text-left">
-                          ${linesHtml}<span class="ml-1.5">• ${esc(tr.stops)} (${esc(tr.duration)})</span>
+                      <div class="w-full sm:w-auto flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-white text-ink border border-hairline shadow-2xs hover:border-forest/40 transition">
+                        <button type="button" onclick="openTrainDetailPopup('${tr.id}')" class="flex-1 min-w-0 text-left">
+                          <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 font-display font-bold text-xs text-ink leading-snug">
+                            ${linesHtml}
+                          </div>
+                          ${metaParts ? `<div class="text-[11px] font-medium text-muted mt-0.5 leading-snug">${metaParts}</div>` : ''}
                         </button>
                         ${showMapBtn ? `
-                          <button onclick="${mapClickFn}" class="px-2.5 py-1.5 bg-lime text-ink border-l border-hairline font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
-                            <i data-lucide="map" class="w-3 h-3"></i> Map
+                          <button type="button" onclick="${mapClickFn}" class="shrink-0 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] inline-flex items-center gap-1 shadow-2xs transition" title="View Train Map">
+                            <i data-lucide="map" class="w-3.5 h-3.5"></i><span>Map</span>
                           </button>
                         ` : ''}
                       </div>
@@ -14448,19 +14456,24 @@
             </div>
           </div>
 
-          <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-[13px] font-display font-semibold text-white/95">
-            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <i data-lucide="map" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
-              <span>${esc(m.kmText)}</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <i data-lucide="clock" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
-              <span>${esc(m.durText)}</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <i data-lucide="wallet" class="w-4 h-4 text-[#D2F24A] shrink-0"></i>
-              <span>${esc(m.fareText)}</span>
-            </span>
+          <div class="rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+               style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.12);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl bg-[#D2F24A] text-[#131E18] flex items-center justify-center shrink-0">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-display font-bold uppercase tracking-wider text-white/70 leading-none">Est. Transit Fare</div>
+                <div class="font-display font-extrabold text-sm sm:text-base text-white leading-tight mt-0.5">
+                  ${m.hasFare ? `${esc(m.farePerPax)} <span class="text-xs font-semibold text-white/75">/ pax</span>` : 'No transit fare'}
+                </div>
+              </div>
+            </div>
+            ${m.hasFare && m.pax > 1 && m.fareGroup ? `
+              <span class="px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-display font-bold text-[#D2F24A] whitespace-nowrap">
+                ${esc(m.fareGroup)} for ${m.pax} pax
+              </span>
+            ` : ''}
           </div>
 
           ${actionsHtml ? `

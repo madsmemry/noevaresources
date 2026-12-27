@@ -16136,16 +16136,28 @@
     function saveWalletSettings(e) {
       e.preventDefault();
       if (!canEditWallet()) { showToast('View-only mode'); return; }
+      const fw = ensureFamilyWallets();
+      const cur = document.getElementById('f-w-cur').value;
+      const homeCur = document.getElementById('f-w-home').value;
+      const rate = Number(document.getElementById('f-w-rate').value || 1);
+      fw.members.forEach(m => {
+        if (!fw.wallets[m.id] || typeof fw.wallets[m.id] !== 'object') {
+          fw.wallets[m.id] = createEmptyWalletObj();
+        }
+        fw.wallets[m.id].currency = cur;
+        fw.wallets[m.id].homeCurrency = homeCur;
+        fw.wallets[m.id].exchangeRate = rate;
+      });
       const w = ensureWalletState();
-      w.currency = document.getElementById('f-w-cur').value;
-      w.homeCurrency = document.getElementById('f-w-home').value;
-      w.exchangeRate = Number(document.getElementById('f-w-rate').value || 1);
+      w.currency = cur;
+      w.homeCurrency = homeCur;
+      w.exchangeRate = rate;
       if (isAdmin) persist(); else persistFamily();
       renderWallet();
       renderHome();
       lucide.createIcons();
       closeModal();
-      showToast('Wallet currency updated!');
+      showToast('Currency & rate applied to all wallets!');
     }
 
     function exportWalletCsv() {

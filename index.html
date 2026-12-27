@@ -752,21 +752,21 @@
           <div class="min-w-0">
           <!-- TAB PANEL 1: FLIGHT (Default) -->
           <div id="home-flight-section" class="pv-tab-panel space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
+            <div class="flex flex-nowrap sm:flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
                 <div class="w-9 h-9 rounded-xl bg-lime text-ink flex items-center justify-center shrink-0">
                   <i data-lucide="plane" class="w-4 h-4"></i>
                 </div>
-                <div>
-                  <h2 class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Flight &amp; Rail Passes</h2>
-                  <p class="text-xs text-muted">Tap any pass to view boarding &amp; transit details</p>
+                <div class="min-w-0">
+                  <h2 class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink truncate">Flight &amp; Rail Passes</h2>
+                  <p class="text-xs text-muted truncate"><span class="sm:hidden">Boarding &amp; transit</span><span class="hidden sm:inline">Tap any pass to view boarding &amp; transit details</span></p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="openPassFormModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Pass
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="openPassFormModal()" class="order-2 sm:order-1 admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add<span class="hidden sm:inline"> Pass</span></span>
                 </button>
-                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="order-1 sm:order-2 admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -776,23 +776,23 @@
 
           <!-- TAB PANEL 2: STAY -->
           <div id="home-stay-section" class="hidden pv-tab-panel space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex flex-nowrap sm:flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
                 <div class="w-9 h-9 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
                   <i data-lucide="bed-double" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 id="stays-header-label" class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Accommodations</h2>
+                    <h2 id="stays-header-label" class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink truncate">Accommodations</h2>
                   </div>
-                  <p class="text-xs text-muted">Check-in dates, locations &amp; Google Maps</p>
+                  <p class="text-xs text-muted truncate"><span class="sm:hidden">Dates &amp; Google Maps</span><span class="hidden sm:inline">Check-in dates, locations &amp; Google Maps</span></p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="openStayModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Stay
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="openStayModal()" class="order-2 sm:order-1 admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add<span class="hidden sm:inline"> Stay</span></span>
                 </button>
-                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="order-1 sm:order-2 admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -926,8 +926,8 @@
             </div>
           </div>
           <div class="flex items-center justify-end gap-2 shrink-0 flex-wrap">
-            <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-sec-pill">
-              <i data-lucide="share" class="w-3.5 h-3.5"></i><span>Notes</span>
+            <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-back-btn">
+              <i data-lucide="share" class="w-4 h-4"></i>
             </button>
             <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
@@ -7377,7 +7377,7 @@
       if (passesBox) passesBox.innerHTML = passesHtml;
       if (mobilePassesBox) mobilePassesBox.innerHTML = passesHtml;
 
-      const staysLabelText = `Accommodations (${appState.stays.length})`;
+      const staysLabelText = 'Accommodations';
       const shl = document.getElementById('stays-header-label'); if (shl) shl.textContent = staysLabelText;
       const stb = document.getElementById('stays-total-badge'); if (stb) stb.textContent = '';
       const mHeaderLbl = document.getElementById('mobile-stays-header-label');

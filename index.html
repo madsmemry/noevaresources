@@ -784,9 +784,8 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <h2 id="stays-header-label" class="font-display font-extrabold text-sm sm:text-base leading-tight text-ink">Accommodations</h2>
-                    <span id="stays-total-badge" class="px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-[11px]"></span>
                   </div>
-                  <p class="text-xs text-muted">Check-in dates, total cost &amp; Google Maps</p>
+                  <p class="text-xs text-muted">Check-in dates, locations &amp; Google Maps</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
@@ -7379,58 +7378,92 @@
       if (mobilePassesBox) mobilePassesBox.innerHTML = passesHtml;
 
       const staysLabelText = `Accommodations (${appState.stays.length})`;
-      const byCur = {};
-      appState.stays.forEach(s => { const c = s.currency || appState.meta.currency; byCur[c] = (byCur[c] || 0) + Number(s.cost || 0); });
-      const staysCostText = Object.entries(byCur).map(([currency, cost]) => stayMoney({ currency, cost })).join(' + ') || money(0);
-
       const shl = document.getElementById('stays-header-label'); if (shl) shl.textContent = staysLabelText;
-      const stb = document.getElementById('stays-total-badge'); if (stb) stb.textContent = staysCostText;
+      const stb = document.getElementById('stays-total-badge'); if (stb) stb.textContent = '';
       const mHeaderLbl = document.getElementById('mobile-stays-header-label');
       const mTotalBadge = document.getElementById('mobile-stays-total-badge');
       if (mHeaderLbl) mHeaderLbl.textContent = staysLabelText;
-      if (mTotalBadge) mTotalBadge.textContent = staysCostText;
+      if (mTotalBadge) mTotalBadge.textContent = '';
 
       const staysHtml = appState.stays.length ? appState.stays.map((s, idx) => {
-        const { checkInFull, checkOutFull } = getStayCheckInOut(s);
+        const { checkIn, checkOut, checkInTime, checkOutTime } = getStayCheckInOut(s);
         const locationLabel = s.location || s.city || 'Location TBD';
+        const badgeLabel = (s.city || `Stay ${String(idx + 1).padStart(2, '0')}`).trim();
+        const mapsHref = getStayMapsHref(s);
         const imgSrc = getStayImageSrc(s, idx);
 
         return `
-          <div onclick="openStayDetailModal('${s.id}')"
-               class="cursor-pointer group relative rounded-[28px] overflow-hidden min-h-[300px] sm:min-h-[320px] flex flex-col justify-end p-3 bg-forest border border-hairline/80 shadow-[0_12px_30px_rgba(27,59,43,0.12)] hover:shadow-[0_18px_38px_rgba(27,59,43,0.18)] transition-all duration-200 hover:-translate-y-0.5">
-            <img src="${esc(imgSrc)}" alt="${esc(s.name)}"
-                 onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
-                 class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10 pointer-events-none"></div>
+          <article onclick="openStayDetailModal('${s.id}')"
+               class="cursor-pointer group rounded-[26px] overflow-hidden bg-white border border-hairline shadow-[0_10px_28px_rgba(27,59,43,0.08)] hover:shadow-[0_18px_38px_rgba(27,59,43,0.16)] hover:border-forest/40 transition-all duration-200 hover:-translate-y-0.5 flex flex-col">
+            <!-- Top Editorial Photo Banner -->
+            <div class="relative h-48 sm:h-52 w-full bg-forest overflow-hidden">
+              <img src="${esc(imgSrc)}" alt="${esc(s.name)}"
+                   onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
+                   class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0F2118]/90 via-[#0F2118]/25 to-black/20 pointer-events-none"></div>
 
-            <button type="button" onclick="event.stopPropagation(); openStayModal('${s.id}')"
-                    class="edit-only absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/95 hover:bg-lime text-ink items-center justify-center shadow-md transition"
-                    title="Edit Stay" aria-label="Edit Stay">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-
-            <div class="relative z-10 rounded-[22px] bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(19,30,24,0.14)]">
-              <h4 class="font-display font-extrabold text-[15px] sm:text-base text-ink leading-snug truncate">${esc(s.name)}</h4>
-              <p class="text-xs text-muted mt-0.5 truncate">${esc(locationLabel)}</p>
-
-              <div class="mt-3 pt-2.5 border-t border-hairline/60 flex items-end justify-between gap-2.5">
-                <div class="min-w-0 space-y-1 text-[11px] font-medium text-ink">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <i data-lucide="log-in" class="w-3.5 h-3.5 text-forest shrink-0"></i>
-                    <span class="truncate"><span class="text-muted font-semibold">In:</span> ${esc(checkInFull)}</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5 text-forest shrink-0"></i>
-                    <span class="truncate"><span class="text-muted font-semibold">Out:</span> ${esc(checkOutFull)}</span>
-                  </div>
-                </div>
-                <div class="text-right shrink-0 pl-1">
-                  <span class="font-display font-extrabold text-base sm:text-lg text-ink leading-none block">${stayMoney(s)}</span>
-                  <span class="text-[10px] font-medium text-muted block mt-0.5">total</span>
+              <!-- Top Floating Pills -->
+              <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-[10.5px] font-display font-bold text-white max-w-[70%] truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#D2F24A] shrink-0"></span>
+                  <span class="truncate">${esc(badgeLabel)}</span>
+                </span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <a href="${esc(mapsHref)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                     title="Open in Google Maps" aria-label="Open in Google Maps"
+                     class="w-8 h-8 rounded-full bg-white/90 hover:bg-[#D2F24A] text-ink flex items-center justify-center shadow-sm transition">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); openStayModal('${s.id}')"
+                          class="edit-only w-8 h-8 rounded-full bg-white/90 hover:bg-[#D2F24A] text-ink items-center justify-center shadow-sm transition"
+                          title="Edit Stay" aria-label="Edit Stay">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
+
+              <!-- Bottom Overlay Title & Location -->
+              <div class="absolute bottom-3 left-3.5 right-3.5 z-10 text-white">
+                <h4 class="font-display font-extrabold text-lg sm:text-[19px] leading-tight tracking-tight drop-shadow-sm truncate">${esc(s.name)}</h4>
+                <p class="text-xs text-white/85 mt-0.5 flex items-center gap-1 truncate">
+                  <i data-lucide="navigation" class="w-3 h-3 text-[#D2F24A] shrink-0"></i>
+                  <span class="truncate">${esc(locationLabel)}</span>
+                </p>
+              </div>
             </div>
-          </div>
+
+            <!-- Lower Check-In / Check-Out Ticket Timeline -->
+            <div class="p-3.5 bg-gradient-to-b from-[#F7FAF4] to-white flex-1 flex flex-col justify-between gap-2.5">
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div class="rounded-2xl bg-white border border-hairline/80 px-3 py-2 min-w-0">
+                  <span class="text-[9.5px] font-display font-extrabold uppercase tracking-wider text-forest/70 block">Check-In</span>
+                  <span class="font-display font-bold text-xs text-ink block mt-0.5 truncate">${esc(checkIn)}</span>
+                  ${checkInTime ? `<span class="text-[10.5px] font-medium text-muted block">${esc(checkInTime)}</span>` : ''}
+                </div>
+
+                <div class="w-7 h-7 rounded-full bg-forest text-[#D2F24A] flex items-center justify-center shrink-0 shadow-xs">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-hairline/80 px-3 py-2 min-w-0 text-right">
+                  <span class="text-[9.5px] font-display font-extrabold uppercase tracking-wider text-forest/70 block">Check-Out</span>
+                  <span class="font-display font-bold text-xs text-ink block mt-0.5 truncate">${esc(checkOut)}</span>
+                  ${checkOutTime ? `<span class="text-[10.5px] font-medium text-muted block">${esc(checkOutTime)}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between px-1 pt-0.5 text-[11px] font-display font-bold text-forest">
+                <span class="inline-flex items-center gap-1 text-muted font-sans font-medium truncate">
+                  <i data-lucide="info" class="w-3 h-3 shrink-0"></i>
+                  <span class="truncate">Tap for address &amp; details</span>
+                </span>
+                <span class="inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition">
+                  <span>View</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+            </div>
+          </article>
         `;
       }).join('') : `<div class="col-span-full rounded-[20px] bg-white border border-dashed border-hairline py-6 text-center text-xs text-muted">No accommodations added yet.</div>`;
 
@@ -7438,6 +7471,22 @@
       const mobileStaysBox = document.getElementById('mobile-stays-container');
       if (staysBox) staysBox.innerHTML = staysHtml;
       if (mobileStaysBox) mobileStaysBox.innerHTML = staysHtml;
+    }
+
+    function copyStayAddress(addr) {
+      if (!addr) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => showToast('Address copied!')).catch(() => showToast('Could not copy'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Address copied!'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
     }
 
     function openStayDetailModal(stayId) {
@@ -7448,104 +7497,133 @@
       const mapsHref = getStayMapsHref(s);
       const stayHref = safeWebUrl(s.stayUrl || s.bookingUrl || '');
       const locationLabel = s.location || s.city || 'Location TBD';
+      const badgeLabel = (s.city || `Stay ${String(idx + 1).padStart(2, '0')}`).trim();
       const fullAddress = getStayFullAddress(s);
       const imgSrc = getStayImageSrc(s, idx);
 
       openModal(`
-        <div class="relative w-full bg-[#F2F5F0] overflow-hidden pb-3">
-          <!-- Hero Image Top Section (Compact so full card fits without scrolling) -->
-          <div class="relative h-44 sm:h-48 w-full bg-forest overflow-hidden">
+        <div class="relative w-full bg-[#F4F8F0] overflow-hidden">
+          <!-- Editorial Hero Image with Integrated Title & Controls -->
+          <div class="relative h-56 sm:h-60 w-full bg-forest overflow-hidden">
             <img id="stay-detail-hero-img" src="${esc(imgSrc)}" alt="${esc(s.name)}"
                  onerror="this.src='${DEFAULT_STAY_IMAGES[0]}'"
                  class="w-full h-full object-cover object-center" />
-            <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/20 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D1E15]/95 via-[#0D1E15]/35 to-black/30 pointer-events-none"></div>
 
-            <!-- Top Floating Controls -->
-            <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
-              <button type="button" onclick="closeModal()" aria-label="Close"
-                      class="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-ink flex items-center justify-center shadow-md transition">
-                <i data-lucide="chevron-left" class="w-5 h-5"></i>
-              </button>
+            <!-- Top Floating Bar -->
+            <div class="absolute top-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="closeModal()" aria-label="Close"
+                        class="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-md transition shrink-0">
+                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-display font-bold text-white truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#D2F24A] shrink-0"></span>
+                  <span class="truncate">${esc(badgeLabel)}</span>
+                </span>
+              </div>
 
               ${isAdmin ? `
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label title="Upload Stay Photo" aria-label="Upload Stay Photo"
-                         class="cursor-pointer w-9 h-9 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                         class="cursor-pointer w-9 h-9 rounded-full bg-black/45 hover:bg-[#D2F24A] backdrop-blur-md border border-white/20 text-white hover:text-ink flex items-center justify-center shadow-md transition">
                     <i data-lucide="camera" class="w-4 h-4"></i>
                     <input type="file" accept="image/*" class="hidden" onchange="quickUploadStayPhoto(event, '${s.id}')" />
                   </label>
                   <button type="button" onclick="openStayModal('${s.id}')" title="Edit Stay" aria-label="Edit Stay"
-                          class="w-9 h-9 rounded-full bg-white/95 hover:bg-lime text-ink flex items-center justify-center shadow-md transition">
+                          class="w-9 h-9 rounded-full bg-black/45 hover:bg-[#D2F24A] backdrop-blur-md border border-white/20 text-white hover:text-ink flex items-center justify-center shadow-md transition">
                     <i data-lucide="pencil" class="w-4 h-4"></i>
                   </button>
                 </div>
               ` : ''}
             </div>
+
+            <!-- Bottom Hero Title Overlay -->
+            <div class="absolute bottom-4 left-4 right-4 z-10 text-white">
+              <h3 class="font-display font-extrabold text-xl sm:text-2xl leading-tight tracking-tight drop-shadow-sm">${esc(s.name)}</h3>
+              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/85">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5 text-[#D2F24A] shrink-0"></i>
+                  <span>${esc(locationLabel)}</span>
+                </span>
+                ${s.guests ? `
+                  <span class="inline-flex items-center gap-1">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-[#D2F24A] shrink-0"></i>
+                    <span>${esc(s.guests)}</span>
+                  </span>
+                ` : ''}
+              </div>
+            </div>
           </div>
 
-          <!-- Overlapping Floating White Details Sheet -->
-          <div class="-mt-6 relative z-10 mx-3 rounded-[24px] bg-white p-4 shadow-[0_14px_34px_rgba(19,30,24,0.12)] border border-hairline/70 space-y-3">
-            <!-- Name, Location & Total Price -->
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h3 class="font-display font-extrabold text-base sm:text-lg text-ink leading-snug">${esc(s.name)}</h3>
-                <p class="text-xs text-muted mt-0.5">${esc(locationLabel)}</p>
-              </div>
-              <div class="text-right shrink-0">
-                <span class="font-display font-extrabold text-base sm:text-lg text-ink leading-none block">${stayMoney(s)}</span>
-                <span class="text-[10.5px] font-medium text-muted block mt-0.5">total</span>
-              </div>
-            </div>
-
-            <!-- Check-In & Check-Out Cards -->
-            <div class="grid grid-cols-2 gap-2">
-              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3 py-2.5 flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
-                  <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                </span>
-                <div class="min-w-0 flex-1">
-                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-muted block leading-none">Check-In</span>
-                  <span class="font-display font-bold text-xs text-ink block mt-0.5 leading-snug">${esc(checkIn)}</span>
-                  ${checkInTime ? `<span class="text-[11px] font-semibold text-forest block leading-tight">${esc(checkInTime)}</span>` : ''}
+          <!-- Lower Dossier Body -->
+          <div class="p-4 space-y-3.5">
+            <!-- Dark Forest Check-In / Check-Out Pass -->
+            <div class="rounded-[22px] p-3.5 text-white shadow-[0_10px_24px_rgba(19,30,24,0.16)]"
+                 style="background: linear-gradient(155deg, #1E3E2E 0%, #12211A 100%); border: 1px solid rgba(255,255,255,0.08);">
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+                <div class="min-w-0">
+                  <span class="inline-flex items-center gap-1 text-[9.5px] font-display font-extrabold uppercase tracking-wider text-[#D2F24A]">
+                    <i data-lucide="log-in" class="w-3 h-3"></i> Check-In
+                  </span>
+                  <div class="font-display font-extrabold text-sm text-white mt-1 leading-snug">${esc(checkIn)}</div>
+                  ${checkInTime ? `<div class="text-[11px] font-semibold text-white/70 mt-0.5">${esc(checkInTime)}</div>` : ''}
                 </div>
-              </div>
 
-              <div class="rounded-2xl bg-[#F5F7F4] border border-hairline/80 px-3 py-2.5 flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-white border border-hairline text-forest flex items-center justify-center shrink-0">
-                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                </span>
-                <div class="min-w-0 flex-1">
-                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-muted block leading-none">Check-Out</span>
-                  <span class="font-display font-bold text-xs text-ink block mt-0.5 leading-snug">${esc(checkOut)}</span>
-                  ${checkOutTime ? `<span class="text-[11px] font-semibold text-forest block leading-tight">${esc(checkOutTime)}</span>` : ''}
+                <div class="flex flex-col items-center gap-1 px-1">
+                  <span class="w-8 h-8 rounded-full bg-[#D2F24A] text-[#131E18] flex items-center justify-center shadow-sm">
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </span>
+                </div>
+
+                <div class="min-w-0 text-right">
+                  <span class="inline-flex items-center justify-end gap-1 text-[9.5px] font-display font-extrabold uppercase tracking-wider text-[#D2F24A]">
+                    Check-Out <i data-lucide="log-out" class="w-3 h-3"></i>
+                  </span>
+                  <div class="font-display font-extrabold text-sm text-white mt-1 leading-snug">${esc(checkOut)}</div>
+                  ${checkOutTime ? `<div class="text-[11px] font-semibold text-white/70 mt-0.5">${esc(checkOutTime)}</div>` : ''}
                 </div>
               </div>
             </div>
 
-            <!-- Full Address -->
-            <div>
-              <h4 class="font-display font-bold text-xs text-ink">Full Address</h4>
-              <p class="text-[11.5px] text-muted leading-snug mt-0.5 whitespace-pre-line">${esc(fullAddress || 'No full address added yet.')}</p>
+            <!-- Full Address Card with 1-Tap Copy -->
+            <div class="rounded-[20px] bg-white border border-hairline/90 p-3.5 shadow-2xs">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1.5 font-display font-extrabold text-xs text-ink">
+                  <span class="w-6 h-6 rounded-lg bg-softpill text-forest inline-flex items-center justify-center">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span>Full Address</span>
+                </span>
+                ${fullAddress ? `
+                  <button type="button" onclick="copyStayAddress(this.dataset.addr)" data-addr="${esc(fullAddress)}"
+                          class="px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-forest hover:text-ink font-display font-bold text-[10.5px] inline-flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                    <span>Copy</span>
+                  </button>
+                ` : ''}
+              </div>
+              <p class="text-xs text-muted leading-relaxed whitespace-pre-line">${esc(fullAddress || 'No full address added yet.')}</p>
             </div>
 
-            <!-- Links: Google Maps & Hotel / Airbnb -->
-            <div class="space-y-1.5 pt-0.5">
+            <!-- Action Buttons -->
+            <div class="space-y-2 pt-0.5">
               <a href="${esc(mapsHref)}" target="_blank" rel="noopener noreferrer"
-                 class="w-full py-2.5 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs flex items-center justify-center gap-2 transition">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                 class="w-full py-3 px-4 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
                 <span>Open Google Maps</span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
               </a>
 
               ${stayHref ? `
                 <a href="${esc(stayHref)}" target="_blank" rel="noopener noreferrer"
-                   class="w-full py-2.5 px-4 rounded-full bg-[#131E18] hover:bg-forest text-white font-display font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                   class="w-full py-2.5 px-4 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs flex items-center justify-center gap-2 transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-forest"></i>
                   <span>Open Hotel / Airbnb Link</span>
                 </a>
               ` : (isAdmin ? `
                 <button type="button" onclick="openStayModal('${s.id}')"
-                        class="w-full py-2.5 px-4 rounded-full border border-dashed border-hairline hover:border-forest bg-canvas text-muted hover:text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        class="w-full py-2.5 px-4 rounded-full border border-dashed border-hairline hover:border-forest bg-white/80 text-muted hover:text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="link" class="w-3.5 h-3.5"></i>
                   <span>+ Add Hotel / Airbnb Link</span>
                 </button>

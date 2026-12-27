@@ -12365,9 +12365,76 @@
       return Array.from(document.querySelectorAll('input[name="tr-link"]:checked')).map(cb => cb.value);
     }
     // Makes a return copy of a saved route (from/to swapped; transfer legs reversed) right after the original.
+    function normStationName(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    }
+
+    function findReturnRoute(tr) {
+      if (!tr || !tr.from || !tr.to) return null;
+      const f = normStationName(tr.from), t = normStationName(tr.to);
+      if (!f || !t || f === t) return null;
+      return (appState.trains || []).find(x => x.id !== tr.id && normStationName(x.from) === t && normStationName(x.to) === f) || null;
+    }
+
     function hasReturnRoute(tr) {
-      const norm = v => String(v || '').trim().toLowerCase();
-      return (appState.trains || []).some(t => t.id !== tr.id && norm(t.from) === norm(tr.to) && norm(t.to) === norm(tr.from));
+      return !!findReturnRoute(tr);
+    }
+
+    function buildSyncedReturnRoute(updatedObj, existingReturn) {
+      const steps = (updatedObj.transferSteps || []).map(x => normalizeXferStep(x));
+      const oldRevSteps = (existingReturn.transferSteps || []).map(x => normalizeXferStep(x));
+
+      if (steps.length) {
+        const revSteps = steps.slice().reverse().map(x => {
+          const rf = x.to, rt = x.from;
+          const prevMatch = oldRevSteps.find(o => normStationName(o.from) === normStationName(rf) && normStationName(o.to) === normStationName(rt));
+          return {
+            line: x.line,
+            lineColor: x.lineColor || '',
+            from: rf,
+            fromPlatform: prevMatch?.fromPlatform || '',
+            to: rt,
+            toPlatform: prevMatch?.toPlatform || '',
+            stops: x.stops,
+            duration: x.duration,
+            fare: x.fare || '',
+            mapFile: prevMatch?.mapFile || x.mapFile || null
+          };
+        });
+        return {
+          ...existingReturn,
+          city: updatedObj.city,
+          line: revSteps.map(x => x.line).filter(Boolean).join(' → '),
+          lineColor: revSteps[0]?.lineColor || updatedObj.lineColor || '',
+          from: revSteps[0]?.from || updatedObj.to,
+          fromPlatform: revSteps[0]?.fromPlatform || existingReturn.fromPlatform || '',
+          to: revSteps[revSteps.length - 1]?.to || updatedObj.from,
+          toPlatform: revSteps[revSteps.length - 1]?.toPlatform || existingReturn.toPlatform || '',
+          stops: updatedObj.stops,
+          duration: updatedObj.duration,
+          fare: updatedObj.fare,
+          transfers: formatTransferText(revSteps),
+          transferSteps: revSteps,
+          mapFile: existingReturn.mapFile || updatedObj.mapFile || null
+        };
+      }
+
+      return {
+        ...existingReturn,
+        city: updatedObj.city,
+        line: updatedObj.line,
+        lineColor: updatedObj.lineColor || '',
+        from: updatedObj.to,
+        fromPlatform: existingReturn.fromPlatform || '',
+        to: updatedObj.from,
+        toPlatform: existingReturn.toPlatform || '',
+        stops: updatedObj.stops,
+        duration: updatedObj.duration,
+        fare: updatedObj.fare,
+        transfers: updatedObj.transfers,
+        transferSteps: [],
+        mapFile: existingReturn.mapFile || updatedObj.mapFile || null
+      };
     }
 
     function reverseTrain(trainId, fromPicker = false) {
@@ -12912,9 +12979,18 @@
         tip: existing?.tip,
         mapFile: finalMapFile
       };
+      let syncedReturn = false;
       if (trainId) {
+        const returnRoute = (existing && findReturnRoute(existing)) || findReturnRoute(obj);
         const idx = appState.trains.findIndex(t => t.id === trainId);
         if (idx > -1) appState.trains[idx] = obj;
+        if (returnRoute && returnRoute.id !== obj.id) {
+          const rIdx = appState.trains.findIndex(t => t.id === returnRoute.id);
+          if (rIdx > -1) {
+            appState.trains[rIdx] = buildSyncedReturnRoute(obj, returnRoute);
+            syncedReturn = true;
+          }
+        }
       } else {
         appState.trains.push(obj);
       }
@@ -12925,7 +13001,7 @@
       if (currentView === 'itinerary' || (currentView === 'home' && currentHomeTab === 'itinerary')) renderItinerary();
       lucide.createIcons();
       closeModal();
-      showToast('Train route saved!');
+      showToast(syncedReturn ? 'Train route & return route updated!' : 'Train route saved!');
       if (back) openLinkTrainModal(back.dayId, back.actId);
     }
 

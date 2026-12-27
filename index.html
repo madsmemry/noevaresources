@@ -11286,13 +11286,11 @@
                       const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
                       const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
                       const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
-                      const lineColors = getTrainLineColors(tr);
-                      const dotsHtml = lineColors.map(c => `<span class="w-3 h-3 rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(c)};"></span>`).join('');
+                      const linesHtml = renderTrainLinesWithDots(tr, 'w-3 h-3');
                       return `
                       <div class="inline-flex items-center rounded-full bg-white text-ink border border-hairline shadow-2xs overflow-hidden text-[11px]">
-                        <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-canvas transition font-semibold">
-                          <span class="inline-flex items-center gap-1 shrink-0">${dotsHtml}</span>
-                          <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
+                        <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center flex-wrap gap-y-0.5 hover:bg-canvas transition font-semibold text-left">
+                          ${linesHtml}<span class="ml-1.5">• ${esc(tr.stops)} (${esc(tr.duration)})</span>
                         </button>
                         ${showMapBtn ? `
                           <button onclick="${mapClickFn}" class="px-2.5 py-1.5 bg-lime text-ink border-l border-hairline font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
@@ -11415,16 +11413,34 @@
       return '';
     }
 
-    function getTrainLineColors(tr) {
-      if (!tr) return ['#0284C7'];
+    function getTrainLineSegments(tr) {
+      if (!tr) return [{ name: 'Transit', color: '#0284C7' }];
       const steps = (tr.transferSteps || []).filter(x => x && (x.line || x.from || x.to));
       if (steps.length) {
-        return steps.map(st => normalizeLineColor(st.lineColor) || getTransitLineVisual(st.line).bg);
+        return steps.map(st => ({
+          name: (st.line || 'Transit').trim(),
+          color: normalizeLineColor(st.lineColor) || getTransitLineVisual(st.line).bg
+        }));
       }
       if (String(tr.line || '').includes('→')) {
-        return String(tr.line).split('→').map(part => getTransitLineVisual(part.trim()).bg);
+        return String(tr.line).split('→').map(part => {
+          const name = part.trim();
+          return { name, color: getTransitLineVisual(name).bg };
+        });
       }
-      return [normalizeLineColor(tr.lineColor) || getTransitLineVisual(tr.line).bg];
+      return [{
+        name: (tr.line || 'Transit').trim(),
+        color: normalizeLineColor(tr.lineColor) || getTransitLineVisual(tr.line).bg
+      }];
+    }
+
+    function getTrainLineColors(tr) {
+      return getTrainLineSegments(tr).map(s => s.color);
+    }
+
+    function renderTrainLinesWithDots(tr, dotCls = 'w-3 h-3') {
+      const segs = getTrainLineSegments(tr);
+      return segs.map(s => `<span class="inline-flex items-center gap-1.5"><span class="${dotCls} rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(s.color)};"></span><span>${esc(s.name)}</span></span>`).join('<span class="mx-1 text-muted">→</span>');
     }
 
     function renderLineColorPickerHtml(currentColor, inputAttr) {
@@ -11932,13 +11948,12 @@
           <div class="max-h-72 overflow-y-auto space-y-2.5 pr-1">
             ${groups.map(({ primary, mirror }) => {
               if (!mirror) return renderRow(primary, false, false);
-              const pairDotsHtml = getTrainLineColors(primary).map(c => `<span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(c)};"></span>`).join('');
+              const pairLinesHtml = renderTrainLinesWithDots(primary, 'w-2.5 h-2.5');
               return `
                 <div class="rounded-2xl bg-canvas border border-hairline overflow-hidden hover:border-forest/60 transition">
                   <div class="px-3 py-1.5 bg-softpill/75 border-b border-hairline flex items-center justify-between gap-2 text-[10.5px]">
-                    <span class="inline-flex items-center gap-1.5 font-display font-bold text-ink min-w-0 truncate">
-                      <span class="inline-flex items-center gap-1 shrink-0">${pairDotsHtml}</span>
-                      <span class="truncate">${esc(primary.line)}</span>
+                    <span class="inline-flex items-center flex-wrap gap-y-0.5 font-display font-bold text-ink min-w-0">
+                      ${pairLinesHtml}
                     </span>
                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-muted shrink-0">
                       <i data-lucide="arrow-left-right" class="w-3 h-3 text-forest"></i>

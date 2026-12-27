@@ -763,10 +763,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="openPassFormModal()" class="order-2 sm:order-1 admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
+                <button type="button" onclick="openPassFormModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add<span class="hidden sm:inline"> Pass</span></span>
                 </button>
-                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="order-1 sm:order-2 admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -789,10 +789,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="openStayModal()" class="order-2 sm:order-1 admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
+                <button type="button" onclick="openStayModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-full bg-lime text-ink font-display font-bold text-xs hover:bg-lime-dark transition whitespace-nowrap">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add<span class="hidden sm:inline"> Stay</span></span>
                 </button>
-                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="order-1 sm:order-2 admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
+                <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -813,6 +813,15 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <details id="itin-add" class="relative admin-only">
+                  <summary title="Add" aria-label="Add" class="list-none inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs cursor-pointer transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add</span>
+                  </summary>
+                  <div class="absolute left-0 top-10 z-30 w-40 p-1.5 rounded-2xl bg-white border border-hairline shadow-xl">
+                    <button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Activity</button>
+                    <button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Day</button>
+                  </div>
+                </details>
                 <button type="button" onclick="openMapLibraryModal()" title="Upload Train Maps" aria-label="Upload Train Maps" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-white border border-hairline text-ink hover:bg-softpill">
                   <i data-lucide="map" class="w-3.5 h-3.5"></i>
                 </button>
@@ -822,15 +831,6 @@
                 <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only w-8 h-8 rounded-full items-center justify-center shrink-0 transition bg-softpill text-ink">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <details id="itin-add" class="relative admin-only">
-                  <summary title="Add" aria-label="Add" class="list-none inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-bold text-xs cursor-pointer transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add</span>
-                  </summary>
-                  <div class="absolute right-0 top-10 z-30 w-40 p-1.5 rounded-2xl bg-white border border-hairline shadow-xl">
-                    <button type="button" onclick="this.closest('details').open=false; openActivityModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Activity</button>
-                    <button type="button" onclick="this.closest('details').open=false; openDayFormModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-softpill text-xs font-semibold text-ink">Add Day</button>
-                  </div>
-                </details>
               </div>
             </div>
 
@@ -926,11 +926,11 @@
             </div>
           </div>
           <div class="flex items-center justify-end gap-2 shrink-0 flex-wrap">
-            <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-back-btn">
-              <i data-lucide="share" class="w-4 h-4"></i>
-            </button>
             <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
+            </button>
+            <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-back-btn">
+              <i data-lucide="share" class="w-4 h-4"></i>
             </button>
             <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit Checklist" aria-label="Edit Checklist" class="pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -993,11 +993,11 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openBudgetSettingsModal()" title="Budget Settings" aria-label="Budget Settings" class="edit-only pv-back-btn">
-              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            </button>
             <button type="button" onclick="openExpenseModal()" class="admin-only pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Expense</span>
+            </button>
+            <button type="button" onclick="openBudgetSettingsModal()" title="Budget Settings" aria-label="Budget Settings" class="edit-only pv-back-btn">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </button>
             <button type="button" data-pen=".pv-tab-panel" onclick="pvEdit(this)" title="Edit" aria-label="Edit" class="admin-only pv-back-btn">
               <i data-lucide="pencil" class="w-4 h-4"></i>

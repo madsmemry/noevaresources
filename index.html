@@ -927,6 +927,9 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <button type="button" id="ck-export-btn" onclick="exportChecklistToNotes()" title="Export Checklist to Notes" aria-label="Export Checklist to Notes" class="pv-sec-pill">
+              <i data-lucide="share" class="w-3.5 h-3.5"></i><span>Notes</span>
+            </button>
             <button type="button" id="ck-add-btn" onclick="openChecklistModal()" class="pv-add-pill">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Add Item</span>
             </button>
@@ -13233,6 +13236,96 @@
     function toggleChecklistGroup(cat) {
       window._ckCollapsed[cat] = !window._ckCollapsed[cat];
       renderChecklist();
+    }
+
+    function buildChecklistNotesText() {
+      const allItems = appState.checklist || [];
+      const items = selectedChecklistCat === 'All'
+        ? allItems
+        : allItems.filter(i => ((i.group || 'Other').trim() || 'Other') === selectedChecklistCat);
+      if (!items.length) return '';
+
+      const done = getChecklistDone();
+      const doneCnt = items.filter(i => done[i.id]).length;
+      const tripTitle = (appState.meta?.heroTitle || 'Trip').trim();
+      const scope = selectedChecklistCat === 'All' ? 'Packing Checklist' : `${selectedChecklistCat} Checklist`;
+
+      const preferredOrder = ['Documents', 'Money', 'Health', 'Electronics', 'Clothing', 'Toiletries', 'Before You Leave'];
+      const groupedMap = new Map();
+      items.forEach(item => {
+        const g = (item.group || 'Other').trim() || 'Other';
+        if (!groupedMap.has(g)) groupedMap.set(g, []);
+        groupedMap.get(g).push(item);
+      });
+      const orderedGroups = [...groupedMap.keys()].sort((a, b) => {
+        if (a === 'Other' && b !== 'Other') return 1;
+        if (b === 'Other' && a !== 'Other') return -1;
+        const ia = preferredOrder.indexOf(a);
+        const ib = preferredOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+      const lines = [
+        `${tripTitle} — ${scope}`,
+        `Progress: ${doneCnt}/${items.length} done`,
+        ''
+      ];
+
+      orderedGroups.forEach(grp => {
+        lines.push(grp.toUpperCase());
+        (groupedMap.get(grp) || []).forEach(item => {
+          const mark = done[item.id] ? '☑' : '☐';
+          const notePart = item.note ? ` — ${item.note}` : '';
+          lines.push(`${mark} ${item.text}${notePart}`);
+        });
+        lines.push('');
+      });
+
+      return lines.join('\n').trim();
+    }
+
+    async function exportChecklistToNotes() {
+      const text = buildChecklistNotesText();
+      if (!text) {
+        showToast('Add some checklist items first');
+        return;
+      }
+      const title = `${(appState.meta?.heroTitle || 'Trip').trim()} — Checklist`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text });
+          showToast('Shared to Notes!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('Checklist copied — paste into your Notes app!');
+          return;
+        }
+      } catch (e) {}
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Checklist copied — paste into your Notes app!');
+      } catch (e) {
+        showToast('Could not copy checklist');
+      }
+      document.body.removeChild(ta);
     }
 
     function setChecklistCategory(cat) {

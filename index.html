@@ -15567,7 +15567,7 @@
               <div class="font-display font-extrabold text-xs sm:text-sm text-ink">Family Wallets (${fw.members.length})</div>
               <div class="text-[11px] text-muted">Tap your name to view &amp; log your own spendings</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">${isAdmin ? 'Auto-synced from Trip Banner' : 'No login needed'}</span>
+            ${isAdmin ? `<span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">Auto-synced from Trip Banner</span>` : ''}
           </div>
           <div class="flex items-center gap-2 min-w-0">
             <button type="button" onclick="scrollFamilyWallets(-240)" aria-label="Scroll members left"

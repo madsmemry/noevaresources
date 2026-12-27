@@ -11286,15 +11286,16 @@
                       const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
                       const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
                       const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
-                      const pillColor = normalizeLineColor((tr.transferSteps && tr.transferSteps[0]?.lineColor) || tr.lineColor) || getTransitLineVisual(tr.line).bg;
+                      const lineColors = getTrainLineColors(tr);
+                      const dotsHtml = lineColors.map(c => `<span class="w-3 h-3 rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(c)};"></span>`).join('');
                       return `
-                      <div class="inline-flex items-center rounded-full bg-ink text-white overflow-hidden text-[11px]">
-                        <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-white/10 transition font-semibold">
-                          <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/25" style="background:${esc(pillColor)};"></span>
+                      <div class="inline-flex items-center rounded-full bg-white text-ink border border-hairline shadow-2xs overflow-hidden text-[11px]">
+                        <button onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center gap-1.5 hover:bg-canvas transition font-semibold">
+                          <span class="inline-flex items-center gap-1 shrink-0">${dotsHtml}</span>
                           <span>${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</span>
                         </button>
                         ${showMapBtn ? `
-                          <button onclick="${mapClickFn}" class="px-2.5 py-1.5 bg-lime text-ink font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
+                          <button onclick="${mapClickFn}" class="px-2.5 py-1.5 bg-lime text-ink border-l border-hairline font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
                             <i data-lucide="map" class="w-3 h-3"></i> Map
                           </button>
                         ` : ''}
@@ -11412,6 +11413,18 @@
       if (/^rgba?\(\s*[\d.%\s,/]+\)$/i.test(s) && (!window.CSS || CSS.supports('color', s))) return s;
       if (/^hsla?\(\s*[\d.%a-z\s,/]+\)$/i.test(s) && (!window.CSS || CSS.supports('color', s))) return s;
       return '';
+    }
+
+    function getTrainLineColors(tr) {
+      if (!tr) return ['#0284C7'];
+      const steps = (tr.transferSteps || []).filter(x => x && (x.line || x.from || x.to));
+      if (steps.length) {
+        return steps.map(st => normalizeLineColor(st.lineColor) || getTransitLineVisual(st.line).bg);
+      }
+      if (String(tr.line || '').includes('→')) {
+        return String(tr.line).split('→').map(part => getTransitLineVisual(part.trim()).bg);
+      }
+      return [normalizeLineColor(tr.lineColor) || getTransitLineVisual(tr.line).bg];
     }
 
     function renderLineColorPickerHtml(currentColor, inputAttr) {
@@ -11862,29 +11875,36 @@
       return groups;
     }
 
+    function selectSingleTrainLink(cb) {
+      if (!cb || !cb.checked) return;
+      document.querySelectorAll('input[name="tr-link"]').forEach(el => {
+        if (el !== cb) el.checked = false;
+      });
+    }
+
     function openLinkTrainModal(dayId, actId) {
       if (!requireAdmin()) return;
       const day = appState.days.find(d => d.id === dayId);
       const act = day?.activities.find(a => a.id === actId);
       if (!act) return;
       _linkPickerCtx = { dayId, actId };
-      const linked = new Set(_pickerPendingLinks || act.trainIds || []);
+      const linked = new Set((_pickerPendingLinks || act.trainIds || []).slice(0, 1));
       _pickerPendingLinks = null;
       const freshReturnId = window._justCreatedReturnId || '';
       window._justCreatedReturnId = '';
 
       const renderRow = (tr, isMirror = false, inPair = false) => {
         const mapCount = (tr.mapFile ? 1 : 0) + (tr.transferSteps || []).filter(x => x && x.mapFile).length;
-        const dotColor = normalizeLineColor((tr.transferSteps && tr.transferSteps[0]?.lineColor) || tr.lineColor) || getTransitLineVisual(tr.line).bg;
+        const rowDotsHtml = getTrainLineColors(tr).map(c => `<span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(c)};"></span>`).join('');
         const isFresh = freshReturnId && tr.id === freshReturnId;
         const rowPad = inPair ? 'px-3 py-2.5' : 'p-3 rounded-2xl bg-canvas border border-hairline hover:border-ink';
         const rowBg = inPair ? (isFresh ? 'bg-lime/25' : 'hover:bg-white/60') : '';
         return `
           <label ${isFresh ? 'id="tr-fresh-return"' : ''} class="flex items-start gap-2.5 cursor-pointer transition ${rowPad} ${rowBg}">
-            <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink shrink-0" />
+            <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} onchange="selectSingleTrainLink(this)" class="mt-0.5 accent-ink shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="flex items-start gap-1.5">
-                ${inPair ? `<span class="mt-[1px] shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="w-2.5 h-2.5 mt-[3px] rounded-full shrink-0" style="background:${esc(dotColor)};"></span>`}
+                ${inPair ? `<span class="mt-[1px] shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="inline-flex items-center gap-1 mt-[3px] shrink-0">${rowDotsHtml}</span>`}
                 <span class="font-display font-bold text-ink leading-snug min-w-0 flex-1">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</span>
               </div>
               ${!inPair ? `<div class="text-[11px] text-muted mt-0.5">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(tr.fare)}` : ''}</div>` : ''}
@@ -11912,12 +11932,12 @@
           <div class="max-h-72 overflow-y-auto space-y-2.5 pr-1">
             ${groups.map(({ primary, mirror }) => {
               if (!mirror) return renderRow(primary, false, false);
-              const dotColor = normalizeLineColor((primary.transferSteps && primary.transferSteps[0]?.lineColor) || primary.lineColor) || getTransitLineVisual(primary.line).bg;
+              const pairDotsHtml = getTrainLineColors(primary).map(c => `<span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/10" style="background:${esc(c)};"></span>`).join('');
               return `
                 <div class="rounded-2xl bg-canvas border border-hairline overflow-hidden hover:border-forest/60 transition">
                   <div class="px-3 py-1.5 bg-softpill/75 border-b border-hairline flex items-center justify-between gap-2 text-[10.5px]">
                     <span class="inline-flex items-center gap-1.5 font-display font-bold text-ink min-w-0 truncate">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(dotColor)};"></span>
+                      <span class="inline-flex items-center gap-1 shrink-0">${pairDotsHtml}</span>
                       <span class="truncate">${esc(primary.line)}</span>
                     </span>
                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-muted shrink-0">
@@ -11934,7 +11954,7 @@
           </div>
           <div class="flex items-center justify-between gap-2 pt-2">
             <button type="button" onclick="openTrainModalFromPicker('')" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">+ New Train Route</button>
-            <button type="submit" class="px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs">Save Linked Trains</button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs">Save Train Route</button>
           </div>
         </form>
       `);
@@ -11948,7 +11968,7 @@
       const day = appState.days.find(d => d.id === dayId);
       const act = day?.activities.find(a => a.id === actId);
       if (!act) return;
-      act.trainIds = Array.from(e.target.querySelectorAll('input[name="tr-link"]:checked')).map(cb => cb.value);
+      act.trainIds = Array.from(e.target.querySelectorAll('input[name="tr-link"]:checked')).slice(0, 1).map(cb => cb.value);
       persist();
       renderItinerary();
       lucide.createIcons();
@@ -12418,7 +12438,7 @@
     let _pickerPendingLinks = null;
 
     function pickerSelection() {
-      return Array.from(document.querySelectorAll('input[name="tr-link"]:checked')).map(cb => cb.value);
+      return Array.from(document.querySelectorAll('input[name="tr-link"]:checked')).slice(0, 1).map(cb => cb.value);
     }
     // Makes a return copy of a saved route (from/to swapped; transfer legs reversed) right after the original.
     function normStationName(v) {
@@ -13052,7 +13072,7 @@
         appState.trains.push(obj);
       }
       const back = _returnToPicker;
-      if (back && !trainId) _pickerPendingLinks = (_pickerPendingLinks || []).concat(obj.id);
+      if (back && !trainId) _pickerPendingLinks = [obj.id];
       persist();
       renderTrains();
       if (currentView === 'itinerary' || (currentView === 'home' && currentHomeTab === 'itinerary')) renderItinerary();

@@ -11883,9 +11883,9 @@
           <label ${isFresh ? 'id="tr-fresh-return"' : ''} class="flex items-start gap-2.5 cursor-pointer transition ${rowPad} ${rowBg}">
             <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink shrink-0" />
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${inPair ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(dotColor)};"></span>`}
-                <span class="font-display font-bold text-ink">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</span>
+              <div class="flex items-start gap-1.5">
+                ${inPair ? `<span class="mt-[1px] shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="w-2.5 h-2.5 mt-[3px] rounded-full shrink-0" style="background:${esc(dotColor)};"></span>`}
+                <span class="font-display font-bold text-ink leading-snug min-w-0 flex-1">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</span>
               </div>
               ${!inPair ? `<div class="text-[11px] text-muted mt-0.5">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(tr.fare)}` : ''}</div>` : ''}
               ${mapCount ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">${mapCount > 1 ? mapCount + ' maps attached' : 'Map attached'}</div>` : ''}

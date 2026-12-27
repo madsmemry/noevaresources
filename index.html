@@ -11844,6 +11844,24 @@
       showToast(idx >= 0 ? 'Transfer map removed' : 'Train map removed');
     }
 
+    function groupTrainRoutesWithReturn(trains, linkedSet) {
+      const used = new Set();
+      const groups = [];
+      for (const tr of (trains || [])) {
+        if (used.has(tr.id)) continue;
+        used.add(tr.id);
+        const ret = findReturnRoute(tr);
+        const mirror = (ret && !used.has(ret.id)) ? ret : null;
+        if (mirror) used.add(mirror.id);
+        const hasLinked = !!(linkedSet && (linkedSet.has(tr.id) || (mirror && linkedSet.has(mirror.id))));
+        groups.push({ primary: tr, mirror, hasLinked });
+      }
+      if (linkedSet && linkedSet.size) {
+        groups.sort((a, b) => (b.hasLinked ? 1 : 0) - (a.hasLinked ? 1 : 0));
+      }
+      return groups;
+    }
+
     function openLinkTrainModal(dayId, actId) {
       if (!requireAdmin()) return;
       const day = appState.days.find(d => d.id === dayId);
@@ -11852,6 +11870,35 @@
       _linkPickerCtx = { dayId, actId };
       const linked = new Set(_pickerPendingLinks || act.trainIds || []);
       _pickerPendingLinks = null;
+      const freshReturnId = window._justCreatedReturnId || '';
+      window._justCreatedReturnId = '';
+
+      const renderRow = (tr, isMirror = false, inPair = false) => {
+        const mapCount = (tr.mapFile ? 1 : 0) + (tr.transferSteps || []).filter(x => x && x.mapFile).length;
+        const dotColor = normalizeLineColor((tr.transferSteps && tr.transferSteps[0]?.lineColor) || tr.lineColor) || getTransitLineVisual(tr.line).bg;
+        const isFresh = freshReturnId && tr.id === freshReturnId;
+        const rowPad = inPair ? 'px-3 py-2.5' : 'p-3 rounded-2xl bg-canvas border border-hairline hover:border-ink';
+        const rowBg = inPair ? (isFresh ? 'bg-lime/25' : 'hover:bg-white/60') : '';
+        return `
+          <label ${isFresh ? 'id="tr-fresh-return"' : ''} class="flex items-start gap-2.5 cursor-pointer transition ${rowPad} ${rowBg}">
+            <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${inPair ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(dotColor)};"></span>`}
+                <span class="font-display font-bold text-ink">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</span>
+              </div>
+              ${!inPair ? `<div class="text-[11px] text-muted mt-0.5">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(tr.fare)}` : ''}</div>` : ''}
+              ${mapCount ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">${mapCount > 1 ? mapCount + ' maps attached' : 'Map attached'}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${inPair || hasReturnRoute(tr) ? '' : `<button type="button" onclick="event.preventDefault(); reverseTrain('${tr.id}', true)" title="Create return route (swap from / to)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center transition"><i data-lucide="repeat" class="w-3 h-3"></i></button>`}
+              <button type="button" onclick="event.preventDefault(); openTrainModalFromPicker('${tr.id}')" title="Edit route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center transition"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+              <button type="button" onclick="event.preventDefault(); deleteTrainFromPicker('${tr.id}')" title="Delete route" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center transition"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            </div>
+          </label>`;
+      };
+
+      const groups = groupTrainRoutesWithReturn(appState.trains, linked);
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
@@ -11862,22 +11909,28 @@
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveLinkedTrains(event, '${dayId}', '${actId}')" class="space-y-3 text-xs">
-          <div class="max-h-64 overflow-y-auto space-y-2 pr-1">
-            ${[...appState.trains].sort((a, b) => (linked.has(b.id) ? 1 : 0) - (linked.has(a.id) ? 1 : 0)).map(tr => `
-              <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline cursor-pointer hover:border-ink">
-                <input type="checkbox" name="tr-link" value="${tr.id}" ${linked.has(tr.id) ? 'checked' : ''} class="mt-0.5 accent-ink" />
-                <div class="min-w-0 flex-1">
-                  <div class="font-display font-bold text-ink">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</div>
-                  <div class="text-[11px] text-muted">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})</div>
-                  ${(() => { const n = (tr.mapFile ? 1 : 0) + (tr.transferSteps || []).filter(x => x && x.mapFile).length; return n ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">${n > 1 ? n + ' maps attached' : 'Map attached'}</div>` : ''; })()}
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  ${hasReturnRoute(tr) ? '' : `<button type="button" onclick="event.preventDefault(); reverseTrain('${tr.id}', true)" title="Create return route (swap from / to)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center"><i data-lucide="repeat" class="w-3 h-3"></i></button>`}
-                  <button type="button" onclick="event.preventDefault(); openTrainModalFromPicker('${tr.id}')" title="Edit route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                  <button type="button" onclick="event.preventDefault(); deleteTrainFromPicker('${tr.id}')" title="Delete route" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                </div>
-              </label>
-            `).join('')}
+          <div class="max-h-72 overflow-y-auto space-y-2.5 pr-1">
+            ${groups.map(({ primary, mirror }) => {
+              if (!mirror) return renderRow(primary, false, false);
+              const dotColor = normalizeLineColor((primary.transferSteps && primary.transferSteps[0]?.lineColor) || primary.lineColor) || getTransitLineVisual(primary.line).bg;
+              return `
+                <div class="rounded-2xl bg-canvas border border-hairline overflow-hidden hover:border-forest/60 transition">
+                  <div class="px-3 py-1.5 bg-softpill/75 border-b border-hairline flex items-center justify-between gap-2 text-[10.5px]">
+                    <span class="inline-flex items-center gap-1.5 font-display font-bold text-ink min-w-0 truncate">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(dotColor)};"></span>
+                      <span class="truncate">${esc(primary.line)}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-muted shrink-0">
+                      <i data-lucide="arrow-left-right" class="w-3 h-3 text-forest"></i>
+                      <span>${esc(primary.stops)} • ${esc(primary.duration)}${primary.fare ? ` • ${esc(primary.fare)}` : ''}</span>
+                    </span>
+                  </div>
+                  <div class="divide-y divide-dashed divide-hairline">
+                    ${renderRow(primary, false, true)}
+                    ${renderRow(mirror, true, true)}
+                  </div>
+                </div>`;
+            }).join('')}
           </div>
           <div class="flex items-center justify-between gap-2 pt-2">
             <button type="button" onclick="openTrainModalFromPicker('')" class="px-3.5 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs">+ New Train Route</button>
@@ -11885,6 +11938,9 @@
           </div>
         </form>
       `);
+      if (freshReturnId) {
+        setTimeout(() => document.getElementById('tr-fresh-return')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
     }
 
     function saveLinkedTrains(e, dayId, actId) {
@@ -12462,6 +12518,7 @@
       }
       const i = appState.trains.findIndex(t => t.id === trainId);
       appState.trains.splice(i + 1, 0, copy);
+      window._justCreatedReturnId = copy.id;
       const back = fromPicker ? _linkPickerCtx : null;
       if (back) _pickerPendingLinks = pickerSelection();
       persist();

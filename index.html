@@ -11659,24 +11659,30 @@
 
         const pfBadges = [];
         if (prevArrPf) {
-          pfBadges.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-hairline text-[10px] font-display font-bold text-muted">Arrive ${esc(prevArrPf)}</span>`);
+          pfBadges.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-hairline text-[10px] font-display font-bold text-muted whitespace-nowrap">Arrive ${esc(prevArrPf)}</span>`);
         }
         if (depPf) {
-          pfBadges.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-softpill border border-[#CFE0C5] text-[10px] font-display font-extrabold text-forest">${i > 0 ? 'Depart ' : ''}${esc(depPf)}</span>`);
+          pfBadges.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-softpill border border-[#CFE0C5] text-[10px] font-display font-extrabold text-forest whitespace-nowrap">${i > 0 ? 'Depart ' : ''}${esc(depPf)}</span>`);
         }
+
+        const isDualPlatform = pfBadges.length > 1;
+        const stationHeaderHtml = isDualPlatform
+          ? `<div class="font-display font-extrabold text-[14px] text-ink leading-tight">${esc(leg.from)}</div>
+             <div class="flex flex-nowrap items-center gap-1.5 mt-1 overflow-x-auto no-scrollbar">${pfBadges.join('')}</div>`
+          : `<div class="flex flex-wrap items-center gap-1.5">
+               <span class="font-display font-extrabold text-[14px] text-ink leading-tight">${esc(leg.from)}</span>
+               ${pfBadges.join('')}
+             </div>`;
 
         return `
           <!-- Departure / Transfer Station Node -->
-          <div class="grid grid-cols-[24px_1fr] gap-3 items-center">
-            <div class="flex justify-center">
+          <div class="grid grid-cols-[24px_1fr] gap-3 ${isDualPlatform ? 'items-start' : 'items-center'}">
+            <div class="flex justify-center ${isDualPlatform ? 'mt-0.5' : ''}">
               <span class="w-4 h-4 rounded-full border-2 border-forest bg-canvas block z-10"></span>
             </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-display font-extrabold text-[14px] text-ink leading-tight">${esc(leg.from)}</span>
-                ${pfBadges.join('')}
-              </div>
-              ${i > 0 ? `<div class="text-[11px] text-muted font-medium mt-0.5">Transfer to ${esc(leg.line)}</div>` : ''}
+            <div class="min-w-0">
+              ${stationHeaderHtml}
+              ${i > 0 ? `<div class="text-[11px] text-muted font-medium mt-1">Transfer to ${esc(leg.line)}</div>` : ''}
             </div>
           </div>
 

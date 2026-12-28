@@ -5359,7 +5359,156 @@
 
         const tableTrips = list.slice(0, 4);
 
-        const hx = hxCards(list);
+        // Left Bottom Card: Document & Passport Readiness Status (no raw numbers exposed on dashboard)
+        const docEntries = userDocs
+          .map(doc => ({ doc, st: evaluateDocumentStatus(doc, list) }))
+          .sort((a, b) => a.st.urgency - b.st.urgency);
+        const docValidCnt = docEntries.filter(x => x.st.status === 'valid').length;
+        const docAlertCnt = docEntries.filter(x => x.st.urgency <= 2).length;
+        const topDocEntries = docEntries.slice(0, 3);
+
+        const docReadinessCardHtml = `
+          <div class="white-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div class="card-head" style="margin-bottom:12px;">
+                <div>
+                  <div class="card-title">Document Readiness</div>
+                  <div class="card-sub">${docEntries.length
+                    ? `${docEntries.length} saved · ${docAlertCnt ? `${docAlertCnt} need${docAlertCnt === 1 ? 's' : ''} attention` : 'All valid for travel'}`
+                    : '6-month passport &amp; visa check'}</div>
+                </div>
+                <button type="button" class="card-link" onclick="trGo('vault')">Doc Vault</button>
+              </div>
+
+              ${docEntries.length ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                  <div style="padding:9px 12px;border-radius:14px;background:#F3F8EE;border:1px solid #DCE8D1;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">Valid</span>
+                    <span style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;color:#166534;">${docValidCnt}</span>
+                  </div>
+                  <div style="padding:9px 12px;border-radius:14px;background:${docAlertCnt ? '#FEF2F2' : '#F3F8EE'};border:1px solid ${docAlertCnt ? '#FECACA' : '#DCE8D1'};display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span style="font-size:0.72rem;font-weight:700;color:${docAlertCnt ? '#B91C1C' : 'var(--muted)'};">Alerts</span>
+                    <span style="font-family:var(--font-display);font-weight:800;font-size:0.95rem;color:${docAlertCnt ? '#B91C1C' : 'var(--forest)'};">${docAlertCnt}</span>
+                  </div>
+                </div>
+
+                <div class="mini-task-list">
+                  ${topDocEntries.map(({ doc, st }) => `
+                    <button type="button" class="mini-task-item" onclick="trGo('vault')" style="padding:10px 12px;">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${st.dotCls}"></span>
+                        <div style="min-width:0;flex:1;">
+                          <div class="truncate" style="font-family:var(--font-display);font-weight:700;font-size:0.8rem;color:var(--ink);">${esc(doc.title)}</div>
+                          <div class="truncate" style="font-size:0.68rem;color:var(--muted);margin-top:1px;">${esc(doc.type)} · ${esc(st.sub)}</div>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${st.cls}">${esc(st.label)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div style="text-align:center;padding:24px 12px;border-radius:18px;background:#F7FAF4;border:1px dashed #D4E1C8;">
+                  <div style="width:40px;height:40px;border-radius:13px;background:#EAF2E3;color:var(--forest);display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                  </div>
+                  <div style="font-family:var(--font-display);font-weight:700;font-size:0.82rem;color:var(--ink);">No documents added yet</div>
+                  <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Add passports &amp; visas to check 6-month travel rules.</div>
+                  <button type="button" onclick="trGo('vault')"
+                    style="margin-top:10px;padding:7px 14px;border-radius:999px;border:0;background:var(--forest);color:var(--lime);font-family:var(--font-display);font-weight:800;font-size:0.72rem;cursor:pointer;">
+                    Open Doc Vault
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        // Right Bottom Card: Passport Stamps & World Explorer
+        const stampCountriesMap = {};
+        const explorerCitiesSet = new Set();
+        list.forEach(t => {
+          const code = (t.countryCode || '').toLowerCase();
+          const label = t.country || WORLD_COUNTRIES_COORDS[code]?.label || code.toUpperCase();
+          if (code || label) {
+            stampCountriesMap[code || label] = {
+              code,
+              label,
+              coords: WORLD_COUNTRIES_COORDS[code] || null
+            };
+          }
+          (t.cities || []).forEach(c => {
+            if (c && c.name) explorerCitiesSet.add(c.name.trim().toLowerCase());
+          });
+        });
+        const visitedList = Object.values(stampCountriesMap);
+        const visitedPins = visitedList.filter(v => v.coords).map(v => ({ ...v.coords, code: v.code }));
+        const explorerWorldPct = visitedList.length ? Math.max(1, Math.round((visitedList.length / 195) * 100)) : 0;
+
+        const worldExplorerCardHtml = `
+          <div class="white-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div class="card-head" style="margin-bottom:0;">
+              <div>
+                <div class="card-title">Passport Stamps &amp; World Explorer</div>
+                <div class="card-sub">${visitedList.length} countr${visitedList.length === 1 ? 'y' : 'ies'} · ${explorerCitiesSet.size} cit${explorerCitiesSet.size === 1 ? 'y' : 'ies'} · ${explorerWorldPct}% of the world</div>
+              </div>
+              <button type="button" class="card-link" onclick="trGo('map')">Open Map</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <!-- Left: Circular Passport Stamps + Quick Counts -->
+              <div class="sm:col-span-7 flex flex-col justify-between gap-3 min-w-0">
+                <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 px-0.5">
+                  ${visitedList.length ? visitedList.slice(0, 5).map((v, idx) => `
+                    <button type="button" onclick="trGo('map')" title="${esc(v.label)}"
+                      style="flex:none;width:68px;height:68px;border-radius:50%;border:2px solid ${idx % 2 === 1 ? '#9A4B2F' : '#1B3B2B'};outline:1px dashed ${idx % 2 === 1 ? '#9A4B2F' : '#1B3B2B'};outline-offset:-6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transform:rotate(${idx % 2 === 1 ? '6deg' : '-6deg'});background:#FBFCF8;cursor:pointer;">
+                      ${/^[a-z]{2}$/.test(v.code)
+                        ? `<img src="https://flagcdn.com/w80/${esc(v.code)}.png" alt="${esc(v.label)}" style="width:28px;height:20px;object-fit:cover;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.16);" />`
+                        : `<i data-lucide="map-pin" class="w-4 h-4 text-[#1B3B2B]"></i>`}
+                      <span style="font-family:var(--font-display);font-size:0.56rem;font-weight:800;color:${idx % 2 === 1 ? '#9A4B2F' : '#1B3B2B'};max-width:52px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${esc(v.label)}</span>
+                    </button>
+                  `).join('') : ''}
+                  ${visitedList.length < 4 ? `
+                    <button type="button" onclick="openTemplateChoiceModal(currentUser)" title="Add a trip to earn a stamp"
+                      style="flex:none;width:68px;height:68px;border-radius:50%;border:2px dashed #B9C8AE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#F7FAF4;color:var(--muted);cursor:pointer;">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span style="font-family:var(--font-display);font-size:0.55rem;font-weight:800;">New Stamp</span>
+                    </button>
+                  ` : ''}
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+                  <div style="padding:8px 10px;border-radius:14px;background:#F5F9F1;border:1px solid #E4ECE0;text-align:center;">
+                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.98rem;color:var(--ink);line-height:1.1;">${visitedList.length}</div>
+                    <div style="font-size:0.65rem;font-weight:600;color:var(--muted);margin-top:2px;">Countries</div>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:14px;background:#F5F9F1;border:1px solid #E4ECE0;text-align:center;">
+                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.98rem;color:var(--ink);line-height:1.1;">${explorerCitiesSet.size}</div>
+                    <div style="font-size:0.65rem;font-weight:600;color:var(--muted);margin-top:2px;">Cities</div>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:14px;background:var(--forest);text-align:center;">
+                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.98rem;color:var(--lime);line-height:1.1;">${explorerWorldPct}%</div>
+                    <div style="font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.78);margin-top:2px;">World</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Interactive Mini World Map Preview -->
+              <div class="sm:col-span-5">
+                <button type="button" onclick="trGo('map')" aria-label="Open World Map"
+                  style="position:relative;width:100%;height:132px;border-radius:18px;overflow:hidden;border:1px solid #DCE8D1;background:linear-gradient(180deg,#F5F9F1 0%,#E8F1E1 100%);display:block;cursor:pointer;padding:0;">
+                  ${buildWorldMapBaseSvg(visitedPins, true)}
+                  ${visitedPins.map(mp => `
+                    <span class="home-map-pin-dot" style="left:${mp.x}%;top:${mp.y}%;" title="${esc(mp.label)}"></span>
+                  `).join('')}
+                  <span style="position:absolute;right:8px;bottom:8px;padding:4px 9px;border-radius:999px;background:var(--forest);color:var(--lime);font-family:var(--font-display);font-size:0.64rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;box-shadow:0 4px 12px rgba(27,59,43,0.22);">
+                    <span>Explore</span>
+                    <i data-lucide="arrow-up-right" style="width:11px;height:11px;"></i>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
         bodyBox.innerHTML = `
           <!-- Mobile-only Header (Hidden on Desktop where Sidebar shows Avatar) -->
           <div class="home-top-row home-mobile-header">
@@ -5523,8 +5672,8 @@
             </section>
 
             <section class="bot-row">
-              ${hx.know}
-              ${hx.fact}
+              ${docReadinessCardHtml}
+              ${worldExplorerCardHtml}
             </section>
           </div>
         `;

@@ -1117,28 +1117,29 @@
           </div>
         </div>
 
-        <!-- Search Input + Source Tabs -->
-        <div class="space-y-3">
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="places-search-input" type="search" oninput="renderPlaces()"
-              placeholder="Search places, day, area, halal, grocer, Pokémon..."
-              class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-hairline focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink shadow-2xs" />
-            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces();"
-              aria-label="Clear search"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
+        <!-- Unified Toolbar: Search + Source Segment + Category/Sort Pills -->
+        <div class="rounded-[24px] bg-card/85 border border-hairline p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1 min-w-0">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="places-search-input" type="search" oninput="renderPlaces()"
+                placeholder="Search places, day, area, halal, tax-free..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-hairline focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink" />
+              <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces();"
+                aria-label="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="places-source-tabs" class="grid grid-cols-3 gap-1 p-1 rounded-full bg-white border border-hairline shrink-0"></div>
           </div>
 
-          <div id="places-source-tabs" class="grid grid-cols-3 gap-1.5 p-1.5 rounded-full bg-card border border-hairline"></div>
+          <!-- Category & Day-Sort Pills -->
+          <div id="place-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5"></div>
         </div>
 
-        <!-- Category Filter Pills -->
-        <div id="place-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
         <!-- Places List -->
-        <div id="places-grid-container" class="space-y-2.5"></div>
+        <div id="places-grid-container" class="space-y-3"></div>
           </div>
           </div>
 
@@ -15714,15 +15715,19 @@
 
       const itinPlaces = allItems.filter(x => x.inItinerary);
       const shortlistPlaces = allItems.filter(x => !x.inItinerary);
+      const totalCount = allItems.length;
+      const schedPct = totalCount ? Math.round((itinPlaces.length / totalCount) * 100) : 0;
+
+
 
       if (tabsEl) {
         tabsEl.innerHTML = [
           ['all', `All (${allItems.length})`],
-          ['itinerary', `In Itinerary (${itinPlaces.length})`],
+          ['itinerary', `Itinerary (${itinPlaces.length})`],
           ['shortlist', `Shortlist (${shortlistPlaces.length})`]
         ].map(([k, lbl]) => `
           <button type="button" onclick="setPlaceSourceTab('${k}')"
-            class="py-2 px-3 rounded-full font-display font-extrabold text-xs transition ${
+            class="py-1.5 px-3 rounded-full font-display font-extrabold text-[11.5px] transition whitespace-nowrap ${
               _placeSourceTab === k ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'
             }">
             ${lbl}
@@ -15740,14 +15745,14 @@
 
       if (pillsEl) {
         const sortLabel = _placeDaySort === 'asc'
-          ? 'Day: Asc ↑'
-          : (_placeDaySort === 'desc' ? 'Day: Desc ↓' : 'Sort by Day');
+          ? 'Earliest first'
+          : (_placeDaySort === 'desc' ? 'Latest first' : 'Sort by Date');
         const sortIcon = _placeDaySort === 'desc' ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide';
         const sortBtnHtml = `
           <button type="button" onclick="togglePlaceSortByDay()"
-            title="Cycle sort by Itinerary Day: Ascending → Descending → Default"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${_placeDaySort !== 'none'
-              ? 'bg-lime text-ink shadow-sm'
+            title="Sort by Date: Earliest first → Latest first → Default"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-display font-bold transition ${_placeDaySort !== 'none'
+              ? 'bg-lime text-ink shadow-xs'
               : 'bg-white border border-hairline text-forest hover:bg-softpill'}">
             <i data-lucide="${sortIcon}" class="w-3.5 h-3.5"></i>
             <span>${sortLabel}</span>
@@ -15758,8 +15763,8 @@
           const cnt = c === 'All' ? sourceFiltered.length : sourceFiltered.filter(x => x.category === c).length;
           return `
             <button type="button" onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${active
-                ? 'bg-forest text-lime shadow-sm'
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-display font-bold transition ${active
+                ? 'bg-forest text-lime shadow-xs'
                 : 'bg-white border border-hairline text-ink hover:bg-softpill'}">
               <span>${esc(c)}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/15 text-lime' : 'bg-softpill text-muted'}">${cnt}</span>
@@ -15786,7 +15791,7 @@
         filtered = [...filtered].sort((a, b) => {
           const aHas = a.earliestDay !== null;
           const bHas = b.earliestDay !== null;
-          if (aHas !== bHas) return aHas ? -1 : 1; // keep unscheduled shortlist items at the bottom
+          if (aHas !== bHas) return aHas ? -1 : 1;
           if (aHas && bHas) {
             if (a.earliestDay !== b.earliestDay) return (a.earliestDay - b.earliestDay) * dir;
             if (a.earliestTime !== b.earliestTime) return a.earliestTime.localeCompare(b.earliestTime) * dir;
@@ -15802,13 +15807,13 @@
               ? 'Link any saved place to an activity in your Itinerary and it will appear here.'
               : 'Add restaurants, grocers, cafes, or shops you want to visit, then link them to your Itinerary days.');
         gridEl.innerHTML = `
-          <div class="col-span-full rounded-[24px] bg-white card-shadow border border-hairline py-10 px-5 text-center space-y-2">
-            <div class="w-10 h-10 rounded-2xl bg-softpill text-forest mx-auto flex items-center justify-center">
+          <div class="rounded-[26px] bg-card border border-hairline py-12 px-5 text-center space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-softpill text-forest mx-auto flex items-center justify-center">
               <i data-lucide="map-pin" class="w-5 h-5"></i>
             </div>
-            <p class="font-display font-bold text-sm text-ink">${searchQuery ? 'No matching places found' : 'No places here yet'}</p>
-            <p class="text-xs text-muted max-w-sm mx-auto">${emptyMsg}</p>
-            ${isAdmin && !searchQuery ? `<button type="button" onclick="openPlaceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime text-ink font-display font-extrabold text-xs">+ Add Place</button>` : ''}
+            <p class="font-display font-extrabold text-sm text-ink">${searchQuery ? 'No matching places found' : 'No places here yet'}</p>
+            <p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">${emptyMsg}</p>
+            ${isAdmin && !searchQuery ? `<button type="button" onclick="openPlaceModal()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">+ Add Place</button>` : ''}
           </div>`;
         return;
       }
@@ -15817,35 +15822,56 @@
         const pl = item.raw;
         const th = activityTheme(item.category);
         const taxBadge = pl.tax === 'free'
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Tax-free</span>`
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Tax-free</span>`
           : (pl.tax === 'partial'
-              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Partially tax-free</span>`
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Partially tax-free</span>`
               : (pl.tax === 'not'
-                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Not tax-free</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Not tax-free</span>`
                   : ''));
-        const dayText = item.inItinerary
-          ? item.schedules.map(sc => `Day ${sc.dayNum}${sc.time ? ` · ${esc(sc.time)}` : ''}`).join(', ')
-          : 'Shortlist';
+
+        const dayBadge = item.inItinerary
+          ? item.schedules.map(sc => `
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10px]">
+                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
+              </span>`).join('')
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-extrabold text-[10px]">Shortlist</span>`;
+
         const thumbSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
+        const halalChip = item.details.find(d => /halal/i.test(d.label) && d.text);
+
         return `
-          <div class="group rounded-[20px] bg-white border border-hairline hover:border-forest/50 px-3.5 py-3 shadow-[0_4px_14px_rgba(27,59,43,0.04)] flex items-center gap-3 transition">
-            <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+          <div data-place-card class="group rounded-[22px] bg-white border border-hairline hover:border-forest/55 p-3.5 shadow-[0_6px_20px_rgba(27,59,43,0.045)] hover:shadow-[0_10px_26px_rgba(27,59,43,0.08)] flex items-center gap-3.5 transition">
+            <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" class="flex items-center gap-3.5 flex-1 min-w-0 text-left">
               ${thumbSrc
-                ? `<img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-hairline" />`
-                : `<span class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style="background:${th.bar}"><i data-lucide="${th.icon}" class="w-5 h-5"></i></span>`}
-              <div class="min-w-0 flex-1">
+                ? `<div class="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-hairline bg-softpill">
+                     <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                   </div>`
+                : `<div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border border-hairline/60" style="background:${th.bar}18; color:${th.bar}">
+                     <i data-lucide="${th.icon}" class="w-6 h-6"></i>
+                   </div>`}
+              <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-display font-extrabold text-sm text-ink truncate">${esc(item.name)}</span>
-                  <span class="px-2 py-0.5 rounded-full ${th.pill} text-[10px] font-bold">${esc(item.category)}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${th.pill} text-[10px] font-bold">
+                    <i data-lucide="${th.icon}" class="w-2.5 h-2.5"></i>
+                    <span>${esc(item.category)}</span>
+                  </span>
                   ${taxBadge}
+                  ${dayBadge}
                 </div>
-                <div class="text-[11px] text-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span class="font-semibold text-forest">${esc(dayText)}</span>
-                  ${item.where ? `<span>· ${esc(item.where)}</span>` : ''}
-                  ${item.price ? `<span>· ${esc(item.price)}</span>` : ''}
+                <h3 class="font-display font-extrabold text-sm sm:text-[15px] text-ink leading-snug truncate group-hover:text-forest transition">${esc(item.name)}</h3>
+                <div class="text-[11px] text-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  ${item.where ? `
+                    <span class="inline-flex items-center gap-1 font-medium text-ink/75">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-forest shrink-0"></i>
+                      <span>${esc(item.where)}</span>
+                    </span>` : ''}
+                  ${item.price ? `<span class="font-semibold text-forest">· ${esc(item.price)}</span>` : ''}
+                  ${halalChip ? `<span class="text-emerald-700 font-semibold">· ${esc(halalChip.label)}: ${esc(halalChip.text)}</span>` : ''}
                 </div>
               </div>
             </button>
+
             <div class="flex items-center gap-1.5 shrink-0">
               ${isAdmin ? `
                 <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
@@ -15854,12 +15880,12 @@
                 </button>` : ''}
               ${!item.inItinerary && isAdmin ? `
                 <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
-                  class="px-2.5 py-1 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[10.5px] transition">
+                  class="px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] transition">
                   Schedule
                 </button>` : ''}
-              <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" aria-label="Open place details"
-                class="w-8 h-8 rounded-full bg-card group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center transition">
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" aria-label="View place card"
+                class="w-9 h-9 rounded-full bg-softpill group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center transition">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
               </button>
             </div>
           </div>`;

@@ -15380,6 +15380,7 @@
     const PLACE_DETAIL_DEFAULTS = ['Halal status', 'Wheelchair access', 'Good for large groups'];
 
     let _placeSourceTab = 'all'; // 'all' | 'itinerary' | 'shortlist'
+    const openPlaceDetailIds = new Set();
 
     function placeDetailRowHtml(d = {}) {
       const label = d.label || '';

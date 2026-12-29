@@ -15487,6 +15487,22 @@
       const details = Array.isArray(pl.details) ? pl.details : [];
       const isModal = !!opts.isModal;
 
+      const taxLabel = pl.tax === 'free'
+        ? 'Tax-free'
+        : (pl.tax === 'partial' ? 'Partially tax-free' : (pl.tax === 'not' ? 'Not tax-free' : ''));
+      const taxPillOverImg = taxLabel
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${pl.tax === 'free' ? 'bg-emerald-500 text-white' : (pl.tax === 'partial' ? 'bg-amber-400 text-ink' : 'bg-white/90 text-ink')} font-display font-extrabold text-[10.5px] shadow-xs">
+            <i data-lucide="badge-percent" class="w-3 h-3"></i>
+            <span>${taxLabel}</span>
+          </span>`
+        : '';
+      const taxPillPlain = taxLabel
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${pl.tax === 'free' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : (pl.tax === 'partial' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-hairline text-ink')} font-display font-bold text-[10.5px]">
+            <i data-lucide="badge-percent" class="w-3 h-3"></i>
+            <span>${taxLabel}</span>
+          </span>`
+        : '';
+
       const dayPills = inItinerary
         ? schedules.map(sc => `
             <button type="button" onclick="${isModal ? 'closeModal(); ' : ''}jumpToItineraryDay('${esc(sc.dayId)}')"
@@ -15514,7 +15530,7 @@
             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline/70 text-[11px]">
               <div class="min-w-0">
                 <span class="font-bold text-ink">${esc([br.city, br.area].filter(Boolean).join(' · ') || 'Branch')}</span>
-                ${br.note ? `<span class="text-muted block text-[10.5px] truncate">${esc(br.note)}</span>` : ''}
+                ${br.note ? `<span class="text-muted block text-[10.5px]">${esc(br.note)}</span>` : ''}
               </div>
               <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-lime border border-hairline text-[10px] font-bold text-forest shrink-0 transition">
@@ -15523,8 +15539,8 @@
             </div>
           `).join('')}
         </div>` : (branches[0]?.note ? `
-          <p class="text-[11px] text-muted flex items-center gap-1">
-            <i data-lucide="clock" class="w-3 h-3 shrink-0 text-forest/70"></i>
+          <p class="text-[11px] text-muted flex items-start gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-forest/75 mt-0.5"></i>
             <span>${esc(branches[0].note)}</span>
           </p>` : '');
 
@@ -15568,12 +15584,15 @@
               <div class="relative ${isModal ? 'h-48 sm:h-56' : 'h-40'} w-full overflow-hidden bg-softpill">
                 <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full h-full object-cover ${isModal ? '' : 'group-hover:scale-[1.02] transition-transform duration-300'}" />
                 <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.28) 0%, transparent 48%, rgba(19,30,24,0.55) 100%);"></div>
-                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-ink font-display font-bold text-[10.5px] shadow-xs">
-                    <span class="w-2 h-2 rounded-full" style="background:${th.bar}"></span>
-                    <span>${esc(pl.category || 'Place')}</span>
-                  </span>
-                  <div class="flex items-center gap-1.5">
+                <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-ink font-display font-bold text-[10.5px] shadow-xs">
+                      <span class="w-2 h-2 rounded-full" style="background:${th.bar}"></span>
+                      <span>${esc(pl.category || 'Place')}</span>
+                    </span>
+                    ${taxPillOverImg}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
                     ${editBtnHtml}
                     ${closeBtnHtml}
                   </div>
@@ -15584,12 +15603,13 @@
                 </div>
               </div>
             ` : `
-              <div class="px-4 pt-4 pb-1 flex items-center justify-between gap-2">
+              <div class="px-4 pt-4 pb-1 flex items-start justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} font-display font-bold text-[10.5px]">
                     <i data-lucide="${th.icon}" class="w-3 h-3"></i>
                     <span>${esc(pl.category || 'Place')}</span>
                   </span>
+                  ${taxPillPlain}
                   ${dayPills}
                   ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
                 </div>
@@ -15759,7 +15779,8 @@
         const schedText = item.schedules.map(sc => `day ${sc.dayNum} ${sc.dayDate} ${sc.time} ${sc.actTitle}`).join(' ');
         const branchText = item.branches.map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
         const detailText = item.details.map(d => `${d.label} ${d.text}`).join(' ');
-        const hay = `${item.inItinerary ? 'in itinerary' : 'shortlist'} ${schedText} ${item.name} ${item.category} ${item.where} ${branchText} ${detailText} ${item.price} ${item.notes}`.toLowerCase();
+        const taxTxt = item.raw.tax === 'free' ? 'tax-free tax free' : (item.raw.tax === 'partial' ? 'partially tax-free' : (item.raw.tax === 'not' ? 'not tax-free' : ''));
+        const hay = `${item.inItinerary ? 'in itinerary' : 'shortlist'} ${schedText} ${item.name} ${item.category} ${taxTxt} ${item.where} ${branchText} ${detailText} ${item.price} ${item.notes}`.toLowerCase();
         return hay.includes(searchQuery);
       });
 

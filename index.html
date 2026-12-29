@@ -15985,11 +15985,10 @@
     let _walletFilter = 'All';    // 'All' | 'in' | 'out' | 'Card' | 'Cash'
     let _walletSearch = '';
     let _walletHideBal = false;
-    let _splitSubTab = 'summary'; // 'summary' | 'expenses' | 'settlement'
+    let _splitSubTab = 'summary'; // 'summary' | 'expenses'
     let _splitCatFilter = 'All';
     let _splitSearch = '';
-    let _splitConvSwap = false;
-    let _splitConvVal = '';
+    let _splitFlowCtx = null;     // { memberId, dir: 'in' | 'out' } when member flow modal is open
 
     const MEMBER_AVATAR_COLORS = ['#1B3B2B', '#2E6F40', '#0F766E', '#B45309', '#4338CA', '#BE185D', '#0369A1', '#6D28D9'];
     let _activeWalletMemberId = '';
@@ -17204,38 +17203,23 @@
       };
     }
 
-    function updateQuickSplitConverter() {
-      const inp = document.getElementById('split-conv-input');
-      const out = document.getElementById('split-conv-output');
-      if (!inp || !out) return;
-      _splitConvVal = inp.value;
-      const v = parseFloat(inp.value);
-      const tc = getTripCurrencies();
-      const targetCur = _splitConvSwap ? tc.travel : tc.home;
-      if (isNaN(v) || v === 0) {
-        out.textContent = splitFmtAmt(0, targetCur);
-        return;
-      }
-      const res = _splitConvSwap
-        ? (tc.rate > 0 ? v / tc.rate : convertTripMoney(v, tc.home, tc.travel))
-        : (tc.rate > 0 ? v * tc.rate : convertTripMoney(v, tc.travel, tc.home));
-      out.textContent = splitFmtAmt(res, targetCur);
-    }
-
-    function swapQuickSplitConverter() {
-      _splitConvSwap = !_splitConvSwap;
-      renderSplitBills();
-      lucide.createIcons();
-    }
-
     function renderSplitBills() {
       const root = document.getElementById('splitbills-content-root');
       if (!root) return;
+      if (_splitSubTab !== 'summary' && _splitSubTab !== 'expenses') _splitSubTab = 'summary';
       const fw = ensureFamilyWallets();
       const tc = getTripCurrencies();
       const curLbl = document.getElementById('splitbills-currency-label');
       if (curLbl) curLbl.textContent = toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home) ? `${tc.travel} / ${tc.home}` : tc.travel;
       root.innerHTML = renderSplitBillsHtml(fw);
+    }
+
+    function scrollToGroupBalances() {
+      _splitSubTab = 'summary';
+      renderSplitBills();
+      lucide.createIcons();
+      const el = document.getElementById('sb-group-balances');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderSplitBillsHtml(fw) {
@@ -17245,13 +17229,11 @@
       const showDual = toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home);
 
       const activeSettleList = ledger.pairwiseList.filter(p => !p.isSettled);
-      const settledPairsList = ledger.pairwiseList.filter(p => p.isSettled);
-
       const totalUnsettledHome = round2(activeSettleList.reduce((s, p) => s + Number(p.outstanding || 0), 0));
       const totalSettledHome = round2(sb.settlements.reduce((s, st) => s + Number(st.amountHome || 0), 0));
       const avgPerPerson = ledger.members.length ? round2(ledger.totalGroupHome / ledger.members.length) : 0;
 
-      // Unified Group Hero Card (General view — all members' data together)
+      // Unified Group Hero Card (all amounts auto-converted)
       const heroStatsHtml = `
         <div class="space-y-3">
           <div class="relative rounded-[26px] p-5 bg-card border border-hairline shadow-[0_10px_28px_rgba(27,59,43,0.06)] overflow-hidden">
@@ -17274,7 +17256,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="_splitSubTab='settlement'; renderSplitBills(); lucide.createIcons();"
+            <button type="button" onclick="scrollToGroupBalances()"
               class="text-left rounded-[22px] p-4 bg-white border border-hairline hover:border-amber-500/60 transition shadow-2xs">
               <div class="flex items-center gap-1.5 text-xs font-display font-bold text-amber-700">
                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
@@ -17284,7 +17266,7 @@
               <div class="text-[11px] text-muted mt-1 truncate">${activeSettleList.length ? `${activeSettleList.length} transfer${activeSettleList.length === 1 ? '' : 's'} pending` : 'Everyone settled!'}</div>
             </button>
 
-            <button type="button" onclick="_splitSubTab='settlement'; renderSplitBills(); lucide.createIcons();"
+            <button type="button" onclick="scrollToGroupBalances()"
               class="text-left rounded-[22px] p-4 bg-white border border-hairline hover:border-emerald-500/60 transition shadow-2xs">
               <div class="flex items-center gap-1.5 text-xs font-display font-bold text-emerald-700">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
@@ -17305,50 +17287,15 @@
         </div>
       `;
 
-      const convFromCur = _splitConvSwap ? tc.home : tc.travel;
-      const convToCur = _splitConvSwap ? tc.travel : tc.home;
-      const convNum = parseFloat(_splitConvVal);
-      const convOutVal = (!isNaN(convNum) && convNum !== 0)
-        ? (_splitConvSwap ? (tc.rate > 0 ? convNum / tc.rate : 0) : (tc.rate > 0 ? convNum * tc.rate : 0))
-        : 0;
-
-      const quickConvHtml = showDual ? `
-        <div class="rounded-[24px] p-4 sm:p-5 bg-white border border-hairline shadow-2xs space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-display font-extrabold text-sm text-ink">Quick Converter</span>
-            <button type="button" onclick="swapQuickSplitConverter()"
-              class="px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-forest font-display font-bold text-[11px] inline-flex items-center gap-1 transition">
-              <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
-              <span>${esc(convFromCur)} → ${esc(convToCur)}</span>
-            </button>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-canvas border border-hairline focus-within:border-forest">
-              <span class="font-display font-extrabold text-base text-forest shrink-0">${esc(convFromCur)}</span>
-              <input id="split-conv-input" type="number" step="any" min="0" value="${esc(_splitConvVal)}"
-                oninput="updateQuickSplitConverter()" placeholder="0"
-                class="w-full min-w-0 bg-transparent font-display font-extrabold text-lg text-ink outline-none" />
-            </div>
-            <div id="split-conv-output" class="font-display font-extrabold text-lg sm:text-xl text-forest text-right shrink-0 min-w-[96px]">
-              ${splitFmtAmt(convOutVal, convToCur)}
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
-            <span>Estimate: 1 ${esc(tc.travel)} = ${formatRateNum(tc.rate)} ${esc(tc.home)}</span>
-            <button type="button" onclick="openTripCurrencyModal()" class="font-bold text-forest hover:underline shrink-0">Change rate</button>
-          </div>
-        </div>
-      ` : '';
-
+      // 2 Sub-Tabs only: Summary | All Bills (Settle page removed)
       const subTabsHtml = `
-        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-full bg-card border border-hairline">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-card border border-hairline">
           ${[
             ['summary', 'Summary'],
-            ['expenses', `All Bills (${sb.expenses.length})`],
-            ['settlement', activeSettleList.length ? `Settle (${activeSettleList.length})` : 'Settlement']
+            ['expenses', `All Bills (${sb.expenses.length})`]
           ].map(([k, lbl]) => `
             <button type="button" onclick="_splitSubTab='${k}'; renderSplitBills(); lucide.createIcons();"
-              class="py-2 px-2 rounded-full font-display font-extrabold text-xs transition truncate ${_splitSubTab === k ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+              class="py-2 px-3 rounded-full font-display font-extrabold text-xs transition truncate ${_splitSubTab === k ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
               ${lbl}
             </button>
           `).join('')}
@@ -17357,27 +17304,32 @@
 
       let subBodyHtml = '';
 
-      if (_splitSubTab === 'summary') {
+      if (_splitSubTab !== 'expenses') {
         const catRanked = Object.entries(ledger.catTotalsHome).sort((a, b) => b[1] - a[1]);
         const paidRanked = [...ledger.members].sort((a, b) => (ledger.paidByMember[b.id] || 0) - (ledger.paidByMember[a.id] || 0));
 
-        // Net balance per member across the entire group (owedTo - owes)
+        // Member rows with Money In (owed to them) and Money Out (they owe) counts & totals
         const memberRows = ledger.members.map(m => {
           const share = round2(ledger.shareByMember[m.id] || 0);
           const paid = round2(ledger.paidByMember[m.id] || 0);
           const owedTo = round2(ledger.owedToMember[m.id] || 0);
           const owes = round2(ledger.memberOwes[m.id] || 0);
+          const inCount = activeSettleList.filter(p => p.toId === m.id).length;
+          const outCount = activeSettleList.filter(p => p.fromId === m.id).length;
           const net = round2(owedTo - owes);
-          return { m, share, paid, owedTo, owes, net };
-        }).sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || b.share - a.share);
+          return { m, share, paid, owedTo, owes, inCount, outCount, net };
+        }).sort((a, b) => (b.owedTo + b.owes) - (a.owedTo + a.owes) || b.share - a.share);
 
         subBodyHtml = `
-          <!-- Everyone's Balances in One Unified List -->
-          <div class="rounded-[24px] p-5 bg-white border border-hairline shadow-2xs space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
+          <!-- Group Balances with Money In & Money Out icons at every member -->
+          <div id="sb-group-balances" class="rounded-[24px] p-5 bg-white border border-hairline shadow-2xs space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
                 <h3 class="font-display font-extrabold text-base text-ink">Group Balances (${memberRows.length})</h3>
-                <p class="text-xs text-muted mt-0.5">Everyone’s share, upfront spend &amp; net status in one place.</p>
+                <p class="text-[11px] text-muted mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold"><i data-lucide="arrow-down-left" class="w-3 h-3"></i>Money In</span>
+                  <span class="inline-flex items-center gap-1 text-rose-600 font-semibold"><i data-lucide="arrow-up-right" class="w-3 h-3"></i>Money Out</span>
+                </p>
               </div>
               <button type="button" onclick="openFamilyMembersModal()"
                 class="px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-forest font-display font-bold text-[11px] shrink-0 transition">
@@ -17386,16 +17338,12 @@
             </div>
 
             <div class="divide-y divide-hairline/70 -mx-1">
-              ${memberRows.map(({ m, share, paid, net }) => {
-                let badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px] whitespace-nowrap">Settled ✓</span>`;
-                if (net >= 0.01) {
-                  badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-display font-extrabold text-[10.5px] whitespace-nowrap">+${splitFmtAmt(net, tc.home)}</span>`;
-                } else if (net <= -0.01) {
-                  badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-display font-extrabold text-[10.5px] whitespace-nowrap">-${splitFmtAmt(Math.abs(net), tc.home)}</span>`;
-                }
+              ${memberRows.map(({ m, share, paid, owedTo, owes, inCount, outCount }) => {
+                const hasIn = owedTo >= 0.01;
+                const hasOut = owes >= 0.01;
                 return `
-                  <div class="px-1 py-2.5 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="px-1 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
                       <span class="w-8 h-8 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${esc(m.color || '#1B3B2B')}">
                         ${esc((m.name || '?').charAt(0).toUpperCase())}
                       </span>
@@ -17404,11 +17352,24 @@
                         <div class="text-[11px] text-muted truncate">Share ${splitFmtAmt(share, tc.home)} · Paid ${splitFmtAmt(paid, tc.home)}</div>
                       </div>
                     </div>
+
                     <div class="flex items-center gap-1.5 shrink-0">
-                      ${badgeHtml}
-                      <button type="button" onclick="openMemberQrModal('${esc(m.id)}')" title="${m.qrDataUrl ? `View ${esc(m.name)}'s QR` : `Upload ${esc(m.name)}'s QR`}"
-                        class="w-7 h-7 rounded-full ${m.qrDataUrl ? 'bg-forest text-lime' : 'bg-canvas text-muted hover:text-ink'} border border-hairline flex items-center justify-center transition">
-                        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                      <!-- Money In: People who owe this member -->
+                      <button type="button" onclick="openMemberSplitFlowModal('${esc(m.id)}','in')"
+                        title="Money In — People who owe ${esc(m.name)} (${splitFmtAmt(owedTo, tc.home)})"
+                        aria-label="Money In for ${esc(m.name)}"
+                        class="relative h-8 ${hasIn ? 'px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'w-8 bg-canvas hover:bg-softpill text-muted/75 border-hairline'} rounded-full border inline-flex items-center justify-center gap-1 transition">
+                        <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 shrink-0"></i>
+                        ${hasIn ? `<span class="font-display font-extrabold text-[10.5px] whitespace-nowrap">${inCount}</span>` : ''}
+                      </button>
+
+                      <!-- Money Out: People this member owes -->
+                      <button type="button" onclick="openMemberSplitFlowModal('${esc(m.id)}','out')"
+                        title="Money Out — People ${esc(m.name)} owes (${splitFmtAmt(owes, tc.home)})"
+                        aria-label="Money Out for ${esc(m.name)}"
+                        class="relative h-8 ${hasOut ? 'px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'w-8 bg-canvas hover:bg-softpill text-muted/75 border-hairline'} rounded-full border inline-flex items-center justify-center gap-1 transition">
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                        ${hasOut ? `<span class="font-display font-extrabold text-[10.5px] whitespace-nowrap">${outCount}</span>` : ''}
                       </button>
                     </div>
                   </div>`;
@@ -17488,7 +17449,7 @@
             </div>
           </div>
         `;
-      } else if (_splitSubTab === 'expenses') {
+      } else {
         const q = _splitSearch.trim().toLowerCase();
         const sortedExps = [...sb.expenses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         const filteredExps = sortedExps.filter(ex => {
@@ -17562,133 +17523,175 @@
             `}
           </div>
         `;
-      } else {
-        const qrCount = fw.members.filter(m => m.qrDataUrl).length;
-        subBodyHtml = `
-          <div class="space-y-4">
-            <!-- Group Payment QRs Shortcut -->
-            <div class="rounded-[22px] p-3.5 bg-card border border-hairline space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-8 h-8 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
-                    <i data-lucide="qr-code" class="w-4 h-4"></i>
-                  </span>
-                  <div class="min-w-0">
-                    <div class="font-display font-bold text-xs text-ink truncate">Payment QRs (${qrCount}/${fw.members.length})</div>
-                    <div class="text-[11px] text-muted truncate">Tap anyone to view or upload their DuitNow / TNG QR</div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                ${fw.members.map(m => `
-                  <button type="button" onclick="openMemberQrModal('${esc(m.id)}')"
-                    class="shrink-0 px-2.5 py-1.5 rounded-full border text-[11px] font-display font-bold inline-flex items-center gap-1.5 transition ${m.qrDataUrl
-                      ? 'bg-forest text-lime border-forest'
-                      : 'bg-white text-ink border-hairline hover:border-forest'}">
-                    <span>${esc(m.name)}</span>
-                    <i data-lucide="qr-code" class="w-3 h-3"></i>
-                  </button>
-                `).join('')}
+      }
+
+      return `
+        ${heroStatsHtml}
+        ${subTabsHtml}
+        ${subBodyHtml}
+      `;
+    }
+
+    // ---- MEMBER MONEY IN / MONEY OUT MODAL (Replaces separate Settle page) ----
+    function openMemberSplitFlowModal(memberId, dir = 'in') {
+      const ledger = computeSplitLedger();
+      const sb = ensureSplitBillsState();
+      const tc = getTripCurrencies();
+      const showDual = toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home);
+      const member = ledger.memberMap[memberId];
+      if (!member) return;
+
+      const isIn = dir !== 'out';
+      _splitFlowCtx = { memberId, dir: isIn ? 'in' : 'out' };
+
+      const pendingPairs = ledger.pairwiseList.filter(p => !p.isSettled && (isIn ? p.toId === memberId : p.fromId === memberId));
+      const settledPairs = ledger.pairwiseList.filter(p => p.isSettled && (isIn ? p.toId === memberId : p.fromId === memberId));
+      const payments = [...sb.settlements].reverse().filter(st => isIn ? st.to === memberId : st.from === memberId);
+
+      const totalHome = round2(isIn ? (ledger.owedToMember[memberId] || 0) : (ledger.memberOwes[memberId] || 0));
+      const totalTravel = splitHomeToTravel(totalHome);
+
+      const inCount = ledger.pairwiseList.filter(p => !p.isSettled && p.toId === memberId).length;
+      const outCount = ledger.pairwiseList.filter(p => !p.isSettled && p.fromId === memberId).length;
+
+      openModal(`
+        <div class="space-y-4">
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-full text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0" style="background:${esc(member.color || '#1B3B2B')}">
+                ${esc((member.name || '?').charAt(0).toUpperCase())}
+              </span>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? 'Money In · Owed to' : 'Money Out · Owes others'}</span>
+                <h3 class="font-display font-extrabold text-lg text-ink truncate">${esc(member.name)}</h3>
               </div>
             </div>
+            <button type="button" onclick="_splitFlowCtx=null; closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
 
-            <!-- All Pending Settlements Across the Group -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between px-1">
-                <h3 class="font-display font-extrabold text-base text-ink">Settlement</h3>
-                <span class="text-xs font-semibold text-muted">${activeSettleList.length ? `${activeSettleList.length} pending` : 'All settled!'}</span>
+          <!-- Quick Money In | Money Out Toggle -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-canvas border border-hairline">
+            <button type="button" onclick="openMemberSplitFlowModal('${esc(memberId)}','in')"
+              class="py-2 px-3 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${isIn ? 'bg-emerald-600 text-white shadow-xs' : 'text-muted hover:text-ink'}">
+              <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+              <span>Money In${inCount ? ` (${inCount})` : ''}</span>
+            </button>
+            <button type="button" onclick="openMemberSplitFlowModal('${esc(memberId)}','out')"
+              class="py-2 px-3 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${!isIn ? 'bg-rose-600 text-white shadow-xs' : 'text-muted hover:text-ink'}">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              <span>Money Out${outCount ? ` (${outCount})` : ''}</span>
+            </button>
+          </div>
+
+          <!-- Total Summary Banner -->
+          <div class="rounded-2xl p-4 border ${isIn ? 'bg-emerald-50/75 border-emerald-200' : 'bg-rose-50/75 border-rose-200'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-display font-bold ${isIn ? 'text-emerald-800' : 'text-rose-800'}">
+                ${isIn ? `Total owed to ${esc(member.name)}` : `Total ${esc(member.name)} owes`}
               </div>
+              <div class="font-display font-extrabold text-2xl text-ink mt-0.5 leading-none">${splitFmtAmt(totalHome, tc.home)}</div>
+              ${showDual && totalHome > 0 ? `<div class="text-[11px] font-semibold text-muted mt-1">${splitFmtAmt(totalTravel, tc.travel)}</div>` : ''}
+            </div>
+            ${isIn ? `
+              <button type="button" onclick="openMemberQrModal('${esc(memberId)}')"
+                class="px-3 py-2 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-[11px] inline-flex items-center gap-1.5 shrink-0 transition">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-forest"></i>
+                <span>${member.qrDataUrl ? 'View QR' : 'Upload QR'}</span>
+              </button>
+            ` : ''}
+          </div>
 
-              ${activeSettleList.length ? activeSettleList.map(p => {
-                const fromM = ledger.memberMap[p.fromId] || { name: 'Member', color: '#1B3B2B' };
-                const toM = ledger.memberMap[p.toId] || { name: 'Member', color: '#2E6F40' };
-                const outTravel = splitHomeToTravel(p.outstanding);
-                return `
-                  <div class="rounded-[24px] bg-white border border-hairline p-4 shadow-2xs space-y-3.5">
-                    <button type="button" onclick="openSettlementDetailModal('${esc(p.fromId)}','${esc(p.toId)}')"
-                      class="w-full text-left flex items-center justify-between gap-3 group">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="flex items-center -space-x-1.5 shrink-0">
-                          <span class="w-8 h-8 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center ring-2 ring-white" style="background:${esc(fromM.color || '#1B3B2B')}">${esc(fromM.name.charAt(0).toUpperCase())}</span>
-                          <span class="w-8 h-8 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center ring-2 ring-white" style="background:${esc(toM.color || '#2E6F40')}">${esc(toM.name.charAt(0).toUpperCase())}</span>
+          <!-- People List -->
+          <div class="space-y-2.5 max-h-[44vh] overflow-y-auto pr-0.5">
+            ${pendingPairs.length ? pendingPairs.map(p => {
+              const otherId = isIn ? p.fromId : p.toId;
+              const other = ledger.memberMap[otherId] || { name: 'Member', color: '#1B3B2B' };
+              const outTravel = splitHomeToTravel(p.outstanding);
+              return `
+                <div class="rounded-2xl bg-white border border-hairline p-3.5 space-y-3 shadow-2xs">
+                  <button type="button" onclick="openSettlementDetailModal('${esc(p.fromId)}','${esc(p.toId)}')"
+                    class="w-full text-left flex items-center justify-between gap-3 group">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${esc(other.color || '#1B3B2B')}">
+                        ${esc((other.name || '?').charAt(0).toUpperCase())}
+                      </span>
+                      <div class="min-w-0">
+                        <div class="font-display font-extrabold text-sm text-ink group-hover:text-forest transition truncate">
+                          ${isIn ? `${esc(other.name)} owes ${esc(member.name)}` : `${esc(member.name)} owes ${esc(other.name)}`}
                         </div>
-                        <div class="min-w-0">
-                          <div class="font-display font-extrabold text-sm text-ink group-hover:text-forest transition truncate">
-                            ${esc(fromM.name)} pays ${esc(toM.name)}
-                          </div>
-                          <div class="text-[11px] text-muted inline-flex items-center gap-1 mt-0.5">
-                            <span>Tap to view breakdown &amp; QR</span>
-                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                          </div>
+                        <div class="text-[11px] text-muted inline-flex items-center gap-1 mt-0.5">
+                          <span>Tap to view breakdown</span>
+                          <i data-lucide="chevron-right" class="w-3 h-3"></i>
                         </div>
                       </div>
-                      <div class="text-right shrink-0">
-                        <div class="font-display font-extrabold text-base text-ink whitespace-nowrap">${splitFmtAmt(p.outstanding, tc.home)}</div>
-                        ${showDual ? `<div class="text-[11px] font-semibold text-muted whitespace-nowrap">${splitFmtAmt(outTravel, tc.travel)}</div>` : ''}
-                      </div>
-                    </button>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="font-display font-extrabold text-sm sm:text-base ${isIn ? 'text-emerald-700' : 'text-rose-700'} whitespace-nowrap">${splitFmtAmt(p.outstanding, tc.home)}</div>
+                      ${showDual ? `<div class="text-[10.5px] font-semibold text-muted whitespace-nowrap">${splitFmtAmt(outTravel, tc.travel)}</div>` : ''}
+                    </div>
+                  </button>
 
-                    ${canEditWallet() ? `
-                      <div class="flex items-center gap-2 pt-1">
-                        <button type="button" onclick="markSplitSettledFull('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
-                          class="flex-1 py-2.5 px-3 rounded-full border-2 border-forest text-forest hover:bg-forest hover:text-lime font-display font-extrabold text-xs transition">
-                          Mark as paid
-                        </button>
-                        <button type="button" onclick="openPartialSettleModal('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
-                          class="py-2.5 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition shrink-0">
-                          Part paid
-                        </button>
-                        <button type="button" onclick="openMemberQrModal('${esc(p.toId)}')" title="View ${esc(toM.name)}'s QR"
-                          class="w-10 h-10 rounded-full bg-canvas hover:bg-lime border border-hairline text-forest flex items-center justify-center shrink-0 transition">
+                  ${canEditWallet() ? `
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="markSplitSettledFull('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
+                        class="flex-1 py-2 px-3 rounded-full border-2 border-forest text-forest hover:bg-forest hover:text-lime font-display font-extrabold text-xs transition">
+                        Mark as paid
+                      </button>
+                      <button type="button" onclick="openPartialSettleModal('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
+                        class="py-2 px-3.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition shrink-0">
+                        Part paid
+                      </button>
+                      ${!isIn ? `
+                        <button type="button" onclick="openMemberQrModal('${esc(otherId)}')" title="View ${esc(other.name)}'s QR"
+                          class="w-9 h-9 rounded-full bg-canvas hover:bg-lime border border-hairline text-forest flex items-center justify-center shrink-0 transition">
                           <i data-lucide="qr-code" class="w-4 h-4"></i>
                         </button>
-                      </div>
-                    ` : ''}
-                  </div>`;
-              }).join('') : `
-                <div class="rounded-[24px] bg-white border border-hairline p-7 text-center space-y-2">
-                  <div class="w-11 h-11 rounded-2xl bg-[#DCFCE7] text-[#15803D] mx-auto flex items-center justify-center">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                  </div>
-                  <div class="font-display font-extrabold text-sm text-ink">Everyone is settled up!</div>
-                  <p class="text-xs text-muted">No outstanding balances between members right now.</p>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>`;
+            }).join('') : `
+              <div class="rounded-2xl bg-canvas border border-hairline p-6 text-center space-y-1.5">
+                <div class="w-10 h-10 rounded-2xl bg-white border border-hairline text-forest mx-auto flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                 </div>
-              `}
-            </div>
+                <div class="font-display font-bold text-sm text-ink">
+                  ${isIn ? `No one owes ${esc(member.name)} right now` : `${esc(member.name)} doesn’t owe anyone right now`}
+                </div>
+                <p class="text-[11px] text-muted">All clear in this direction.</p>
+              </div>
+            `}
 
-            ${settledPairsList.length ? `
-              <div class="space-y-2">
-                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-muted px-1">Settled Balances</h4>
-                <div class="rounded-[22px] bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
-                  ${settledPairsList.map(p => {
-                    const fromM = ledger.memberMap[p.fromId] || { name: 'Member' };
-                    const toM = ledger.memberMap[p.toId] || { name: 'Member' };
+            ${settledPairs.length ? `
+              <div class="pt-1 space-y-1.5">
+                <div class="text-[10px] font-display font-bold uppercase tracking-wider text-muted px-1">Settled</div>
+                <div class="rounded-2xl bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
+                  ${settledPairs.map(p => {
+                    const otherId = isIn ? p.fromId : p.toId;
+                    const other = ledger.memberMap[otherId] || { name: 'Member' };
                     return `
                       <button type="button" onclick="openSettlementDetailModal('${esc(p.fromId)}','${esc(p.toId)}')"
-                        class="w-full px-4 py-3 hover:bg-canvas/70 transition flex items-center justify-between gap-2 text-left">
-                        <div class="min-w-0">
-                          <span class="font-display font-bold text-xs text-ink">${esc(fromM.name)} &amp; ${esc(toM.name)}</span>
-                          <span class="block text-[11px] text-muted">Tap to view itemized history</span>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] font-display font-bold text-[10.5px] shrink-0">Settled ✓</span>
+                        class="w-full px-3.5 py-2.5 hover:bg-canvas/70 transition flex items-center justify-between gap-2 text-left">
+                        <span class="font-display font-bold text-xs text-ink truncate">${esc(other.name)}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-display font-bold text-[10px] shrink-0">Settled ✓</span>
                       </button>`;
                   }).join('')}
                 </div>
               </div>
             ` : ''}
 
-            ${sb.settlements.length ? `
-              <div class="space-y-2">
-                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-muted px-1">Recorded Payments</h4>
-                <div class="rounded-[22px] bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
-                  ${[...sb.settlements].reverse().map(st => {
-                    const fromM = ledger.memberMap[st.from] || { name: 'Member' };
-                    const toM = ledger.memberMap[st.to] || { name: 'Member' };
+            ${payments.length ? `
+              <div class="pt-1 space-y-1.5">
+                <div class="text-[10px] font-display font-bold uppercase tracking-wider text-muted px-1">${isIn ? 'Payments Received' : 'Payments Made'}</div>
+                <div class="rounded-2xl bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
+                  ${payments.map(st => {
+                    const other = ledger.memberMap[isIn ? st.from : st.to] || { name: 'Member' };
                     return `
-                      <div class="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
-                          <div class="font-display font-bold text-ink truncate">${esc(fromM.name)} paid ${esc(toM.name)}</div>
-                          <div class="text-[11px] text-muted">${esc(st.date || '')}${st.note ? ` · ${esc(st.note)}` : ''}</div>
+                          <div class="font-display font-bold text-ink truncate">${isIn ? `From ${esc(other.name)}` : `To ${esc(other.name)}`}</div>
+                          <div class="text-[10.5px] text-muted">${esc(st.date || '')}${st.note ? ` · ${esc(st.note)}` : ''}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                           <span class="font-display font-extrabold text-emerald-700">${splitFmtAmt(st.amountHome, tc.home)}</span>
@@ -17705,15 +17708,8 @@
               </div>
             ` : ''}
           </div>
-        `;
-      }
-
-      return `
-        ${heroStatsHtml}
-        ${quickConvHtml}
-        ${subTabsHtml}
-        ${subBodyHtml}
-      `;
+        </div>
+      `);
     }
 
     let _sbModalState = null;
@@ -17726,17 +17722,20 @@
       const existing = expId ? sb.expenses.find(x => x.id === expId) : null;
 
       const allIds = fw.members.map(m => m.id);
-      const defPayer = existing?.paidBy && allIds.includes(existing.paidBy) ? existing.paidBy : fw.activeMember.id;
-      const defParts = (existing && Array.isArray(existing.participants) && existing.participants.length)
+      // By default (new expense), leave EVERYTHING unclicked: category, paidBy, participants, and splitMode
+      const defPayer = (existing?.paidBy && allIds.includes(existing.paidBy)) ? existing.paidBy : '';
+      const defParts = (existing && Array.isArray(existing.participants))
         ? existing.participants.filter(id => allIds.includes(id))
-        : [...allIds];
+        : [];
+      const defCat = existing?.category || '';
+      const defMode = existing ? (existing.splitMode === 'exact' ? 'exact' : 'equal') : '';
 
       _sbModalState = {
         id: existing?.id || '',
-        category: existing?.category || 'Food',
+        category: defCat,
         paidBy: defPayer,
-        participants: defParts.length ? defParts : [...allIds],
-        splitMode: existing?.splitMode === 'exact' ? 'exact' : 'equal',
+        participants: defParts,
+        splitMode: defMode,
         shares: existing?.shares ? { ...existing.shares } : {}
       };
 
@@ -17791,9 +17790,9 @@
           </div>
 
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <label class="font-display font-bold text-ink text-xs">Split between</label>
-              <button type="button" onclick="toggleAllSplitParticipants()" class="text-[11px] font-bold text-forest hover:underline">Select all</button>
+              <div id="f-sb-select-actions" class="flex items-center gap-2.5 text-[11px] font-bold"></div>
             </div>
             <div id="f-sb-part-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
@@ -17854,23 +17853,28 @@
       `);
 
       renderSplitModalPills();
-      setSplitMode(_sbModalState.splitMode);
+      syncSplitModeButtons();
+      renderSplitModeRows();
       refreshSplitExpenseLive();
     }
 
     function pickSplitCategory(catId) {
       if (!_sbModalState) return;
-      const prevMeta = splitCatMeta(_sbModalState.category);
-      _sbModalState.category = catId;
+      const prevMeta = _sbModalState.category ? splitCatMeta(_sbModalState.category) : null;
+      const nextCat = _sbModalState.category === catId ? '' : catId;
+      _sbModalState.category = nextCat;
       document.querySelectorAll('#f-sb-cats [data-sb-cat]').forEach(btn => {
-        const on = btn.getAttribute('data-sb-cat') === catId;
+        const on = btn.getAttribute('data-sb-cat') === nextCat;
         btn.className = `px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${on
           ? 'bg-forest text-lime border-forest'
           : 'bg-white text-ink border-hairline hover:border-forest'}`;
       });
       const titleInp = document.getElementById('f-sb-title');
-      if (titleInp && (!titleInp.value.trim() || titleInp.value.trim() === prevMeta.short)) {
-        titleInp.value = splitCatMeta(catId).short;
+      if (titleInp) {
+        const curT = titleInp.value.trim();
+        if (!curT || (prevMeta && curT === prevMeta.short)) {
+          titleInp.value = nextCat ? splitCatMeta(nextCat).short : '';
+        }
       }
     }
 
@@ -17879,10 +17883,12 @@
       const fw = ensureFamilyWallets();
       const payerBox = document.getElementById('f-sb-payer-pills');
       const partBox = document.getElementById('f-sb-part-pills');
+      const actionsBox = document.getElementById('f-sb-select-actions');
+
       if (payerBox) {
         payerBox.innerHTML = fw.members.map(m => {
           const on = _sbModalState.paidBy === m.id;
-          return `<button type="button" onclick="_sbModalState.paidBy='${esc(m.id)}'; renderSplitModalPills();"
+          return `<button type="button" onclick="_sbModalState.paidBy = (_sbModalState.paidBy === '${esc(m.id)}' ? '' : '${esc(m.id)}'); renderSplitModalPills();"
             class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${on
               ? 'bg-forest text-lime border-forest shadow-xs'
               : 'bg-white text-ink border-hairline hover:border-forest'}">${esc(m.name)}</button>`;
@@ -17897,13 +17903,23 @@
               : 'bg-white text-muted border-hairline hover:border-forest'}">${esc(m.name)}</button>`;
         }).join('');
       }
+      if (actionsBox) {
+        const total = fw.members.length;
+        const sel = _sbModalState.participants.length;
+        const allSelected = total > 0 && sel === total;
+        const someSelected = sel > 0 && sel < total;
+        actionsBox.innerHTML = `
+          ${!allSelected ? `<button type="button" onclick="selectAllSplitParticipants()" class="text-forest hover:underline">Select all</button>` : ''}
+          ${someSelected ? `<span class="text-muted/50">·</span>` : ''}
+          ${sel > 0 ? `<button type="button" onclick="deselectAllSplitParticipants()" class="text-rose-600 hover:underline">Deselect all</button>` : ''}
+        `;
+      }
     }
 
     function toggleSplitParticipant(memberId) {
       if (!_sbModalState) return;
       const idx = _sbModalState.participants.indexOf(memberId);
       if (idx > -1) {
-        if (_sbModalState.participants.length <= 1) { showToast('Keep at least 1 person in the split'); return; }
         _sbModalState.participants.splice(idx, 1);
       } else {
         _sbModalState.participants.push(memberId);
@@ -17912,7 +17928,7 @@
       renderSplitModeRows();
     }
 
-    function toggleAllSplitParticipants() {
+    function selectAllSplitParticipants() {
       if (!_sbModalState) return;
       const fw = ensureFamilyWallets();
       _sbModalState.participants = fw.members.map(m => m.id);
@@ -17920,13 +17936,33 @@
       renderSplitModeRows();
     }
 
-    function setSplitMode(mode) {
+    function deselectAllSplitParticipants() {
       if (!_sbModalState) return;
-      _sbModalState.splitMode = mode === 'exact' ? 'exact' : 'equal';
+      _sbModalState.participants = [];
+      renderSplitModalPills();
+      renderSplitModeRows();
+    }
+
+    function toggleAllSplitParticipants() {
+      if (!_sbModalState) return;
+      const fw = ensureFamilyWallets();
+      if (_sbModalState.participants.length === fw.members.length) deselectAllSplitParticipants();
+      else selectAllSplitParticipants();
+    }
+
+    function syncSplitModeButtons() {
+      if (!_sbModalState) return;
       const eqBtn = document.getElementById('f-sb-mode-equal');
       const exBtn = document.getElementById('f-sb-mode-exact');
-      if (eqBtn) eqBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'equal' ? 'bg-white text-forest shadow-xs' : 'text-muted hover:text-ink'}`;
-      if (exBtn) exBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'exact' ? 'bg-white text-forest shadow-xs' : 'text-muted hover:text-ink'}`;
+      if (eqBtn) eqBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'equal' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}`;
+      if (exBtn) exBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'exact' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}`;
+    }
+
+    function setSplitMode(mode) {
+      if (!_sbModalState) return;
+      const target = mode === 'exact' ? 'exact' : 'equal';
+      _sbModalState.splitMode = _sbModalState.splitMode === target ? '' : target;
+      syncSplitModeButtons();
       renderSplitModeRows();
     }
 
@@ -17961,6 +17997,19 @@
       const totalAmt = parseFloat(document.getElementById('f-sb-amt')?.value || '0') || 0;
       const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
       const parts = _sbModalState.participants;
+
+      if (!_sbModalState.splitMode) {
+        box.innerHTML = '';
+        return;
+      }
+
+      if (!parts.length) {
+        box.innerHTML = `
+          <div class="rounded-2xl bg-white border border-dashed border-hairline px-3.5 py-2.5 text-center text-[11.5px] text-muted">
+            Select people under <b>Split between</b> above.
+          </div>`;
+        return;
+      }
 
       if (_sbModalState.splitMode === 'equal') {
         const each = parts.length ? (totalAmt / parts.length) : 0;
@@ -18019,7 +18068,7 @@
       }
       if (_sbModalState?.splitMode === 'equal') {
         renderSplitModeRows();
-      } else {
+      } else if (_sbModalState?.splitMode === 'exact') {
         updateExactSumStatus();
       }
     }
@@ -18029,10 +18078,14 @@
       if (!canEditWallet() || !_sbModalState) return;
       const amt = round2(parseFloat(document.getElementById('f-sb-amt').value || '0'));
       if (!(amt > 0)) { showToast('Enter an amount greater than 0'); return; }
-      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
-      const title = document.getElementById('f-sb-title').value.trim() || splitCatMeta(_sbModalState.category).short;
+      if (!_sbModalState.paidBy) { showToast('Select who paid'); return; }
       const participants = [..._sbModalState.participants];
-      if (!participants.length) { showToast('Select at least 1 person to split with'); return; }
+      if (!participants.length) { showToast('Select at least 1 person to split between'); return; }
+      if (!_sbModalState.splitMode) { showToast('Choose how to split (Equally or By amount)'); return; }
+
+      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
+      const cat = _sbModalState.category || 'Other';
+      const title = document.getElementById('f-sb-title').value.trim() || splitCatMeta(cat).short;
 
       let shares = {};
       if (_sbModalState.splitMode === 'exact') {
@@ -18063,7 +18116,7 @@
       const obj = {
         id: existing ? existing.id : ('sb-' + Date.now()),
         title,
-        category: _sbModalState.category || 'Other',
+        category: cat,
         amount: amt,
         currency: cur,
         rate: customRate,
@@ -18105,6 +18158,18 @@
       showToast('Expense deleted');
     }
 
+    function refreshAfterSplitSettle(msg) {
+      renderSplitBills();
+      renderHome();
+      if (_splitFlowCtx) {
+        openMemberSplitFlowModal(_splitFlowCtx.memberId, _splitFlowCtx.dir);
+      } else {
+        closeModal();
+      }
+      lucide.createIcons();
+      if (msg) showToast(msg);
+    }
+
     function markSplitSettledFull(fromId, toId, amountHome) {
       if (!canEditWallet()) return;
       const amt = round2(amountHome);
@@ -18121,11 +18186,7 @@
         date: walletTodayIso()
       });
       if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
-      closeModal();
-      renderSplitBills();
-      renderHome();
-      lucide.createIcons();
-      showToast('Marked as paid!');
+      refreshAfterSplitSettle('Marked as paid!');
     }
 
     function openPartialSettleModal(fromId, toId, maxOutstanding) {
@@ -18138,11 +18199,14 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Partial Settlement</span>
-            <h3 class="font-display font-extrabold text-xl text-ink">${esc(fromM.name)} → ${esc(toM.name)}</h3>
+          <div class="flex items-center gap-2 min-w-0">
+            ${_splitFlowCtx ? `<button type="button" onclick="openMemberSplitFlowModal('${esc(_splitFlowCtx.memberId)}','${esc(_splitFlowCtx.dir)}')" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>` : ''}
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Partial Settlement</span>
+              <h3 class="font-display font-extrabold text-xl text-ink truncate">${esc(fromM.name)} → ${esc(toM.name)}</h3>
+            </div>
           </div>
-          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button type="button" onclick="_splitFlowCtx=null; closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <p class="text-xs text-muted mb-3">Outstanding balance: <b class="text-ink">${splitFmtAmt(maxOutstanding, tc.home)}</b></p>
         <form onsubmit="savePartialSettleForm(event, '${esc(fromId)}', '${esc(toId)}')" class="space-y-3 text-xs">
@@ -18187,11 +18251,7 @@
         date: walletTodayIso()
       });
       if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
-      closeModal();
-      renderSplitBills();
-      renderHome();
-      lucide.createIcons();
-      showToast('Partial payment recorded!');
+      refreshAfterSplitSettle('Partial payment recorded!');
     }
 
     function deleteSplitSettlement(settleId) {
@@ -18199,10 +18259,7 @@
       const sb = ensureSplitBillsState();
       sb.settlements = sb.settlements.filter(x => x.id !== settleId);
       if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
-      renderSplitBills();
-      renderHome();
-      lucide.createIcons();
-      showToast('Settlement payment removed');
+      refreshAfterSplitSettle('Settlement payment removed');
     }
 
     function openSettlementDetailModal(fromId, toId) {
@@ -18222,7 +18279,13 @@
       openModal(`
         <div class="space-y-4">
           <div class="relative text-center pt-1 pb-2 border-b border-hairline">
-            <button type="button" onclick="closeModal()" aria-label="Close"
+            ${_splitFlowCtx ? `
+              <button type="button" onclick="openMemberSplitFlowModal('${esc(_splitFlowCtx.memberId)}','${esc(_splitFlowCtx.dir)}')" aria-label="Back"
+                class="absolute left-0 top-0 w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+            <button type="button" onclick="_splitFlowCtx=null; closeModal()" aria-label="Close"
               class="absolute right-0 top-0 w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -18342,6 +18405,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5 min-w-0">
+            ${_splitFlowCtx ? `<button type="button" onclick="openMemberSplitFlowModal('${esc(_splitFlowCtx.memberId)}','${esc(_splitFlowCtx.dir)}')" aria-label="Back" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>` : ''}
             <span class="w-9 h-9 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${esc(m.color || '#1B3B2B')}">${esc(m.name.charAt(0).toUpperCase())}</span>
             <div class="min-w-0">
               <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Payment QR</span>

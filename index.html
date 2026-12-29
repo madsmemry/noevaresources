@@ -1117,9 +1117,6 @@
           </div>
         </div>
 
-        <!-- Hero Summary Card -->
-        <div id="places-summary-card"></div>
-
         <!-- Search Input + Source Tabs -->
         <div class="space-y-3">
           <div class="relative">
@@ -11303,7 +11300,7 @@
             <button type="button" onclick="switchView('places')" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-white hover:bg-[#EAF2E3] border border-[#E4ECE0] transition text-left">
               <span class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-[#FCE7F3] text-[#9D174D] flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4"></i></span>
-                <span class="min-w-0"><span class="block font-display font-bold text-xs text-ink truncate">Places</span><span class="block text-[10.5px] text-muted">${(typeof collectItineraryPlaces === 'function' ? collectItineraryPlaces().length : 0)} scheduled · ${(appState.places || []).length} saved</span></span>
+                <span class="min-w-0"><span class="block font-display font-bold text-xs text-ink truncate">Places</span><span class="block text-[10.5px] text-muted">${(typeof getPlaceScheduleSummary === 'function' ? getPlaceScheduleSummary() : `${(appState.places || []).length} places`)}</span></span>
               </span>
               <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
             </button>
@@ -11403,9 +11400,7 @@
       setTxt('hub-count-splitbills', sbHome.expenses.length
         ? `${sbHome.expenses.length} bill${sbHome.expenses.length === 1 ? '' : 's'} · ${sbPendingCnt ? `${sbPendingCnt} pending` : 'All settled'}`
         : 'Shared group bills & settlements');
-      const itinPlCnt = typeof collectItineraryPlaces === 'function' ? collectItineraryPlaces().length : 0;
-      const savedPlCnt = (appState.places || []).length;
-      setTxt('hub-count-places', `${itinPlCnt} scheduled · ${savedPlCnt} saved`);
+      setTxt('hub-count-places', typeof getPlaceScheduleSummary === 'function' ? getPlaceScheduleSummary() : '0 places');
 
       updateCountdown();
 
@@ -11934,31 +11929,39 @@
           </div>
         ` : filteredActs.map((act, idx) => {
           const linkedTrains = (act.trainIds || []).map(tid => appState.trains.find(t => t.id === tid)).filter(Boolean);
-          const hasMapLink = act.mapUrl && act.mapUrl.trim();
+          const linkedPlace = act.placeId ? (appState.places || []).find(p => p.id === act.placeId) : null;
+          const hasMapLink = !linkedPlace && act.mapUrl && act.mapUrl.trim();
           const th = activityTheme(act.category);
           return `
             <div class="relative overflow-hidden bg-card rounded-[24px] p-4 sm:p-5 pl-[22px] sm:pl-[26px] card-shadow border border-hairline/70 flex flex-col gap-3">
               <span class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${th.bar}"></span>
               <div class="flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3 min-w-0">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
                   <span class="px-3 py-1.5 rounded-2xl font-display font-extrabold text-xs shrink-0" style="background:${th.bar}1a;color:${th.bar}">${esc(act.time)}</span>
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold"><i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(act.category)}</span>
                       ${act.tax ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : act.tax === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-hairline text-ink'}">${act.tax === 'free' ? 'Tax-free' : act.tax === 'partial' ? 'Partially tax-free' : 'Not tax-free'}</span>` : ''}
+                      ${linkedPlace ? `
+                        <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
+                          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest hover:opacity-90 text-lime text-[10.5px] font-display font-extrabold transition shadow-2xs">
+                          <i data-lucide="map-pin" class="w-3 h-3"></i>
+                          <span>Open</span>
+                        </button>
+                      ` : ''}
                       ${hasMapLink ? `
                         <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
                           <i data-lucide="map-pin" class="w-3 h-3"></i> Open Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
                       ` : ''}
-                      ${(act.links || []).map(l => `
+                      ${!linkedPlace ? (act.links || []).map(l => `
                         <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
                           <i data-lucide="link" class="w-3 h-3"></i> ${esc(linkLabel(l))} <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
                         </a>
-                      `).join('')}
+                      `).join('') : ''}
                     </div>
                     <h4 class="font-display font-extrabold text-sm sm:text-base text-ink">${esc(act.title)}</h4>
-                    ${act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
+                    ${!linkedPlace && act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
                   </div>
                 </div>
 
@@ -12885,7 +12888,21 @@
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Activity Title</label>
-            <input id="f-act-title" required value="${existing ? esc(existing.title) : ''}" placeholder="Visit Museum / Lunch" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <input id="f-act-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Visit Pokémon Center, Shibuya" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-1.5">
+            <label class="font-bold text-forest uppercase text-[10px] flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3 h-3"></i> Link Place from Places Page (Optional)
+            </label>
+            <select id="f-act-placeid" class="w-full px-3 py-2 rounded-xl bg-white border border-hairline font-semibold text-ink">
+              <option value="">— None (no linked place) —</option>
+              ${[...(appState.places || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(pl => {
+                const br = getPlaceBranches(pl)[0] || {};
+                const areaTxt = [br.city, br.area].filter(Boolean).join(' · ');
+                return `<option value="${esc(pl.id)}" ${existing?.placeId === pl.id ? 'selected' : ''}>${esc(pl.name)}${pl.category ? ` (${esc(pl.category)})` : ''}${areaTxt ? ` — ${esc(areaTxt)}` : ''}</option>`;
+              }).join('')}
+            </select>
+            <p class="text-[10.5px] text-muted">When linked, tapping <b>Open</b> on this activity opens the place's Google Maps, website &amp; details.</p>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
@@ -12958,6 +12975,7 @@
         category: document.getElementById('f-act-cat').value,
         tax: document.getElementById('f-act-cat').value === 'Shopping' ? document.getElementById('f-act-tax').value : '',
         title: document.getElementById('f-act-title').value.trim(),
+        placeId: document.getElementById('f-act-placeid')?.value || '',
         mapUrl: document.getElementById('f-act-mapurl').value.trim(),
         links: readActivityLinks(),
         notes: document.getElementById('f-act-notes').value.trim(),
@@ -13846,100 +13864,8 @@
         else if (/temple|shrine|museum|landmark|sight|attraction|castle|tower|culture|park|nature|garden|theme|entertain/.test(c)) next = 'Sightseeing';
         pl.category = next;
       });
-      if (state && !state._placesSeeded) {
-        const metaText = `${state.meta?.country || ''} ${state.meta?.countryCode || ''} ${state.meta?.heroTitle || ''} ${state.meta?.heroSubtitle || ''}`.toLowerCase();
-        const isJapanTrip = /japan|jp|tokyo|osaka|aoto|kyoto|nara/.test(metaText);
-        const onlyLondonSample = state.places.length > 0 && state.places.every(p => /^pl-ldn-/.test(String(p.id || '')));
-        if (state.places.length === 0 || (isJapanTrip && onlyLondonSample)) {
-          state.places = isJapanTrip ? [
-            {
-              id: 'pl-starter-jp-1',
-              name: 'Halal Mart / Asian Halal Grocer (Keisei-Takasago / Aoto)',
-              category: 'Grocer',
-              city: 'Tokyo',
-              area: 'Aoto / Keisei-Takasago (1 stop)',
-              tax: '',
-              website: '',
-              photos: [],
-              price: '',
-              branches: [{ id: 'br-1', city: 'Tokyo', area: 'Aoto / Keisei-Takasago', rating: '', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Halal+grocery+near+Aoto+Station+Katsushika+Tokyo', note: '1 stop on Keisei Line or short walk from Aoto' }],
-              details: [{ label: 'Halal status', text: 'Halal-certified frozen poultry, beef, spices, and instant noodles.' }],
-              notes: 'Option 1 for Day 6 / Day 13 grocery run near Aoto Airbnb.'
-            },
-            {
-              id: 'pl-starter-jp-2',
-              name: 'Gyomu Super Aoto / Tateishi',
-              category: 'Grocer',
-              city: 'Tokyo',
-              area: 'Aoto / Katsushika',
-              tax: '',
-              website: '',
-              photos: [],
-              price: '',
-              branches: [{ id: 'br-1', city: 'Tokyo', area: 'Aoto / Tateishi', rating: '', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Gyomu+Super+Aoto+Katsushika+Tokyo', note: 'Flat street-level entrance; wide aisles for strollers & wheelchair' }],
-              details: [{ label: 'Halal status', text: 'Stocks imported halal-certified frozen chicken, fries, snacks & drinks (check halal logos on packs).' }],
-              notes: 'Option 2 for Day 6 / Day 13 grocery run—great value and spacious aisles.'
-            },
-            {
-              id: 'pl-starter-jp-3',
-              name: 'Nasim Halal Food / Shin-Okubo Halal Grocers',
-              category: 'Grocer',
-              city: 'Tokyo',
-              area: 'Shin-Okubo (1 stop from Shinjuku)',
-              tax: '',
-              website: '',
-              photos: [],
-              price: '',
-              branches: [{ id: 'br-1', city: 'Tokyo', area: 'Shin-Okubo', rating: '', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Halal+food+store+Shin-Okubo+Tokyo', note: 'Easy add-on if passing Shinjuku on Day 8' }],
-              details: [{ label: 'Halal status', text: 'Full halal butcher selection, wagyu cuts, spices, and ready-to-eat meals.' }],
-              notes: 'Backup halal grocery hub if we need fresh halal meat or specific Malaysian/Asian ingredients.'
-            },
-            {
-              id: 'pl-starter-jp-4',
-              name: 'DAISO Marronnier Gate Ginza Flagship (6F)',
-              category: 'Shopping',
-              city: 'Tokyo',
-              area: 'Ginza (next to Euro Sports Tokyo)',
-              tax: 'free',
-              website: 'https://www.daiso-sangyo.co.jp/',
-              photos: [],
-              price: '',
-              branches: [{ id: 'br-1', city: 'Tokyo', area: 'Marronnier Gate Ginza 2, 6F', rating: '', mapUrl: 'https://www.google.com/maps/search/?api=1&query=DAISO+Marronnier+Gate+Ginza+2', note: '1 min next door to Euro Sports Tokyo; elevator access' }],
-              details: [],
-              notes: 'Tokyo global flagship combining DAISO + Standard Products + THREEPPY on one floor. Easy fit on Day 9.'
-            },
-            {
-              id: 'pl-starter-jp-5',
-              name: 'Halal Wagyu Ramen / Yakiniku Backup',
-              category: 'Restaurant',
-              city: 'Tokyo',
-              area: 'Shinjuku / Shibuya',
-              tax: '',
-              website: '',
-              photos: [],
-              price: '¥2,000 – ¥4,500 / pax',
-              branches: [{ id: 'br-1', city: 'Tokyo', area: 'Shinjuku / Shibuya', rating: '', mapUrl: 'https://www.google.com/maps/search/?api=1&query=Halal+Wagyu+Ramen+Shinjuku+Tokyo', note: 'Check elevator access & group seating before heading over' }],
-              details: [{ label: 'Halal status', text: '100% halal-certified wagyu & ramen options for group lunch/dinner.' }],
-              notes: 'Backup dining choice for Day 8 (Shinjuku) or Day 10 (Shibuya).'
-            }
-          ] : [
-            {
-              id: 'pl-starter-gen-1',
-              name: 'Local Supermarket / Grocer near Stay',
-              category: 'Grocer',
-              city: state.meta?.country || 'City Center',
-              area: 'Near Accommodation',
-              tax: '',
-              website: '',
-              photos: [],
-              price: '',
-              branches: [{ id: 'br-1', city: state.meta?.country || 'City Center', area: 'Near Stay', rating: '', mapUrl: '', note: '' }],
-              details: [],
-              notes: 'Add nearby grocery options to compare before your first grocery run.'
-            }
-          ];
-          state._placesSeeded = true;
-        }
+      if (state && Array.isArray(state.places)) {
+        state.places = state.places.filter(p => !/^pl-starter-/.test(String(p.id || '')));
       }
       return state;
     }
@@ -15508,35 +15434,38 @@
       return 'Other';
     }
 
-    function collectItineraryPlaces() {
-      const out = [];
+    function getPlaceLinkedSchedules(placeId) {
+      const links = [];
+      if (!placeId) return links;
       (appState.days || []).forEach(d => {
         (d.activities || []).forEach(act => {
-          const rawCat = String(act.category || '').trim();
-          const hasExplicitMap = !!(act.mapUrl && String(act.mapUrl).trim());
-          // Exclude pure transit/hotel-routine steps unless an explicit map link was attached
-          if ((rawCat === 'Transport' || rawCat === 'Hotel') && !hasExplicitMap) return;
-          const placeCat = mapActCatToPlaceCat(rawCat);
-          const mapHref = safeWebUrl(act.mapUrl) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(act.title || ''));
-          out.push({
-            source: 'itinerary',
-            id: `itin-${d.id}-${act.id}`,
-            dayId: d.id,
-            dayNum: d.dayNum,
-            dayDate: d.date || '',
-            time: act.time || '',
-            name: act.title || 'Scheduled Stop',
-            category: placeCat,
-            rawCategory: rawCat,
-            tax: act.tax || '',
-            where: act.location || `Day ${d.dayNum}${d.date ? ' · ' + d.date : ''}`,
-            mapHref,
-            links: Array.isArray(act.links) ? act.links : [],
-            notes: act.notes || ''
-          });
+          if (act.placeId === placeId) {
+            links.push({
+              dayId: d.id,
+              dayNum: d.dayNum,
+              dayDate: d.date || '',
+              time: act.time || '',
+              actTitle: act.title || ''
+            });
+          }
         });
       });
-      return out;
+      return links;
+    }
+
+    function getPlaceScheduleSummary() {
+      const all = appState.places || [];
+      if (!all.length) return '0 places';
+      let inItin = 0;
+      all.forEach(pl => {
+        if (getPlaceLinkedSchedules(pl.id).length > 0) inItin++;
+      });
+      const shortlist = all.length - inItin;
+      return `${inItin} in itinerary · ${shortlist} shortlist`;
+    }
+
+    function collectItineraryPlaces() {
+      return (appState.places || []).filter(pl => getPlaceLinkedSchedules(pl.id).length > 0);
     }
 
     function jumpToItineraryDay(dayId) {
@@ -15551,9 +15480,114 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function openLinkedPlaceCard(placeId) {
+      const pl = (appState.places || []).find(p => p.id === placeId);
+      if (!pl) {
+        showToast('Place details not found');
+        return;
+      }
+      const th = activityTheme(pl.category);
+      const branches = getPlaceBranches(pl);
+      const siteHref = safeWebUrl(pl.website);
+      const schedules = getPlaceLinkedSchedules(pl.id);
+      const taxPill = pl.tax
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${pl.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : pl.tax === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-hairline text-ink'}">${pl.tax === 'free' ? 'Tax-free' : pl.tax === 'partial' ? 'Partially tax-free' : 'Not tax-free'}</span>`
+        : '';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10.5px] font-bold">
+                  <i data-lucide="${th.icon}" class="w-3 h-3"></i>
+                  <span>${esc(pl.category || 'Place')}</span>
+                </span>
+                ${taxPill}
+                ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-bold text-emerald-700">${esc(pl.price)}</span>` : ''}
+              </div>
+              <h3 class="font-display font-extrabold text-xl text-ink leading-tight">${esc(pl.name)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          ${pl.notes ? `
+            <div class="rounded-2xl bg-canvas border border-hairline p-3.5 text-xs text-ink leading-relaxed whitespace-pre-line">${esc(pl.notes)}</div>
+          ` : ''}
+
+          <!-- Locations / Branches -->
+          <div class="space-y-2">
+            <span class="block font-bold text-muted uppercase text-[10px] tracking-wider">Location${branches.length > 1 ? 's' : ''}</span>
+            ${branches.map(br => {
+              const locLine = [br.city, br.area].filter(Boolean).join(' · ') || 'Open on Google Maps';
+              return `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-canvas border border-hairline">
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-xs text-ink truncate">${esc(locLine)}</div>
+                    ${br.note ? `<div class="text-[11px] text-muted mt-0.5">${esc(br.note)}</div>` : ''}
+                  </div>
+                  <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-[11px] shrink-0 transition">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i>
+                    <span>Google Maps</span>
+                  </a>
+                </div>`;
+            }).join('')}
+          </div>
+
+          ${siteHref ? `
+            <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer"
+              class="w-full py-2.5 px-4 rounded-2xl bg-softpill hover:bg-lime border border-hairline text-ink font-display font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-forest"></i>
+              <span>Open Website</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          ` : ''}
+
+          ${(pl.details || []).length ? `
+            <dl class="rounded-2xl bg-canvas border border-hairline px-3.5 divide-y divide-hairline">
+              ${pl.details.map(d => `
+                <div class="py-2.5">
+                  <dt class="text-[10px] uppercase font-bold text-muted tracking-wide">${esc(d.label)}</dt>
+                  <dd class="text-xs text-ink mt-0.5 leading-relaxed whitespace-pre-line">${esc(d.text)}</dd>
+                </div>
+              `).join('')}
+            </dl>
+          ` : ''}
+
+          ${schedules.length ? `
+            <div class="pt-1 border-t border-hairline/70 space-y-1.5">
+              <span class="block font-bold text-muted uppercase text-[10px] tracking-wider">Scheduled On</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${schedules.map(sc => `
+                  <button type="button" onclick="closeModal(); jumpToItineraryDay('${esc(sc.dayId)}')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-forest text-[11px] font-display font-bold transition">
+                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                    <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${isAdmin ? `
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="openPlaceModal('${esc(pl.id)}')"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Edit Place Details</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderPlaces() {
       const gridEl = document.getElementById('places-grid-container');
-      const sumEl = document.getElementById('places-summary-card');
       const tabsEl = document.getElementById('places-source-tabs');
       const pillsEl = document.getElementById('place-filter-pills');
       if (!gridEl) return;
@@ -15566,16 +15600,15 @@
         clearBtn.classList.toggle('inline-flex', !!searchQuery);
       }
 
-      const itinPlaces = collectItineraryPlaces();
-      const shortlistPlaces = (appState.places || []).map(pl => {
+      const allItems = (appState.places || []).map(pl => {
         const branches = getPlaceBranches(pl);
         const multi = branches.length > 1;
         const cities = [...new Set(branches.map(br => br.city).filter(Boolean))];
         const where = multi
           ? `${cities.join(', ')} · ${branches.length} branches`
           : [branches[0].city, branches[0].area].filter(Boolean).join(' · ');
+        const schedules = getPlaceLinkedSchedules(pl.id);
         return {
-          source: 'shortlist',
           raw: pl,
           id: pl.id,
           name: pl.name || 'Saved Place',
@@ -15587,40 +15620,18 @@
           website: safeWebUrl(pl.website),
           price: pl.price || '',
           details: Array.isArray(pl.details) ? pl.details : [],
-          notes: pl.notes || ''
+          notes: pl.notes || '',
+          schedules,
+          inItinerary: schedules.length > 0
         };
       });
 
-      const allUnified = [...itinPlaces, ...shortlistPlaces];
-
-      if (sumEl) {
-        sumEl.innerHTML = `
-          <div class="rounded-[26px] p-5 text-white shadow-[0_14px_34px_rgba(27,59,43,0.18)] border border-white/10"
-               style="background: linear-gradient(145deg, #1E4431 0%, #132A1E 100%);">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="font-display font-extrabold text-base sm:text-lg text-white tracking-tight">Places Directory</h2>
-                <p class="text-[11px] text-white/75 mt-0.5">Search scheduled itinerary stops or compare unscheduled options</p>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-lime text-ink font-display font-extrabold text-[11px] shrink-0">${allUnified.length} Total</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="setPlaceSourceTab('itinerary')" class="text-left rounded-2xl bg-white/10 hover:bg-white/15 border border-white/12 px-3.5 py-2.5 transition">
-                <span class="block text-[10px] font-display font-bold uppercase tracking-wider text-lime">In Itinerary</span>
-                <div class="font-display font-extrabold text-lg text-white leading-tight mt-0.5">${itinPlaces.length} <span class="text-xs font-semibold text-white/75">scheduled</span></div>
-              </button>
-              <button type="button" onclick="setPlaceSourceTab('shortlist')" class="text-left rounded-2xl bg-white/10 hover:bg-white/15 border border-white/12 px-3.5 py-2.5 transition">
-                <span class="block text-[10px] font-display font-bold uppercase tracking-wider text-amber-200">Shortlist</span>
-                <div class="font-display font-extrabold text-lg text-white leading-tight mt-0.5">${shortlistPlaces.length} <span class="text-xs font-semibold text-white/75">to compare</span></div>
-              </button>
-            </div>
-          </div>
-        `;
-      }
+      const itinPlaces = allItems.filter(x => x.inItinerary);
+      const shortlistPlaces = allItems.filter(x => !x.inItinerary);
 
       if (tabsEl) {
         tabsEl.innerHTML = [
-          ['all', `All (${allUnified.length})`],
+          ['all', `All (${allItems.length})`],
           ['itinerary', `In Itinerary (${itinPlaces.length})`],
           ['shortlist', `Shortlist (${shortlistPlaces.length})`]
         ].map(([k, lbl]) => `
@@ -15635,7 +15646,7 @@
 
       const sourceFiltered = _placeSourceTab === 'itinerary'
         ? itinPlaces
-        : (_placeSourceTab === 'shortlist' ? shortlistPlaces : allUnified);
+        : (_placeSourceTab === 'shortlist' ? shortlistPlaces : allItems);
 
       const presentCats = new Set(sourceFiltered.map(x => x.category));
       const orderedCats = ['All', ...PLACE_CATEGORY_PRESETS.filter(c => presentCats.has(c)), ...[...presentCats].filter(c => !PLACE_CATEGORY_PRESETS.includes(c))];
@@ -15660,81 +15671,37 @@
         const catOk = selectedPlaceFilter === 'All' || item.category === selectedPlaceFilter;
         if (!catOk) return false;
         if (!searchQuery) return true;
-        if (item.source === 'itinerary') {
-          const hay = `day ${item.dayNum} ${item.dayDate} ${item.time} ${item.name} ${item.category} ${item.rawCategory} ${item.where} ${item.notes} ${item.tax === 'free' ? 'tax free tax-free' : ''}`.toLowerCase();
-          return hay.includes(searchQuery);
-        } else {
-          const branchText = item.branches.map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
-          const detailText = item.details.map(d => `${d.label} ${d.text}`).join(' ');
-          const hay = `shortlist ${item.name} ${item.category} ${item.where} ${branchText} ${detailText} ${item.price} ${item.notes} ${item.tax === 'free' ? 'tax free tax-free' : ''}`.toLowerCase();
-          return hay.includes(searchQuery);
-        }
+        const schedText = item.schedules.map(sc => `day ${sc.dayNum} ${sc.dayDate} ${sc.time} ${sc.actTitle}`).join(' ');
+        const branchText = item.branches.map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
+        const detailText = item.details.map(d => `${d.label} ${d.text}`).join(' ');
+        const hay = `${item.inItinerary ? 'in itinerary' : 'shortlist'} ${schedText} ${item.name} ${item.category} ${item.where} ${branchText} ${detailText} ${item.price} ${item.notes} ${item.tax === 'free' ? 'tax free tax-free' : ''}`.toLowerCase();
+        return hay.includes(searchQuery);
       });
 
       if (!filtered.length) {
+        const emptyMsg = searchQuery
+          ? 'Try a different keyword or clear the search filter.'
+          : (_placeSourceTab === 'itinerary'
+              ? 'Link any saved place to an activity in your Itinerary and it will appear here.'
+              : 'Add restaurants, grocers, cafes, or shops you want to visit, then link them to your Itinerary days.');
         gridEl.innerHTML = `
           <div class="col-span-full rounded-[24px] bg-white card-shadow border border-hairline py-10 px-5 text-center space-y-2">
             <div class="w-10 h-10 rounded-2xl bg-softpill text-forest mx-auto flex items-center justify-center">
               <i data-lucide="map-pin" class="w-5 h-5"></i>
             </div>
-            <p class="font-display font-bold text-sm text-ink">No matching places found</p>
-            <p class="text-xs text-muted">${searchQuery ? 'Try a different keyword or clear the search filter.' : 'Add places to your shortlist to compare restaurants, grocers, and shops.'}</p>
+            <p class="font-display font-bold text-sm text-ink">${searchQuery ? 'No matching places found' : 'No places here yet'}</p>
+            <p class="text-xs text-muted max-w-sm mx-auto">${emptyMsg}</p>
             ${isAdmin && !searchQuery ? `<button type="button" onclick="openPlaceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime text-ink font-display font-extrabold text-xs">+ Add Place</button>` : ''}
           </div>`;
         return;
       }
 
       gridEl.innerHTML = filtered.map(item => {
+        const pl = item.raw;
         const th = activityTheme(item.category);
         const taxPill = item.tax
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.tax === 'free' ? 'bg-emerald-100 text-emerald-800' : item.tax === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-hairline text-ink'}">${item.tax === 'free' ? 'Tax-free' : item.tax === 'partial' ? 'Partially tax-free' : 'Not tax-free'}</span>`
           : '';
-
-        if (item.source === 'itinerary') {
-          const extraLinks = (item.links || []).map(l => `
-            <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
-              <i data-lucide="link" class="w-3 h-3"></i><span>${esc(linkLabel(l))}</span>
-            </a>`).join('');
-
-          return `
-            <article class="rounded-[22px] bg-white border border-hairline hover:border-forest/45 p-4 shadow-[0_6px_20px_rgba(27,59,43,0.05)] transition flex flex-col justify-between gap-3">
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10.5px]">
-                      <i data-lucide="calendar" class="w-3 h-3"></i>
-                      <span>Day ${item.dayNum}${item.dayDate ? ` · ${esc(item.dayDate)}` : ''}${item.time ? ` · ${esc(item.time)}` : ''}</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10.5px] font-bold">
-                      <i data-lucide="${th.icon}" class="w-3 h-3"></i>
-                      <span>${esc(item.category)}</span>
-                    </span>
-                    ${taxPill}
-                  </div>
-                </div>
-
-                <h4 class="font-display font-extrabold text-[15px] sm:text-base text-ink leading-snug">${esc(item.name)}</h4>
-                ${item.notes ? `<p class="text-xs text-muted leading-relaxed">${esc(item.notes)}</p>` : ''}
-              </div>
-
-              <div class="flex items-center justify-between gap-2 pt-2 border-t border-hairline/70">
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <a href="${esc(item.mapHref)}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
-                    <i data-lucide="map-pin" class="w-3 h-3"></i><span>Map</span>
-                  </a>
-                  ${extraLinks}
-                </div>
-                <button type="button" onclick="jumpToItineraryDay('${esc(item.dayId)}')"
-                  class="inline-flex items-center gap-1 text-[11px] font-display font-bold text-forest hover:underline shrink-0">
-                  <span>View Day ${item.dayNum}</span>
-                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </article>`;
-        }
-
-        // Shortlist card
-        const pl = item.raw;
         const hasDetails = item.details.length > 0;
         const detailsOpen = hasDetails && openPlaceDetailIds.has(pl.id);
         const detailsBtn = hasDetails ? `
@@ -15750,7 +15717,6 @@
           <a href="${esc(branchMapHref(pl, item.branches[0]))}" target="_blank" rel="noopener noreferrer" class="${PLACE_CHIP_CLASS}">
             <i data-lucide="map-pin" class="w-3 h-3"></i><span>Map</span>
           </a>` : '';
-
         const branchList = item.multi ? `
           <ul class="space-y-1.5 border-t border-hairline/70 pt-2.5">
             ${item.branches.map(br => `
@@ -15764,15 +15730,24 @@
             `).join('')}
           </ul>` : '';
 
+        const statusBadge = item.inItinerary
+          ? item.schedules.map(sc => `
+              <button type="button" onclick="jumpToItineraryDay('${esc(sc.dayId)}')"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest hover:opacity-90 text-lime font-display font-extrabold text-[10.5px] transition">
+                <i data-lucide="calendar" class="w-3 h-3"></i>
+                <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
+              </button>`).join('')
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-extrabold text-[10.5px]">
+               <i data-lucide="bookmark" class="w-3 h-3"></i>
+               <span>Shortlist</span>
+             </span>`;
+
         return `
           <article data-place-card class="rounded-[22px] bg-white border border-hairline hover:border-forest/45 p-4 shadow-[0_6px_20px_rgba(27,59,43,0.05)] transition flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-extrabold text-[10.5px]">
-                    <i data-lucide="bookmark" class="w-3 h-3"></i>
-                    <span>Shortlist</span>
-                  </span>
+                  ${statusBadge}
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10.5px] font-bold">
                     <i data-lucide="${th.icon}" class="w-3 h-3"></i>
                     <span>${esc(item.category)}</span>
@@ -15781,7 +15756,7 @@
                 </div>
                 ${isAdmin ? `
                   <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-                    class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center shrink-0 transition">
+                    class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center shrink-0 transition">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
                 ` : ''}
@@ -15811,13 +15786,19 @@
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 ${singleMapChip}${siteChip}${detailsBtn}
               </div>
-              ${isAdmin ? `
+              ${item.inItinerary ? `
+                <button type="button" onclick="jumpToItineraryDay('${esc(item.schedules[0].dayId)}')"
+                  class="inline-flex items-center gap-1 text-[11px] font-display font-bold text-forest hover:underline shrink-0">
+                  <span>View Day ${item.schedules[0].dayNum}</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : (isAdmin ? `
                 <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] shrink-0 transition">
                   <i data-lucide="calendar-plus" class="w-3 h-3"></i>
                   <span>Schedule</span>
                 </button>
-              ` : ''}
+              ` : '')}
             </div>
           </article>`;
       }).join('');
@@ -16021,9 +16002,14 @@
     function deletePlace(placeId) {
       if (!requireAdmin()) return;
       appState.places = appState.places.filter(p => p.id !== placeId);
-      appState._placesSeeded = true;
+      (appState.days || []).forEach(d => {
+        (d.activities || []).forEach(a => {
+          if (a.placeId === placeId) delete a.placeId;
+        });
+      });
       persist();
       renderPlaces();
+      renderItinerary();
       renderHome();
       lucide.createIcons();
       closeModal();
@@ -16062,11 +16048,11 @@
               <input id="f-sched-time" type="time" required value="18:00" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold" />
             </div>
           </div>
-          <input type="hidden" id="f-sched-map" value="${esc(mapHref)}" />
-          <label class="flex items-center gap-2 p-3 rounded-2xl bg-canvas border border-hairline cursor-pointer">
-            <input id="f-sched-remove" type="checkbox" checked class="w-4 h-4 accent-[#1B3B2B]" />
-            <span class="font-semibold text-ink">Remove from Shortlist after scheduling</span>
-          </label>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Activity Title</label>
+            <input id="f-sched-title" required value="${esc(pl.name)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold" />
+          </div>
+          <p class="text-[11px] text-muted">This will link <b>${esc(pl.name)}</b> to the selected day and move it from Shortlist to <b>In Itinerary</b>.</p>
           <button type="submit" class="w-full py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">
             Add to Itinerary
           </button>
@@ -16081,8 +16067,7 @@
       if (!pl) return;
       const dayId = document.getElementById('f-sched-day').value;
       const timeVal = document.getElementById('f-sched-time').value.trim() || '12:00';
-      const mapVal = document.getElementById('f-sched-map').value.trim();
-      const removeAfter = !!document.getElementById('f-sched-remove')?.checked;
+      const titleVal = (document.getElementById('f-sched-title')?.value || pl.name).trim();
 
       const day = (appState.days || []).find(d => d.id === dayId);
       if (!day) return;
@@ -16102,20 +16087,16 @@
         time: timeVal,
         category: catMap[pl.category] || 'Shopping',
         tax: pl.category === 'Shopping' ? (pl.tax || '') : '',
-        title: pl.name,
-        mapUrl: mapVal,
-        links: safeWebUrl(pl.website) ? [{ label: 'Website', url: safeWebUrl(pl.website) }] : [],
-        notes: pl.notes || '',
+        title: titleVal,
+        placeId: pl.id,
+        mapUrl: '',
+        links: [],
+        notes: '',
         trainIds: []
       };
 
       day.activities.push(actObj);
       sortActivitiesByTime(day);
-
-      if (removeAfter) {
-        appState.places = appState.places.filter(p => p.id !== placeId);
-        appState._placesSeeded = true;
-      }
 
       selectedDayId = day.id;
       persist();
@@ -16123,7 +16104,7 @@
       renderHome();
       lucide.createIcons();
       closeModal();
-      showToast(`Added to Day ${day.dayNum} (${day.date})!`);
+      showToast(`Scheduled on Day ${day.dayNum} (${day.date})!`);
     }
 
     // =========================================================================

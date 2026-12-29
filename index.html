@@ -1699,10 +1699,10 @@
       return cloneObj(DEFAULT_JAPAN_DATA);
     }
 
-    function persist() {
+    function persist(immediate = false) {
       if (!isAdmin) return;
       if (!saveLocal(appState)) showToast('Phone storage is full — this change is only saved to the cloud');
-      cloudPush();
+      cloudPush(immediate);
     }
     function isFamilyViewOnly() {
       return !isAdmin && !!new URLSearchParams(window.location.search).get('trip');
@@ -1713,14 +1713,14 @@
     function canEditWallet() {
       return isAdmin || isFamilyViewOnly();
     }
-    function persistFamily(scope = null) {
-      if (isAdmin) { persist(); return; }
+    function persistFamily(scope = null, immediate = false) {
+      if (isAdmin) { persist(immediate); return; }
       if (!isFamilyViewOnly()) return;
       saveLocal(appState);
       if (typeof cloudPushFamily === 'function') {
-        try { cloudPushFamily(scope); } catch (e) {}
+        try { cloudPushFamily(scope, immediate); } catch (e) {}
       } else if (typeof cloudPush === 'function') {
-        try { cloudPush(false, true); } catch (e) {}
+        try { cloudPush(immediate, true); } catch (e) {}
       }
     }
 
@@ -16089,7 +16089,7 @@
 
         ${isAdmin ? `
           <form onsubmit="addFamilyMemberForm(event)" class="flex items-center gap-2 mb-4">
-            <input id="f-member-name" required maxlength="30" placeholder="e.g. Ayah, Ibu, Ainul, Adik..."
+            <input id="f-member-name" required maxlength="30" placeholder="Add member's name"
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-xs font-semibold" />
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs shrink-0 transition">
               + Add
@@ -17337,10 +17337,18 @@
                 <h3 class="font-display font-extrabold text-base text-ink">Group Balances (${allMemberRows.length})</h3>
                 <p class="text-[11px] text-muted mt-0.5">Tap <b class="text-emerald-700">↙ In</b> to see who owes you, or <b class="text-rose-600">↗ Out</b> to pay &amp; view QR.</p>
               </div>
-              <button type="button" onclick="openFamilyMembersModal()"
-                class="px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-forest font-display font-bold text-[11px] shrink-0 transition">
-                + Members
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${sb.settlements.length && canEditWallet() ? `
+                  <button type="button" onclick="clearAllSplitSettlements()"
+                    class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-display font-bold text-[11px] transition">
+                    Reset Payments
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openFamilyMembersModal()"
+                  class="px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-forest font-display font-bold text-[11px] transition">
+                  + Members
+                </button>
+              </div>
             </div>
 
             ${allMemberRows.length > 4 ? `
@@ -17721,7 +17729,15 @@
 
             ${payments.length ? `
               <div class="pt-1 space-y-1.5">
-                <div class="text-[10px] font-display font-bold uppercase tracking-wider text-muted px-1">${isIn ? 'Payments Received' : 'Payments Made'}</div>
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <span class="text-[10px] font-display font-bold uppercase tracking-wider text-muted">${isIn ? 'Payments Received' : 'Payments Made'}</span>
+                  ${canEditWallet() ? `
+                    <button type="button" onclick="clearAllSplitSettlements()"
+                      class="text-[10.5px] font-display font-extrabold text-rose-600 hover:text-rose-700 hover:underline transition">
+                      Clear all (${sb.settlements.length})
+                    </button>
+                  ` : ''}
+                </div>
                 <div class="rounded-2xl bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
                   ${payments.map(st => {
                     const other = ledger.memberMap[isIn ? st.from : st.to] || { name: 'Member' };
@@ -18193,7 +18209,7 @@
         sb.settlements = [];
         clearedLeftovers = true;
       }
-      if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
+      if (isAdmin) persist(true); else persistFamily({ kind: 'splitBills' }, true);
       renderSplitBills();
       renderHome();
       lucide.createIcons();
@@ -18287,9 +18303,9 @@
       if (!canEditWallet()) return;
       const sb = ensureSplitBillsState();
       if (!sb.settlements.length) return;
-      if (sb.settlements.length > 1 && !confirm(`Clear all ${sb.settlements.length} recorded payments?`)) return;
+      if (sb.settlements.length > 1 && !confirm(`Clear all ${sb.settlements.length} recorded payments for everyone?`)) return;
       sb.settlements = [];
-      if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
+      if (isAdmin) persist(true); else persistFamily({ kind: 'splitBills' }, true);
       refreshAfterSplitSettle('All recorded payments cleared');
     }
 
@@ -18395,7 +18411,7 @@
       if (!canEditWallet()) return;
       const sb = ensureSplitBillsState();
       sb.settlements = sb.settlements.filter(x => x.id !== settleId);
-      if (isAdmin) persist(); else persistFamily({ kind: 'splitBills' });
+      if (isAdmin) persist(true); else persistFamily({ kind: 'splitBills' }, true);
       refreshAfterSplitSettle('Settlement payment removed');
     }
 
@@ -18863,9 +18879,9 @@
       };
     }
 
-    function cloudPushFamily(scope = null) {
+    function cloudPushFamily(scope = null, immediate = false) {
       if (!cloudRef) return;
-      if (isAdmin) { cloudPush(false); return; }
+      if (isAdmin) { cloudPush(immediate); return; }
       if (!isFamilyViewOnly()) return;
       if (!authResolved) {
         _pendingFamilyPush = scope || { kind: 'all' };
@@ -18873,7 +18889,7 @@
       }
       clearTimeout(_familyPushTimer);
       _familyPushTimer = setTimeout(async () => {
-        if (isAdmin) { cloudPush(false); return; }
+        if (isAdmin) { cloudPush(immediate); return; }
         const familyRef = getFamilySharedRef();
         const payload = buildFamilyPayload(scope);
         setCloudStatus('saving');
@@ -18921,7 +18937,7 @@
             }
           }
         }
-      }, 450);
+      }, immediate ? 0 : 450);
     }
 
     function cloudPush(immediate, allowFamily = false) {

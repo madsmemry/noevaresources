@@ -2928,6 +2928,11 @@
             transition: border-color 0.18s ease, transform 0.18s ease;
           }
           #user-home-screen .mob-trip-card:hover { border-color: var(--forest); }
+          #user-home-screen .desk-trips-table-wrap { display: none; }
+          @media (min-width: 640px) {
+            #user-home-screen .mob-trips-rail { display: none; }
+            #user-home-screen .desk-trips-table-wrap { display: block; overflow-x: auto; }
+          }
           #user-home-screen .kpi-hero:hover {
             transform: translateY(-2px);
             box-shadow: 0 14px 28px rgba(27, 59, 43, 0.16);
@@ -5685,8 +5690,8 @@
                 </div>
 
                 ${tableTrips.length ? `
-                  <!-- Mobile Swipeable Trip Cards (No cramped table truncation) -->
-                  <div class="sm:hidden mob-trips-rail no-scrollbar">
+                  <!-- Mobile Swipeable Trip Cards (Hidden on >= 640px) -->
+                  <div class="mob-trips-rail no-scrollbar">
                     ${tableTrips.map((t, i) => `
                       <button type="button" class="mob-trip-card" onclick="openUserTripById('${esc(t.id)}')">
                         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -5704,8 +5709,8 @@
                     `).join('')}
                   </div>
 
-                  <!-- Desktop / Tablet Table -->
-                  <div class="hidden sm:block" style="overflow-x:auto;">
+                  <!-- Desktop / Tablet Table (Hidden on < 640px) -->
+                  <div class="desk-trips-table-wrap">
                     <table class="trips-table">
                       <thead>
                         <tr>

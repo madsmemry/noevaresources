@@ -15461,12 +15461,180 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    let _placeSortByDay = false;
+    let _placeDaySort = 'none'; // 'none' | 'asc' | 'desc'
 
     function togglePlaceSortByDay() {
-      _placeSortByDay = !_placeSortByDay;
+      _placeDaySort = _placeDaySort === 'none' ? 'asc' : (_placeDaySort === 'asc' ? 'desc' : 'none');
       renderPlaces();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPlaceCardHtml(pl, opts = {}) {
+      const th = activityTheme(pl.category);
+      const branches = getPlaceBranches(pl);
+      const multi = branches.length > 1;
+      const cities = [...new Set(branches.map(br => br.city).filter(Boolean))];
+      const where = multi
+        ? `${cities.join(', ')} · ${branches.length} branches`
+        : [branches[0].city, branches[0].area].filter(Boolean).join(' · ');
+      const siteHref = safeWebUrl(pl.website);
+      const schedules = [...getPlaceLinkedSchedules(pl.id)].sort((a, b) => {
+        if (a.dayNum !== b.dayNum) return a.dayNum - b.dayNum;
+        return String(a.time || '').localeCompare(String(b.time || ''));
+      });
+      const inItinerary = schedules.length > 0;
+      const imgSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
+      const details = Array.isArray(pl.details) ? pl.details : [];
+      const isModal = !!opts.isModal;
+
+      const dayPills = inItinerary
+        ? schedules.map(sc => `
+            <button type="button" onclick="${isModal ? 'closeModal(); ' : ''}jumpToItineraryDay('${esc(sc.dayId)}')"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10px] hover:opacity-90 transition">
+              <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+              <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
+            </button>`).join('')
+        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 font-display font-extrabold text-[10px]">Shortlist</span>`;
+
+      const editBtnHtml = isAdmin ? `
+        <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
+          class="${isModal ? '' : 'edit-only '}w-8 h-8 rounded-full ${imgSrc ? 'bg-white/95 shadow-xs' : 'bg-softpill'} hover:bg-lime text-ink inline-flex items-center justify-center shrink-0 transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        </button>` : '';
+
+      const closeBtnHtml = isModal ? `
+        <button type="button" onclick="closeModal()" aria-label="Close"
+          class="w-8 h-8 rounded-full ${imgSrc ? 'bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white' : 'bg-softpill hover:bg-hairline text-ink'} inline-flex items-center justify-center shrink-0 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>` : '';
+
+      const branchRows = multi ? `
+        <div class="space-y-1.5 pt-1">
+          ${branches.map(br => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline/70 text-[11px]">
+              <div class="min-w-0">
+                <span class="font-bold text-ink">${esc([br.city, br.area].filter(Boolean).join(' · ') || 'Branch')}</span>
+                ${br.note ? `<span class="text-muted block text-[10.5px] truncate">${esc(br.note)}</span>` : ''}
+              </div>
+              <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-lime border border-hairline text-[10px] font-bold text-forest shrink-0 transition">
+                <i data-lucide="map-pin" class="w-2.5 h-2.5"></i><span>Maps</span>
+              </a>
+            </div>
+          `).join('')}
+        </div>` : (branches[0]?.note ? `
+          <p class="text-[11px] text-muted flex items-center gap-1">
+            <i data-lucide="clock" class="w-3 h-3 shrink-0 text-forest/70"></i>
+            <span>${esc(branches[0].note)}</span>
+          </p>` : '');
+
+      const detailsList = details.length ? `
+        <div class="flex flex-wrap gap-1.5 pt-0.5">
+          ${details.map(d => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-canvas border border-hairline/80 text-[10.5px] text-ink">
+              <span class="font-bold text-muted">${esc(d.label)}:</span>
+              <span class="font-semibold">${esc(d.text)}</span>
+            </span>
+          `).join('')}
+        </div>` : '';
+
+      let rightFooterBtn = '';
+      if (isModal) {
+        rightFooterBtn = `
+          <button type="button" onclick="closeModal()"
+            class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-forest hover:opacity-95 text-lime font-display font-bold text-[11px] shrink-0 transition">
+            <span>Done</span>
+          </button>`;
+      } else if (inItinerary) {
+        rightFooterBtn = `
+          <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')"
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-forest hover:opacity-95 text-lime font-display font-bold text-[11px] shrink-0 transition">
+            <span>Details</span>
+            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+          </button>`;
+      } else if (isAdmin) {
+        rightFooterBtn = `
+          <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] shrink-0 transition">
+            <i data-lucide="calendar-plus" class="w-3 h-3"></i>
+            <span>Schedule</span>
+          </button>`;
+      }
+
+      return `
+        <article ${isModal ? '' : 'data-place-card '}class="group rounded-[26px] bg-white border border-hairline ${isModal ? '' : 'hover:border-forest/45 shadow-[0_8px_24px_rgba(27,59,43,0.055)]'} overflow-hidden transition flex flex-col justify-between">
+          <div>
+            ${imgSrc ? `
+              <div class="relative ${isModal ? 'h-48 sm:h-56' : 'h-40'} w-full overflow-hidden bg-softpill">
+                <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full h-full object-cover ${isModal ? '' : 'group-hover:scale-[1.02] transition-transform duration-300'}" />
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.28) 0%, transparent 48%, rgba(19,30,24,0.55) 100%);"></div>
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-ink font-display font-bold text-[10.5px] shadow-xs">
+                    <span class="w-2 h-2 rounded-full" style="background:${th.bar}"></span>
+                    <span>${esc(pl.category || 'Place')}</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    ${editBtnHtml}
+                    ${closeBtnHtml}
+                  </div>
+                </div>
+                <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center gap-1.5">
+                  ${dayPills}
+                  ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="px-4 pt-4 pb-1 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} font-display font-bold text-[10.5px]">
+                    <i data-lucide="${th.icon}" class="w-3 h-3"></i>
+                    <span>${esc(pl.category || 'Place')}</span>
+                  </span>
+                  ${dayPills}
+                  ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${editBtnHtml}
+                  ${closeBtnHtml}
+                </div>
+              </div>
+            `}
+
+            <div class="p-4 ${imgSrc ? 'pt-3.5' : 'pt-2'} space-y-2.5">
+              <div>
+                <h4 class="font-display font-extrabold text-base text-ink leading-snug">${esc(pl.name)}</h4>
+                ${where ? `
+                  <div class="text-[11.5px] font-semibold text-forest/85 mt-0.5 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3 h-3 shrink-0 text-forest"></i>
+                    <span class="truncate">${esc(where)}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${pl.notes ? `<p class="text-xs text-muted leading-relaxed whitespace-pre-line">${esc(pl.notes)}</p>` : ''}
+              ${detailsList}
+              ${branchRows}
+            </div>
+          </div>
+
+          <div class="px-4 py-3 bg-card/70 border-t border-hairline/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${!multi ? `
+                <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-forest"></i><span>Google Maps</span>
+                </a>
+              ` : ''}
+              ${siteHref ? `
+                <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
+                  <i data-lucide="globe" class="w-3 h-3 text-forest"></i><span>Website</span>
+                </a>
+              ` : ''}
+            </div>
+            ${rightFooterBtn}
+          </div>
+        </article>`;
     }
 
     function openLinkedPlaceCard(placeId) {
@@ -15475,116 +15643,9 @@
         showToast('Place details not found');
         return;
       }
-      const th = activityTheme(pl.category);
-      const branches = getPlaceBranches(pl);
-      const siteHref = safeWebUrl(pl.website);
-      const schedules = getPlaceLinkedSchedules(pl.id);
-      const imgSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
-
       openModal(`
-        <div class="space-y-4">
-          ${imgSrc ? `
-            <div class="relative h-44 sm:h-52 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-1 overflow-hidden rounded-t-[28px] bg-forest">
-              <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full h-full object-cover" />
-              <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.35) 0%, rgba(19,30,24,0.08) 45%, rgba(19,30,24,0.88) 100%);"></div>
-              <button type="button" onclick="closeModal()" aria-label="Close"
-                class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-              <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-lime text-[10.5px] font-display font-bold">
-                    <i data-lucide="${th.icon}" class="w-3 h-3"></i>
-                    <span>${esc(pl.category || 'Place')}</span>
-                  </span>
-                  ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-black/45 text-white text-[10.5px] font-semibold">${esc(pl.price)}</span>` : ''}
-                </div>
-                <h3 class="font-display font-extrabold text-xl text-white leading-tight break-words">${esc(pl.name)}</h3>
-              </div>
-            </div>
-          ` : `
-            <div class="rounded-[22px] p-4 text-white relative overflow-hidden" style="background: linear-gradient(150deg, #1E4431 0%, #132A1E 100%);">
-              <div class="flex items-start justify-between gap-3">
-                <div class="space-y-1.5 min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-lime text-[10.5px] font-display font-bold">
-                      <i data-lucide="${th.icon}" class="w-3 h-3"></i>
-                      <span>${esc(pl.category || 'Place')}</span>
-                    </span>
-                    ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10.5px] font-semibold">${esc(pl.price)}</span>` : ''}
-                  </div>
-                  <h3 class="font-display font-extrabold text-xl text-white leading-tight break-words">${esc(pl.name)}</h3>
-                </div>
-                <button type="button" onclick="closeModal()" aria-label="Close"
-                  class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-          `}
-
-          ${schedules.length ? `
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${schedules.map(sc => `
-                <button type="button" onclick="closeModal(); jumpToItineraryDay('${esc(sc.dayId)}')"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-forest text-[11px] font-display font-bold transition">
-                  <i data-lucide="calendar" class="w-3 h-3"></i>
-                  <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
-                </button>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          ${pl.notes ? `
-            <p class="text-xs text-ink/85 leading-relaxed whitespace-pre-line bg-canvas border border-hairline rounded-2xl p-3.5">${esc(pl.notes)}</p>
-          ` : ''}
-
-          <div class="space-y-2">
-            ${branches.map(br => {
-              const locLine = [br.city, br.area].filter(Boolean).join(' · ') || 'Location';
-              return `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-card border border-hairline">
-                  <div class="min-w-0">
-                    <div class="font-display font-bold text-xs text-ink truncate">${esc(locLine)}</div>
-                    ${br.note ? `<div class="text-[11px] text-muted mt-0.5">${esc(br.note)}</div>` : ''}
-                  </div>
-                  <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-[11px] shrink-0 transition">
-                    <i data-lucide="map-pin" class="w-3 h-3"></i>
-                    <span>Maps</span>
-                  </a>
-                </div>`;
-            }).join('')}
-          </div>
-
-          ${(pl.details || []).length ? `
-            <dl class="rounded-2xl bg-canvas border border-hairline px-3.5 divide-y divide-hairline">
-              ${pl.details.map(d => `
-                <div class="py-2.5">
-                  <dt class="text-[10px] uppercase font-bold text-muted tracking-wide">${esc(d.label)}</dt>
-                  <dd class="text-xs text-ink mt-0.5 leading-relaxed whitespace-pre-line">${esc(d.text)}</dd>
-                </div>
-              `).join('')}
-            </dl>
-          ` : ''}
-
-          <div class="flex items-center gap-2 pt-1">
-            ${siteHref ? `
-              <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer"
-                class="flex-1 py-2.5 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs inline-flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="globe" class="w-3.5 h-3.5 text-forest"></i>
-                <span>Website</span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-              </a>
-            ` : ''}
-            ${isAdmin ? `
-              <button type="button" onclick="openPlaceModal('${esc(pl.id)}')"
-                class="${siteHref ? '' : 'flex-1 '}py-2.5 px-4 rounded-full bg-card hover:bg-softpill border border-hairline text-ink font-display font-bold text-xs inline-flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5 text-forest"></i>
-                <span>Edit</span>
-              </button>
-            ` : ''}
-          </div>
+        <div class="-m-4 sm:-m-6">
+          ${renderPlaceCardHtml(pl, { isModal: true })}
         </div>
       `);
       if (window.lucide) lucide.createIcons();
@@ -15615,9 +15676,8 @@
           if (a.dayNum !== b.dayNum) return a.dayNum - b.dayNum;
           return String(a.time || '').localeCompare(String(b.time || ''));
         });
-        const earliestDay = schedules.length ? schedules[0].dayNum : Number.POSITIVE_INFINITY;
+        const earliestDay = schedules.length ? schedules[0].dayNum : null;
         const earliestTime = schedules.length ? String(schedules[0].time || '99:99') : '99:99';
-        const imgSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
         return {
           raw: pl,
           id: pl.id,
@@ -15625,12 +15685,9 @@
           category: pl.category || 'Other',
           where,
           branches,
-          multi,
-          website: safeWebUrl(pl.website),
           price: pl.price || '',
           details: Array.isArray(pl.details) ? pl.details : [],
           notes: pl.notes || '',
-          imgSrc,
           schedules,
           earliestDay,
           earliestTime,
@@ -15665,14 +15722,18 @@
       if (!orderedCats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
       if (pillsEl) {
+        const sortLabel = _placeDaySort === 'asc'
+          ? 'Day: Asc ↑'
+          : (_placeDaySort === 'desc' ? 'Day: Desc ↓' : 'Sort by Day');
+        const sortIcon = _placeDaySort === 'desc' ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide';
         const sortBtnHtml = `
           <button type="button" onclick="togglePlaceSortByDay()"
-            title="Sort places by Itinerary Day (ascending)"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${_placeSortByDay
+            title="Cycle sort by Itinerary Day: Ascending → Descending → Default"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-display font-bold transition ${_placeDaySort !== 'none'
               ? 'bg-lime text-ink shadow-sm'
               : 'bg-white border border-hairline text-forest hover:bg-softpill'}">
-            <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5"></i>
-            <span>${_placeSortByDay ? 'Sorted: Day ↑' : 'Sort by Day'}</span>
+            <i data-lucide="${sortIcon}" class="w-3.5 h-3.5"></i>
+            <span>${sortLabel}</span>
           </button>`;
 
         const catBtnsHtml = orderedCats.map(c => {
@@ -15702,10 +15763,16 @@
         return hay.includes(searchQuery);
       });
 
-      if (_placeSortByDay) {
+      if (_placeDaySort === 'asc' || _placeDaySort === 'desc') {
+        const dir = _placeDaySort === 'asc' ? 1 : -1;
         filtered = [...filtered].sort((a, b) => {
-          if (a.earliestDay !== b.earliestDay) return a.earliestDay - b.earliestDay;
-          if (a.earliestTime !== b.earliestTime) return a.earliestTime.localeCompare(b.earliestTime);
+          const aHas = a.earliestDay !== null;
+          const bHas = b.earliestDay !== null;
+          if (aHas !== bHas) return aHas ? -1 : 1; // keep unscheduled shortlist items at the bottom
+          if (aHas && bHas) {
+            if (a.earliestDay !== b.earliestDay) return (a.earliestDay - b.earliestDay) * dir;
+            if (a.earliestTime !== b.earliestTime) return a.earliestTime.localeCompare(b.earliestTime) * dir;
+          }
           return String(a.name).localeCompare(String(b.name));
         });
       }
@@ -15728,141 +15795,7 @@
         return;
       }
 
-      gridEl.innerHTML = filtered.map(item => {
-        const pl = item.raw;
-        const th = activityTheme(item.category);
-
-        const dayPills = item.inItinerary
-          ? item.schedules.map(sc => `
-              <button type="button" onclick="jumpToItineraryDay('${esc(sc.dayId)}')"
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10px] hover:opacity-90 transition">
-                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
-                <span>Day ${sc.dayNum}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
-              </button>`).join('')
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 font-display font-extrabold text-[10px]">Shortlist</span>`;
-
-        const branchRows = item.multi ? `
-          <div class="space-y-1.5 pt-1">
-            ${item.branches.map(br => `
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline/70 text-[11px]">
-                <div class="min-w-0">
-                  <span class="font-bold text-ink">${esc([br.city, br.area].filter(Boolean).join(' · ') || 'Branch')}</span>
-                  ${br.note ? `<span class="text-muted block text-[10.5px] truncate">${esc(br.note)}</span>` : ''}
-                </div>
-                <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-lime border border-hairline text-[10px] font-bold text-forest shrink-0 transition">
-                  <i data-lucide="map-pin" class="w-2.5 h-2.5"></i><span>Maps</span>
-                </a>
-              </div>
-            `).join('')}
-          </div>` : (item.branches[0]?.note ? `
-            <p class="text-[11px] text-muted flex items-center gap-1">
-              <i data-lucide="clock" class="w-3 h-3 shrink-0 text-forest/70"></i>
-              <span>${esc(item.branches[0].note)}</span>
-            </p>` : '');
-
-        const detailsList = item.details.length ? `
-          <div class="flex flex-wrap gap-1.5 pt-0.5">
-            ${item.details.map(d => `
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-canvas border border-hairline/80 text-[10.5px] text-ink">
-                <span class="font-bold text-muted">${esc(d.label)}:</span>
-                <span class="font-semibold">${esc(d.text)}</span>
-              </span>
-            `).join('')}
-          </div>` : '';
-
-        return `
-          <article data-place-card class="group rounded-[26px] bg-white border border-hairline hover:border-forest/45 shadow-[0_8px_24px_rgba(27,59,43,0.055)] overflow-hidden transition flex flex-col justify-between">
-            <div>
-              ${item.imgSrc ? `
-                <div class="relative h-40 w-full overflow-hidden bg-softpill">
-                  <img src="${esc(item.imgSrc)}" alt="${esc(item.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-                  <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.28) 0%, transparent 48%, rgba(19,30,24,0.55) 100%);"></div>
-                  <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-ink font-display font-bold text-[10.5px] shadow-xs">
-                      <span class="w-2 h-2 rounded-full" style="background:${th.bar}"></span>
-                      <span>${esc(item.category)}</span>
-                    </span>
-                    ${isAdmin ? `
-                      <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-                        class="w-8 h-8 rounded-full bg-white/95 hover:bg-lime text-ink inline-flex items-center justify-center shadow-xs transition">
-                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                      </button>
-                    ` : ''}
-                  </div>
-                  <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center gap-1.5">
-                    ${dayPills}
-                    ${item.price ? `<span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white font-display font-bold text-[10px]">${esc(item.price)}</span>` : ''}
-                  </div>
-                </div>
-              ` : `
-                <div class="px-4 pt-4 pb-1 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} font-display font-bold text-[10.5px]">
-                      <i data-lucide="${th.icon}" class="w-3 h-3"></i>
-                      <span>${esc(item.category)}</span>
-                    </span>
-                    ${dayPills}
-                    ${item.price ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-display font-bold text-[10px]">${esc(item.price)}</span>` : ''}
-                  </div>
-                  ${isAdmin ? `
-                    <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-                      class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center shrink-0 transition">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
-                  ` : ''}
-                </div>
-              `}
-
-              <div class="p-4 ${item.imgSrc ? 'pt-3.5' : 'pt-2'} space-y-2.5">
-                <div>
-                  <h4 class="font-display font-extrabold text-base text-ink leading-snug">${esc(item.name)}</h4>
-                  ${item.where ? `
-                    <div class="text-[11.5px] font-semibold text-forest/85 mt-0.5 flex items-center gap-1">
-                      <i data-lucide="map-pin" class="w-3 h-3 shrink-0 text-forest"></i>
-                      <span class="truncate">${esc(item.where)}</span>
-                    </div>
-                  ` : ''}
-                </div>
-
-                ${item.notes ? `<p class="text-xs text-muted leading-relaxed whitespace-pre-line">${esc(item.notes)}</p>` : ''}
-                ${detailsList}
-                ${branchRows}
-              </div>
-            </div>
-
-            <div class="px-4 py-3 bg-card/70 border-t border-hairline/70 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${!item.multi ? `
-                  <a href="${esc(branchMapHref(pl, item.branches[0]))}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
-                    <i data-lucide="map-pin" class="w-3 h-3 text-forest"></i><span>Google Maps</span>
-                  </a>
-                ` : ''}
-                ${item.website ? `
-                  <a href="${esc(item.website)}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
-                    <i data-lucide="globe" class="w-3 h-3 text-forest"></i><span>Website</span>
-                  </a>
-                ` : ''}
-              </div>
-
-              ${item.inItinerary ? `
-                <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')"
-                  class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-forest hover:opacity-95 text-lime font-display font-bold text-[11px] shrink-0 transition">
-                  <span>Details</span>
-                  <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-                </button>
-              ` : (isAdmin ? `
-                <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
-                  class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] shrink-0 transition">
-                  <i data-lucide="calendar-plus" class="w-3 h-3"></i>
-                  <span>Schedule</span>
-                </button>
-              ` : '')}
-            </div>
-          </article>`;
-      }).join('');
+      gridEl.innerHTML = filtered.map(item => renderPlaceCardHtml(item.raw, { isModal: false })).join('');
     }
 
     function placeBranchRowHtml(br = {}) {

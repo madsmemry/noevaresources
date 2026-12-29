@@ -11952,15 +11952,16 @@
                         </a>
                       `).join('') : ''}
                     </div>
-                    ${linkedPlace ? `
-                      <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
-                        class="group/pl inline-flex items-center gap-1.5 text-left font-display font-extrabold text-sm sm:text-base text-ink hover:text-forest transition">
-                        <span class="underline decoration-forest/35 underline-offset-4 group-hover/pl:decoration-forest">${esc(act.title)}</span>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-forest/60 group-hover/pl:translate-x-0.5 transition-transform shrink-0"></i>
-                      </button>
-                    ` : `
+                    <div class="flex items-center gap-2">
                       <h4 class="font-display font-extrabold text-sm sm:text-base text-ink">${esc(act.title)}</h4>
-                    `}
+                      ${linkedPlace ? `
+                        <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
+                          title="Place info" aria-label="View place info"
+                          class="w-6 h-6 rounded-full bg-softpill hover:bg-forest text-forest hover:text-lime border border-hairline inline-flex items-center justify-center shrink-0 transition">
+                          <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        </button>
+                      ` : ''}
+                    </div>
                     ${!linkedPlace && act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
                   </div>
                 </div>
@@ -12894,7 +12895,7 @@
                 return `<option value="${esc(pl.id)}" ${existing?.placeId === pl.id ? 'selected' : ''}>${esc(pl.name)}${pl.category ? ` (${esc(pl.category)})` : ''}${areaTxt ? ` — ${esc(areaTxt)}` : ''}</option>`;
               }).join('')}
             </select>
-            <p class="text-[10.5px] text-muted">When linked, tapping the activity title opens its saved place card.</p>
+            <p class="text-[10.5px] text-muted">When linked, tapping the <b>i</b> button next to the title opens its saved place card.</p>
           </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Notes &amp; Tips</label>

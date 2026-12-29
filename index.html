@@ -15768,10 +15768,16 @@
       { id: 'Other', label: 'Other', icon: 'sparkles', bg: '#EAF0E5', ink: '#1B3B2B' }
     ];
 
-    let _walletTab = 'overview'; // 'overview' | 'insights'
-    let _walletFilter = 'All';   // 'All' | 'in' | 'out' | 'Card' | 'Cash'
+    let _walletMode = 'personal'; // 'personal' | 'split'
+    let _walletTab = 'overview';  // 'overview' | 'insights'
+    let _walletFilter = 'All';    // 'All' | 'in' | 'out' | 'Card' | 'Cash'
     let _walletSearch = '';
     let _walletHideBal = false;
+    let _splitSubTab = 'summary'; // 'summary' | 'expenses' | 'settlement'
+    let _splitCatFilter = 'All';
+    let _splitSearch = '';
+    let _splitConvSwap = false;
+    let _splitConvVal = '';
 
     const MEMBER_AVATAR_COLORS = ['#1B3B2B', '#2E6F40', '#0F766E', '#B45309', '#4338CA', '#BE185D', '#0369A1', '#6D28D9'];
     let _activeWalletMemberId = '';
@@ -15904,6 +15910,10 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openMemberQrModal('${esc(m.id)}')" title="${m.qrDataUrl ? 'View / Update Payment QR' : 'Upload Payment QR'}"
+                    class="w-8 h-8 rounded-full ${m.qrDataUrl ? 'bg-forest text-lime' : 'bg-white hover:bg-softpill text-ink'} border border-hairline flex items-center justify-center transition">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                  </button>
                   ${isAdmin ? `
                     <button type="button" onclick="renameFamilyMember('${esc(m.id)}')" title="Rename"
                       class="w-8 h-8 rounded-full bg-white hover:bg-softpill border border-hairline flex items-center justify-center text-ink transition">
@@ -16103,6 +16113,24 @@
       const catRanked = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       const biggestTx = txs.filter(t => t.type === 'out').sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0] || null;
 
+      const sbState = ensureSplitBillsState();
+      const sbSummaryBadge = sbState.expenses.length;
+      const modeSwitchHtml = `
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-card border border-hairline shadow-2xs">
+          <button type="button" onclick="_walletMode='personal'; renderWallet(); lucide.createIcons();"
+            class="py-2.5 px-3 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${_walletMode === 'personal' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <span>My Wallet</span>
+          </button>
+          <button type="button" onclick="_walletMode='split'; renderWallet(); lucide.createIcons();"
+            class="py-2.5 px-3 rounded-full font-display font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition ${_walletMode === 'split' ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+            <span>Split Bills</span>
+            ${sbSummaryBadge ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${_walletMode === 'split' ? 'bg-lime text-ink' : 'bg-softpill text-forest'}">${sbSummaryBadge}</span>` : ''}
+          </button>
+        </div>
+      `;
+
       const memberCardsHtml = `
         <!-- 0. FAMILY WALLETS SWITCHER (Pick your own wallet — no login needed) -->
         <div class="rounded-[24px] bg-card border border-hairline p-3.5 sm:p-4 space-y-2.5">
@@ -16152,7 +16180,13 @@
         </div>
       `;
 
+      if (_walletMode === 'split') {
+        root.innerHTML = `${modeSwitchHtml}${renderSplitBillsHtml(fw, activeMember, w)}`;
+        return;
+      }
+
       root.innerHTML = `
+        ${modeSwitchHtml}
         ${memberCardsHtml}
         <!-- HERO BALANCE CARD (Inspired by Wallet Page.jpg + Pinvara Forest/Lime) -->
         <div class="relative rounded-[28px] p-5 sm:p-6 bg-card border border-hairline overflow-hidden shadow-[0_14px_34px_rgba(27,59,43,0.08)]">
@@ -16750,6 +16784,1453 @@
       return saveTripCurrencySettings(e, false);
     }
 
+
+    // =========================================================================
+    // SPLIT BILLS & GROUP SETTLEMENT ENGINE (Inside Travel Wallet)
+    // =========================================================================
+    const SPLIT_CATS = [
+      { id: 'Food', label: 'Food & Drinks', short: 'Food', icon: 'utensils', bg: '#FFEDD5', ink: '#C2410C', bar: '#F97316' },
+      { id: 'Transport', label: 'Transport', short: 'Transport', icon: 'car', bg: '#DBEAFE', ink: '#1D4ED8', bar: '#3B82F6' },
+      { id: 'Hotel', label: 'Accommodation', short: 'Hotel', icon: 'bed-double', bg: '#F3E8FF', ink: '#7E22CE', bar: '#A855F7' },
+      { id: 'Tickets', label: 'Activities & Tickets', short: 'Tickets', icon: 'ticket', bg: '#DCFCE7', ink: '#15803D', bar: '#22C55E' },
+      { id: 'Shopping', label: 'Shopping', short: 'Shopping', icon: 'shopping-bag', bg: '#FCE7F3', ink: '#BE185D', bar: '#EC4899' },
+      { id: 'Other', label: 'Other', short: 'Other', icon: 'package', bg: '#EAF0E5', ink: '#1B3B2B', bar: '#64748B' }
+    ];
+
+    function splitCatMeta(id) {
+      return SPLIT_CATS.find(c => c.id.toLowerCase() === String(id || '').toLowerCase()) || SPLIT_CATS[SPLIT_CATS.length - 1];
+    }
+
+    function ensureSplitBillsState() {
+      if (!appState.splitBills || typeof appState.splitBills !== 'object') {
+        appState.splitBills = { expenses: [], settlements: [] };
+      }
+      if (!Array.isArray(appState.splitBills.expenses)) appState.splitBills.expenses = [];
+      if (!Array.isArray(appState.splitBills.settlements)) appState.splitBills.settlements = [];
+      return appState.splitBills;
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function splitFmtAmt(val, cur) {
+      const c = cur || getTripCurrencies().home || 'RM';
+      const n = round2(val);
+      const isZeroDec = /^(¥|JPY|KRW|₩|IDR)$/i.test(String(c).trim());
+      const formatted = isZeroDec
+        ? Math.round(Math.abs(n)).toLocaleString()
+        : Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const space = c.length > 1 ? ' ' : '';
+      return `${n < 0 ? '-' : ''}${c}${space}${formatted}`;
+    }
+
+    function splitToHome(amount, expCurrency, customRate) {
+      const val = Number(amount || 0);
+      if (!val) return 0;
+      const tc = getTripCurrencies();
+      const fromIso = toIsoCurrency(expCurrency || tc.travel);
+      const homeIso = toIsoCurrency(tc.home);
+      const travelIso = toIsoCurrency(tc.travel);
+      if (fromIso === homeIso) return val;
+      const effRate = (Number(customRate) > 0) ? Number(customRate) : tc.rate;
+      if (fromIso === travelIso && effRate > 0) return val * effRate;
+      return convertTripMoney(val, expCurrency, tc.home);
+    }
+
+    function splitHomeToTravel(amountHome) {
+      const tc = getTripCurrencies();
+      if (toIsoCurrency(tc.travel) === toIsoCurrency(tc.home)) return Number(amountHome || 0);
+      if (tc.rate > 0) return Number(amountHome || 0) / tc.rate;
+      return convertTripMoney(amountHome, tc.home, tc.travel);
+    }
+
+    function computeSplitLedger() {
+      const fw = ensureFamilyWallets();
+      const sb = ensureSplitBillsState();
+      const tc = getTripCurrencies();
+      const members = fw.members;
+      const memberMap = {};
+      members.forEach(m => { memberMap[m.id] = m; });
+
+      const shareByMember = {};
+      const paidByMember = {};
+      const catTotalsHome = {};
+      let totalGroupHome = 0;
+
+      const pairs = {};
+      const getPair = (a, b) => {
+        const [u, v] = a < b ? [a, b] : [b, a];
+        const k = `${u}::${v}`;
+        if (!pairs[k]) pairs[k] = { u, v, uOwesV: [], vOwesU: [], uPaidV: [], vPaidU: [] };
+        return pairs[k];
+      };
+
+      members.forEach(m => { shareByMember[m.id] = 0; paidByMember[m.id] = 0; });
+
+      sb.expenses.forEach(exp => {
+        const amt = Number(exp.amount || 0);
+        if (!(amt > 0)) return;
+        const expCur = exp.currency || tc.travel;
+        const totalHome = splitToHome(amt, expCur, exp.rate);
+        totalGroupHome += totalHome;
+
+        const catId = exp.category || 'Other';
+        catTotalsHome[catId] = (catTotalsHome[catId] || 0) + totalHome;
+
+        const payer = exp.paidBy;
+        if (payer) paidByMember[payer] = (paidByMember[payer] || 0) + totalHome;
+
+        const participants = Array.isArray(exp.participants) && exp.participants.length
+          ? exp.participants
+          : (payer ? [payer] : []);
+
+        let sharesMap = {};
+        if (exp.splitMode === 'exact' && exp.shares && typeof exp.shares === 'object') {
+          participants.forEach(pid => { sharesMap[pid] = Number(exp.shares[pid] || 0); });
+        } else {
+          const each = participants.length ? (amt / participants.length) : 0;
+          participants.forEach(pid => { sharesMap[pid] = each; });
+        }
+
+        participants.forEach(pid => {
+          const shRaw = Number(sharesMap[pid] || 0);
+          if (!(shRaw > 0)) return;
+          const shHome = splitToHome(shRaw, expCur, exp.rate);
+          shareByMember[pid] = (shareByMember[pid] || 0) + shHome;
+
+          if (payer && pid !== payer) {
+            const pObj = getPair(pid, payer);
+            const itemRec = {
+              expId: exp.id,
+              title: exp.title || splitCatMeta(exp.category).short,
+              category: exp.category || 'Other',
+              date: exp.date || '',
+              dayLabel: exp.dayLabel || '',
+              place: exp.place || '',
+              paidBy: payer,
+              rawShare: shRaw,
+              currency: expCur,
+              homeAmount: shHome
+            };
+            if (pid === pObj.u) pObj.uOwesV.push(itemRec);
+            else pObj.vOwesU.push(itemRec);
+          }
+        });
+      });
+
+      sb.settlements.forEach(st => {
+        const amtHome = Number(st.amountHome || 0);
+        if (!(amtHome > 0) || !st.from || !st.to || st.from === st.to) return;
+        const pObj = getPair(st.from, st.to);
+        if (st.from === pObj.u) pObj.uPaidV.push(st);
+        else pObj.vPaidU.push(st);
+      });
+
+      const pairwiseList = [];
+      const owedToMember = {};
+      const memberOwes = {};
+      members.forEach(m => { owedToMember[m.id] = 0; memberOwes[m.id] = 0; });
+
+      Object.values(pairs).forEach(pObj => {
+        const sumUOwesV = pObj.uOwesV.reduce((s, x) => s + x.homeAmount, 0);
+        const sumVOwesU = pObj.vOwesU.reduce((s, x) => s + x.homeAmount, 0);
+        const sumUPaidV = pObj.uPaidV.reduce((s, x) => s + Number(x.amountHome || 0), 0);
+        const sumVPaidU = pObj.vPaidU.reduce((s, x) => s + Number(x.amountHome || 0), 0);
+
+        const rawNetUtoV = sumUOwesV - sumVOwesU;
+        const netAfterSettle = rawNetUtoV - sumUPaidV + sumVPaidU;
+
+        const hasActivity = pObj.uOwesV.length || pObj.vOwesU.length || pObj.uPaidV.length || pObj.vPaidU.length;
+        if (!hasActivity) return;
+
+        let fromId, toId, outstanding, owedItems, offsetItems, paidItems, reversePaidItems, subtotalHome, offsetHome;
+        if (netAfterSettle >= -0.005) {
+          fromId = pObj.u;
+          toId = pObj.v;
+          outstanding = Math.max(0, round2(netAfterSettle));
+          owedItems = pObj.uOwesV;
+          offsetItems = pObj.vOwesU;
+          paidItems = pObj.uPaidV;
+          reversePaidItems = pObj.vPaidU;
+          subtotalHome = round2(sumUOwesV);
+          offsetHome = round2(sumVOwesU);
+        } else {
+          fromId = pObj.v;
+          toId = pObj.u;
+          outstanding = Math.max(0, round2(-netAfterSettle));
+          owedItems = pObj.vOwesU;
+          offsetItems = pObj.uOwesV;
+          paidItems = pObj.vPaidU;
+          reversePaidItems = pObj.uPaidV;
+          subtotalHome = round2(sumVOwesU);
+          offsetHome = round2(sumUOwesV);
+        }
+
+        if (outstanding < 0.01 && offsetHome > subtotalHome) {
+          [fromId, toId] = [toId, fromId];
+          [owedItems, offsetItems] = [offsetItems, owedItems];
+          [paidItems, reversePaidItems] = [reversePaidItems, paidItems];
+          [subtotalHome, offsetHome] = [offsetHome, subtotalHome];
+        }
+
+        const paidTotalHome = round2(paidItems.reduce((s, x) => s + Number(x.amountHome || 0), 0) - reversePaidItems.reduce((s, x) => s + Number(x.amountHome || 0), 0));
+        if (outstanding >= 0.01) {
+          memberOwes[fromId] = (memberOwes[fromId] || 0) + outstanding;
+          owedToMember[toId] = (owedToMember[toId] || 0) + outstanding;
+        }
+
+        pairwiseList.push({
+          fromId,
+          toId,
+          outstanding,
+          isSettled: outstanding < 0.01,
+          owedItems,
+          offsetItems,
+          paidItems,
+          reversePaidItems,
+          subtotalHome,
+          offsetHome,
+          paidTotalHome
+        });
+      });
+
+      pairwiseList.sort((a, b) => {
+        if (a.isSettled !== b.isSettled) return a.isSettled ? 1 : -1;
+        return b.outstanding - a.outstanding;
+      });
+
+      return {
+        members,
+        memberMap,
+        totalGroupHome: round2(totalGroupHome),
+        shareByMember,
+        paidByMember,
+        owedToMember,
+        memberOwes,
+        catTotalsHome,
+        pairwiseList
+      };
+    }
+
+    function updateQuickSplitConverter() {
+      const inp = document.getElementById('split-conv-input');
+      const out = document.getElementById('split-conv-output');
+      if (!inp || !out) return;
+      _splitConvVal = inp.value;
+      const v = parseFloat(inp.value);
+      const tc = getTripCurrencies();
+      const targetCur = _splitConvSwap ? tc.travel : tc.home;
+      if (isNaN(v) || v === 0) {
+        out.textContent = splitFmtAmt(0, targetCur);
+        return;
+      }
+      const res = _splitConvSwap
+        ? (tc.rate > 0 ? v / tc.rate : convertTripMoney(v, tc.home, tc.travel))
+        : (tc.rate > 0 ? v * tc.rate : convertTripMoney(v, tc.travel, tc.home));
+      out.textContent = splitFmtAmt(res, targetCur);
+    }
+
+    function swapQuickSplitConverter() {
+      _splitConvSwap = !_splitConvSwap;
+      renderWallet();
+      lucide.createIcons();
+    }
+
+    function renderSplitBillsHtml(fw, activeMember, w) {
+      const tc = getTripCurrencies();
+      const sb = ensureSplitBillsState();
+      const ledger = computeSplitLedger();
+      const showDual = toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home);
+
+      const myShareHome = round2(ledger.shareByMember[activeMember.id] || 0);
+      const myOwedHome = round2(ledger.owedToMember[activeMember.id] || 0);
+      const myOweHome = round2(ledger.memberOwes[activeMember.id] || 0);
+      const myShareTravel = splitHomeToTravel(myShareHome);
+      const myOwedTravel = splitHomeToTravel(myOwedHome);
+      const myOweTravel = splitHomeToTravel(myOweHome);
+
+      const activeSettleList = ledger.pairwiseList.filter(p => !p.isSettled);
+      const settledPairsList = ledger.pairwiseList.filter(p => p.isSettled);
+
+      const memberStripHtml = `
+        <div class="rounded-[24px] bg-card border border-hairline p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-xs sm:text-sm text-ink">Viewing Split As (${fw.members.length})</div>
+              <div class="text-[11px] text-muted truncate">Tap your name to see your share &amp; who owes whom</div>
+            </div>
+            <button type="button" onclick="openFamilyMembersModal()"
+              class="px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-[11px] inline-flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-forest"></i>
+              <span>${fw.members.length <= 1 ? '+ Add People' : 'Members & QR'}</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            ${fw.members.map(m => {
+              const isSel = m.id === activeMember.id;
+              return `
+                <button type="button" onclick="selectActiveWallet('${esc(m.id)}')"
+                  class="shrink-0 px-3 py-2 rounded-full border font-display font-bold text-xs inline-flex items-center gap-2 transition ${isSel
+                    ? 'bg-forest text-lime border-forest shadow-xs'
+                    : 'bg-white text-ink border-hairline hover:border-forest'}">
+                  <span class="w-5 h-5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center ${isSel ? 'bg-lime text-ink' : 'text-white'}"
+                    style="${isSel ? '' : `background:${esc(m.color || '#1B3B2B')}`}">
+                    ${esc((m.name || '?').charAt(0).toUpperCase())}
+                  </span>
+                  <span>${esc(m.name)}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const heroStatsHtml = `
+        <div class="space-y-3">
+          <div class="relative rounded-[26px] p-5 bg-card border border-hairline shadow-[0_10px_28px_rgba(27,59,43,0.06)] overflow-hidden">
+            <div class="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full"
+                 style="background: radial-gradient(circle, rgba(210,242,74,0.38) 0%, rgba(210,242,74,0) 70%);"></div>
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-muted">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 text-forest"></i>
+                <span>${esc(activeMember.name)}’s Total</span>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10.5px]">${sb.expenses.length} bill${sb.expenses.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="relative z-10 font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight mt-2 leading-none">
+              ${splitFmtAmt(myShareHome, tc.home)}
+            </div>
+            <div class="relative z-10 text-xs text-muted font-medium mt-2">
+              ${showDual ? `<b class="text-forest">${splitFmtAmt(myShareTravel, tc.travel)}</b> · ` : ''}Your share of all shared trip costs
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="_splitSubTab='settlement'; renderWallet(); lucide.createIcons();"
+              class="text-left rounded-[22px] p-4 bg-white border border-hairline hover:border-emerald-500/50 transition shadow-2xs">
+              <div class="flex items-center gap-1.5 text-xs font-display font-bold text-emerald-700">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                <span>You're Owed</span>
+              </div>
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-ink mt-2 truncate">${splitFmtAmt(myOwedHome, tc.home)}</div>
+              <div class="text-[11px] text-muted mt-1 truncate">${showDual && myOwedHome > 0 ? splitFmtAmt(myOwedTravel, tc.travel) : 'Net from others'}</div>
+            </button>
+
+            <button type="button" onclick="_splitSubTab='settlement'; renderWallet(); lucide.createIcons();"
+              class="text-left rounded-[22px] p-4 bg-white border border-hairline hover:border-rose-500/50 transition shadow-2xs">
+              <div class="flex items-center gap-1.5 text-xs font-display font-bold text-rose-700">
+                <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                <span>You Owe</span>
+              </div>
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-ink mt-2 truncate">${splitFmtAmt(myOweHome, tc.home)}</div>
+              <div class="text-[11px] text-muted mt-1 truncate">${showDual && myOweHome > 0 ? splitFmtAmt(myOweTravel, tc.travel) : 'Net to others'}</div>
+            </button>
+          </div>
+
+          ${canEditWallet() ? `
+            <button type="button" onclick="openSplitExpenseModal()"
+              class="w-full py-3.5 px-5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(27,59,43,0.22)] transition active:scale-[0.99]">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Shared Expense</span>
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      const convFromCur = _splitConvSwap ? tc.home : tc.travel;
+      const convToCur = _splitConvSwap ? tc.travel : tc.home;
+      const convNum = parseFloat(_splitConvVal);
+      const convOutVal = (!isNaN(convNum) && convNum !== 0)
+        ? (_splitConvSwap ? (tc.rate > 0 ? convNum / tc.rate : 0) : (tc.rate > 0 ? convNum * tc.rate : 0))
+        : 0;
+
+      const quickConvHtml = showDual ? `
+        <div class="rounded-[24px] p-4 sm:p-5 bg-white border border-hairline shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display font-extrabold text-sm text-ink">Quick Converter</span>
+            <button type="button" onclick="swapQuickSplitConverter()"
+              class="px-2.5 py-1 rounded-full bg-softpill hover:bg-lime text-forest font-display font-bold text-[11px] inline-flex items-center gap-1 transition">
+              <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
+              <span>${esc(convFromCur)} → ${esc(convToCur)}</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-canvas border border-hairline focus-within:border-forest">
+              <span class="font-display font-extrabold text-base text-forest shrink-0">${esc(convFromCur)}</span>
+              <input id="split-conv-input" type="number" step="any" min="0" value="${esc(_splitConvVal)}"
+                oninput="updateQuickSplitConverter()" placeholder="0"
+                class="w-full min-w-0 bg-transparent font-display font-extrabold text-lg text-ink outline-none" />
+            </div>
+            <div id="split-conv-output" class="font-display font-extrabold text-lg sm:text-xl text-forest text-right shrink-0 min-w-[96px]">
+              ${splitFmtAmt(convOutVal, convToCur)}
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+            <span>Estimate: 1 ${esc(tc.travel)} = ${formatRateNum(tc.rate)} ${esc(tc.home)}</span>
+            <button type="button" onclick="openTripCurrencyModal()" class="font-bold text-forest hover:underline shrink-0">Change rate</button>
+          </div>
+        </div>
+      ` : '';
+
+      const subTabsHtml = `
+        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-full bg-card border border-hairline">
+          ${[
+            ['summary', 'Summary'],
+            ['expenses', `All (${sb.expenses.length})`],
+            ['settlement', activeSettleList.length ? `Settle (${activeSettleList.length})` : 'Settlement']
+          ].map(([k, lbl]) => `
+            <button type="button" onclick="_splitSubTab='${k}'; renderWallet(); lucide.createIcons();"
+              class="py-2 px-2 rounded-full font-display font-extrabold text-xs transition truncate ${_splitSubTab === k ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'}">
+              ${lbl}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      let subBodyHtml = '';
+
+      if (_splitSubTab === 'summary') {
+        const catRanked = Object.entries(ledger.catTotalsHome).sort((a, b) => b[1] - a[1]);
+        const avgPerPerson = ledger.members.length ? (ledger.totalGroupHome / ledger.members.length) : 0;
+        const paidRanked = [...ledger.members].sort((a, b) => (ledger.paidByMember[b.id] || 0) - (ledger.paidByMember[a.id] || 0));
+
+        subBodyHtml = `
+          <div class="rounded-[24px] p-5 bg-white border border-hairline shadow-2xs text-center space-y-1">
+            <div class="text-xs font-display font-bold text-muted">Total Trip Spend</div>
+            <div class="font-display font-extrabold text-3xl text-ink tracking-tight">${splitFmtAmt(ledger.totalGroupHome, tc.home)}</div>
+            <div class="text-xs text-muted">
+              ${showDual && ledger.totalGroupHome > 0 ? `<b class="text-forest">${splitFmtAmt(splitHomeToTravel(ledger.totalGroupHome), tc.travel)}</b> · ` : ''}All shared group expenses
+            </div>
+          </div>
+
+          <div class="rounded-[24px] p-5 bg-white border border-hairline shadow-2xs space-y-4">
+            <div>
+              <h3 class="font-display font-extrabold text-base text-ink">Spending by Category</h3>
+              <p class="text-xs text-muted mt-0.5">How shared trip expenses are distributed across categories.</p>
+            </div>
+            ${catRanked.length ? `
+              <div class="space-y-3.5">
+                ${catRanked.map(([catId, amtHome]) => {
+                  const cm = splitCatMeta(catId);
+                  const pct = ledger.totalGroupHome > 0 ? Math.round((amtHome / ledger.totalGroupHome) * 100) : 0;
+                  return `
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-display font-bold text-ink inline-flex items-center gap-2 min-w-0">
+                          <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style="background:${cm.bg};color:${cm.ink};">
+                            <i data-lucide="${cm.icon}" class="w-3.5 h-3.5"></i>
+                          </span>
+                          <span class="truncate">${esc(cm.label)}</span>
+                        </span>
+                        <span class="font-display font-extrabold text-ink whitespace-nowrap">${splitFmtAmt(amtHome, tc.home)} <span class="text-muted font-semibold">(${pct}%)</span></span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-canvas overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${Math.max(3, pct)}%;background:${cm.bar};"></div>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            ` : `<p class="text-xs text-muted text-center py-4">Add your first shared expense to see category breakdowns.</p>`}
+          </div>
+
+          <div class="rounded-[24px] p-5 bg-white border border-hairline shadow-2xs space-y-4">
+            <div>
+              <h3 class="font-display font-extrabold text-base text-ink">Paid on Behalf of the Group</h3>
+              <p class="text-xs text-muted mt-0.5">Shows how much each member paid upfront for shared expenses.</p>
+            </div>
+
+            <div class="rounded-2xl bg-canvas border border-hairline px-3.5 py-2.5 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-muted font-semibold">Total group expense</span>
+                <span class="font-display font-extrabold text-ink">${splitFmtAmt(ledger.totalGroupHome, tc.home)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-muted font-semibold">Average per person (${ledger.members.length})</span>
+                <span class="font-display font-extrabold text-forest">${splitFmtAmt(avgPerPerson, tc.home)}</span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${paidRanked.map(m => {
+                const paidAmt = round2(ledger.paidByMember[m.id] || 0);
+                const pct = ledger.totalGroupHome > 0 ? Math.round((paidAmt / ledger.totalGroupHome) * 100) : 0;
+                return `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-display font-bold text-ink inline-flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-full text-white font-display font-extrabold text-[11px] flex items-center justify-center shrink-0" style="background:${esc(m.color || '#1B3B2B')}">
+                          ${esc((m.name || '?').charAt(0).toUpperCase())}
+                        </span>
+                        <span class="truncate">${esc(m.name)}</span>
+                      </span>
+                      <span class="font-display font-extrabold text-ink whitespace-nowrap">${splitFmtAmt(paidAmt, tc.home)} <span class="text-muted font-semibold">(${pct}%)</span></span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-canvas overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${paidAmt > 0 ? Math.max(4, pct) : 0}%;background:${esc(m.color || '#1B3B2B')};"></div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (_splitSubTab === 'expenses') {
+        const q = _splitSearch.trim().toLowerCase();
+        const sortedExps = [...sb.expenses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const filteredExps = sortedExps.filter(ex => {
+          if (_splitCatFilter !== 'All' && (ex.category || 'Other') !== _splitCatFilter) return false;
+          if (q) {
+            const payerName = ledger.memberMap[ex.paidBy]?.name || '';
+            const hay = `${ex.title || ''} ${ex.place || ''} ${ex.dayLabel || ''} ${payerName} ${ex.category || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        subBodyHtml = `
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${['All', ...SPLIT_CATS.map(c => c.id)].map(c => `
+                <button type="button" onclick="_splitCatFilter='${c}'; renderWallet(); lucide.createIcons();"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold whitespace-nowrap transition ${_splitCatFilter === c ? 'bg-forest text-lime' : 'bg-white border border-hairline text-ink hover:bg-softpill'}">
+                  ${c === 'All' ? 'All' : esc(splitCatMeta(c).short)}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${esc(_splitSearch)}" oninput="_splitSearch=this.value; renderWallet(); lucide.createIcons(); const i=document.getElementById('split-search-box'); if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}"
+                id="split-search-box" placeholder="Search shared bills, places, or who paid..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-hairline text-xs font-medium outline-none focus:border-forest" />
+            </div>
+
+            ${filteredExps.length ? `
+              <div class="rounded-[24px] bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden shadow-2xs">
+                ${filteredExps.map(ex => {
+                  const cm = splitCatMeta(ex.category);
+                  const payer = ledger.memberMap[ex.paidBy];
+                  const partIds = Array.isArray(ex.participants) ? ex.participants : [];
+                  const expCur = ex.currency || tc.travel;
+                  let myRawShare = 0;
+                  if (partIds.includes(activeMember.id)) {
+                    myRawShare = ex.splitMode === 'exact'
+                      ? Number(ex.shares?.[activeMember.id] || 0)
+                      : (partIds.length ? Number(ex.amount || 0) / partIds.length : 0);
+                  }
+                  const metaLine = [ex.dayLabel, ex.place, ex.date].filter(Boolean).join(' · ');
+                  return `
+                    <button type="button" onclick="openSplitExpenseModal('${esc(ex.id)}')"
+                      class="w-full text-left px-4 py-3.5 hover:bg-canvas/70 transition flex items-center gap-3">
+                      <span class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background:${cm.bg};color:${cm.ink};">
+                        <i data-lucide="${cm.icon}" class="w-4 h-4"></i>
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-display font-bold text-sm text-ink truncate">${esc(ex.title || cm.label)}</div>
+                        <div class="text-[11px] text-muted truncate mt-0.5">
+                          Paid by <b class="text-ink/85">${esc(payer?.name || 'Unknown')}</b> · ${ex.splitMode === 'exact' ? 'Custom split' : `Split ${partIds.length}`}
+                        </div>
+                        ${metaLine ? `<div class="text-[10.5px] text-muted/85 truncate mt-0.5">${esc(metaLine)}</div>` : ''}
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="font-display font-extrabold text-sm text-ink whitespace-nowrap">${splitFmtAmt(ex.amount, expCur)}</div>
+                        ${myRawShare > 0
+                          ? `<div class="text-[10.5px] font-semibold text-forest mt-0.5 whitespace-nowrap">Your share ${splitFmtAmt(myRawShare, expCur)}</div>`
+                          : `<div class="text-[10.5px] text-muted mt-0.5">Not included</div>`}
+                      </div>
+                    </button>`;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="rounded-[24px] bg-white border border-hairline p-8 text-center space-y-2">
+                <div class="w-11 h-11 rounded-2xl bg-softpill text-forest mx-auto flex items-center justify-center">
+                  <i data-lucide="receipt" class="w-5 h-5"></i>
+                </div>
+                <div class="font-display font-bold text-sm text-ink">${sb.expenses.length ? 'No matching expenses' : 'No shared expenses yet'}</div>
+                <p class="text-xs text-muted max-w-xs mx-auto">Tap <b>+ Add Shared Expense</b> above whenever someone pays for dinner, tickets, or transport.</p>
+              </div>
+            `}
+          </div>
+        `;
+      } else {
+        subBodyHtml = `
+          <div class="space-y-4">
+            <div class="rounded-[22px] p-3.5 bg-card border border-hairline flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-xs text-ink truncate">${esc(activeMember.name)}’s Payment QR</div>
+                  <div class="text-[11px] text-muted truncate">${activeMember.qrDataUrl ? (activeMember.qrLabel || 'DuitNow / Bank QR ready') : 'Upload DuitNow / TNG QR so others can pay you easily'}</div>
+                </div>
+              </div>
+              <button type="button" onclick="openMemberQrModal('${esc(activeMember.id)}')"
+                class="px-3 py-1.5 rounded-full bg-white hover:bg-lime border border-hairline text-ink font-display font-bold text-[11px] shrink-0 transition">
+                ${activeMember.qrDataUrl ? 'View QR' : 'Upload QR'}
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-extrabold text-base text-ink">Settlement</h3>
+                <span class="text-xs font-semibold text-muted">${activeSettleList.length ? `${activeSettleList.length} pending` : 'All settled!'}</span>
+              </div>
+
+              ${activeSettleList.length ? activeSettleList.map(p => {
+                const fromM = ledger.memberMap[p.fromId] || { name: 'Member', color: '#1B3B2B' };
+                const toM = ledger.memberMap[p.toId] || { name: 'Member', color: '#2E6F40' };
+                const outTravel = splitHomeToTravel(p.outstanding);
+                return `
+                  <div class="rounded-[24px] bg-white border border-hairline p-4 shadow-2xs space-y-3.5">
+                    <button type="button" onclick="openSettlementDetailModal('${esc(p.fromId)}','${esc(p.toId)}')"
+                      class="w-full text-left flex items-center justify-between gap-3 group">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex items-center -space-x-1.5 shrink-0">
+                          <span class="w-8 h-8 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center ring-2 ring-white" style="background:${esc(fromM.color || '#1B3B2B')}">${esc(fromM.name.charAt(0).toUpperCase())}</span>
+                          <span class="w-8 h-8 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center ring-2 ring-white" style="background:${esc(toM.color || '#2E6F40')}">${esc(toM.name.charAt(0).toUpperCase())}</span>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-display font-extrabold text-sm text-ink group-hover:text-forest transition truncate">
+                            ${esc(fromM.name)} pays ${esc(toM.name)}
+                          </div>
+                          <div class="text-[11px] text-muted inline-flex items-center gap-1 mt-0.5">
+                            <span>Tap to view breakdown &amp; QR</span>
+                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="font-display font-extrabold text-base text-ink whitespace-nowrap">${splitFmtAmt(p.outstanding, tc.home)}</div>
+                        ${showDual ? `<div class="text-[11px] font-semibold text-muted whitespace-nowrap">${splitFmtAmt(outTravel, tc.travel)}</div>` : ''}
+                      </div>
+                    </button>
+
+                    ${canEditWallet() ? `
+                      <div class="flex items-center gap-2 pt-1">
+                        <button type="button" onclick="markSplitSettledFull('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
+                          class="flex-1 py-2.5 px-3 rounded-full border-2 border-forest text-forest hover:bg-forest hover:text-lime font-display font-extrabold text-xs transition">
+                          Mark as paid
+                        </button>
+                        <button type="button" onclick="openPartialSettleModal('${esc(p.fromId)}','${esc(p.toId)}',${p.outstanding})"
+                          class="py-2.5 px-4 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition shrink-0">
+                          Part paid
+                        </button>
+                        <button type="button" onclick="openMemberQrModal('${esc(p.toId)}')" title="View ${esc(toM.name)}'s QR"
+                          class="w-10 h-10 rounded-full bg-canvas hover:bg-lime border border-hairline text-forest flex items-center justify-center shrink-0 transition">
+                          <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>`;
+              }).join('') : `
+                <div class="rounded-[24px] bg-white border border-hairline p-7 text-center space-y-2">
+                  <div class="w-11 h-11 rounded-2xl bg-[#DCFCE7] text-[#15803D] mx-auto flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  </div>
+                  <div class="font-display font-extrabold text-sm text-ink">Everyone is settled up!</div>
+                  <p class="text-xs text-muted">No outstanding balances between members right now.</p>
+                </div>
+              `}
+            </div>
+
+            ${settledPairsList.length ? `
+              <div class="space-y-2">
+                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-muted px-1">Settled Balances</h4>
+                <div class="rounded-[22px] bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
+                  ${settledPairsList.map(p => {
+                    const fromM = ledger.memberMap[p.fromId] || { name: 'Member' };
+                    const toM = ledger.memberMap[p.toId] || { name: 'Member' };
+                    return `
+                      <button type="button" onclick="openSettlementDetailModal('${esc(p.fromId)}','${esc(p.toId)}')"
+                        class="w-full px-4 py-3 hover:bg-canvas/70 transition flex items-center justify-between gap-2 text-left">
+                        <div class="min-w-0">
+                          <span class="font-display font-bold text-xs text-ink">${esc(fromM.name)} &amp; ${esc(toM.name)}</span>
+                          <span class="block text-[11px] text-muted">Tap to view itemized history</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] font-display font-bold text-[10.5px] shrink-0">Settled ✓</span>
+                      </button>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${sb.settlements.length ? `
+              <div class="space-y-2">
+                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-muted px-1">Recorded Payments</h4>
+                <div class="rounded-[22px] bg-white border border-hairline divide-y divide-hairline/70 overflow-hidden">
+                  ${[...sb.settlements].reverse().map(st => {
+                    const fromM = ledger.memberMap[st.from] || { name: 'Member' };
+                    const toM = ledger.memberMap[st.to] || { name: 'Member' };
+                    return `
+                      <div class="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-display font-bold text-ink truncate">${esc(fromM.name)} paid ${esc(toM.name)}</div>
+                          <div class="text-[11px] text-muted">${esc(st.date || '')}${st.note ? ` · ${esc(st.note)}` : ''}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="font-display font-extrabold text-emerald-700">${splitFmtAmt(st.amountHome, tc.home)}</span>
+                          ${canEditWallet() ? `
+                            <button type="button" onclick="deleteSplitSettlement('${esc(st.id)}')" title="Undo payment"
+                              class="w-6 h-6 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
+                              <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                          ` : ''}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        ${memberStripHtml}
+        ${heroStatsHtml}
+        ${quickConvHtml}
+        ${subTabsHtml}
+        ${subBodyHtml}
+      `;
+    }
+
+    let _sbModalState = null;
+
+    function openSplitExpenseModal(expId = '') {
+      if (!canEditWallet()) { showToast('View-only mode'); return; }
+      const fw = ensureFamilyWallets();
+      const sb = ensureSplitBillsState();
+      const tc = getTripCurrencies();
+      const existing = expId ? sb.expenses.find(x => x.id === expId) : null;
+
+      const allIds = fw.members.map(m => m.id);
+      const defPayer = existing?.paidBy && allIds.includes(existing.paidBy) ? existing.paidBy : fw.activeMember.id;
+      const defParts = (existing && Array.isArray(existing.participants) && existing.participants.length)
+        ? existing.participants.filter(id => allIds.includes(id))
+        : [...allIds];
+
+      _sbModalState = {
+        id: existing?.id || '',
+        category: existing?.category || 'Food',
+        paidBy: defPayer,
+        participants: defParts.length ? defParts : [...allIds],
+        splitMode: existing?.splitMode === 'exact' ? 'exact' : 'equal',
+        shares: existing?.shares ? { ...existing.shares } : {}
+      };
+
+      const curVal = existing?.currency || tc.travel;
+      const days = appState.days || [];
+      const curDayId = existing?.dayId || '';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Split Bills</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Shared Expense' : 'Add Expense'}</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <form onsubmit="saveSplitExpenseForm(event)" class="space-y-4 text-xs">
+          <div>
+            <div class="flex items-center gap-2">
+              <input id="f-sb-amt" type="number" step="any" min="0.01" required
+                value="${existing ? esc(String(existing.amount)) : ''}"
+                oninput="refreshSplitExpenseLive()"
+                placeholder="0"
+                class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-white border border-hairline font-display font-extrabold text-2xl text-ink focus:border-forest outline-none" />
+              ${renderCurrencyToggleHtml('f-sb-cur', curVal, { className: 'shrink-0 py-1.5', onChange: 'refreshSplitExpenseLive' })}
+            </div>
+            <div id="f-sb-conv-hint" class="text-[11.5px] font-semibold text-muted mt-1.5 pl-1"></div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="font-display font-bold text-ink text-xs block">What for</label>
+            <div id="f-sb-cats" class="flex flex-wrap gap-1.5">
+              ${SPLIT_CATS.map(c => `
+                <button type="button" data-sb-cat="${esc(c.id)}" onclick="pickSplitCategory('${esc(c.id)}')"
+                  class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${_sbModalState.category === c.id
+                    ? 'bg-forest text-lime border-forest'
+                    : 'bg-white text-ink border-hairline hover:border-forest'}">
+                  ${esc(c.short)}
+                </button>
+              `).join('')}
+            </div>
+            <input id="f-sb-title" required value="${existing ? esc(existing.title) : ''}" placeholder="e.g. Ramen dinner, Shinkansen snacks..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hairline font-medium text-ink" />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-display font-bold text-ink text-xs">Who paid</label>
+              ${fw.members.length <= 1 ? `<button type="button" onclick="openFamilyMembersModal()" class="text-[11px] font-bold text-forest hover:underline">+ Add trip members</button>` : ''}
+            </div>
+            <div id="f-sb-payer-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-display font-bold text-ink text-xs">Split between</label>
+              <button type="button" onclick="toggleAllSplitParticipants()" class="text-[11px] font-bold text-forest hover:underline">Select all</button>
+            </div>
+            <div id="f-sb-part-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="font-display font-bold text-ink text-xs block">How to split</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-softpill/80 border border-hairline">
+              <button type="button" id="f-sb-mode-equal" onclick="setSplitMode('equal')"
+                class="py-2 rounded-xl font-display font-extrabold text-xs transition">Equally</button>
+              <button type="button" id="f-sb-mode-exact" onclick="setSplitMode('exact')"
+                class="py-2 rounded-xl font-display font-extrabold text-xs transition">By amount</button>
+            </div>
+            <div id="f-sb-split-preview"></div>
+          </div>
+
+          <details class="rounded-2xl bg-white border border-hairline px-3.5 py-2.5" ${(existing?.dayId || existing?.place || existing?.rate) ? 'open' : ''}>
+            <summary class="cursor-pointer font-display font-bold text-xs text-ink flex items-center justify-between select-none list-none">
+              <span>Day, place, rate <span class="text-muted font-normal">(optional)</span></span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
+            </summary>
+            <div class="pt-3 space-y-2.5">
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Day</label>
+                <select id="f-sb-day" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">
+                  <option value="">No specific day</option>
+                  ${days.map(d => `<option value="${esc(d.id)}" ${curDayId === d.id ? 'selected' : ''}>Day ${d.dayNum}${d.date ? ` — ${esc(d.date)}` : ''}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Place</label>
+                <input id="f-sb-place" value="${existing ? esc(existing.place || '') : ''}" placeholder="e.g. Kedai makan, Dotonbori"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+              </div>
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Custom Rate (1 ${esc(tc.travel)} = ? ${esc(tc.home)})</label>
+                <input id="f-sb-rate" type="number" step="any" min="0.000001"
+                  value="${existing?.rate ? esc(String(existing.rate)) : ''}"
+                  oninput="refreshSplitExpenseLive()"
+                  placeholder="Default: ${formatRateNum(tc.rate)}"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-mono" />
+              </div>
+            </div>
+          </details>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button type="submit" id="f-sb-save-btn"
+              class="flex-1 py-3.5 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition shadow-sm">
+              ${existing ? 'Save Changes' : 'Save Expense'}
+            </button>
+            ${existing ? `
+              <button type="button" onclick="deleteSplitExpense('${esc(existing.id)}')"
+                class="px-4 py-3.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-display font-bold text-xs transition">
+                Delete
+              </button>
+            ` : ''}
+          </div>
+        </form>
+      `);
+
+      renderSplitModalPills();
+      setSplitMode(_sbModalState.splitMode);
+      refreshSplitExpenseLive();
+    }
+
+    function pickSplitCategory(catId) {
+      if (!_sbModalState) return;
+      const prevMeta = splitCatMeta(_sbModalState.category);
+      _sbModalState.category = catId;
+      document.querySelectorAll('#f-sb-cats [data-sb-cat]').forEach(btn => {
+        const on = btn.getAttribute('data-sb-cat') === catId;
+        btn.className = `px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${on
+          ? 'bg-forest text-lime border-forest'
+          : 'bg-white text-ink border-hairline hover:border-forest'}`;
+      });
+      const titleInp = document.getElementById('f-sb-title');
+      if (titleInp && (!titleInp.value.trim() || titleInp.value.trim() === prevMeta.short)) {
+        titleInp.value = splitCatMeta(catId).short;
+      }
+    }
+
+    function renderSplitModalPills() {
+      if (!_sbModalState) return;
+      const fw = ensureFamilyWallets();
+      const payerBox = document.getElementById('f-sb-payer-pills');
+      const partBox = document.getElementById('f-sb-part-pills');
+      if (payerBox) {
+        payerBox.innerHTML = fw.members.map(m => {
+          const on = _sbModalState.paidBy === m.id;
+          return `<button type="button" onclick="_sbModalState.paidBy='${esc(m.id)}'; renderSplitModalPills();"
+            class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${on
+              ? 'bg-forest text-lime border-forest shadow-xs'
+              : 'bg-white text-ink border-hairline hover:border-forest'}">${esc(m.name)}</button>`;
+        }).join('');
+      }
+      if (partBox) {
+        partBox.innerHTML = fw.members.map(m => {
+          const on = _sbModalState.participants.includes(m.id);
+          return `<button type="button" onclick="toggleSplitParticipant('${esc(m.id)}')"
+            class="px-3.5 py-1.5 rounded-full font-display font-bold text-xs border transition ${on
+              ? 'bg-forest text-lime border-forest shadow-xs'
+              : 'bg-white text-muted border-hairline hover:border-forest'}">${esc(m.name)}</button>`;
+        }).join('');
+      }
+    }
+
+    function toggleSplitParticipant(memberId) {
+      if (!_sbModalState) return;
+      const idx = _sbModalState.participants.indexOf(memberId);
+      if (idx > -1) {
+        if (_sbModalState.participants.length <= 1) { showToast('Keep at least 1 person in the split'); return; }
+        _sbModalState.participants.splice(idx, 1);
+      } else {
+        _sbModalState.participants.push(memberId);
+      }
+      renderSplitModalPills();
+      renderSplitModeRows();
+    }
+
+    function toggleAllSplitParticipants() {
+      if (!_sbModalState) return;
+      const fw = ensureFamilyWallets();
+      _sbModalState.participants = fw.members.map(m => m.id);
+      renderSplitModalPills();
+      renderSplitModeRows();
+    }
+
+    function setSplitMode(mode) {
+      if (!_sbModalState) return;
+      _sbModalState.splitMode = mode === 'exact' ? 'exact' : 'equal';
+      const eqBtn = document.getElementById('f-sb-mode-equal');
+      const exBtn = document.getElementById('f-sb-mode-exact');
+      if (eqBtn) eqBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'equal' ? 'bg-white text-forest shadow-xs' : 'text-muted hover:text-ink'}`;
+      if (exBtn) exBtn.className = `py-2 rounded-xl font-display font-extrabold text-xs transition ${_sbModalState.splitMode === 'exact' ? 'bg-white text-forest shadow-xs' : 'text-muted hover:text-ink'}`;
+      renderSplitModeRows();
+    }
+
+    function onExactShareInput(memberId, val) {
+      if (!_sbModalState) return;
+      _sbModalState.shares[memberId] = val;
+      updateExactSumStatus();
+    }
+
+    function updateExactSumStatus() {
+      const statusEl = document.getElementById('f-sb-exact-status');
+      if (!statusEl || !_sbModalState) return;
+      const totalAmt = parseFloat(document.getElementById('f-sb-amt')?.value || '0') || 0;
+      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
+      const sum = _sbModalState.participants.reduce((s, pid) => s + (parseFloat(_sbModalState.shares[pid]) || 0), 0);
+      const diff = round2(totalAmt - sum);
+      if (!(totalAmt > 0)) {
+        statusEl.innerHTML = `<span class="text-muted">Enter the total amount above first</span>`;
+      } else if (Math.abs(diff) <= 0.01) {
+        statusEl.innerHTML = `<span class="text-emerald-700 font-bold">Adds up ✓</span>`;
+      } else if (diff > 0) {
+        statusEl.innerHTML = `<span class="text-amber-700 font-bold">${splitFmtAmt(diff, cur)} left to assign</span>`;
+      } else {
+        statusEl.innerHTML = `<span class="text-rose-700 font-bold">Over by ${splitFmtAmt(Math.abs(diff), cur)}</span>`;
+      }
+    }
+
+    function renderSplitModeRows() {
+      const box = document.getElementById('f-sb-split-preview');
+      if (!box || !_sbModalState) return;
+      const fw = ensureFamilyWallets();
+      const totalAmt = parseFloat(document.getElementById('f-sb-amt')?.value || '0') || 0;
+      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
+      const parts = _sbModalState.participants;
+
+      if (_sbModalState.splitMode === 'equal') {
+        const each = parts.length ? (totalAmt / parts.length) : 0;
+        box.innerHTML = `
+          <div class="rounded-2xl bg-white border border-hairline px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-muted font-semibold">Split equally (${parts.length} ${parts.length === 1 ? 'person' : 'people'})</span>
+            <span class="font-display font-extrabold text-sm text-forest">${splitFmtAmt(each, cur)} / pax</span>
+          </div>`;
+      } else {
+        const anyFilled = parts.some(pid => _sbModalState.shares[pid] !== undefined && _sbModalState.shares[pid] !== '');
+        if (!anyFilled && totalAmt > 0 && parts.length) {
+          const base = Math.floor((totalAmt / parts.length) * 100) / 100;
+          let rem = round2(totalAmt - base * parts.length);
+          parts.forEach((pid, idx) => {
+            const val = idx === parts.length - 1 ? round2(base + rem) : base;
+            _sbModalState.shares[pid] = String(val);
+          });
+        }
+        box.innerHTML = `
+          <div class="space-y-2">
+            ${parts.map(pid => {
+              const m = fw.members.find(x => x.id === pid) || { name: 'Member' };
+              const val = _sbModalState.shares[pid] ?? '';
+              return `
+                <div class="flex items-center gap-2.5">
+                  <span class="w-24 sm:w-28 font-display font-bold text-ink truncate shrink-0">${esc(m.name)}</span>
+                  <input type="number" step="any" min="0" value="${esc(String(val))}"
+                    oninput="onExactShareInput('${esc(pid)}', this.value)" placeholder="0"
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-hairline font-display font-bold text-ink" />
+                </div>`;
+            }).join('')}
+            <div id="f-sb-exact-status" class="text-[11.5px] pt-0.5"></div>
+          </div>`;
+        updateExactSumStatus();
+      }
+    }
+
+    function refreshSplitExpenseLive() {
+      const hint = document.getElementById('f-sb-conv-hint');
+      const amt = parseFloat(document.getElementById('f-sb-amt')?.value || '0') || 0;
+      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
+      const customRate = parseFloat(document.getElementById('f-sb-rate')?.value || '0') || null;
+      const tc = getTripCurrencies();
+      if (hint) {
+        if (amt > 0 && toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home)) {
+          if (toIsoCurrency(cur) === toIsoCurrency(tc.travel)) {
+            hint.textContent = `About ${splitFmtAmt(splitToHome(amt, cur, customRate), tc.home)}`;
+          } else {
+            const effRate = customRate || tc.rate;
+            const trAmt = effRate > 0 ? amt / effRate : 0;
+            hint.textContent = `About ${splitFmtAmt(trAmt, tc.travel)}`;
+          }
+        } else {
+          hint.textContent = '';
+        }
+      }
+      if (_sbModalState?.splitMode === 'equal') {
+        renderSplitModeRows();
+      } else {
+        updateExactSumStatus();
+      }
+    }
+
+    function saveSplitExpenseForm(e) {
+      e.preventDefault();
+      if (!canEditWallet() || !_sbModalState) return;
+      const amt = round2(parseFloat(document.getElementById('f-sb-amt').value || '0'));
+      if (!(amt > 0)) { showToast('Enter an amount greater than 0'); return; }
+      const cur = document.getElementById('f-sb-cur')?.value || getTripCurrencies().travel;
+      const title = document.getElementById('f-sb-title').value.trim() || splitCatMeta(_sbModalState.category).short;
+      const participants = [..._sbModalState.participants];
+      if (!participants.length) { showToast('Select at least 1 person to split with'); return; }
+
+      let shares = {};
+      if (_sbModalState.splitMode === 'exact') {
+        let sum = 0;
+        participants.forEach(pid => {
+          const v = round2(parseFloat(_sbModalState.shares[pid] || '0'));
+          shares[pid] = v;
+          sum += v;
+        });
+        if (Math.abs(round2(amt - sum)) > 0.02) {
+          showToast('Split amounts must add up to the total!');
+          return;
+        }
+      } else {
+        const each = amt / participants.length;
+        participants.forEach(pid => { shares[pid] = round2(each); });
+      }
+
+      const dayId = document.getElementById('f-sb-day')?.value || '';
+      const dayObj = (appState.days || []).find(d => d.id === dayId);
+      const dayLabel = dayObj ? `Day ${dayObj.dayNum}` : '';
+      const place = document.getElementById('f-sb-place')?.value.trim() || '';
+      const customRateRaw = parseFloat(document.getElementById('f-sb-rate')?.value || '');
+      const customRate = (!isNaN(customRateRaw) && customRateRaw > 0) ? customRateRaw : null;
+
+      const sb = ensureSplitBillsState();
+      const existing = _sbModalState.id ? sb.expenses.find(x => x.id === _sbModalState.id) : null;
+      const obj = {
+        id: existing ? existing.id : ('sb-' + Date.now()),
+        title,
+        category: _sbModalState.category || 'Other',
+        amount: amt,
+        currency: cur,
+        rate: customRate,
+        paidBy: _sbModalState.paidBy,
+        splitMode: _sbModalState.splitMode,
+        participants,
+        shares,
+        dayId,
+        dayLabel,
+        place,
+        date: existing?.date || (dayObj?.date || walletTodayIso()),
+        createdAt: existing?.createdAt || Date.now()
+      };
+
+      if (existing) {
+        const idx = sb.expenses.findIndex(x => x.id === existing.id);
+        if (idx > -1) sb.expenses[idx] = obj;
+      } else {
+        sb.expenses.push(obj);
+      }
+
+      if (isAdmin) persist(); else persistFamily();
+      _walletMode = 'split';
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast(existing ? 'Shared expense updated!' : 'Shared expense added!');
+    }
+
+    function deleteSplitExpense(expId) {
+      if (!canEditWallet()) return;
+      const sb = ensureSplitBillsState();
+      sb.expenses = sb.expenses.filter(x => x.id !== expId);
+      if (isAdmin) persist(); else persistFamily();
+      renderWallet();
+      renderHome();
+      lucide.createIcons();
+      closeModal();
+      showToast('Expense deleted');
+    }
+
+    function markSplitSettledFull(fromId, toId, amountHome) {
+      if (!canEditWallet()) return;
+      const amt = round2(amountHome);
+      if (!(amt > 0)) return;
+      const sb = ensureSplitBillsState();
+      const tc = getTripCurrencies();
+      sb.settlements.push({
+        id: 'set-' + Date.now(),
+        from: fromId,
+        to: toId,
+        amountHome: amt,
+        currency: tc.home,
+        note: 'Marked as paid',
+        date: walletTodayIso()
+      });
+      if (isAdmin) persist(); else persistFamily();
+      closeModal();
+      renderWallet();
+      lucide.createIcons();
+      showToast('Marked as paid!');
+    }
+
+    function openPartialSettleModal(fromId, toId, maxOutstanding) {
+      if (!canEditWallet()) return;
+      const fw = ensureFamilyWallets();
+      const tc = getTripCurrencies();
+      const fromM = fw.members.find(m => m.id === fromId) || { name: 'Member' };
+      const toM = fw.members.find(m => m.id === toId) || { name: 'Member' };
+      const showDual = toIsoCurrency(tc.travel) !== toIsoCurrency(tc.home);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Partial Settlement</span>
+            <h3 class="font-display font-extrabold text-xl text-ink">${esc(fromM.name)} → ${esc(toM.name)}</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-muted mb-3">Outstanding balance: <b class="text-ink">${splitFmtAmt(maxOutstanding, tc.home)}</b></p>
+        <form onsubmit="savePartialSettleForm(event, '${esc(fromId)}', '${esc(toId)}')" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Amount Paid</label>
+            <div class="flex items-center gap-2 mt-1">
+              ${renderCurrencyToggleHtml('f-ps-cur', tc.home, { className: 'shrink-0' })}
+              <input id="f-ps-amt" type="number" step="any" min="0.01" required
+                placeholder="${round2(maxOutstanding)}"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-hairline font-display font-bold text-base text-ink" />
+            </div>
+            ${showDual ? `<p class="text-[11px] text-muted mt-1">Entering in ${esc(tc.travel)} automatically converts at your trip rate.</p>` : ''}
+          </div>
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Note (Optional)</label>
+            <input id="f-ps-note" placeholder="e.g. DuitNow transfer, Cash" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">
+            Record Partial Payment
+          </button>
+        </form>
+      `);
+    }
+
+    function savePartialSettleForm(e, fromId, toId) {
+      e.preventDefault();
+      if (!canEditWallet()) return;
+      const amt = parseFloat(document.getElementById('f-ps-amt').value || '0');
+      const cur = document.getElementById('f-ps-cur')?.value || getTripCurrencies().home;
+      const note = document.getElementById('f-ps-note')?.value.trim() || 'Partial payment';
+      if (!(amt > 0)) { showToast('Enter a valid amount'); return; }
+      const amtHome = round2(splitToHome(amt, cur, null));
+      const sb = ensureSplitBillsState();
+      const tc = getTripCurrencies();
+      sb.settlements.push({
+        id: 'set-' + Date.now(),
+        from: fromId,
+        to: toId,
+        amountHome: amtHome,
+        currency: tc.home,
+        note,
+        date: walletTodayIso()
+      });
+      if (isAdmin) persist(); else persistFamily();
+      closeModal();
+      renderWallet();
+      lucide.createIcons();
+      showToast('Partial payment recorded!');
+    }
+
+    function deleteSplitSettlement(settleId) {
+      if (!canEditWallet()) return;
+      const sb = ensureSplitBillsState();
+      sb.settlements = sb.settlements.filter(x => x.id !== settleId);
+      if (isAdmin) persist(); else persistFamily();
+      renderWallet();
+      lucide.createIcons();
+      showToast('Settlement payment removed');
+    }
+
+    function openSettlementDetailModal(fromId, toId) {
+      const ledger = computeSplitLedger();
+      const tc = getTripCurrencies();
+      const pair = ledger.pairwiseList.find(p =>
+        (p.fromId === fromId && p.toId === toId) || (p.fromId === toId && p.toId === fromId)
+      );
+      if (!pair) return;
+
+      const fromM = ledger.memberMap[pair.fromId] || { name: 'Member', color: '#1B3B2B' };
+      const toM = ledger.memberMap[pair.toId] || { name: 'Member', color: '#2E6F40' };
+      const statusPill = pair.isSettled
+        ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-display font-bold text-[10px]">Settled</span>`
+        : `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-display font-bold text-[10px]">Pending</span>`;
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="relative text-center pt-1 pb-2 border-b border-hairline">
+            <button type="button" onclick="closeModal()" aria-label="Close"
+              class="absolute right-0 top-0 w-8 h-8 rounded-full bg-softpill hover:bg-hairline flex items-center justify-center transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex items-center justify-center gap-4">
+              <div class="flex flex-col items-center gap-1 min-w-[72px]">
+                <span class="w-12 h-12 rounded-full text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm" style="background:${esc(fromM.color || '#1B3B2B')}">${esc(fromM.name.charAt(0).toUpperCase())}</span>
+                <span class="font-display font-bold text-xs text-ink max-w-[90px] truncate">${esc(fromM.name)}</span>
+              </div>
+              <i data-lucide="arrow-right" class="w-5 h-5 text-muted mb-4"></i>
+              <div class="flex flex-col items-center gap-1 min-w-[72px]">
+                <span class="w-12 h-12 rounded-full text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm" style="background:${esc(toM.color || '#2E6F40')}">${esc(toM.name.charAt(0).toUpperCase())}</span>
+                <span class="font-display font-bold text-xs text-ink max-w-[90px] truncate">${esc(toM.name)}</span>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="text-xs font-semibold text-muted">${pair.isSettled ? 'Balance Settled' : 'Total Outstanding'}</div>
+              <div class="font-display font-extrabold text-3xl text-ink tracking-tight mt-0.5">${splitFmtAmt(pair.outstanding, tc.home)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 max-h-[42vh] overflow-y-auto pr-0.5">
+            ${pair.owedItems.length ? pair.owedItems.map(it => {
+              const cm = splitCatMeta(it.category);
+              return `
+                <div class="rounded-2xl bg-white border border-hairline p-3.5 flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:${cm.bg};color:${cm.ink};">
+                      <i data-lucide="${cm.icon}" class="w-4 h-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-display font-bold text-xs sm:text-sm text-ink leading-snug">${esc(it.title)}</div>
+                      <div class="text-[11px] text-muted mt-0.5">${esc(it.date || it.dayLabel || '')}${it.date || it.dayLabel ? ' · ' : ''}Paid by ${esc(toM.name)}</div>
+                      ${statusPill}
+                    </div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm text-ink whitespace-nowrap shrink-0">${splitFmtAmt(it.homeAmount, tc.home)}</div>
+                </div>`;
+            }).join('') : ''}
+
+            ${pair.owedItems.length ? `
+              <div class="flex items-center justify-between px-1 py-1 text-xs">
+                <span class="text-muted font-semibold">Subtotal</span>
+                <span class="font-display font-extrabold text-ink">${splitFmtAmt(pair.subtotalHome, tc.home)}</span>
+              </div>
+            ` : ''}
+
+            ${pair.offsetItems.length ? `
+              <div class="pt-1 space-y-2">
+                ${pair.offsetItems.map(it => {
+                  const cm = splitCatMeta(it.category);
+                  return `
+                    <div class="rounded-2xl bg-white border border-hairline p-3.5 flex items-start justify-between gap-3">
+                      <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:${cm.bg};color:${cm.ink};">
+                          <i data-lucide="${cm.icon}" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                          <div class="font-display font-bold text-xs sm:text-sm text-ink leading-snug">${esc(it.title)}</div>
+                          <div class="text-[11px] text-muted mt-0.5">${esc(it.date || it.dayLabel || '')}${it.date || it.dayLabel ? ' · ' : ''}Paid by ${esc(fromM.name)}</div>
+                          ${statusPill}
+                        </div>
+                      </div>
+                      <div class="font-display font-extrabold text-sm text-rose-600 whitespace-nowrap shrink-0">-${splitFmtAmt(it.homeAmount, tc.home)}</div>
+                    </div>`;
+                }).join('')}
+                <div class="flex items-center justify-between px-1 py-1 text-xs">
+                  <span class="text-muted font-semibold">Offset</span>
+                  <span class="font-display font-extrabold text-rose-600">-${splitFmtAmt(pair.offsetHome, tc.home)}</span>
+                </div>
+              </div>
+            ` : ''}
+
+            ${pair.paidTotalHome > 0.005 ? `
+              <div class="flex items-center justify-between px-1 py-1 text-xs border-t border-dashed border-hairline pt-2">
+                <span class="text-emerald-700 font-semibold">Payments recorded</span>
+                <span class="font-display font-extrabold text-emerald-700">-${splitFmtAmt(pair.paidTotalHome, tc.home)}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="pt-3 border-t border-hairline space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="font-display font-bold text-sm text-ink">Total</span>
+              <span class="font-display font-extrabold text-lg text-ink">${splitFmtAmt(pair.outstanding, tc.home)}</span>
+            </div>
+
+            <button type="button" onclick="openMemberQrModal('${esc(pair.toId)}')"
+              class="w-full py-3 rounded-2xl bg-white hover:bg-softpill border border-hairline text-ink font-display font-extrabold text-xs inline-flex items-center justify-center gap-2 transition">
+              <i data-lucide="qr-code" class="w-4 h-4 text-forest"></i>
+              <span>View ${esc(toM.name)}’s QR</span>
+            </button>
+
+            ${!pair.isSettled && canEditWallet() ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="markSplitSettledFull('${esc(pair.fromId)}','${esc(pair.toId)}',${pair.outstanding})"
+                  class="py-3 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs transition">
+                  Mark as paid
+                </button>
+                <button type="button" onclick="openPartialSettleModal('${esc(pair.fromId)}','${esc(pair.toId)}',${pair.outstanding})"
+                  class="py-3 rounded-full bg-softpill hover:bg-lime text-ink font-display font-extrabold text-xs transition">
+                  Part paid
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    function openMemberQrModal(memberId) {
+      const fw = ensureFamilyWallets();
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${esc(m.color || '#1B3B2B')}">${esc(m.name.charAt(0).toUpperCase())}</span>
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-forest">Payment QR</span>
+              <h3 class="font-display font-extrabold text-lg text-ink truncate">${esc(m.name)}</h3>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          ${m.qrDataUrl ? `
+            <div class="rounded-[24px] bg-white border border-hairline p-4 flex flex-col items-center gap-2.5">
+              <img src="${esc(m.qrDataUrl)}" alt="${esc(m.name)} payment QR" class="w-60 h-60 object-contain rounded-xl border border-hairline/60 bg-white" />
+              ${m.qrLabel ? `<span class="px-3 py-1 rounded-full bg-softpill text-forest font-display font-bold text-[11px]">${esc(m.qrLabel)}</span>` : ''}
+            </div>
+          ` : `
+            <div class="rounded-[24px] bg-canvas border border-dashed border-hairline p-8 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-white border border-hairline text-forest mx-auto flex items-center justify-center">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+              </div>
+              <div class="font-display font-bold text-sm text-ink">No payment QR uploaded yet</div>
+              <p class="text-xs text-muted">Upload a DuitNow, Touch 'n Go, or bank QR screenshot so group members can scan and pay instantly.</p>
+            </div>
+          `}
+
+          ${canEditWallet() ? `
+            <div class="space-y-2.5 pt-1">
+              <div>
+                <label class="font-bold text-muted uppercase text-[10px]">Bank / eWallet Label (Optional)</label>
+                <input id="f-qr-label" value="${esc(m.qrLabel || '')}" placeholder="e.g. DuitNow / Maybank / TNG eWallet"
+                  onchange="saveMemberQrLabel('${esc(m.id)}', this.value)"
+                  class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-hairline" />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer py-3 px-4 rounded-full bg-forest hover:opacity-95 text-lime font-display font-extrabold text-xs inline-flex items-center justify-center gap-2 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>${m.qrDataUrl ? 'Replace QR Image' : 'Upload QR Image'}</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleMemberQrUpload(event, '${esc(m.id)}')" />
+                </label>
+                ${m.qrDataUrl ? `
+                  <button type="button" onclick="removeMemberQr('${esc(m.id)}')"
+                    class="px-4 py-3 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-display font-bold text-xs transition">
+                    Remove
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function saveMemberQrLabel(memberId, label) {
+      if (!canEditWallet()) return;
+      const fw = ensureFamilyWallets();
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.qrLabel = String(label || '').trim();
+      if (isAdmin) persist(); else persistFamily();
+    }
+
+    function handleMemberQrUpload(e, memberId) {
+      const file = e.target.files?.[0];
+      if (!file || !canEditWallet()) return;
+      const fw = ensureFamilyWallets();
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+      const lbl = document.getElementById('f-qr-label')?.value.trim();
+      if (lbl !== undefined) m.qrLabel = lbl;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const encode = (maxSide, q) => {
+            const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', q);
+          };
+          let out = encode(340, 0.78);
+          if (out.length > 26000) out = encode(280, 0.7);
+          if (out.length > 26000) out = encode(240, 0.62);
+          m.qrDataUrl = out;
+          if (isAdmin) persist(); else persistFamily();
+          openMemberQrModal(memberId);
+          renderWallet();
+          lucide.createIcons();
+          showToast('Payment QR saved!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeMemberQr(memberId) {
+      if (!canEditWallet()) return;
+      const fw = ensureFamilyWallets();
+      const m = fw.members.find(x => x.id === memberId);
+      if (!m) return;
+      delete m.qrDataUrl;
+      if (isAdmin) persist(); else persistFamily();
+      openMemberQrModal(memberId);
+      renderWallet();
+      lucide.createIcons();
+      showToast('Payment QR removed');
+    }
+
     function exportWalletCsv() {
       const w = ensureWalletState();
       if (!w.txs.length) { showToast('No transactions to export'); return; }
@@ -16778,6 +18259,10 @@
       renderHome();
       syncHomeTabsUI();
       if (currentHomeTab === 'itinerary') renderItinerary();
+      else if (currentHomeTab === 'checklist') renderChecklist();
+      else if (currentHomeTab === 'bookearly') renderBookEarly();
+      else if (currentHomeTab === 'budget') renderBudget();
+      else if (currentHomeTab === 'wallet') renderWallet();
       renderItinTrainMaps();
       if (currentView !== 'home') renderCurrentView();
       lucide.createIcons();

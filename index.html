@@ -15946,8 +15946,6 @@
       const cat = sel.value;
       const taxWrap = document.getElementById('f-pl-tax-wrap');
       if (taxWrap) taxWrap.classList.toggle('hidden', cat !== 'Shopping');
-      const detWrap = document.getElementById('f-pl-details-wrap');
-      if (detWrap) detWrap.classList.toggle('hidden', cat !== 'Cafe');
     }
 
     function placeTaxBtnClass(which, cur) {
@@ -16082,13 +16080,6 @@
             <label class="font-bold text-muted uppercase text-[10px]">Website (Optional)</label>
             <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
           </div>
-          <div id="f-pl-details-wrap" class="${selectedCategory === 'Cafe' ? '' : 'hidden'}">
-            <label class="font-bold text-muted uppercase text-[10px]">Extra Details (Halal / Accessibility / Hours)</label>
-            <div id="f-pl-details" class="space-y-2 mt-1">
-              ${detailRows.map(d => placeDetailRowHtml(d)).join('')}
-            </div>
-            <button type="button" onclick="addPlaceDetailRow()" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">+ Add detail</button>
-          </div>
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Notes</label>
             <textarea id="f-pl-notes" rows="2" placeholder="Why we want to go, distance from station, etc." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes || '') : ''}</textarea>
@@ -16125,14 +16116,6 @@
 
       const catVal = document.getElementById('f-pl-cat').value;
       const details = [];
-      if (catVal === 'Cafe') {
-        document.querySelectorAll('#f-pl-details .pl-detail').forEach(row => {
-          const sel = row.querySelector('.f-dt-sel').value;
-          const label = (sel === '__custom__' ? row.querySelector('.f-dt-custom').value : sel).trim();
-          const text = row.querySelector('.f-dt-text').value.trim();
-          if (label && text) details.push({ label, text });
-        });
-      }
 
       const prevPlace = placeId ? appState.places.find(p => p.id === placeId) : null;
       const finalImg = _clearPlaceImgFlag

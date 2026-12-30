@@ -11931,13 +11931,6 @@
         ` : `<div class="pt-1">${filteredActs.map((act, idx) => {
           const linkedTrains = (act.trainIds || []).map(tid => appState.trains.find(t => t.id === tid)).filter(Boolean);
           const linkedPlace = act.placeId ? (appState.places || []).find(p => p.id === act.placeId) : null;
-          const placeThumb = linkedPlace ? ((linkedPlace.imageDataUrl || (Array.isArray(linkedPlace.photos) && linkedPlace.photos[0]) || '').trim()) : '';
-          const placeTax = linkedPlace ? linkedPlace.tax : '';
-          const taxMicroBadge = placeTax === 'free'
-            ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[9px] sm:text-[9.5px] leading-none font-display font-semibold">Tax-Free</span>`
-            : (placeTax === 'partial'
-                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[9px] sm:text-[9.5px] leading-none font-display font-semibold">Part Tax-Free</span>`
-                : '');
           const hasMapLink = !!(act.mapUrl && act.mapUrl.trim());
           const hasQuickIcons = !!(linkedPlace || hasMapLink || (act.links || []).length);
           const th = activityTheme(act.category, act.title);
@@ -11970,7 +11963,6 @@
                         <span class="w-1 h-1 rounded-full shrink-0" style="background:${th.bar};"></span>
                         <span>${esc(act.category)}</span>
                       </span>
-                      ${taxMicroBadge}
                     </div>
 
                     ${hasQuickIcons ? `
@@ -12000,18 +11992,10 @@
                     ` : ''}
                   </div>
 
-                  <!-- Row 2: Title, Notes & Optional Place Photo Thumbnail -->
-                  <div class="mt-2 flex items-start justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <h4 class="font-display font-extrabold text-[14px] sm:text-[15.5px] text-ink leading-snug break-words">${esc(act.title)}</h4>
-                      ${!linkedPlace && act.notes ? `<p class="text-[11.5px] sm:text-xs text-muted mt-1 leading-relaxed break-words">${esc(act.notes)}</p>` : ''}
-                    </div>
-                    ${placeThumb ? `
-                      <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')" title="View place details"
-                        class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shrink-0 border border-hairline bg-softpill shadow-xs hover:scale-105 transition">
-                        <img src="${esc(placeThumb)}" alt="${esc(act.title)}" class="w-full h-full object-cover" />
-                      </button>
-                    ` : ''}
+                  <!-- Row 2: Title & Notes -->
+                  <div class="mt-2 min-w-0">
+                    <h4 class="font-display font-extrabold text-[14px] sm:text-[15.5px] text-ink leading-snug break-words">${esc(act.title)}</h4>
+                    ${!linkedPlace && act.notes ? `<p class="text-[11.5px] sm:text-xs text-muted mt-1 leading-relaxed break-words">${esc(act.notes)}</p>` : ''}
                   </div>
 
                   <!-- Row 3: Mini Transit Route Strip (Only shown when a train is linked) -->

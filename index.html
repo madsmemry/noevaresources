@@ -11932,7 +11932,7 @@
           const linkedTrains = (act.trainIds || []).map(tid => appState.trains.find(t => t.id === tid)).filter(Boolean);
           const linkedPlace = act.placeId ? (appState.places || []).find(p => p.id === act.placeId) : null;
           const hasMapLink = !!(act.mapUrl && act.mapUrl.trim());
-          const hasQuickIcons = !!(linkedPlace || hasMapLink || (act.links || []).length);
+          const hasQuickIcons = !!(hasMapLink || (act.links || []).length);
           const th = activityTheme(act.category, act.title);
           const isLast = idx === filteredActs.length - 1;
           return `
@@ -11947,13 +11947,14 @@
                 ${!isLast ? `<span class="flex-1 w-0 border-l-2 border-dashed border-hairline mt-1.5"></span>` : ''}
               </div>
 
-              <!-- Elevated Activity Card -->
-              <div class="group relative flex-1 min-w-0 overflow-hidden rounded-[22px] border border-hairline/90 hover:border-forest/40 shadow-[0_6px_20px_rgba(27,59,43,0.055)] hover:shadow-[0_12px_28px_rgba(27,59,43,0.095)] hover:-translate-y-0.5 transition duration-200"
+              <!-- Elevated Activity Card (with Right-Edge Dossier Notch when linked to a Place) -->
+              <div ${linkedPlace ? `onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"` : ''}
+                   class="group relative flex-1 min-w-0 overflow-hidden rounded-[22px] border border-hairline/90 hover:border-forest/45 shadow-[0_6px_20px_rgba(27,59,43,0.055)] hover:shadow-[0_12px_28px_rgba(27,59,43,0.1)] hover:-translate-y-0.5 transition duration-200 flex items-stretch ${linkedPlace ? 'cursor-pointer' : ''}"
                    style="background: linear-gradient(115deg, ${th.soft}55 0%, #FFFFFF 46%, #FFFFFF 100%);">
                 <!-- Colored Category Edge Accent -->
                 <span class="absolute left-0 top-0 bottom-0 w-1" style="background:${th.bar};"></span>
 
-                <div class="pl-4 pr-3.5 py-3 sm:pl-5 sm:pr-4 sm:py-3.5">
+                <div class="flex-1 min-w-0 pl-4 pr-3.5 py-3 sm:pl-5 sm:pr-4 sm:py-3.5">
                   <!-- Row 1: Forest/Lime Time Pill + Styled Category Pill + Quick Action Icons -->
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
@@ -11966,14 +11967,7 @@
                     </div>
 
                     ${hasQuickIcons ? `
-                      <div class="flex items-center gap-1 shrink-0">
-                        ${linkedPlace ? `
-                          <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
-                            title="Place info" aria-label="View place info"
-                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white hover:bg-forest text-forest hover:text-lime border border-hairline shadow-2xs inline-flex items-center justify-center shrink-0 transition">
-                            <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                          </button>
-                        ` : ''}
+                      <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                         ${hasMapLink ? `
                           <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer"
                              title="Open Google Maps" aria-label="Open Google Maps"
@@ -11994,13 +11988,13 @@
 
                   <!-- Row 2: Title & Notes -->
                   <div class="mt-2 min-w-0">
-                    <h4 class="font-display font-extrabold text-[14px] sm:text-[15.5px] text-ink leading-snug break-words">${esc(act.title)}</h4>
+                    <h4 class="font-display font-extrabold text-[14px] sm:text-[15.5px] text-ink ${linkedPlace ? 'group-hover:text-forest transition' : ''} leading-snug break-words">${esc(act.title)}</h4>
                     ${!linkedPlace && act.notes ? `<p class="text-[11.5px] sm:text-xs text-muted mt-1 leading-relaxed break-words">${esc(act.notes)}</p>` : ''}
                   </div>
 
                   <!-- Row 3: Mini Transit Route Strip (Only shown when a train is linked) -->
                   ${linkedTrains.length ? `
-                    <div class="mt-2.5 space-y-1.5">
+                    <div class="mt-2.5 space-y-1.5" onclick="event.stopPropagation()">
                       ${linkedTrains.map(tr => {
                         const hasTransfers = ((tr.transferSteps || []).some(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile)) || !isDirectTransfer(tr.transfers);
                         const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
@@ -12030,7 +12024,7 @@
                   ` : ''}
 
                   <!-- Edit Mode Controls (Shown only when top Edit pencil is toggled on) -->
-                  <div class="edit-only flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5 border-t border-dashed border-hairline">
+                  <div class="edit-only flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5 border-t border-dashed border-hairline" onclick="event.stopPropagation()">
                     <div class="inline-flex items-center gap-1">
                       ${linkedTrains.length === 1 ? `
                         <button type="button" onclick="_returnToPicker=null; openTrainModal('${linkedTrains[0].id}')" class="px-2.5 h-7 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[10.5px] inline-flex items-center gap-1 transition">
@@ -12053,6 +12047,14 @@
                     </div>
                   </div>
                 </div>
+
+                ${linkedPlace ? `
+                  <button type="button" onclick="event.stopPropagation(); openLinkedPlaceCard('${esc(linkedPlace.id)}')"
+                          title="View place details" aria-label="View place details"
+                          class="w-9 sm:w-10 shrink-0 border-l border-dashed border-hairline bg-card/65 group-hover:bg-forest text-forest/65 group-hover:text-lime flex items-center justify-center transition-colors duration-200">
+                    <i data-lucide="chevron-right" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"></i>
+                  </button>
+                ` : ''}
               </div>
             </div>
           `;

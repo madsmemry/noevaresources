@@ -11934,9 +11934,9 @@
           const placeThumb = linkedPlace ? ((linkedPlace.imageDataUrl || (Array.isArray(linkedPlace.photos) && linkedPlace.photos[0]) || '').trim()) : '';
           const placeTax = linkedPlace ? linkedPlace.tax : '';
           const taxMicroBadge = placeTax === 'free'
-            ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-display font-extrabold">Tax-Free</span>`
+            ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[9px] sm:text-[9.5px] leading-none font-display font-semibold">Tax-Free</span>`
             : (placeTax === 'partial'
-                ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[9.5px] font-display font-extrabold">Part Tax-Free</span>`
+                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-[9px] sm:text-[9.5px] leading-none font-display font-semibold">Part Tax-Free</span>`
                 : '');
           const hasMapLink = !!(act.mapUrl && act.mapUrl.trim());
           const hasQuickIcons = !!(linkedPlace || hasMapLink || (act.links || []).length);
@@ -11965,9 +11965,9 @@
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[11px] sm:text-[11.5px] tabular-nums shadow-2xs shrink-0">${esc(act.time)}</span>
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-display font-extrabold text-[9.5px] sm:text-[10px] uppercase tracking-[0.07em] shrink-0"
-                            style="background:${th.soft}; color:${th.text}; border:1px solid ${th.border};">
-                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${th.bar};"></span>
+                      <span class="inline-flex items-center gap-1 px-2 py-[2.5px] rounded-full font-display font-semibold text-[9px] sm:text-[9.5px] leading-none shrink-0"
+                            style="background:${th.soft}bf; color:${th.text}; border:1px solid ${th.border}aa;">
+                        <span class="w-1 h-1 rounded-full shrink-0" style="background:${th.bar};"></span>
                         <span>${esc(act.category)}</span>
                       </span>
                       ${taxMicroBadge}

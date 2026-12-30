@@ -15947,7 +15947,7 @@
       const taxWrap = document.getElementById('f-pl-tax-wrap');
       if (taxWrap) taxWrap.classList.toggle('hidden', cat !== 'Shopping');
       const detWrap = document.getElementById('f-pl-details-wrap');
-      if (detWrap) detWrap.classList.toggle('hidden', !['Grocer', 'Restaurant', 'Cafe'].includes(cat));
+      if (detWrap) detWrap.classList.toggle('hidden', cat !== 'Cafe');
     }
 
     function placeTaxBtnClass(which, cur) {
@@ -16069,23 +16069,20 @@
             <input type="hidden" id="f-pl-tax" value="${esc(existing?.tax || '')}" />
           </div>
           <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Locations / Branches</label>
-            <div id="f-pl-branches" class="space-y-2 mt-1">
-              ${branches.map(br => placeBranchRowHtml(br)).join('')}
-            </div>
-            <button type="button" onclick="addPlaceBranchRow()" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">+ Add another branch</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Price Range (Optional)</label>
-              <input id="f-pl-price" placeholder="e.g. ¥1,500 – ¥3,000" value="${existing ? esc(existing.price || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-            </div>
-            <div>
-              <label class="font-bold text-muted uppercase text-[10px]">Website (Optional)</label>
-              <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            <label class="font-bold text-muted uppercase text-[10px]">Location</label>
+            <div class="mt-1 p-3 rounded-2xl border border-hairline space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="f-pl-city" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Tokyo)" value="${esc(branches[0]?.city || '')}" />
+                <input id="f-pl-area" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Area / Near (e.g. Aoto)" value="${esc(branches[0]?.area || '')}" />
+              </div>
+              <input id="f-pl-map" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Google Maps link (optional)" value="${esc(branches[0]?.mapUrl || existing?.mapUrl || '')}" />
             </div>
           </div>
-          <div id="f-pl-details-wrap" class="${['Grocer', 'Restaurant', 'Cafe'].includes(selectedCategory) ? '' : 'hidden'}">
+          <div>
+            <label class="font-bold text-muted uppercase text-[10px]">Website (Optional)</label>
+            <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          </div>
+          <div id="f-pl-details-wrap" class="${selectedCategory === 'Cafe' ? '' : 'hidden'}">
             <label class="font-bold text-muted uppercase text-[10px]">Extra Details (Halal / Accessibility / Hours)</label>
             <div id="f-pl-details" class="space-y-2 mt-1">
               ${detailRows.map(d => placeDetailRowHtml(d)).join('')}
@@ -16102,7 +16099,6 @@
           </div>
         </form>
       `);
-      refreshPlaceBranchRows();
     }
 
     function savePlaceForm(e, placeId) {
@@ -16113,31 +16109,31 @@
       const website = safeWebUrl(websiteRaw);
       if (websiteRaw && !website) { showToast("That website link doesn't look right"); return; }
 
-      const branches = [];
-      for (const row of document.querySelectorAll('#f-pl-branches .pl-branch')) {
-        const mapRaw = row.querySelector('.f-br-map').value.trim();
-        const mapUrl = safeWebUrl(mapRaw);
-        if (mapRaw && !mapUrl) { showToast("A branch's map link doesn't look right"); return; }
-        branches.push({
-          id: 'br-' + (branches.length + 1),
-          city: row.querySelector('.f-br-city').value.trim(),
-          area: row.querySelector('.f-br-area').value.trim(),
-          rating: '',
-          mapUrl,
-          note: row.querySelector('.f-br-note').value.trim()
-        });
-      }
-      if (!branches.length) { showToast('Add at least one location'); return; }
-
-      const details = [];
-      document.querySelectorAll('#f-pl-details .pl-detail').forEach(row => {
-        const sel = row.querySelector('.f-dt-sel').value;
-        const label = (sel === '__custom__' ? row.querySelector('.f-dt-custom').value : sel).trim();
-        const text = row.querySelector('.f-dt-text').value.trim();
-        if (label && text) details.push({ label, text });
-      });
+      const cityVal = document.getElementById('f-pl-city').value.trim();
+      const areaVal = document.getElementById('f-pl-area').value.trim();
+      const mapRaw = document.getElementById('f-pl-map').value.trim();
+      const mapUrl = safeWebUrl(mapRaw);
+      if (mapRaw && !mapUrl) { showToast("That Google Maps link doesn't look right"); return; }
+      const branches = [{
+        id: 'br-1',
+        city: cityVal,
+        area: areaVal,
+        rating: '',
+        mapUrl,
+        note: ''
+      }];
 
       const catVal = document.getElementById('f-pl-cat').value;
+      const details = [];
+      if (catVal === 'Cafe') {
+        document.querySelectorAll('#f-pl-details .pl-detail').forEach(row => {
+          const sel = row.querySelector('.f-dt-sel').value;
+          const label = (sel === '__custom__' ? row.querySelector('.f-dt-custom').value : sel).trim();
+          const text = row.querySelector('.f-dt-text').value.trim();
+          if (label && text) details.push({ label, text });
+        });
+      }
+
       const prevPlace = placeId ? appState.places.find(p => p.id === placeId) : null;
       const finalImg = _clearPlaceImgFlag
         ? ''
@@ -16148,12 +16144,13 @@
         name: document.getElementById('f-pl-name').value.trim(),
         category: catVal,
         tax: catVal === 'Shopping' ? (document.getElementById('f-pl-tax')?.value || '') : '',
-        city: branches[0].city,
-        area: branches[0].area,
+        city: cityVal,
+        area: areaVal,
+        mapUrl,
         website,
         imageDataUrl: finalImg,
         photos: finalImg ? [finalImg] : [],
-        price: document.getElementById('f-pl-price').value.trim(),
+        price: '',
         branches,
         details,
         notes: document.getElementById('f-pl-notes').value.trim()

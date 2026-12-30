@@ -11928,100 +11928,119 @@
               </button>
             ` : ''}
           </div>
-        ` : filteredActs.map((act, idx) => {
+        ` : `<div class="pt-0.5">${filteredActs.map((act, idx) => {
           const linkedTrains = (act.trainIds || []).map(tid => appState.trains.find(t => t.id === tid)).filter(Boolean);
           const linkedPlace = act.placeId ? (appState.places || []).find(p => p.id === act.placeId) : null;
           const hasMapLink = !!(act.mapUrl && act.mapUrl.trim());
           const th = activityTheme(act.category);
+          const isLast = idx === filteredActs.length - 1;
           return `
-            <div class="relative overflow-hidden bg-card rounded-[24px] p-4 sm:p-5 pl-[22px] sm:pl-[26px] card-shadow border border-hairline/70 flex flex-col gap-3">
-              <span class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${th.bar}"></span>
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-start gap-3 min-w-0 flex-1">
-                  <span class="px-3 py-1.5 rounded-2xl font-display font-extrabold text-xs shrink-0" style="background:${th.bar}1a;color:${th.bar}">${esc(act.time)}</span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} text-[10px] font-bold"><i data-lucide="${th.icon}" class="w-3 h-3"></i>${esc(act.category)}</span>
-                      ${hasMapLink ? `
-                        <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
-                          <i data-lucide="map-pin" class="w-3 h-3"></i> Open Google Maps <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
-                        </a>
-                      ` : ''}
-                      ${(act.links || []).map(l => `
-                        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softpill hover:bg-lime border border-hairline text-[10px] font-bold text-forest hover:text-white transition">
-                          <i data-lucide="link" class="w-3 h-3"></i> ${esc(linkLabel(l))} <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
-                        </a>
-                      `).join('')}
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <h4 class="font-display font-extrabold text-sm sm:text-base text-ink">${esc(act.title)}</h4>
-                      ${linkedPlace ? `
-                        <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
-                          title="Place info" aria-label="View place info"
-                          class="w-6 h-6 rounded-full bg-softpill hover:bg-forest text-forest hover:text-lime border border-hairline inline-flex items-center justify-center shrink-0 transition">
-                          <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                        </button>
-                      ` : ''}
-                    </div>
-                    ${!linkedPlace && act.notes ? `<p class="text-xs text-muted mt-1 leading-relaxed">${esc(act.notes)}</p>` : ''}
-                  </div>
-                </div>
-
-                <div class="edit-only items-center gap-1 shrink-0">
-                  <button onclick="moveActivity('${day.id}', ${idx}, -1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
-                  <button onclick="moveActivity('${day.id}', ${idx}, 1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
-                  <button onclick="openActivityModal('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Edit Activity"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                  <button onclick="deleteActivity('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Delete"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                </div>
+            <div class="relative flex items-stretch gap-2.5 sm:gap-3.5 ${isLast ? '' : 'pb-2.5 sm:pb-3'}">
+              <!-- Timeline Spine & Category Node -->
+              <div class="flex flex-col items-center shrink-0 pt-2.5">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${th.pill} border border-hairline/90 flex items-center justify-center shrink-0 shadow-2xs" title="${esc(act.category)}">
+                  <i data-lucide="${th.icon}" class="w-3.5 h-3.5"></i>
+                </span>
+                ${!isLast ? `<span class="w-[1.5px] flex-1 bg-hairline/90 mt-1.5 rounded-full"></span>` : ''}
               </div>
 
-              <!-- Linked Train Guides + Train Map Buttons -->
-              ${(linkedTrains.length || isAdmin) ? `
-                <div class="pt-2.5 border-t border-dashed border-hairline flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    ${linkedTrains.map(tr => {
-                      const hasTransfers = ((tr.transferSteps || []).some(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile)) || !isDirectTransfer(tr.transfers);
-                      const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
-                      const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
-                      const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
-                      const linesHtml = renderTrainLinesWithDots(tr, 'w-3 h-3');
-                      return `
-                      <div class="inline-flex items-stretch max-w-full rounded-full bg-white text-ink border border-hairline shadow-2xs overflow-hidden text-[11px]">
-                        <button type="button" onclick="openTrainDetailPopup('${tr.id}')" class="px-3 py-1.5 flex items-center flex-wrap gap-y-0.5 hover:bg-canvas transition font-semibold text-left min-w-0">
-                          ${linesHtml}<span class="hidden sm:inline ml-1.5">• ${esc(tr.stops)} (${esc(tr.duration)})</span>
-                        </button>
-                        ${showMapBtn ? `
-                          <button type="button" onclick="${mapClickFn}" class="shrink-0 px-2.5 py-1.5 bg-lime text-ink border-l border-hairline font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
-                            <i data-lucide="map" class="w-3 h-3"></i> Map
-                          </button>
-                        ` : ''}
-                      </div>
-                    `; }).join('')}
+              <!-- Compact Activity Card -->
+              <div class="flex-1 min-w-0 bg-card rounded-[20px] px-3.5 py-2.5 sm:px-4 sm:py-3 border border-hairline/80 shadow-[0_3px_12px_rgba(27,59,43,0.04)] hover:border-forest/30 transition">
+                <!-- Row 1: Time + Category + Quick Icon Actions -->
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-hairline/90 font-display font-extrabold text-[11px] sm:text-xs tabular-nums text-forest shrink-0">${esc(act.time)}</span>
+                    <span class="text-[10.5px] font-display font-bold text-muted tracking-wide truncate">${esc(act.category)}</span>
                   </div>
 
-                  ${isAdmin ? `
-                    <div class="inline-flex items-center gap-1.5">
-                      ${linkedTrains.length === 1 ? `
-                        <button onclick="_returnToPicker=null; openTrainModal('${linkedTrains[0].id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
-                          <i data-lucide="pencil" class="w-3 h-3"></i>
-                          <span>Edit Train</span>
-                        </button>
-                        <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" title="Switch or link another train route" aria-label="Switch or link another train route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center transition">
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${linkedPlace ? `
+                      <button type="button" onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"
+                        title="Place info" aria-label="View place info"
+                        class="w-7 h-7 rounded-full bg-white hover:bg-forest text-forest hover:text-lime border border-hairline inline-flex items-center justify-center shrink-0 transition">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                      </button>
+                    ` : ''}
+                    ${hasMapLink ? `
+                      <a href="${esc(act.mapUrl.trim())}" target="_blank" rel="noopener noreferrer"
+                         title="Open Google Maps" aria-label="Open Google Maps"
+                         class="w-7 h-7 rounded-full bg-white hover:bg-forest text-forest hover:text-lime border border-hairline inline-flex items-center justify-center shrink-0 transition">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                      </a>
+                    ` : ''}
+                    ${(act.links || []).map(l => `
+                      <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"
+                         title="${esc(linkLabel(l))}" aria-label="${esc(linkLabel(l))}"
+                         class="w-7 h-7 rounded-full bg-white hover:bg-forest text-forest hover:text-lime border border-hairline inline-flex items-center justify-center shrink-0 transition">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                      </a>
+                    `).join('')}
+                    ${isAdmin && !linkedTrains.length ? `
+                      <button type="button" onclick="openLinkTrainModal('${day.id}', '${act.id}')"
+                        title="Add Train Route" aria-label="Add Train Route"
+                        class="w-7 h-7 rounded-full bg-softpill/80 hover:bg-lime text-muted hover:text-ink border border-hairline/80 inline-flex items-center justify-center shrink-0 transition">
+                        <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <!-- Row 2: Activity Title & Optional Notes -->
+                <div class="mt-1.5">
+                  <h4 class="font-display font-extrabold text-[13.5px] sm:text-[15px] text-ink leading-snug break-words">${esc(act.title)}</h4>
+                  ${!linkedPlace && act.notes ? `<p class="text-[11.5px] sm:text-xs text-muted mt-1 leading-relaxed break-words">${esc(act.notes)}</p>` : ''}
+                </div>
+
+                <!-- Row 3: Linked Train Strip (Only shown when trains are attached) -->
+                ${linkedTrains.length ? `
+                  <div class="mt-2.5 pt-2 border-t border-dashed border-hairline/80 flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      ${linkedTrains.map(tr => {
+                        const hasTransfers = ((tr.transferSteps || []).some(x => x.line || x.from || x.to || x.stops || x.duration || x.fare || x.mapFile)) || !isDirectTransfer(tr.transfers);
+                        const hasAnyTransferMap = (tr.transferSteps || []).some(x => !!x.mapFile);
+                        const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
+                        const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
+                        const linesHtml = renderTrainLinesWithDots(tr, 'w-2.5 h-2.5');
+                        return `
+                        <div class="inline-flex items-stretch max-w-full rounded-full bg-white text-ink border border-hairline shadow-2xs overflow-hidden text-[11px]">
+                          <button type="button" onclick="openTrainDetailPopup('${tr.id}')" class="px-2.5 py-1 flex items-center flex-wrap gap-y-0.5 hover:bg-canvas transition font-semibold text-left min-w-0">
+                            ${linesHtml}<span class="text-muted font-medium ml-1.5 text-[10.5px]">• <span class="hidden sm:inline">${esc(tr.stops)} · </span>${esc(tr.duration)}</span>
+                          </button>
+                          ${showMapBtn ? `
+                            <button type="button" onclick="${mapClickFn}" class="shrink-0 px-2.5 py-1 bg-lime text-ink border-l border-hairline font-display font-extrabold text-[10px] hover:bg-lime-dark transition flex items-center gap-1" title="View Train Map">
+                              <i data-lucide="map" class="w-3 h-3"></i> Map
+                            </button>
+                          ` : ''}
+                        </div>
+                      `; }).join('')}
+                    </div>
+
+                    ${isAdmin ? `
+                      <div class="inline-flex items-center gap-1 shrink-0">
+                        ${linkedTrains.length === 1 ? `
+                          <button type="button" onclick="_returnToPicker=null; openTrainModal('${linkedTrains[0].id}')" title="Edit Train" aria-label="Edit Train" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center transition">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                          </button>
+                        ` : ''}
+                        <button type="button" onclick="openLinkTrainModal('${day.id}', '${act.id}')" title="Switch or link train route" aria-label="Switch or link train route" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center transition">
                           <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
                         </button>
-                      ` : `
-                        <button onclick="openLinkTrainModal('${day.id}', '${act.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[11px] transition">
-                          <i data-lucide="train-front" class="w-3 h-3"></i>
-                          <span>${linkedTrains.length ? 'Edit Trains' : '+ Add Train'}</span>
-                        </button>
-                      `}
-                    </div>
-                  ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <!-- Edit Mode Controls (Only shown when top Edit button is toggled on) -->
+                <div class="edit-only items-center justify-end gap-1.5 mt-2.5 pt-2 border-t border-hairline/70">
+                  <button type="button" onclick="moveActivity('${day.id}', ${idx}, -1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="moveActivity('${day.id}', ${idx}, 1)" class="w-7 h-7 rounded-full bg-softpill hover:bg-lime flex items-center justify-center" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="openActivityModal('${day.id}', '${act.id}')" class="px-2.5 h-7 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-[10.5px] inline-flex items-center gap-1" title="Edit Activity"><i data-lucide="pencil" class="w-3 h-3"></i>Edit</button>
+                  <button type="button" onclick="deleteActivity('${day.id}', '${act.id}')" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center" title="Delete"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                 </div>
-              ` : ''}
+              </div>
             </div>
           `;
-        }).join('')}
+        }).join('')}</div>`}
       `;
     }
 

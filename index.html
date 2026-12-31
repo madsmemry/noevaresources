@@ -1128,10 +1128,10 @@
         <div class="space-y-2.5">
           <div class="relative w-full">
             <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="places-search-input" type="search" oninput="renderPlaces(); if(window.lucide) lucide.createIcons();"
+            <input id="places-search-input" type="search" oninput="_placePage=1; renderPlaces(); if(window.lucide) lucide.createIcons();"
               placeholder="Search places, branches, shops inside malls (e.g. GU, Seria), area..."
               class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-hairline focus:bg-white focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink transition" />
-            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces(); if(window.lucide) lucide.createIcons();"
+            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} _placePage=1; renderPlaces(); if(window.lucide) lucide.createIcons();"
               aria-label="Clear search"
               class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -1143,6 +1143,9 @@
 
         <!-- Places Grid Container -->
         <div id="places-grid-container" class="space-y-6"></div>
+
+        <!-- Places Pagination Bar -->
+        <div id="places-pagination-bar" class="pt-1"></div>
           </div>
           </div>
 
@@ -1157,6 +1160,70 @@
   <!-- UNIVERSAL MODAL -->
   <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div id="modal-box" class="bg-white rounded-[28px] max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-hairline max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- UNIVERSAL IMAGE CROPPER OVERLAY (Sits above all modals so open forms underneath stay intact) -->
+  <div id="pv-crop-overlay" class="fixed inset-0 z-[115] hidden items-center justify-center p-3 sm:p-5 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pv-crop-title">
+    <div class="bg-white rounded-[26px] max-w-xl w-full shadow-2xl border border-hairline overflow-hidden flex flex-col max-h-[94dvh]">
+      <!-- Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-2 bg-card/70">
+        <div class="min-w-0">
+          <h3 id="pv-crop-title" class="font-display font-extrabold text-base sm:text-lg text-ink leading-tight truncate">Crop Image</h3>
+          <p class="text-[11px] text-muted mt-0.5">Drag inside to move · Drag corners or edges to resize</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="pv-crop-dims" class="px-2.5 py-1 rounded-full bg-white border border-hairline font-mono text-[10.5px] font-bold text-forest">0 × 0</span>
+          <button type="button" id="pv-crop-close-x" aria-label="Cancel crop"
+            class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline text-ink flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Stage -->
+      <div id="pv-crop-stage" class="relative w-full h-[46vh] min-h-[240px] max-h-[430px] bg-[#101B15] select-none overflow-hidden" style="touch-action:none;">
+        <canvas id="pv-crop-canvas" class="block w-full h-full"></canvas>
+      </div>
+
+      <!-- Aspect Ratio Presets + Rotate / Reset Toolbar -->
+      <div class="px-4 sm:px-5 py-3 bg-card/60 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+        <div id="pv-crop-ratios" class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-crop-ratio="free" class="pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition">Free</button>
+          <button type="button" data-crop-ratio="1:1" class="pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition">1:1</button>
+          <button type="button" data-crop-ratio="16:9" class="pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition">16:9</button>
+          <button type="button" data-crop-ratio="4:3" class="pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition">4:3</button>
+          <button type="button" data-crop-ratio="3:4" class="pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition">3:4</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="pv-crop-rotate" title="Rotate 90°"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-[11px] transition">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>Rotate</span>
+          </button>
+          <button type="button" id="pv-crop-reset" title="Reset crop"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-softpill border border-hairline text-ink font-display font-bold text-[11px] transition">
+            <i data-lucide="refresh-ccw" class="w-3 h-3"></i><span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="px-4 sm:px-5 py-3.5 bg-white border-t border-hairline flex items-center justify-between gap-2">
+        <button type="button" id="pv-crop-cancel"
+          class="px-4 py-2.5 rounded-full bg-softpill hover:bg-hairline text-ink font-display font-bold text-xs transition">
+          Cancel
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="pv-crop-full"
+            class="px-3.5 py-2.5 rounded-full bg-white hover:bg-softpill border border-hairline text-forest font-display font-bold text-xs transition">
+            Use Full
+          </button>
+          <button type="button" id="pv-crop-apply"
+            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">
+            <i data-lucide="crop" class="w-3.5 h-3.5"></i><span>Apply Crop</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
@@ -1610,6 +1677,33 @@
         if (s && s.imageFile) fn(s, s.imageFile, 'stay-' + s.id);
       });
     }
+    function eachPlaceImg(state, fn) {
+      (state && Array.isArray(state.places) ? state.places : []).forEach(pl => {
+        if (!pl || !pl.id) return;
+        const rawUrl = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
+        if (pl.imageFile && (pl.imageFile.dataUrl || pl.imageFile.cloudKey)) {
+          if (!pl.imageFile.dataUrl && rawUrl.startsWith('data:')) pl.imageFile.dataUrl = rawUrl;
+          fn(pl, pl.imageFile, 'place-' + pl.id);
+        } else if (rawUrl.startsWith('data:')) {
+          const f = { name: (pl.name || 'place') + '.jpg', type: 'image/jpeg', cloudKey: 'place-' + pl.id, dataUrl: rawUrl };
+          pl.imageFile = f;
+          fn(pl, f, 'place-' + pl.id);
+        }
+      });
+    }
+    function eachHeroImg(state, fn) {
+      const m = state && state.meta;
+      if (!m) return;
+      const raw = typeof m.heroBannerUrl === 'string' ? m.heroBannerUrl.trim() : '';
+      if (m.heroBannerFile && (m.heroBannerFile.dataUrl || m.heroBannerFile.cloudKey)) {
+        if (!m.heroBannerFile.dataUrl && raw.startsWith('data:')) m.heroBannerFile.dataUrl = raw;
+        fn(m, m.heroBannerFile, 'hero-banner');
+      } else if (raw.startsWith('data:')) {
+        const f = { name: 'hero-banner.jpg', type: 'image/jpeg', cloudKey: 'hero-banner', dataUrl: raw };
+        m.heroBannerFile = f;
+        fn(m, f, 'hero-banner');
+      }
+    }
     function mapStoreKey(key) { return STORAGE_KEY + '::' + key; }
     function idbSaveMaps(state) {
       const saveFile = (o, f, key) => {
@@ -1620,11 +1714,22 @@
       };
       eachMap(state, saveFile);
       eachStayImg(state, saveFile);
+      eachPlaceImg(state, saveFile);
+      eachHeroImg(state, saveFile);
     }
     function localSerialize(state) {
       const lite = JSON.parse(JSON.stringify(state));
       eachMap(lite, (o, f, key) => { o.mapFile = { name: f.name, type: f.type, cloudKey: key }; });
       eachStayImg(lite, (s, f, key) => { s.imageFile = { name: f.name, type: f.type, cloudKey: key }; });
+      eachPlaceImg(lite, (pl, f, key) => {
+        pl.imageFile = { name: f.name, type: f.type, cloudKey: key };
+        pl.imageDataUrl = '';
+        pl.photos = [];
+      });
+      eachHeroImg(lite, (m, f, key) => {
+        m.heroBannerFile = { name: f.name, type: f.type, cloudKey: key };
+        m.heroBannerUrl = '';
+      });
       return JSON.stringify(lite);
     }
     function saveLocal(state) {
@@ -1665,9 +1770,67 @@
       await Promise.all(jobs);
       if (changed) { renderSidebar(); lucide.createIcons(); }
     }
-    // Organizer: bring maps & stay images back from this device's file store after a reload.
+    async function hydratePlaceImages() {
+      let changed = false;
+      const jobs = [];
+      eachPlaceImg(appState, (pl, f, key) => {
+        if (f.dataUrl) {
+          if (!pl.imageDataUrl) {
+            pl.imageDataUrl = f.dataUrl;
+            pl.photos = [f.dataUrl];
+            changed = true;
+          }
+          return;
+        }
+        jobs.push(loadFileData(f, key).then(ok => {
+          if (ok && f.dataUrl) {
+            pl.imageDataUrl = f.dataUrl;
+            pl.photos = [f.dataUrl];
+            changed = true;
+          }
+        }).catch(() => {}));
+      });
+      await Promise.all(jobs);
+      if (changed) {
+        if (typeof renderPlaces === 'function') renderPlaces();
+        const openDetail = document.querySelector('#modal-box [data-place-detail-id]');
+        if (openDetail && typeof openLinkedPlaceCard === 'function') {
+          const pid = openDetail.getAttribute('data-place-detail-id');
+          const bid = openDetail.getAttribute('data-place-branch-id') || '';
+          if (pid) openLinkedPlaceCard(pid, bid);
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+    async function hydrateHeroBanner() {
+      let changed = false;
+      const jobs = [];
+      eachHeroImg(appState, (m, f, key) => {
+        if (f.dataUrl) {
+          if (!m.heroBannerUrl) { m.heroBannerUrl = f.dataUrl; changed = true; }
+          return;
+        }
+        jobs.push(loadFileData(f, key).then(ok => {
+          if (ok && f.dataUrl) {
+            m.heroBannerUrl = f.dataUrl;
+            changed = true;
+          }
+        }).catch(() => {}));
+      });
+      await Promise.all(jobs);
+      if (changed) {
+        const bannerEl = document.getElementById('hero-banner-img');
+        if (bannerEl && appState.meta.heroBannerUrl) {
+          bannerEl.style.display = '';
+          bannerEl.src = appState.meta.heroBannerUrl;
+        }
+      }
+    }
+    // Bring maps, stay images, place photos & cover banner back from device/cloud storage.
     async function hydrateMaps() {
       hydrateStayImages();
+      hydratePlaceImages();
+      hydrateHeroBanner();
       if (typeof isAdmin === 'undefined' || !isAdmin) return;
       let changed = false;
       const jobs = [];
@@ -4417,16 +4580,21 @@
       window._pendingDocUpload = null;
     }
 
-    function handleDocFileSelect(input) {
+    async function handleDocFileSelect(input) {
       const file = input.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        window._pendingDocUpload = { name: file.name, type: file.type, dataUrl: reader.result };
-        const st = document.getElementById('f-doc-file-status');
-        if (st) st.innerHTML = `Ready to save privately: <b>${esc(file.name)}</b>`;
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Document Scan',
+        aspect: 'free',
+        maxDim: 1400,
+        quality: 0.85,
+        maxBytes: 900000
+      });
+      input.value = '';
+      if (!res) return;
+      window._pendingDocUpload = res;
+      const st = document.getElementById('f-doc-file-status');
+      if (st) st.innerHTML = `Ready to save privately: <b>${esc(res.name)}</b>`;
     }
 
     async function previewPrivateDocFile(docId) {
@@ -5015,30 +5183,26 @@
       if (accAv) accAv.innerHTML = renderUserPhotoHtml(currentUser.uid, 'text-2xl');
     }
 
-    function handleProfilePhotoUpload(e) {
+    async function handleProfilePhotoUpload(e) {
       const file = e.target.files?.[0];
       if (!file || !currentUser) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const size = 240;
-          const c = document.createElement('canvas');
-          c.width = size; c.height = size;
-          const ctx = c.getContext('2d');
-          const m = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size);
-          const dataUrl = c.toDataURL('image/jpeg', 0.82);
-          try { localStorage.setItem('pinvara_photo_' + currentUser.uid, dataUrl); } catch (err) {}
-          syncDashboardProfileUI();
-          renderTripriseDashboard();
-          if (window.lucide) lucide.createIcons();
-          try { await getUserPlannerPath(currentUser.uid).set({ photoDataUrl: dataUrl }, { merge: true }); } catch (err) {}
-          showToast('Profile picture updated!');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Profile Photo',
+        aspect: '1:1',
+        circular: true,
+        maxDim: 320,
+        quality: 0.84,
+        maxBytes: 120000
+      });
+      e.target.value = '';
+      if (!res || !res.dataUrl) return;
+      const dataUrl = res.dataUrl;
+      try { localStorage.setItem('pinvara_photo_' + currentUser.uid, dataUrl); } catch (err) {}
+      syncDashboardProfileUI();
+      renderTripriseDashboard();
+      if (window.lucide) lucide.createIcons();
+      try { await getUserPlannerPath(currentUser.uid).set({ photoDataUrl: dataUrl }, { merge: true }); } catch (err) {}
+      showToast('Profile picture updated!');
     }
 
     const SUITCASE_COLORS = [
@@ -8336,13 +8500,21 @@
       const stay = appState.stays.find(x => x.id === stayId);
       if (!stay) return;
       try {
-        const compressed = await compressStayPhotoFile(file);
-        stay.imageFile = compressed;
+        const cropped = await pvOpenImageCropper(file, {
+          title: 'Crop Stay Photo',
+          aspect: '16:9',
+          maxDim: 1100,
+          quality: 0.82,
+          maxBytes: 450000
+        });
+        e.target.value = '';
+        if (!cropped) return;
+        stay.imageFile = cropped;
         stay.imageUrl = '';
         persist();
         renderSidebar();
         const hero = document.getElementById('stay-detail-hero-img');
-        if (hero) hero.src = compressed.dataUrl;
+        if (hero) hero.src = cropped.dataUrl;
         lucide.createIcons();
         showToast('Stay photo updated!');
       } catch (err) {
@@ -8715,11 +8887,19 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressStayPhotoFile(file);
-        _pendingStayImageFile = compressed;
+        const cropped = await pvOpenImageCropper(file, {
+          title: 'Crop Stay Photo',
+          aspect: '16:9',
+          maxDim: 1100,
+          quality: 0.82,
+          maxBytes: 450000
+        });
+        e.target.value = '';
+        if (!cropped) return;
+        _pendingStayImageFile = cropped;
         _clearStayImageFile = false;
         const preview = document.getElementById('f-stay-img-preview');
-        if (preview) preview.src = compressed.dataUrl;
+        if (preview) preview.src = cropped.dataUrl;
         const urlInp = document.getElementById('f-stay-imgurl');
         if (urlInp) urlInp.value = '';
         showToast('Stay photo ready — tap Save!');
@@ -10951,6 +11131,7 @@
         return `<div class="pp-day">
           <div class="pp-dayhead">
             <div class="pp-daylabel">Day ${esc(d.dayNum)} · ${esc(d.date)}</div>
+            ${d.title ? `<div class="pp-daytitle">${esc(d.title)}</div>` : ''}
             ${fare ? `<div class="pp-fare">${esc(fare)}</div>` : ''}
           </div>
           ${acts || '<div class="pp-notes">Nothing planned yet.</div>'}
@@ -11079,18 +11260,25 @@
     async function addMapsToLibrary(input) {
       const files = Array.from(input.files || []);
       const items = getMapLibrary();
-      for (const f of files) {
-        let url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
-        let type = f.type || 'application/octet-stream';
-        if (url.length > 900000 && /^image\//.test(type)) {
-          const small = await cloudShrinkImage(url, { type });
-          if (small) { url = small; type = 'image/jpeg'; }
-        }
+      let added = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const res = await pvOpenImageCropper(f, {
+          title: files.length > 1 ? `Crop Map Image (${i + 1}/${files.length})` : 'Crop Map Image',
+          aspect: 'free',
+          maxDim: 1600,
+          quality: 0.85,
+          maxBytes: 900000
+        });
+        if (!res || !res.dataUrl) continue;
+        let url = res.dataUrl;
+        let type = res.type || f.type || 'application/octet-stream';
         if (url.length > 2500000) { showToast(`"${f.name}" is too large to store (about 1.8 MB max)`); continue; }
         items.push({ id: 'ml-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: f.name, type, dataUrl: url });
+        added++;
       }
       input.value = '';
-      if (!setMapLibrary(items)) showToast('Storage is full — delete some maps first');
+      if (added > 0 && !setMapLibrary(items)) showToast('Storage is full — delete some maps first');
       renderMapLibraryModal();
     }
     function startInlineMapRename(id) {
@@ -11733,18 +11921,20 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressStayPhotoFile(file);
+        const cropped = await pvOpenImageCropper(file, {
+          title: 'Crop Cover Banner',
+          aspect: '16:9',
+          maxDim: 1400,
+          quality: 0.82,
+          maxBytes: 450000
+        });
+        e.target.value = '';
+        if (!cropped) return;
         const inp = document.getElementById('f-hero-img');
-        if (inp) inp.value = compressed.dataUrl;
-        showToast('Banner photo loaded — tap Save!');
+        if (inp) inp.value = cropped.dataUrl;
+        showToast('Banner photo ready — tap Save!');
       } catch (err) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const inp = document.getElementById('f-hero-img');
-          if (inp) inp.value = ev.target.result;
-          showToast('Banner photo loaded — tap Save!');
-        };
-        reader.readAsDataURL(file);
+        showToast('Could not load banner photo');
       }
     }
 
@@ -11754,13 +11944,21 @@
       const depVal = document.getElementById('f-hero-depdate').value;
       const parsed = parseTripDateRangeText(dateStr, depVal ? Number(depVal.slice(0, 4)) : undefined);
       const computedDur = parsed ? formatDurationDaysNights(parsed.days) : computeDurationFromDateText(dateStr, appState);
+      const newBannerUrl = document.getElementById('f-hero-img').value.trim();
+      const newBannerFile = newBannerUrl && newBannerUrl.startsWith('data:')
+        ? { name: 'hero-banner.jpg', type: 'image/jpeg', cloudKey: 'hero-banner', dataUrl: newBannerUrl }
+        : null;
+      if (!newBannerFile && cloudRef && isAdmin && appState.meta.heroBannerFile) {
+        try { cloudRef.collection('files').doc('hero-banner').delete().catch(() => {}); } catch (err) {}
+      }
       Object.assign(appState.meta, {
         heroTitle: document.getElementById('f-hero-title').value.trim(),
         heroSubtitle: document.getElementById('f-hero-sub').value.trim(),
         heroDateBadge: dateStr,
         departureDate: depVal || (parsed ? parsed.startIso : appState.meta.departureDate),
         endDate: parsed ? parsed.endIso : (appState.meta.endDate || ''),
-        heroBannerUrl: document.getElementById('f-hero-img').value.trim(),
+        heroBannerUrl: newBannerUrl,
+        heroBannerFile: newBannerFile,
         paxCount: Number(document.getElementById('f-hero-pax').value || 1),
         durationText: computedDur
       });
@@ -12704,22 +12902,27 @@
       showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
     }
 
-    function handleTrainMapUpload(e, trainId, idx = -1) {
+    async function handleTrainMapUpload(e, trainId, idx = -1) {
       if (!requireAdmin()) return;
-      const file = e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
       const tr = getTrainMapOwner(trainId, idx);
       if (!tr) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        tr.mapFile = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: ev.target.result };
-        persist();
-        if (currentView === 'trains') renderTrains();
-        if (currentView === 'itinerary' || (currentView === 'home' && currentHomeTab === 'itinerary')) renderItinerary();
-        openTrainMapModal(trainId, idx);
-        showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: idx >= 0 ? 'Crop Transfer Map' : 'Crop Train Map',
+        aspect: 'free',
+        maxDim: 1600,
+        quality: 0.85,
+        maxBytes: 900000
+      });
+      e.target.value = '';
+      if (!res) return;
+      tr.mapFile = res;
+      persist();
+      if (currentView === 'trains') renderTrains();
+      if (currentView === 'itinerary' || (currentView === 'home' && currentHomeTab === 'itinerary')) renderItinerary();
+      openTrainMapModal(trainId, idx);
+      showToast(idx >= 0 ? 'Transfer map saved!' : 'Train map saved!');
     }
 
     function removeTrainMap(trainId, idx = -1) {
@@ -13490,26 +13693,27 @@
       return { currency: tc.travel, amount: str };
     }
 
-    function handleTrainModalMapSelect(e) {
-      const file = e.target.files[0];
+    async function handleTrainModalMapSelect(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        _pendingTrainModalMap = {
-          name: file.name,
-          type: file.type || 'application/octet-stream',
-          dataUrl: ev.target.result
-        };
-        const saved = autoSaveTrainModalMap(_pendingTrainModalMap);
-        const statusEl = document.getElementById('f-tr-map-status');
-        if (statusEl) {
-          statusEl.textContent = saved ? `Saved: ${file.name}` : `Attached: ${file.name} (saved with the route)`;
-          statusEl.classList.remove('text-muted');
-          statusEl.classList.add('text-forest', 'font-bold');
-        }
-        showToast('Train map ready — tap Save!');
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Train Map',
+        aspect: 'free',
+        maxDim: 1600,
+        quality: 0.85,
+        maxBytes: 900000
+      });
+      e.target.value = '';
+      if (!res) return;
+      _pendingTrainModalMap = res;
+      const saved = autoSaveTrainModalMap(_pendingTrainModalMap);
+      const statusEl = document.getElementById('f-tr-map-status');
+      if (statusEl) {
+        statusEl.textContent = saved ? `Saved: ${res.name}` : `Attached: ${res.name} (saved with the route)`;
+        statusEl.classList.remove('text-muted');
+        statusEl.classList.add('text-forest', 'font-bold');
+      }
+      showToast('Train map ready — tap Save!');
     }
 
     function clearTrainModalMap() {
@@ -13750,17 +13954,22 @@
       row.querySelector('[data-xmap-remove]')?.classList.toggle('hidden', !f);
     }
 
-    function handleTransferRowMapSelect(e, input) {
-      const file = e.target.files[0];
+    async function handleTransferRowMapSelect(e, input) {
+      const file = e.target.files?.[0];
       const row = input.closest('[data-xfer-row]');
       if (!file || !row) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        row._mapFile = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: ev.target.result };
-        setTransferRowMapUI(row);
-        showToast('Transfer map ready — tap Save!');
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Transfer Map',
+        aspect: 'free',
+        maxDim: 1600,
+        quality: 0.85,
+        maxBytes: 900000
+      });
+      input.value = '';
+      if (!res) return;
+      row._mapFile = res;
+      setTransferRowMapUI(row);
+      showToast('Transfer map ready — tap Save!');
     }
 
     function clearTransferRowMap(btn) {
@@ -13999,9 +14208,9 @@
     // 8. PLACES & DINING VIEW
     // =========================================================================
     // Older places used free-text categories; fold them into the basic one-word list.
-    // Day headings (city / headline / badge) were retired; drop them from saved data so they stay out of the PDF and the database.
+    // Legacy day city/badge labels were retired; preserve user-entered day titles (d.title).
     function stripDayHeaders(state) {
-      (state && Array.isArray(state.days) ? state.days : []).forEach(d => { delete d.city; delete d.title; delete d.badge; });
+      (state && Array.isArray(state.days) ? state.days : []).forEach(d => { delete d.city; delete d.badge; });
       return state;
     }
 
@@ -15716,29 +15925,35 @@
       switchView('itinerary');
     }
 
+    const PLACES_PER_PAGE = 6;
     let _placeCityFilter = 'All';
     let _placeSortBy = 'city'; // 'city' | 'category' | 'status-itin' | 'status-short' | 'date-asc' | 'date-desc' | 'name'
+    let _placePage = 1;
 
     function setPlaceSourceTab(tab) {
       _placeSourceTab = ['all', 'itinerary', 'shortlist'].includes(tab) ? tab : 'all';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceCityFilter(city) {
       _placeCityFilter = city || 'All';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceCategoryFilter(cat) {
       selectedPlaceFilter = cat || 'All';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceSortBy(sortVal) {
       _placeSortBy = sortVal || 'city';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
@@ -15747,10 +15962,17 @@
       _placeSourceTab = 'all';
       _placeCityFilter = 'All';
       selectedPlaceFilter = 'All';
+      _placePage = 1;
       const inp = document.getElementById('places-search-input');
       if (inp) inp.value = '';
       renderPlaces();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function goPlacePage(p) {
+      _placePage = Math.max(1, Number(p) || 1);
+      renderPlaces();
+      document.getElementById('view-places')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openPlacePhotoLightbox(placeId, branchId = '') {
@@ -16000,8 +16222,18 @@
         showToast('Place details not found');
         return;
       }
+      if (pl.imageFile && !pl.imageDataUrl && typeof loadFileData === 'function') {
+        loadFileData(pl.imageFile, 'place-' + pl.id).then(ok => {
+          if (ok && pl.imageDataUrl) {
+            pl.photos = [pl.imageDataUrl];
+            const el = document.querySelector('#modal-box [data-place-detail-id="' + CSS.escape(pl.id) + '"]');
+            if (el) openLinkedPlaceCard(pl.id, branchId);
+            if (typeof renderPlaces === 'function') renderPlaces();
+          }
+        }).catch(() => {});
+      }
       openModal(`
-        <div class="-m-4 sm:-m-6">
+        <div class="-m-4 sm:-m-6" data-place-detail-id="${esc(pl.id)}" data-place-branch-id="${esc(branchId)}">
           ${renderPlaceCardHtml(pl, { isModal: true, branchId })}
         </div>
       `);
@@ -16012,6 +16244,7 @@
       const gridEl = document.getElementById('places-grid-container');
       const controlsEl = document.getElementById('places-controls-bar');
       const metaEl = document.getElementById('places-meta-bar');
+      const pagerEl = document.getElementById('places-pagination-bar');
       if (!gridEl) return;
 
       const searchInput = document.getElementById('places-search-input');
@@ -16138,15 +16371,23 @@
         filtered.sort(cmpName);
       }
 
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / PLACES_PER_PAGE));
+      if (_placePage > totalPages) _placePage = totalPages;
+      if (_placePage < 1) _placePage = 1;
+      const startIdx = (_placePage - 1) * PLACES_PER_PAGE;
+      const endIdx = Math.min(totalFiltered, startIdx + PLACES_PER_PAGE);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
       const hasActiveFilter = _placeSourceTab !== 'all' || _placeCityFilter !== 'All' || selectedPlaceFilter !== 'All' || !!searchQuery;
       if (metaEl) {
         metaEl.innerHTML = `
-          <span>Showing <b class="text-ink">${filtered.length}</b> of ${allItems.length} place${allItems.length === 1 ? '' : 's'}</span>
+          <span>${totalFiltered ? `Showing <b class="text-ink">${startIdx + 1}–${endIdx}</b> of <b class="text-ink">${totalFiltered}</b> place${totalFiltered === 1 ? '' : 's'}` : 'Showing <b class="text-ink">0</b> places'}${totalPages > 1 ? ` · Page ${_placePage} of ${totalPages}` : ''}</span>
           ${hasActiveFilter ? `<button type="button" onclick="resetPlaceFilters()" class="font-display font-bold text-forest hover:underline">Reset filters</button>` : ''}
         `;
       }
 
-      if (!filtered.length) {
+      if (!pageItems.length) {
         const emptyMsg = hasActiveFilter
           ? 'No places match your current filter. Try clearing or switching filters.'
           : 'Add shops, malls, restaurants, or sights you want to visit, then link them to your Itinerary days.';
@@ -16161,6 +16402,8 @@
               ? `<button type="button" onclick="resetPlaceFilters()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest text-lime font-display font-bold text-xs transition">Reset Filters</button>`
               : (isAdmin ? `<button type="button" onclick="openPlaceModal()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">+ Add Place</button>` : '')}
           </div>`;
+        if (pagerEl) pagerEl.innerHTML = '';
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -16248,36 +16491,76 @@
           </article>`;
       };
 
+      const groupKeyOf = (item) => _placeSortBy === 'city'
+        ? item.primaryCity
+        : (_placeSortBy === 'category'
+            ? item.category
+            : (item.inItinerary ? 'In Itinerary' : 'Shortlist'));
+
       const shouldGroup = ['city', 'category', 'status-itin', 'status-short'].includes(_placeSortBy);
       if (shouldGroup) {
         const groups = new Map();
-        filtered.forEach(item => {
-          const key = _placeSortBy === 'city'
-            ? item.primaryCity
-            : (_placeSortBy === 'category'
-                ? item.category
-                : (item.inItinerary ? 'In Itinerary' : 'Shortlist'));
+        pageItems.forEach(item => {
+          const key = groupKeyOf(item);
           if (!groups.has(key)) groups.set(key, []);
           groups.get(key).push(item);
         });
-        gridEl.innerHTML = [...groups.entries()].map(([grpName, grpItems]) => `
-          <section class="space-y-2.5">
-            <div class="flex items-center gap-2 px-0.5">
-              <span class="font-display font-extrabold text-xs uppercase tracking-wider text-forest">${esc(grpName)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10px]">${grpItems.length}</span>
-              <span class="flex-1 h-px bg-hairline/70"></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              ${grpItems.map(renderCompactPlaceTile).join('')}
-            </div>
-          </section>
-        `).join('');
+        gridEl.innerHTML = [...groups.entries()].map(([grpName, grpItems]) => {
+          const totalInGrp = filtered.filter(x => groupKeyOf(x) === grpName).length;
+          return `
+            <section class="space-y-2.5">
+              <div class="flex items-center gap-2 px-0.5">
+                <span class="font-display font-extrabold text-xs uppercase tracking-wider text-forest">${esc(grpName)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10px]">${totalInGrp}</span>
+                <span class="flex-1 h-px bg-hairline/70"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${grpItems.map(renderCompactPlaceTile).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
       } else {
         gridEl.innerHTML = `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            ${filtered.map(renderCompactPlaceTile).join('')}
+            ${pageItems.map(renderCompactPlaceTile).join('')}
           </div>`;
       }
+
+      if (pagerEl) {
+        if (totalPages > 1) {
+          const pagesArr = [];
+          for (let i = 1; i <= totalPages; i++) pagesArr.push(i);
+          pagerEl.innerHTML = `
+            <div class="flex items-center justify-between sm:justify-center gap-2 pt-3 border-t border-hairline/70">
+              <button type="button" onclick="goPlacePage(${_placePage - 1})" ${_placePage <= 1 ? 'disabled' : ''}
+                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-hairline text-xs font-display font-bold transition ${_placePage <= 1 ? 'bg-card/50 text-muted/45 cursor-not-allowed' : 'bg-card hover:bg-softpill hover:border-forest/50 text-ink'}">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <span>Prev</span>
+              </button>
+
+              <div class="flex items-center gap-1.5 flex-wrap justify-center">
+                ${pagesArr.map(n => `
+                  <button type="button" onclick="goPlacePage(${n})" aria-label="Page ${n}" aria-current="${n === _placePage ? 'page' : 'false'}"
+                    class="w-9 h-9 rounded-full font-display font-extrabold text-xs transition ${n === _placePage
+                      ? 'bg-forest text-lime shadow-xs'
+                      : 'bg-card border border-hairline hover:border-forest/50 text-ink'}">
+                    ${n}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button type="button" onclick="goPlacePage(${_placePage + 1})" ${_placePage >= totalPages ? 'disabled' : ''}
+                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-hairline text-xs font-display font-bold transition ${_placePage >= totalPages ? 'bg-card/50 text-muted/45 cursor-not-allowed' : 'bg-card hover:bg-softpill hover:border-forest/50 text-ink'}">
+                <span>Next</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>`;
+        } else {
+          pagerEl.innerHTML = '';
+        }
+      }
+
       if (window.lucide) lucide.createIcons();
     }
 
@@ -16365,37 +16648,31 @@
     let _pendingPlaceImgDataUrl = null;
     let _clearPlaceImgFlag = false;
 
-    function handlePlaceImgUpload(e) {
+    async function handlePlaceImgUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const w = Math.round(img.width * scale);
-          const h = Math.round(img.height * scale);
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = c.toDataURL('image/jpeg', 0.8);
-          _pendingPlaceImgDataUrl = dataUrl;
-          _clearPlaceImgFlag = false;
-          const prev = document.getElementById('f-pl-img-preview');
-          const wrap = document.getElementById('f-pl-img-wrap');
-          const emptyEl = document.getElementById('f-pl-img-empty');
-          const clrBtn = document.getElementById('f-pl-img-clear');
-          const btnLbl = document.getElementById('f-pl-img-btn-lbl');
-          if (prev) prev.src = dataUrl;
-          if (wrap) wrap.classList.remove('hidden');
-          if (emptyEl) emptyEl.classList.add('hidden');
-          if (clrBtn) clrBtn.classList.remove('hidden');
-          if (btnLbl) btnLbl.textContent = 'Change Photo';
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Place Photo',
+        aspect: '16:9',
+        maxDim: 960,
+        quality: 0.82,
+        maxBytes: 380000
+      });
+      e.target.value = '';
+      if (!res || !res.dataUrl) return;
+      const dataUrl = res.dataUrl;
+      _pendingPlaceImgDataUrl = dataUrl;
+      _clearPlaceImgFlag = false;
+      const prev = document.getElementById('f-pl-img-preview');
+      const wrap = document.getElementById('f-pl-img-wrap');
+      const emptyEl = document.getElementById('f-pl-img-empty');
+      const clrBtn = document.getElementById('f-pl-img-clear');
+      const btnLbl = document.getElementById('f-pl-img-btn-lbl');
+      if (prev) prev.src = dataUrl;
+      if (wrap) wrap.classList.remove('hidden');
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (clrBtn) clrBtn.classList.remove('hidden');
+      if (btnLbl) btnLbl.textContent = 'Change Photo';
     }
 
     function clearPlaceImgInput() {
@@ -16569,8 +16846,16 @@
         ? ''
         : (_pendingPlaceImgDataUrl || prevPlace?.imageDataUrl || (Array.isArray(prevPlace?.photos) && prevPlace.photos[0]) || '');
 
+      const newPlaceId = placeId || ('pl-' + Date.now());
+      const placeImgFile = finalImg && finalImg.startsWith('data:')
+        ? { name: (document.getElementById('f-pl-name').value.trim() || 'place') + '.jpg', type: 'image/jpeg', cloudKey: 'place-' + newPlaceId, dataUrl: finalImg }
+        : null;
+      if (!placeImgFile && cloudRef && isAdmin && placeId) {
+        try { cloudRef.collection('files').doc('place-' + placeId).delete().catch(() => {}); } catch (err) {}
+      }
+
       const obj = {
-        id: placeId || ('pl-' + Date.now()),
+        id: newPlaceId,
         name: document.getElementById('f-pl-name').value.trim(),
         category: catVal,
         tax: catVal === 'Shopping' ? (document.getElementById('f-pl-tax')?.value || '') : '',
@@ -16579,6 +16864,7 @@
         mapUrl: branches[0].mapUrl,
         website,
         imageDataUrl: finalImg,
+        imageFile: placeImgFile,
         photos: finalImg ? [finalImg] : [],
         price: prevPlace?.price || '',
         branches,
@@ -17073,6 +17359,478 @@
         document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
       }
     });
+
+    // =========================================================================
+    // UNIVERSAL IMAGE CROPPER (Used across the entire website for all image uploads)
+    // =========================================================================
+    const PV_CROP_RATIOS = { free: null, '1:1': 1, '16:9': 16 / 9, '4:3': 4 / 3, '3:4': 3 / 4 };
+    let _pvCropSession = null;
+
+    function pvIsImageFile(file) {
+      if (!file) return false;
+      if (file.type && /^image\//i.test(file.type)) return true;
+      return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+    }
+
+    function pvReadFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function pvEncodeCroppedCanvas(srcCanvas, box, opts = {}) {
+      const srcW = srcCanvas.width;
+      const srcH = srcCanvas.height;
+      const sx = Math.max(0, Math.min(srcW - 1, Math.round(box.x * srcW)));
+      const sy = Math.max(0, Math.min(srcH - 1, Math.round(box.y * srcH)));
+      const sw = Math.max(1, Math.min(srcW - sx, Math.round(box.w * srcW)));
+      const sh = Math.max(1, Math.min(srcH - sy, Math.round(box.h * srcH)));
+
+      const maxDim = Number(opts.maxDim || 1100);
+      const baseScale = Math.min(1, maxDim / Math.max(sw, sh));
+      const baseQ = Number(opts.quality || 0.84);
+      const maxBytes = Number(opts.maxBytes || 0);
+
+      const render = (sc, q) => {
+        const outW = Math.max(1, Math.round(sw * sc));
+        const outH = Math.max(1, Math.round(sh * sc));
+        const c = document.createElement('canvas');
+        c.width = outW;
+        c.height = outH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+        return c.toDataURL('image/jpeg', q);
+      };
+
+      let out = render(baseScale, baseQ);
+      if (maxBytes > 0 && out.length > maxBytes) {
+        const steps = [
+          [baseScale * 0.88, Math.max(0.65, baseQ - 0.08)],
+          [baseScale * 0.76, Math.max(0.58, baseQ - 0.15)],
+          [baseScale * 0.62, 0.55],
+          [baseScale * 0.48, 0.50]
+        ];
+        for (const [sc, q] of steps) {
+          out = render(sc, q);
+          if (out.length <= maxBytes) break;
+        }
+      }
+      return out;
+    }
+
+    function pvOpenImageCropper(file, opts = {}) {
+      return new Promise(async (resolve) => {
+        if (!file) { resolve(null); return; }
+        // Non-image files (e.g. PDFs) bypass the cropper seamlessly
+        if (!pvIsImageFile(file)) {
+          try {
+            const dataUrl = await pvReadFileAsDataUrl(file);
+            resolve({ name: file.name || 'file', type: file.type || 'application/octet-stream', dataUrl });
+          } catch (err) {
+            resolve(null);
+          }
+          return;
+        }
+
+        let rawDataUrl;
+        try {
+          rawDataUrl = await pvReadFileAsDataUrl(file);
+        } catch (err) {
+          showToast('Could not read image file');
+          resolve(null);
+          return;
+        }
+
+        const img = new Image();
+        img.onerror = () => {
+          showToast('Unsupported image format');
+          resolve(null);
+        };
+        img.onload = () => {
+          const overlay = document.getElementById('pv-crop-overlay');
+          const stage = document.getElementById('pv-crop-stage');
+          const canvas = document.getElementById('pv-crop-canvas');
+          const titleEl = document.getElementById('pv-crop-title');
+          const dimsEl = document.getElementById('pv-crop-dims');
+          if (!overlay || !stage || !canvas) { resolve(null); return; }
+
+          // Build working source canvas (supports clean 90° rotation)
+          let srcCanvas = document.createElement('canvas');
+          srcCanvas.width = img.naturalWidth || img.width;
+          srcCanvas.height = img.naturalHeight || img.height;
+          srcCanvas.getContext('2d').drawImage(img, 0, 0);
+
+          let ratioKey = (opts.aspect && Object.prototype.hasOwnProperty.call(PV_CROP_RATIOS, opts.aspect)) ? opts.aspect : 'free';
+          const circular = !!opts.circular;
+          let box = { x: 0, y: 0, w: 1, h: 1 };
+          let layout = { dx: 0, dy: 0, dw: 1, dh: 1 };
+          let drag = null;
+
+          if (titleEl) titleEl.textContent = opts.title || 'Crop Image';
+
+          const getNormRatio = () => {
+            const r = PV_CROP_RATIOS[ratioKey];
+            if (!r) return null;
+            return r * (srcCanvas.height / srcCanvas.width);
+          };
+
+          const fitDefaultBox = (rk) => {
+            const r = PV_CROP_RATIOS[rk];
+            if (!r) return { x: 0, y: 0, w: 1, h: 1 };
+            const nr = r * (srcCanvas.height / srcCanvas.width);
+            let w, h;
+            if (nr >= 1) { w = 1; h = 1 / nr; }
+            else { h = 1; w = nr; }
+            return { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
+          };
+
+          box = fitDefaultBox(ratioKey);
+
+          const syncRatioButtons = () => {
+            overlay.querySelectorAll('.pv-crop-rbtn').forEach(btn => {
+              const on = btn.getAttribute('data-crop-ratio') === ratioKey;
+              btn.className = 'pv-crop-rbtn px-2.5 py-1 rounded-full text-[11px] font-display font-bold border transition ' + (on
+                ? 'bg-forest text-lime border-forest shadow-2xs'
+                : 'bg-white hover:bg-softpill text-ink border-hairline');
+            });
+          };
+
+          const draw = () => {
+            const rect = stage.getBoundingClientRect();
+            const stageW = Math.max(200, Math.floor(rect.width));
+            const stageH = Math.max(200, Math.floor(rect.height));
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            if (canvas.width !== Math.round(stageW * dpr) || canvas.height !== Math.round(stageH * dpr)) {
+              canvas.width = Math.round(stageW * dpr);
+              canvas.height = Math.round(stageH * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, stageW, stageH);
+
+            const pad = 18;
+            const availW = Math.max(60, stageW - pad * 2);
+            const availH = Math.max(60, stageH - pad * 2);
+            const imgScale = Math.min(availW / srcCanvas.width, availH / srcCanvas.height);
+            const dw = srcCanvas.width * imgScale;
+            const dh = srcCanvas.height * imgScale;
+            const dx = (stageW - dw) / 2;
+            const dy = (stageH - dh) / 2;
+            layout = { dx, dy, dw, dh };
+
+            // Draw source image
+            ctx.drawImage(srcCanvas, dx, dy, dw, dh);
+
+            const cx = dx + box.x * dw;
+            const cy = dy + box.y * dh;
+            const cw = box.w * dw;
+            const ch = box.h * dh;
+
+            // Dark scrim outside crop frame
+            ctx.save();
+            ctx.fillStyle = 'rgba(11, 23, 17, 0.64)';
+            ctx.beginPath();
+            ctx.rect(dx, dy, dw, dh);
+            if (circular && ratioKey === '1:1') {
+              ctx.arc(cx + cw / 2, cy + ch / 2, Math.min(cw, ch) / 2, 0, Math.PI * 2, true);
+            } else {
+              ctx.rect(cx + cw, cy, -cw, ch);
+            }
+            ctx.fill('evenodd');
+            ctx.restore();
+
+            // Crop frame border
+            ctx.save();
+            if (circular && ratioKey === '1:1') {
+              ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([4, 4]);
+              ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+              ctx.setLineDash([]);
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(cx + cw / 2, cy + ch / 2, Math.min(cw, ch) / 2, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.75;
+              ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+
+              // Rule-of-thirds gridlines
+              ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(cx + cw / 3, cy); ctx.lineTo(cx + cw / 3, cy + ch);
+              ctx.moveTo(cx + (2 * cw) / 3, cy); ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
+              ctx.moveTo(cx, cy + ch / 3); ctx.lineTo(cx + cw, cy + ch / 3);
+              ctx.moveTo(cx, cy + (2 * ch) / 3); ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
+              ctx.stroke();
+            }
+
+            // Corner L-brackets in Pinvara lime with dark outline
+            const arm = Math.min(18, cw * 0.25, ch * 0.25);
+            const corners = [
+              [cx, cy, 1, 1],
+              [cx + cw, cy, -1, 1],
+              [cx, cy + ch, 1, -1],
+              [cx + cw, cy + ch, -1, -1]
+            ];
+            corners.forEach(([x0, y0, sx, sy]) => {
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.strokeStyle = '#131E18';
+              ctx.lineWidth = 6;
+              ctx.beginPath();
+              ctx.moveTo(x0, y0 + sy * arm); ctx.lineTo(x0, y0); ctx.lineTo(x0 + sx * arm, y0);
+              ctx.stroke();
+              ctx.strokeStyle = '#D2F24A';
+              ctx.lineWidth = 3.2;
+              ctx.beginPath();
+              ctx.moveTo(x0, y0 + sy * arm); ctx.lineTo(x0, y0); ctx.lineTo(x0 + sx * arm, y0);
+              ctx.stroke();
+            });
+
+            // Edge midpoint pill handles (always shown in Free mode for effortless edge trimming)
+            if (ratioKey === 'free') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.strokeStyle = '#131E18';
+              ctx.lineWidth = 1.5;
+              const pills = [
+                [cx + cw / 2 - 11, cy - 2.5, 22, 5],
+                [cx + cw / 2 - 11, cy + ch - 2.5, 22, 5],
+                [cx - 2.5, cy + ch / 2 - 11, 5, 22],
+                [cx + cw - 2.5, cy + ch / 2 - 11, 5, 22]
+              ];
+              pills.forEach(([px, py, pw, ph]) => {
+                ctx.beginPath();
+                ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 3) : ctx.rect(px, py, pw, ph);
+                ctx.fill();
+                ctx.stroke();
+              });
+            }
+            ctx.restore();
+
+            if (dimsEl) {
+              const outW = Math.max(1, Math.round(box.w * srcCanvas.width));
+              const outH = Math.max(1, Math.round(box.h * srcCanvas.height));
+              dimsEl.textContent = `${outW} × ${outH}`;
+            }
+          };
+
+          const hitTest = (px, py) => {
+            const cx = layout.dx + box.x * layout.dw;
+            const cy = layout.dy + box.y * layout.dh;
+            const cw = box.w * layout.dw;
+            const ch = box.h * layout.dh;
+            const r = 22;
+            const dist = (ax, ay) => Math.hypot(px - ax, py - ay);
+            if (dist(cx, cy) <= r) return 'nw';
+            if (dist(cx + cw, cy) <= r) return 'ne';
+            if (dist(cx, cy + ch) <= r) return 'sw';
+            if (dist(cx + cw, cy + ch) <= r) return 'se';
+            if (ratioKey === 'free') {
+              if (Math.abs(py - cy) <= 14 && px >= cx && px <= cx + cw) return 'n';
+              if (Math.abs(py - (cy + ch)) <= 14 && px >= cx && px <= cx + cw) return 's';
+              if (Math.abs(px - cx) <= 14 && py >= cy && py <= cy + ch) return 'w';
+              if (Math.abs(px - (cx + cw)) <= 14 && py >= cy && py <= cy + ch) return 'e';
+            }
+            if (px >= cx && px <= cx + cw && py >= cy && py <= cy + ch) return 'move';
+            return 'recenter';
+          };
+
+          const cursorMap = {
+            nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
+            n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize',
+            move: 'grab', recenter: 'crosshair'
+          };
+
+          const getLocalPoint = (ev) => {
+            const rect = canvas.getBoundingClientRect();
+            return { px: ev.clientX - rect.left, py: ev.clientY - rect.top };
+          };
+
+          const onPointerDown = (ev) => {
+            ev.preventDefault();
+            const { px, py } = getLocalPoint(ev);
+            const mode = hitTest(px, py);
+            if (mode === 'recenter') {
+              const nx = (px - layout.dx) / layout.dw;
+              const ny = (py - layout.dy) / layout.dh;
+              box.x = Math.max(0, Math.min(1 - box.w, nx - box.w / 2));
+              box.y = Math.max(0, Math.min(1 - box.h, ny - box.h / 2));
+              draw();
+              drag = { mode: 'move', startPx: px, startPy: py, startBox: { ...box } };
+            } else {
+              drag = { mode, startPx: px, startPy: py, startBox: { ...box } };
+            }
+            try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+            canvas.style.cursor = mode === 'move' ? 'grabbing' : (cursorMap[mode] || 'default');
+          };
+
+          const onPointerMove = (ev) => {
+            const { px, py } = getLocalPoint(ev);
+            if (!drag) {
+              canvas.style.cursor = cursorMap[hitTest(px, py)] || 'default';
+              return;
+            }
+            ev.preventDefault();
+            const dxN = (px - drag.startPx) / layout.dw;
+            const dyN = (py - drag.startPy) / layout.dh;
+            const sb = drag.startBox;
+            const minW = Math.min(0.9, 40 / layout.dw);
+            const minH = Math.min(0.9, 40 / layout.dh);
+            const nr = getNormRatio();
+
+            if (drag.mode === 'move') {
+              box.x = Math.max(0, Math.min(1 - sb.w, sb.x + dxN));
+              box.y = Math.max(0, Math.min(1 - sb.h, sb.y + dyN));
+              draw();
+              return;
+            }
+
+            if (!nr) {
+              // Free resize
+              let x1 = sb.x, y1 = sb.y, x2 = sb.x + sb.w, y2 = sb.y + sb.h;
+              if (drag.mode.includes('w')) x1 = Math.max(0, Math.min(x2 - minW, sb.x + dxN));
+              if (drag.mode.includes('e')) x2 = Math.min(1, Math.max(x1 + minW, sb.x + sb.w + dxN));
+              if (drag.mode.includes('n')) y1 = Math.max(0, Math.min(y2 - minH, sb.y + dyN));
+              if (drag.mode.includes('s')) y2 = Math.min(1, Math.max(y1 + minH, sb.y + sb.h + dyN));
+              box = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+            } else {
+              // Aspect-ratio locked corner resize anchored at the opposite corner
+              const anchorX = drag.mode.includes('w') ? (sb.x + sb.w) : sb.x;
+              const anchorY = drag.mode.includes('n') ? (sb.y + sb.h) : sb.y;
+              const curX = Math.max(0, Math.min(1, (px - layout.dx) / layout.dw));
+              const curY = Math.max(0, Math.min(1, (py - layout.dy) / layout.dh));
+              const maxW = drag.mode.includes('w') ? anchorX : (1 - anchorX);
+              const maxH = drag.mode.includes('n') ? anchorY : (1 - anchorY);
+
+              let w = Math.abs(curX - anchorX);
+              let h = Math.abs(curY - anchorY);
+              // Pick dominant drag axis to keep movement smooth
+              if (w / nr > h) h = w / nr;
+              else w = h * nr;
+
+              // Enforce min size while preserving ratio
+              const effMinW = Math.max(minW, minH * nr);
+              if (w < effMinW) { w = effMinW; h = w / nr; }
+              // Clamp to image bounds while preserving ratio
+              if (w > maxW) { w = maxW; h = w / nr; }
+              if (h > maxH) { h = maxH; w = h * nr; }
+
+              box = {
+                x: drag.mode.includes('w') ? (anchorX - w) : anchorX,
+                y: drag.mode.includes('n') ? (anchorY - h) : anchorY,
+                w,
+                h
+              };
+            }
+            draw();
+          };
+
+          const onPointerUp = (ev) => {
+            if (!drag) return;
+            drag = null;
+            try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+            const { px, py } = getLocalPoint(ev);
+            canvas.style.cursor = cursorMap[hitTest(px, py)] || 'default';
+          };
+
+          const onResize = () => draw();
+
+          const finish = (result) => {
+            canvas.removeEventListener('pointerdown', onPointerDown);
+            canvas.removeEventListener('pointermove', onPointerMove);
+            canvas.removeEventListener('pointerup', onPointerUp);
+            canvas.removeEventListener('pointercancel', onPointerUp);
+            window.removeEventListener('resize', onResize);
+            document.removeEventListener('keydown', onKeyDown, true);
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            _pvCropSession = null;
+            resolve(result);
+          };
+
+          const onKeyDown = (ev) => {
+            if (ev.key === 'Escape') {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              finish(null);
+            }
+          };
+
+          const makeFileName = (origName) => {
+            const base = String(origName || 'photo').replace(/\.[^.]+$/, '');
+            return base + '.jpg';
+          };
+
+          overlay.querySelectorAll('.pv-crop-rbtn').forEach(btn => {
+            btn.onclick = () => {
+              const nextKey = btn.getAttribute('data-crop-ratio');
+              ratioKey = nextKey;
+              if (nextKey !== 'free') box = fitDefaultBox(nextKey);
+              syncRatioButtons();
+              draw();
+            };
+          });
+
+          document.getElementById('pv-crop-rotate').onclick = () => {
+            const rot = document.createElement('canvas');
+            rot.width = srcCanvas.height;
+            rot.height = srcCanvas.width;
+            const rctx = rot.getContext('2d');
+            rctx.translate(rot.width / 2, rot.height / 2);
+            rctx.rotate(Math.PI / 2);
+            rctx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
+            srcCanvas = rot;
+            box = fitDefaultBox(ratioKey);
+            draw();
+          };
+
+          document.getElementById('pv-crop-reset').onclick = () => {
+            box = fitDefaultBox(ratioKey);
+            draw();
+          };
+
+          document.getElementById('pv-crop-close-x').onclick = () => finish(null);
+          document.getElementById('pv-crop-cancel').onclick = () => finish(null);
+
+          document.getElementById('pv-crop-full').onclick = () => {
+            const dataUrl = pvEncodeCroppedCanvas(srcCanvas, { x: 0, y: 0, w: 1, h: 1 }, opts);
+            finish({ name: makeFileName(file.name), type: 'image/jpeg', dataUrl });
+          };
+
+          document.getElementById('pv-crop-apply').onclick = () => {
+            const dataUrl = pvEncodeCroppedCanvas(srcCanvas, box, opts);
+            finish({ name: makeFileName(file.name), type: 'image/jpeg', dataUrl });
+          };
+
+          _pvCropSession = { finish };
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+          syncRatioButtons();
+
+          canvas.addEventListener('pointerdown', onPointerDown);
+          canvas.addEventListener('pointermove', onPointerMove);
+          canvas.addEventListener('pointerup', onPointerUp);
+          canvas.addEventListener('pointercancel', onPointerUp);
+          window.addEventListener('resize', onResize);
+          document.addEventListener('keydown', onKeyDown, true);
+
+          requestAnimationFrame(() => draw());
+        };
+        img.src = rawDataUrl;
+      });
+    }
 
     function openModal(html, opts = {}) {
       document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
@@ -19756,7 +20514,7 @@
       if (isAdmin) persist(); else persistFamily({ kind: 'memberQr', memberId });
     }
 
-    function handleMemberQrUpload(e, memberId) {
+    async function handleMemberQrUpload(e, memberId) {
       const file = e.target.files?.[0];
       if (!file || !canEditWallet()) return;
       const fw = ensureFamilyWallets();
@@ -19765,34 +20523,21 @@
       const lbl = document.getElementById('f-qr-label')?.value.trim();
       if (lbl !== undefined) m.qrLabel = lbl;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const encode = (maxSide, q) => {
-            const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(img.width * sc));
-            c.height = Math.max(1, Math.round(img.height * sc));
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img, 0, 0, c.width, c.height);
-            return c.toDataURL('image/jpeg', q);
-          };
-          let out = encode(340, 0.78);
-          if (out.length > 26000) out = encode(280, 0.7);
-          if (out.length > 26000) out = encode(240, 0.62);
-          m.qrDataUrl = out;
-          if (isAdmin) persist(); else persistFamily({ kind: 'memberQr', memberId });
-          openMemberQrModal(memberId);
-          if (currentHomeTab === 'splitbills') renderSplitBills(); else renderWallet();
-          lucide.createIcons();
-          showToast('Payment QR saved!');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      const res = await pvOpenImageCropper(file, {
+        title: 'Crop Payment QR',
+        aspect: '1:1',
+        maxDim: 340,
+        quality: 0.80,
+        maxBytes: 26000
+      });
+      e.target.value = '';
+      if (!res || !res.dataUrl) return;
+      m.qrDataUrl = res.dataUrl;
+      if (isAdmin) persist(); else persistFamily({ kind: 'memberQr', memberId });
+      openMemberQrModal(memberId);
+      if (currentHomeTab === 'splitbills') renderSplitBills(); else renderWallet();
+      lucide.createIcons();
+      showToast('Payment QR saved!');
     }
 
     function removeMemberQr(memberId) {
@@ -19882,7 +20627,7 @@
       })[cloudStatus] || '';
     }
 
-    // Big attachments (ticket files, map images) are kept on this device only, because a database record is limited to ~1 MB.
+    // Big attachments (maps, stay photos, place photos, banner) are stored in Firestore's files subcollection so the main trip record stays under 1 MB.
     function cloudSerialize(state) {
       const lite = cloneObj(state);
       (lite.passes || []).forEach(p => { delete p.ticketFile; });
@@ -19894,8 +20639,21 @@
       (lite.stays || []).forEach(s => {
         if (s.imageFile) s.imageFile = marker(s.imageFile, 'stay-' + s.id);
       });
-      if (lite.meta && typeof lite.meta.heroBannerUrl === 'string' && lite.meta.heroBannerUrl.startsWith('data:')) {
-        lite.meta.heroBannerUrl = DEFAULT_JAPAN_DATA.meta.heroBannerUrl;
+      (lite.places || []).forEach(pl => {
+        if (!pl || !pl.id) return;
+        const rawUrl = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
+        if (pl.imageFile || rawUrl.startsWith('data:')) {
+          pl.imageFile = marker(pl.imageFile || { name: (pl.name || 'place') + '.jpg', type: 'image/jpeg', dataUrl: rawUrl }, 'place-' + pl.id);
+          pl.imageDataUrl = '';
+          pl.photos = [];
+        }
+      });
+      if (lite.meta) {
+        const rawHero = typeof lite.meta.heroBannerUrl === 'string' ? lite.meta.heroBannerUrl.trim() : '';
+        if (lite.meta.heroBannerFile || rawHero.startsWith('data:')) {
+          lite.meta.heroBannerFile = marker(lite.meta.heroBannerFile || { name: 'hero-banner.jpg', type: 'image/jpeg', dataUrl: rawHero }, 'hero-banner');
+          lite.meta.heroBannerUrl = '';
+        }
       }
       return JSON.stringify(lite, (k, v) => (typeof v === 'string' && v.startsWith('data:') && v.length > 30000) ? undefined : v);
     }
@@ -19912,6 +20670,12 @@
       });
       (state.stays || []).forEach(s => {
         if (s.imageFile && s.imageFile.dataUrl) out.push({ key: 'stay-' + s.id, file: s.imageFile });
+      });
+      eachPlaceImg(state, (pl, f, key) => {
+        if (f && f.dataUrl) out.push({ key, file: f });
+      });
+      eachHeroImg(state, (m, f, key) => {
+        if (f && f.dataUrl) out.push({ key, file: f });
       });
       return out;
     }
@@ -20349,6 +21113,8 @@
         if (appShellEl) appShellEl.classList.remove('hidden');
         renderAll();
         hydrateStayImages();
+        hydratePlaceImages();
+        hydrateHeroBanner();
         initCloud();
         syncBottomNav();
       } else if (lastScreen === 'folders_home') {

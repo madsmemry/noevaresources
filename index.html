@@ -117,8 +117,15 @@
       line-height: 1.25;
       background-color: #F5F8F2;
     }
+    #places-controls-bar select {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      max-width: 100%;
+    }
     #modal-root select,
-    #trip-wizard-overlay select {
+    #trip-wizard-overlay select,
+    #places-controls-bar select {
       padding-right: 2rem;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23131E18' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
@@ -1117,29 +1124,25 @@
           </div>
         </div>
 
-        <!-- Unified Toolbar: Search + Source Segment + Category/Sort Pills -->
-        <div class="rounded-[24px] bg-card/85 border border-hairline p-3.5 space-y-3">
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <div class="relative flex-1 min-w-0">
-              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="places-search-input" type="search" oninput="renderPlaces()"
-                placeholder="Search places, day, area, halal, tax-free..."
-                class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-hairline focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink" />
-              <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces();"
-                aria-label="Clear search"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div id="places-source-tabs" class="grid grid-cols-3 gap-1 p-1 rounded-full bg-white border border-hairline shrink-0"></div>
+        <!-- Compact Search & Dropdown Filter/Sort Bar -->
+        <div class="space-y-2.5">
+          <div class="relative w-full">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="places-search-input" type="search" oninput="renderPlaces(); if(window.lucide) lucide.createIcons();"
+              placeholder="Search places, branches, shops inside malls, area..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-hairline focus:bg-white focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink transition" />
+            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces(); if(window.lucide) lucide.createIcons();"
+              aria-label="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
-
-          <!-- Category & Day-Sort Pills -->
-          <div id="place-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5"></div>
+          <div id="places-controls-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="places-meta-bar" class="flex items-center justify-between gap-2 px-0.5 text-[11.5px] text-muted"></div>
         </div>
 
-        <!-- Places List -->
-        <div id="places-grid-container" class="space-y-3"></div>
+        <!-- Places Grid Container -->
+        <div id="places-grid-container" class="space-y-5"></div>
           </div>
           </div>
 
@@ -12065,7 +12068,7 @@
               </div>
 
               <!-- Elevated Activity Card (with Right-Edge Dossier Notch when linked to a Place) -->
-              <div ${linkedPlace ? `onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}')"` : ''}
+              <div ${linkedPlace ? `onclick="openLinkedPlaceCard('${esc(linkedPlace.id)}', '${esc(act.branchId || '')}')"` : ''}
                    class="group relative flex-1 min-w-0 overflow-hidden rounded-[22px] border border-hairline/90 hover:border-forest/45 shadow-[0_6px_20px_rgba(27,59,43,0.055)] hover:shadow-[0_12px_28px_rgba(27,59,43,0.1)] hover:-translate-y-0.5 transition duration-200 flex items-stretch ${linkedPlace ? 'cursor-pointer' : ''}"
                    style="background: linear-gradient(115deg, ${th.soft}55 0%, #FFFFFF 46%, #FFFFFF 100%);">
                 <!-- Colored Category Edge Accent -->
@@ -12166,7 +12169,7 @@
                 </div>
 
                 ${linkedPlace ? `
-                  <button type="button" onclick="event.stopPropagation(); openLinkedPlaceCard('${esc(linkedPlace.id)}')"
+                  <button type="button" onclick="event.stopPropagation(); openLinkedPlaceCard('${esc(linkedPlace.id)}', '${esc(act.branchId || '')}')"
                           title="View place details" aria-label="View place details"
                           class="w-9 sm:w-10 shrink-0 border-l border-dashed border-hairline bg-card/65 group-hover:bg-forest text-forest/65 group-hover:text-lime flex items-center justify-center transition-colors duration-200">
                     <i data-lucide="chevron-right" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"></i>
@@ -13042,32 +13045,43 @@
             <label class="font-bold text-forest uppercase text-[10px] flex items-center gap-1">
               <i data-lucide="map-pin" class="w-3 h-3"></i> Link Place from Places Page (Optional)
             </label>
-            <select id="f-act-placeid" class="w-full px-3 py-2 rounded-xl bg-white border border-hairline font-semibold text-ink">
-              <option value="">— None (no linked place) —</option>
+            <select id="f-act-placeid" onchange="onActPlaceLinkChange(this)" class="w-full px-3 py-2 rounded-xl bg-white border border-hairline font-semibold text-ink">
+              <option value="">Select a saved place</option>
               ${[...(appState.places || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(pl => {
-                const br = getPlaceBranches(pl)[0] || {};
+                const brs = getPlaceBranches(pl);
+                if (brs.length > 1) {
+                  return brs.map((br, bi) => {
+                    const brId = br.id || ('br-' + (bi + 1));
+                    const val = `${pl.id}::${brId}`;
+                    const areaTxt = [br.city, br.area].filter(Boolean).join(' · ') || `Branch ${bi + 1}`;
+                    const isSel = existing?.placeId === pl.id && (existing?.branchId === brId || (!existing?.branchId && bi === 0));
+                    return `<option value="${esc(val)}" ${isSel ? 'selected' : ''}>${esc(pl.name)} — ${esc(areaTxt)}${pl.category ? ` (${esc(pl.category)})` : ''}</option>`;
+                  }).join('');
+                }
+                const br = brs[0] || {};
                 const areaTxt = [br.city, br.area].filter(Boolean).join(' · ');
-                return `<option value="${esc(pl.id)}" ${existing?.placeId === pl.id ? 'selected' : ''}>${esc(pl.name)}${pl.category ? ` (${esc(pl.category)})` : ''}${areaTxt ? ` — ${esc(areaTxt)}` : ''}</option>`;
+                return `<option value="${esc(pl.id)}" ${existing?.placeId === pl.id ? 'selected' : ''}>${esc(pl.name)}${areaTxt ? ` — ${esc(areaTxt)}` : ''}${pl.category ? ` (${esc(pl.category)})` : ''}</option>`;
               }).join('')}
             </select>
-            <p class="text-[10.5px] text-muted">When linked, tapping the <b>i</b> button next to the title opens its saved place card.</p>
           </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
-            <input id="f-act-map" type="url" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
-          </div>
-          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="font-bold text-muted uppercase text-[10px]">Website Links (Optional)</label>
-              <button type="button" onclick="addActivityLinkRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[10.5px] font-display font-bold text-ink transition">
-                <i data-lucide="plus" class="w-3 h-3"></i> Add Link
-              </button>
+          <div id="f-act-unlinked-fields" class="space-y-3 ${existing?.placeId ? 'hidden' : ''}">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Google Maps Link (Optional)</label>
+              <input id="f-act-map" type="url" value="${existing ? esc(existing.mapUrl || '') : ''}" placeholder="https://maps.google.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
             </div>
-            <div id="f-act-links-list" class="space-y-2"></div>
-          </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Notes &amp; Tips</label>
-            <textarea id="f-act-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
+            <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="font-bold text-muted uppercase text-[10px]">Website Links (Optional)</label>
+                <button type="button" onclick="addActivityLinkRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[10.5px] font-display font-bold text-ink transition">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Add Link
+                </button>
+              </div>
+              <div id="f-act-links-list" class="space-y-2"></div>
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Notes &amp; Tips</label>
+              <textarea id="f-act-notes" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes) : ''}</textarea>
+            </div>
           </div>
 
           <button type="submit" class="w-full py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Activity Changes' : 'Save Activity to Selected Date'}</button>
@@ -13076,6 +13090,11 @@
 
       renderActivityCalendarGrid();
       (existing?.links || []).forEach(l => addActivityLinkRow(l));
+    }
+
+    function onActPlaceLinkChange(sel) {
+      const wrap = document.getElementById('f-act-unlinked-fields');
+      if (wrap) wrap.classList.toggle('hidden', !!(sel && sel.value));
     }
 
     function addActivityLinkRow(vals = {}) {
@@ -13117,16 +13136,21 @@
       // Train routes are attached separately with the '+ Add Train' button, so keep whatever is already linked.
       const trainIds = (origDay?.activities || []).find(a => a.id === actId)?.trainIds || [];
 
+      const rawPlaceLink = document.getElementById('f-act-placeid')?.value || '';
+      const [linkedPlaceId, linkedBranchId] = rawPlaceLink.includes('::') ? rawPlaceLink.split('::') : [rawPlaceLink, ''];
+      const isLinkedPlace = !!linkedPlaceId;
+
       const obj = {
         id: actId || ('act-' + Date.now()),
         time: document.getElementById('f-act-time').value.trim(),
         category: document.getElementById('f-act-cat').value,
         tax: '',
         title: document.getElementById('f-act-title').value.trim(),
-        placeId: document.getElementById('f-act-placeid')?.value || '',
-        mapUrl: (document.getElementById('f-act-map')?.value || '').trim(),
-        links: readActivityLinks(),
-        notes: document.getElementById('f-act-notes').value.trim(),
+        placeId: linkedPlaceId,
+        branchId: linkedBranchId || '',
+        mapUrl: isLinkedPlace ? '' : (document.getElementById('f-act-map')?.value || '').trim(),
+        links: isLinkedPlace ? [] : readActivityLinks(),
+        notes: isLinkedPlace ? '' : (document.getElementById('f-act-notes')?.value || '').trim(),
         trainIds
       };
 
@@ -15662,7 +15686,8 @@
               dayNum: d.dayNum,
               dayDate: d.date || '',
               time: act.time || '',
-              actTitle: act.title || ''
+              actTitle: act.title || '',
+              branchId: act.branchId || ''
             });
           }
         });
@@ -15691,28 +15716,90 @@
       switchView('itinerary');
     }
 
+    let _placeCityFilter = 'All';
+    let _placeSortBy = 'city'; // 'city' | 'category' | 'status-itin' | 'status-short' | 'date-asc' | 'date-desc' | 'name'
+
     function setPlaceSourceTab(tab) {
       _placeSourceTab = ['all', 'itinerary', 'shortlist'].includes(tab) ? tab : 'all';
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
-    let _placeDaySort = 'none'; // 'none' | 'asc' | 'desc'
-
-    function togglePlaceSortByDay() {
-      _placeDaySort = _placeDaySort === 'none' ? 'asc' : (_placeDaySort === 'asc' ? 'desc' : 'none');
+    function setPlaceCityFilter(city) {
+      _placeCityFilter = city || 'All';
       renderPlaces();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function setPlaceCategoryFilter(cat) {
+      selectedPlaceFilter = cat || 'All';
+      renderPlaces();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setPlaceSortBy(sortVal) {
+      _placeSortBy = sortVal || 'city';
+      renderPlaces();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetPlaceFilters() {
+      _placeSourceTab = 'all';
+      _placeCityFilter = 'All';
+      selectedPlaceFilter = 'All';
+      const inp = document.getElementById('places-search-input');
+      if (inp) inp.value = '';
+      renderPlaces();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openPlacePhotoLightbox(placeId, branchId = '') {
+      const pl = (appState.places || []).find(p => p.id === placeId);
+      const imgSrc = (pl?.imageDataUrl || (Array.isArray(pl?.photos) && pl.photos[0]) || '').trim();
+      if (!pl || !imgSrc) return;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}', '${esc(branchId)}')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-softpill hover:bg-lime text-ink font-display font-bold text-xs transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>Back to Card</span>
+            </button>
+            <span class="font-display font-extrabold text-sm text-ink truncate">${esc(pl.name)}</span>
+            <button type="button" onclick="closeModal()" aria-label="Close"
+              class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline text-ink flex items-center justify-center shrink-0 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="rounded-2xl overflow-hidden border border-hairline bg-canvas">
+            <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full max-h-[68vh] object-contain mx-auto" />
+          </div>
+        </div>
+      `);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function togglePlaceInsideShop(placeId, shopIdx, activeBranchId = '') {
+      if (!canEditChecklist()) return;
+      const pl = (appState.places || []).find(p => p.id === placeId);
+      if (!pl || !Array.isArray(pl.shopsInside) || !pl.shopsInside[shopIdx]) return;
+      pl.shopsInside[shopIdx].done = !pl.shopsInside[shopIdx].done;
+      if (isAdmin) persist(); else persistFamily();
+      openLinkedPlaceCard(placeId, activeBranchId);
+      if (currentHomeTab === 'places' || currentView === 'places') renderPlaces();
     }
 
     function renderPlaceCardHtml(pl, opts = {}) {
       const th = activityTheme(pl.category);
       const branches = getPlaceBranches(pl);
       const multi = branches.length > 1;
+      const activeBranchId = opts.branchId || '';
+      const activeBranch = activeBranchId ? branches.find(b => b.id === activeBranchId) : null;
       const cities = [...new Set(branches.map(br => br.city).filter(Boolean))];
-      const where = multi
-        ? `${cities.join(', ')} · ${branches.length} branches`
-        : [branches[0].city, branches[0].area].filter(Boolean).join(' · ');
+      const where = activeBranch
+        ? [activeBranch.city, activeBranch.area].filter(Boolean).join(' · ')
+        : (multi
+            ? `${cities.join(', ')} · ${branches.length} branches`
+            : [branches[0].city, branches[0].area].filter(Boolean).join(' · '));
       const siteHref = safeWebUrl(pl.website);
       const schedules = [...getPlaceLinkedSchedules(pl.id)].sort((a, b) => {
         if (a.dayNum !== b.dayNum) return a.dayNum - b.dayNum;
@@ -15721,67 +15808,112 @@
       const inItinerary = schedules.length > 0;
       const imgSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
       const details = Array.isArray(pl.details) ? pl.details : [];
+      const shopsInside = Array.isArray(pl.shopsInside) ? pl.shopsInside.filter(s => s && s.name) : [];
       const isModal = !!opts.isModal;
 
       const taxLabel = pl.tax === 'free'
         ? 'Tax-free'
         : (pl.tax === 'partial' ? 'Partially tax-free' : (pl.tax === 'not' ? 'Not tax-free' : ''));
-      const taxPillOverImg = taxLabel
-        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${pl.tax === 'free' ? 'bg-emerald-500 text-white' : (pl.tax === 'partial' ? 'bg-amber-400 text-ink' : 'bg-rose-600 text-white')} font-display font-extrabold text-[10.5px] shadow-xs">
-            <i data-lucide="badge-percent" class="w-3 h-3"></i>
-            <span>${taxLabel}</span>
-          </span>`
-        : '';
-      const taxPillPlain = taxLabel
-        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${pl.tax === 'free' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : (pl.tax === 'partial' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-100 text-rose-800 border border-rose-200')} font-display font-bold text-[10.5px]">
-            <i data-lucide="badge-percent" class="w-3 h-3"></i>
+      const taxPill = taxLabel
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${pl.tax === 'free' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : (pl.tax === 'partial' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-800 border border-rose-200')} font-display font-bold text-[10px]">
+            <i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>
             <span>${taxLabel}</span>
           </span>`
         : '';
 
       const dayPills = inItinerary
-        ? schedules.map(sc => `
-            <button type="button" onclick="${isModal ? 'closeModal(); ' : ''}jumpToItineraryDay('${esc(sc.dayId)}')"
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10px] hover:opacity-90 transition">
-              <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
-              <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
-            </button>`).join('')
-        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 font-display font-extrabold text-[10px]">Shortlist</span>`;
+        ? schedules.map(sc => {
+            const scBr = sc.branchId ? branches.find(b => b.id === sc.branchId) : null;
+            const brSuffix = multi && scBr?.area ? ` · ${esc(scBr.area)}` : '';
+            return `
+              <button type="button" onclick="${isModal ? 'closeModal(); ' : ''}jumpToItineraryDay('${esc(sc.dayId)}')"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-[10px] hover:opacity-90 transition">
+                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}${brSuffix}</span>
+              </button>`;
+          }).join('')
+        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 font-display font-bold text-[10px]">Shortlist</span>`;
 
       const editBtnHtml = isAdmin ? `
         <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-          class="${isModal ? '' : 'edit-only '}w-8 h-8 rounded-full ${imgSrc ? 'bg-white/95 shadow-xs' : 'bg-softpill'} hover:bg-lime text-ink inline-flex items-center justify-center shrink-0 transition">
+          class="${isModal ? '' : 'edit-only '}w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink inline-flex items-center justify-center shrink-0 transition">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
         </button>` : '';
 
       const closeBtnHtml = isModal ? `
         <button type="button" onclick="closeModal()" aria-label="Close"
-          class="w-8 h-8 rounded-full ${imgSrc ? 'bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white' : 'bg-softpill hover:bg-hairline text-ink'} inline-flex items-center justify-center shrink-0 transition">
+          class="w-8 h-8 rounded-full bg-softpill hover:bg-hairline text-ink inline-flex items-center justify-center shrink-0 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>` : '';
 
+      // Float active branch to top when opened from an itinerary activity
+      const orderedBranches = multi
+        ? [...branches].sort((a, b) => (a.id === activeBranchId ? -1 : (b.id === activeBranchId ? 1 : 0)))
+        : branches;
+
       const branchRows = multi ? `
-        <div class="space-y-1.5 pt-1">
-          ${branches.map(br => `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-canvas border border-hairline/70 text-[11px]">
-              <div class="min-w-0">
-                <span class="font-bold text-ink">${esc([br.city, br.area].filter(Boolean).join(' · ') || 'Branch')}</span>
-                ${br.note ? `<span class="text-muted block text-[10.5px]">${esc(br.note)}</span>` : ''}
-              </div>
-              <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-lime border border-hairline text-[10px] font-bold text-forest shrink-0 transition">
-                <i data-lucide="map-pin" class="w-2.5 h-2.5"></i><span>Maps</span>
-              </a>
-            </div>
-          `).join('')}
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-muted">Branches (${branches.length})</span>
+          </div>
+          <div class="space-y-1.5">
+            ${orderedBranches.map((br, bi) => {
+              const isCurrentStop = !!(activeBranchId && br.id === activeBranchId);
+              const brScheds = schedules.filter(sc => sc.branchId === br.id);
+              return `
+                <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl border transition ${isCurrentStop ? 'bg-softpill/80 border-forest/40' : 'bg-canvas/70 border-hairline/80'}">
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-display font-bold text-xs text-ink">${esc([br.city, br.area].filter(Boolean).join(' · ') || `Branch ${bi + 1}`)}</span>
+                      ${isCurrentStop ? `<span class="px-1.5 py-0.5 rounded-full bg-forest text-lime text-[9px] font-extrabold uppercase">This stop</span>` : ''}
+                      ${brScheds.map(sc => `<span class="px-1.5 py-0.5 rounded-full bg-white border border-hairline text-forest text-[9.5px] font-bold">Day ${sc.dayNum}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>`).join('')}
+                    </div>
+                    ${br.note ? `<p class="text-[11px] text-muted leading-snug">${esc(br.note)}</p>` : ''}
+                  </div>
+                  <a href="${esc(branchMapHref(pl, br))}" target="_blank" rel="noopener noreferrer"
+                    title="Open in Google Maps" aria-label="Open branch in Google Maps"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white hover:bg-forest text-forest hover:text-lime border border-hairline text-[10.5px] font-display font-bold shrink-0 transition">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i><span>Maps</span>
+                  </a>
+                </div>`;
+            }).join('')}
+          </div>
         </div>` : (branches[0]?.note ? `
-          <p class="text-[11px] text-muted flex items-start gap-1.5">
-            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-forest/75 mt-0.5"></i>
+          <div class="flex items-start gap-2 px-3 py-2 rounded-2xl bg-canvas/70 border border-hairline/70 text-[11.5px] text-muted">
+            <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 text-forest mt-0.5"></i>
             <span>${esc(branches[0].note)}</span>
-          </p>` : '');
+          </div>` : '');
+
+      const shopsInsideHtml = shopsInside.length ? `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-muted flex items-center gap-1">
+              <i data-lucide="store" class="w-3 h-3 text-forest"></i>
+              <span>Shops Inside (${shopsInside.length})</span>
+            </span>
+            <span class="text-[10px] font-semibold text-muted">${shopsInside.filter(s => s.done).length}/${shopsInside.length} visited</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${shopsInside.map((sh, sIdx) => `
+              <button type="button" onclick="togglePlaceInsideShop('${esc(pl.id)}', ${sIdx}, '${esc(activeBranchId)}')"
+                class="text-left flex items-start gap-2 px-3 py-2 rounded-2xl border transition ${sh.done ? 'bg-softpill/50 border-hairline/70 opacity-75' : 'bg-canvas/70 hover:bg-softpill/60 border-hairline'}">
+                <span class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition ${sh.done ? 'bg-forest border-forest text-lime' : 'bg-white border-muted/40 text-transparent'}">
+                  <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-display font-bold text-xs ${sh.done ? 'line-through text-muted' : 'text-ink'}">${esc(sh.name)}</span>
+                    ${sh.floor ? `<span class="px-1.5 py-0.5 rounded-md bg-white border border-hairline text-[9.5px] font-display font-extrabold text-forest">${esc(sh.floor)}</span>` : ''}
+                  </div>
+                  ${sh.note ? `<div class="text-[10.5px] text-muted leading-snug mt-0.5">${esc(sh.note)}</div>` : ''}
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>` : '';
 
       const detailsList = details.length ? `
-        <div class="flex flex-wrap gap-1.5 pt-0.5">
+        <div class="flex flex-wrap gap-1.5">
           ${details.map(d => `
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-canvas border border-hairline/80 text-[10.5px] text-ink">
               <span class="font-bold text-muted">${esc(d.label)}:</span>
@@ -15790,106 +15922,102 @@
           `).join('')}
         </div>` : '';
 
-      let rightFooterBtn = '';
-      if (isModal) {
-        rightFooterBtn = '';
-      } else if (inItinerary) {
-        rightFooterBtn = `
-          <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')"
-            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-forest hover:opacity-95 text-lime font-display font-bold text-[11px] shrink-0 transition">
-            <span>Details</span>
-            <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-          </button>`;
-      } else if (isAdmin) {
-        rightFooterBtn = `
-          <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
-            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] shrink-0 transition">
-            <i data-lucide="calendar-plus" class="w-3 h-3"></i>
-            <span>Schedule</span>
-          </button>`;
-      }
+      const primaryMapHref = branchMapHref(pl, activeBranch || branches[0]);
 
       return `
-        <article ${isModal ? '' : 'data-place-card '}class="group rounded-[26px] bg-white border border-hairline ${isModal ? '' : 'hover:border-forest/45 shadow-[0_8px_24px_rgba(27,59,43,0.055)]'} overflow-hidden transition flex flex-col justify-between">
-          <div>
+        <article ${isModal ? '' : 'data-place-card '}class="rounded-[26px] bg-white overflow-hidden flex flex-col">
+          <!-- Balanced Compact Split Header (Thumbnail Left, Identity Right) -->
+          <div class="p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 border-b border-hairline/70">
             ${imgSrc ? `
-              <div class="relative ${isModal ? 'h-48 sm:h-56' : 'h-40'} w-full overflow-hidden bg-softpill">
-                <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full h-full object-cover ${isModal ? '' : 'group-hover:scale-[1.02] transition-transform duration-300'}" />
-                <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(19,30,24,0.28) 0%, transparent 48%, rgba(19,30,24,0.55) 100%);"></div>
-                <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-ink font-display font-bold text-[10.5px] shadow-xs">
-                      <span class="w-2 h-2 rounded-full" style="background:${th.bar}"></span>
-                      <span>${esc(pl.category || 'Place')}</span>
-                    </span>
-                    ${taxPillOverImg}
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${editBtnHtml}
-                    ${closeBtnHtml}
-                  </div>
-                </div>
-                <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center gap-1.5">
-                  ${dayPills}
-                  ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
-                </div>
-              </div>
+              <button type="button" onclick="openPlacePhotoLightbox('${esc(pl.id)}', '${esc(activeBranchId)}')"
+                title="View full photo" aria-label="View full photo"
+                class="group/img relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 border border-hairline bg-softpill shadow-2xs">
+                <img src="${esc(imgSrc)}" alt="${esc(pl.name)}" class="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300" />
+                <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/55 backdrop-blur-xs text-white flex items-center justify-center opacity-85 group-hover/img:opacity-100 transition">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                </span>
+              </button>
             ` : `
-              <div class="px-4 pt-4 pb-1 flex items-start justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${th.pill} font-display font-bold text-[10.5px]">
-                    <i data-lucide="${th.icon}" class="w-3 h-3"></i>
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shrink-0 border"
+                   style="background:${th.soft}; border-color:${th.border}; color:${th.bar};">
+                <i data-lucide="${th.icon}" class="w-7 h-7"></i>
+              </div>
+            `}
+
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0 pt-0.5">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-display font-bold text-[10px]"
+                        style="background:${th.soft}; color:${th.text}; border:1px solid ${th.border};">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${th.bar}"></span>
                     <span>${esc(pl.category || 'Place')}</span>
                   </span>
-                  ${taxPillPlain}
-                  ${dayPills}
-                  ${pl.price ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
+                  ${taxPill}
+                  ${pl.price ? `<span class="px-2 py-0.5 rounded-full bg-canvas border border-hairline text-ink font-display font-bold text-[10px]">${esc(pl.price)}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   ${editBtnHtml}
                   ${closeBtnHtml}
                 </div>
               </div>
-            `}
 
-            <div class="p-4 ${imgSrc ? 'pt-3.5' : 'pt-2'} space-y-2.5">
-              <div>
-                <h4 class="font-display font-extrabold text-base text-ink leading-snug">${esc(pl.name)}</h4>
-                ${where ? `
-                  <div class="text-[11.5px] font-semibold text-forest/85 mt-0.5 flex items-center gap-1">
-                    <i data-lucide="map-pin" class="w-3 h-3 shrink-0 text-forest"></i>
-                    <span class="truncate">${esc(where)}</span>
-                  </div>
-                ` : ''}
+              <h4 class="font-display font-extrabold text-lg sm:text-xl text-ink leading-tight break-words">${esc(pl.name)}</h4>
+
+              ${where ? `
+                <div class="text-xs font-semibold text-forest/85 flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-forest"></i>
+                  <span class="truncate">${esc(where)}</span>
+                </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${dayPills}
               </div>
-
-              ${pl.notes ? `<p class="text-xs text-muted leading-relaxed whitespace-pre-line">${esc(pl.notes)}</p>` : ''}
-              ${detailsList}
-              ${branchRows}
             </div>
           </div>
 
-          <div class="px-4 py-3 bg-card/70 border-t border-hairline/70 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
+          <!-- Evenly Distributed Content Sections -->
+          ${(pl.notes || shopsInside.length || multi || branches[0]?.note || details.length) ? `
+            <div class="p-4 sm:p-5 space-y-4">
+              ${pl.notes ? `
+                <div class="rounded-2xl bg-card/85 border border-hairline/80 px-3.5 py-3 text-xs sm:text-[13px] text-ink/90 leading-relaxed whitespace-pre-line">
+                  ${esc(pl.notes)}
+                </div>
+              ` : ''}
+              ${shopsInsideHtml}
+              ${branchRows}
+              ${detailsList}
+            </div>
+          ` : ''}
+
+          <!-- Clean Action Footer -->
+          <div class="px-4 sm:px-5 py-3 bg-card/75 border-t border-hairline/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               ${!multi ? `
-                <a href="${esc(branchMapHref(pl, branches[0]))}" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
-                  <i data-lucide="map-pin" class="w-3 h-3 text-forest"></i><span>Google Maps</span>
+                <a href="${esc(primaryMapHref)}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-forest text-ink hover:text-lime border border-hairline text-xs font-display font-bold shadow-2xs transition">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span>Google Maps</span>
                 </a>
               ` : ''}
               ${siteHref ? `
                 <a href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[11px] font-display font-bold text-ink transition">
-                  <i data-lucide="globe" class="w-3 h-3 text-forest"></i><span>Website</span>
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-forest text-ink hover:text-lime border border-hairline text-xs font-display font-bold shadow-2xs transition">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Website</span>
                 </a>
               ` : ''}
             </div>
-            ${rightFooterBtn}
+            ${!inItinerary && isAdmin ? `
+              <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shrink-0 transition">
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                <span>Schedule</span>
+              </button>
+            ` : ''}
           </div>
         </article>`;
     }
 
-    function openLinkedPlaceCard(placeId) {
+    function openLinkedPlaceCard(placeId, branchId = '') {
       const pl = (appState.places || []).find(p => p.id === placeId);
       if (!pl) {
         showToast('Place details not found');
@@ -15897,7 +16025,7 @@
       }
       openModal(`
         <div class="-m-4 sm:-m-6">
-          ${renderPlaceCardHtml(pl, { isModal: true })}
+          ${renderPlaceCardHtml(pl, { isModal: true, branchId })}
         </div>
       `);
       if (window.lucide) lucide.createIcons();
@@ -15905,8 +16033,8 @@
 
     function renderPlaces() {
       const gridEl = document.getElementById('places-grid-container');
-      const tabsEl = document.getElementById('places-source-tabs');
-      const pillsEl = document.getElementById('place-filter-pills');
+      const controlsEl = document.getElementById('places-controls-bar');
+      const metaEl = document.getElementById('places-meta-bar');
       if (!gridEl) return;
 
       const searchInput = document.getElementById('places-search-input');
@@ -15920,7 +16048,8 @@
       const allItems = (appState.places || []).map(pl => {
         const branches = getPlaceBranches(pl);
         const multi = branches.length > 1;
-        const cities = [...new Set(branches.map(br => br.city).filter(Boolean))];
+        const cities = [...new Set(branches.map(br => String(br.city || '').trim()).filter(Boolean))];
+        const primaryCity = cities[0] || 'Other';
         const where = multi
           ? `${cities.join(', ')} · ${branches.length} branches`
           : [branches[0].city, branches[0].area].filter(Boolean).join(' · ');
@@ -15930,13 +16059,18 @@
         });
         const earliestDay = schedules.length ? schedules[0].dayNum : null;
         const earliestTime = schedules.length ? String(schedules[0].time || '99:99') : '99:99';
+        const shopsInside = Array.isArray(pl.shopsInside) ? pl.shopsInside.filter(s => s && s.name) : [];
         return {
           raw: pl,
           id: pl.id,
           name: pl.name || 'Saved Place',
           category: pl.category || 'Other',
+          cities,
+          primaryCity,
           where,
           branches,
+          multi,
+          shopsInside,
           price: pl.price || '',
           details: Array.isArray(pl.details) ? pl.details : [],
           notes: pl.notes || '',
@@ -15947,198 +16081,231 @@
         };
       });
 
-      const itinPlaces = allItems.filter(x => x.inItinerary);
-      const shortlistPlaces = allItems.filter(x => !x.inItinerary);
-      const totalCount = allItems.length;
-      const schedPct = totalCount ? Math.round((itinPlaces.length / totalCount) * 100) : 0;
+      const itinCount = allItems.filter(x => x.inItinerary).length;
+      const shortCount = allItems.length - itinCount;
 
+      const allCities = [...new Set(allItems.flatMap(x => x.cities))].sort((a, b) => a.localeCompare(b));
+      if (_placeCityFilter !== 'All' && !allCities.includes(_placeCityFilter)) _placeCityFilter = 'All';
 
+      const presentCats = new Set(allItems.map(x => x.category));
+      const allCats = [...PLACE_CATEGORY_PRESETS.filter(c => presentCats.has(c)), ...[...presentCats].filter(c => !PLACE_CATEGORY_PRESETS.includes(c))];
+      if (selectedPlaceFilter !== 'All' && !allCats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
 
-      if (tabsEl) {
-        tabsEl.innerHTML = [
-          ['all', `All (${allItems.length})`],
-          ['itinerary', `Itinerary (${itinPlaces.length})`],
-          ['shortlist', `Shortlist (${shortlistPlaces.length})`]
-        ].map(([k, lbl]) => `
-          <button type="button" onclick="setPlaceSourceTab('${k}')"
-            class="py-1.5 px-3 rounded-full font-display font-extrabold text-[11.5px] transition whitespace-nowrap ${
-              _placeSourceTab === k ? 'bg-forest text-lime shadow-xs' : 'text-muted hover:text-ink'
-            }">
-            ${lbl}
-          </button>
-        `).join('');
+      if (controlsEl) {
+        const selCls = 'w-full px-3 py-2 rounded-2xl bg-card border border-hairline hover:border-forest/50 text-xs font-display font-bold text-ink focus:outline-none focus:border-forest transition cursor-pointer';
+        controlsEl.innerHTML = `
+          <select aria-label="Filter by status" onchange="setPlaceSourceTab(this.value)" class="${selCls}">
+            <option value="all" ${_placeSourceTab === 'all' ? 'selected' : ''}>All (${allItems.length})</option>
+            <option value="itinerary" ${_placeSourceTab === 'itinerary' ? 'selected' : ''}>Itinerary (${itinCount})</option>
+            <option value="shortlist" ${_placeSourceTab === 'shortlist' ? 'selected' : ''}>Shortlist (${shortCount})</option>
+          </select>
+          <select aria-label="Filter by city" onchange="setPlaceCityFilter(this.value)" class="${selCls}">
+            <option value="All" ${_placeCityFilter === 'All' ? 'selected' : ''}>All Cities</option>
+            ${allCities.map(c => `<option value="${esc(c)}" ${_placeCityFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+          </select>
+          <select aria-label="Filter by category" onchange="setPlaceCategoryFilter(this.value)" class="${selCls}">
+            <option value="All" ${selectedPlaceFilter === 'All' ? 'selected' : ''}>All Categories</option>
+            ${allCats.map(c => `<option value="${esc(c)}" ${selectedPlaceFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+          </select>
+          <select aria-label="Sort places" onchange="setPlaceSortBy(this.value)" class="${selCls} bg-softpill/80 border-forest/25 text-forest">
+            <option value="city" ${_placeSortBy === 'city' ? 'selected' : ''}>Sort: City</option>
+            <option value="category" ${_placeSortBy === 'category' ? 'selected' : ''}>Sort: Category</option>
+            <option value="status-itin" ${_placeSortBy === 'status-itin' ? 'selected' : ''}>Sort: Itinerary first</option>
+            <option value="status-short" ${_placeSortBy === 'status-short' ? 'selected' : ''}>Sort: Shortlist first</option>
+            <option value="date-asc" ${_placeSortBy === 'date-asc' ? 'selected' : ''}>Sort: Date (Earliest)</option>
+            <option value="date-desc" ${_placeSortBy === 'date-desc' ? 'selected' : ''}>Sort: Date (Latest)</option>
+            <option value="name" ${_placeSortBy === 'name' ? 'selected' : ''}>Sort: Name (A–Z)</option>
+          </select>
+        `;
       }
 
-      const sourceFiltered = _placeSourceTab === 'itinerary'
-        ? itinPlaces
-        : (_placeSourceTab === 'shortlist' ? shortlistPlaces : allItems);
-
-      const presentCats = new Set(sourceFiltered.map(x => x.category));
-      const orderedCats = ['All', ...PLACE_CATEGORY_PRESETS.filter(c => presentCats.has(c)), ...[...presentCats].filter(c => !PLACE_CATEGORY_PRESETS.includes(c))];
-      if (!orderedCats.includes(selectedPlaceFilter)) selectedPlaceFilter = 'All';
-
-      if (pillsEl) {
-        const sortLabel = _placeDaySort === 'asc'
-          ? 'Earliest first'
-          : (_placeDaySort === 'desc' ? 'Latest first' : 'Sort by Date');
-        const sortIcon = _placeDaySort === 'desc' ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide';
-        const sortBtnHtml = `
-          <button type="button" onclick="togglePlaceSortByDay()"
-            title="Sort by Date: Earliest first → Latest first → Default"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-display font-bold transition ${_placeDaySort !== 'none'
-              ? 'bg-lime text-ink shadow-xs'
-              : 'bg-white border border-hairline text-forest hover:bg-softpill'}">
-            <i data-lucide="${sortIcon}" class="w-3.5 h-3.5"></i>
-            <span>${sortLabel}</span>
-          </button>`;
-
-        const catBtnsHtml = orderedCats.map(c => {
-          const active = selectedPlaceFilter === c;
-          const cnt = c === 'All' ? sourceFiltered.length : sourceFiltered.filter(x => x.category === c).length;
-          return `
-            <button type="button" onclick="selectedPlaceFilter='${esc(c)}'; renderPlaces(); lucide.createIcons();"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-display font-bold transition ${active
-                ? 'bg-forest text-lime shadow-xs'
-                : 'bg-white border border-hairline text-ink hover:bg-softpill'}">
-              <span>${esc(c)}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/15 text-lime' : 'bg-softpill text-muted'}">${cnt}</span>
-            </button>`;
-        }).join('');
-
-        pillsEl.innerHTML = sortBtnHtml + catBtnsHtml;
-      }
-
-      let filtered = sourceFiltered.filter(item => {
-        const catOk = selectedPlaceFilter === 'All' || item.category === selectedPlaceFilter;
-        if (!catOk) return false;
+      let filtered = allItems.filter(item => {
+        if (_placeSourceTab === 'itinerary' && !item.inItinerary) return false;
+        if (_placeSourceTab === 'shortlist' && item.inItinerary) return false;
+        if (_placeCityFilter !== 'All' && !item.cities.includes(_placeCityFilter)) return false;
+        if (selectedPlaceFilter !== 'All' && item.category !== selectedPlaceFilter) return false;
         if (!searchQuery) return true;
         const schedText = item.schedules.map(sc => `day ${sc.dayNum} ${sc.dayDate} ${sc.time} ${sc.actTitle}`).join(' ');
         const branchText = item.branches.map(br => `${br.city} ${br.area} ${br.note || ''}`).join(' ');
+        const shopText = item.shopsInside.map(s => `${s.name} ${s.floor || ''} ${s.note || ''}`).join(' ');
         const detailText = item.details.map(d => `${d.label} ${d.text}`).join(' ');
         const taxTxt = item.raw.tax === 'free' ? 'tax-free tax free' : (item.raw.tax === 'partial' ? 'partially tax-free' : (item.raw.tax === 'not' ? 'not tax-free' : ''));
-        const hay = `${item.inItinerary ? 'in itinerary' : 'shortlist'} ${schedText} ${item.name} ${item.category} ${taxTxt} ${item.where} ${branchText} ${detailText} ${item.price} ${item.notes}`.toLowerCase();
+        const hay = `${item.inItinerary ? 'in itinerary' : 'shortlist'} ${schedText} ${item.name} ${item.category} ${taxTxt} ${item.where} ${branchText} ${shopText} ${detailText} ${item.price} ${item.notes}`.toLowerCase();
         return hay.includes(searchQuery);
       });
 
-      if (_placeDaySort === 'asc' || _placeDaySort === 'desc') {
-        const dir = _placeDaySort === 'asc' ? 1 : -1;
-        filtered = [...filtered].sort((a, b) => {
-          const aHas = a.earliestDay !== null;
-          const bHas = b.earliestDay !== null;
-          if (aHas !== bHas) return aHas ? -1 : 1;
-          if (aHas && bHas) {
-            if (a.earliestDay !== b.earliestDay) return (a.earliestDay - b.earliestDay) * dir;
-            if (a.earliestTime !== b.earliestTime) return a.earliestTime.localeCompare(b.earliestTime) * dir;
-          }
-          return String(a.name).localeCompare(String(b.name));
-        });
+      const cmpName = (a, b) => String(a.name).localeCompare(String(b.name));
+      const cmpDate = (a, b, dir = 1) => {
+        const aHas = a.earliestDay !== null, bHas = b.earliestDay !== null;
+        if (aHas !== bHas) return aHas ? -1 : 1;
+        if (aHas && bHas) {
+          if (a.earliestDay !== b.earliestDay) return (a.earliestDay - b.earliestDay) * dir;
+          if (a.earliestTime !== b.earliestTime) return a.earliestTime.localeCompare(b.earliestTime) * dir;
+        }
+        return cmpName(a, b);
+      };
+
+      if (_placeSortBy === 'city') {
+        filtered.sort((a, b) => a.primaryCity.localeCompare(b.primaryCity) || cmpDate(a, b, 1));
+      } else if (_placeSortBy === 'category') {
+        filtered.sort((a, b) => a.category.localeCompare(b.category) || cmpName(a, b));
+      } else if (_placeSortBy === 'status-itin') {
+        filtered.sort((a, b) => (a.inItinerary === b.inItinerary ? cmpDate(a, b, 1) : (a.inItinerary ? -1 : 1)));
+      } else if (_placeSortBy === 'status-short') {
+        filtered.sort((a, b) => (a.inItinerary === b.inItinerary ? cmpName(a, b) : (a.inItinerary ? 1 : -1)));
+      } else if (_placeSortBy === 'date-asc') {
+        filtered.sort((a, b) => cmpDate(a, b, 1));
+      } else if (_placeSortBy === 'date-desc') {
+        filtered.sort((a, b) => cmpDate(a, b, -1));
+      } else {
+        filtered.sort(cmpName);
+      }
+
+      const hasActiveFilter = _placeSourceTab !== 'all' || _placeCityFilter !== 'All' || selectedPlaceFilter !== 'All' || !!searchQuery;
+      if (metaEl) {
+        metaEl.innerHTML = `
+          <span>Showing <b class="text-ink">${filtered.length}</b> of ${allItems.length} place${allItems.length === 1 ? '' : 's'}</span>
+          ${hasActiveFilter ? `<button type="button" onclick="resetPlaceFilters()" class="font-display font-bold text-forest hover:underline">Reset filters</button>` : ''}
+        `;
       }
 
       if (!filtered.length) {
-        const emptyMsg = searchQuery
-          ? 'Try a different keyword or clear the search filter.'
-          : (_placeSourceTab === 'itinerary'
-              ? 'Link any saved place to an activity in your Itinerary and it will appear here.'
-              : 'Add restaurants, grocers, cafes, or shops you want to visit, then link them to your Itinerary days.');
+        const emptyMsg = hasActiveFilter
+          ? 'No places match your current filter. Try clearing or switching filters.'
+          : 'Add shops, malls, restaurants, or sights you want to visit, then link them to your Itinerary days.';
         gridEl.innerHTML = `
-          <div class="rounded-[26px] bg-card border border-hairline py-12 px-5 text-center space-y-2.5">
+          <div class="rounded-[24px] bg-card border border-hairline py-12 px-5 text-center space-y-2.5">
             <div class="w-11 h-11 rounded-2xl bg-softpill text-forest mx-auto flex items-center justify-center">
               <i data-lucide="map-pin" class="w-5 h-5"></i>
             </div>
-            <p class="font-display font-extrabold text-sm text-ink">${searchQuery ? 'No matching places found' : 'No places here yet'}</p>
+            <p class="font-display font-extrabold text-sm text-ink">${hasActiveFilter ? 'No matching places' : 'No places yet'}</p>
             <p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">${emptyMsg}</p>
-            ${isAdmin && !searchQuery ? `<button type="button" onclick="openPlaceModal()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">+ Add Place</button>` : ''}
+            ${hasActiveFilter
+              ? `<button type="button" onclick="resetPlaceFilters()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest text-lime font-display font-bold text-xs transition">Reset Filters</button>`
+              : (isAdmin ? `<button type="button" onclick="openPlaceModal()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">+ Add Place</button>` : '')}
           </div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered.map(item => {
+      const renderCompactPlaceTile = (item) => {
         const pl = item.raw;
         const th = activityTheme(item.category);
-        const taxBadge = pl.tax === 'free'
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Tax-free</span>`
-          : (pl.tax === 'partial'
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Partially tax-free</span>`
-              : (pl.tax === 'not'
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold"><i data-lucide="badge-percent" class="w-2.5 h-2.5"></i>Not tax-free</span>`
-                  : ''));
-
-        const dayBadge = item.inItinerary
-          ? item.schedules.map(sc => `
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-extrabold text-[10px]">
-                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
-                <span>Day ${sc.dayNum}${sc.dayDate ? ` · ${esc(sc.dayDate)}` : ''}${sc.time ? ` · ${esc(sc.time)}` : ''}</span>
-              </span>`).join('')
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-extrabold text-[10px]">Shortlist</span>`;
-
         const thumbSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
-        const halalChip = item.details.find(d => /halal/i.test(d.label) && d.text);
+        const taxMicro = pl.tax === 'free'
+          ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[9.5px] font-bold">Tax-free</span>`
+          : (pl.tax === 'partial'
+              ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 text-[9.5px] font-bold">Partial tax-free</span>`
+              : '');
+        const firstSched = item.schedules[0];
+        const statusPill = item.inItinerary
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-[9.5px] shrink-0">Day ${firstSched.dayNum}${item.schedules.length > 1 ? ` +${item.schedules.length - 1}` : (firstSched.time ? ` · ${esc(firstSched.time)}` : '')}</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 font-display font-bold text-[9.5px] shrink-0">Shortlist</span>`;
+        const insidePreview = item.shopsInside.length
+          ? `<div class="flex items-center gap-1 text-[10.5px] text-forest/85 font-semibold truncate pt-0.5">
+               <i data-lucide="store" class="w-3 h-3 shrink-0"></i>
+               <span class="truncate">${item.shopsInside.map(s => esc(s.name + (s.floor ? ` (${s.floor})` : ''))).join(' · ')}</span>
+             </div>`
+          : '';
 
         return `
-          <div data-place-card class="group rounded-[22px] bg-white border border-hairline hover:border-forest/55 p-3.5 shadow-[0_6px_20px_rgba(27,59,43,0.045)] hover:shadow-[0_10px_26px_rgba(27,59,43,0.08)] flex items-center gap-3.5 transition">
-            <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" class="flex items-center gap-3.5 flex-1 min-w-0 text-left">
+          <div data-place-card onclick="openLinkedPlaceCard('${esc(pl.id)}')"
+            class="group cursor-pointer rounded-[20px] bg-white border border-hairline hover:border-forest/55 p-3.5 shadow-[0_4px_16px_rgba(27,59,43,0.04)] hover:shadow-[0_10px_24px_rgba(27,59,43,0.08)] transition flex flex-col justify-between gap-2.5 min-w-0">
+            <div class="flex items-start gap-3 min-w-0">
               ${thumbSrc
-                ? `<div class="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-hairline bg-softpill">
+                ? `<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-hairline bg-softpill">
                      <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                    </div>`
-                : `<div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border border-hairline/60" style="background:${th.bar}18; color:${th.bar}">
-                     <i data-lucide="${th.icon}" class="w-6 h-6"></i>
+                : `<div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border" style="background:${th.soft}; border-color:${th.border}; color:${th.bar};">
+                     <i data-lucide="${th.icon}" class="w-5 h-5"></i>
                    </div>`}
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${th.pill} text-[10px] font-bold">
-                    <i data-lucide="${th.icon}" class="w-2.5 h-2.5"></i>
-                    <span>${esc(item.category)}</span>
-                  </span>
-                  ${taxBadge}
-                  ${dayBadge}
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-start justify-between gap-1.5">
+                  <h3 class="font-display font-extrabold text-[14px] text-ink leading-snug truncate group-hover:text-forest transition">${esc(item.name)}</h3>
+                  <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                    ${isAdmin ? `
+                      <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
+                        class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center transition">
+                        <i data-lucide="pencil" class="w-3 h-3"></i>
+                      </button>` : ''}
+                    <span class="w-6 h-6 rounded-full bg-softpill/80 group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center transition" onclick="openLinkedPlaceCard('${esc(pl.id)}')">
+                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
                 </div>
-                <h3 class="font-display font-extrabold text-sm sm:text-[15px] text-ink leading-snug truncate group-hover:text-forest transition">${esc(item.name)}</h3>
-                <div class="text-[11px] text-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  ${item.where ? `
-                    <span class="inline-flex items-center gap-1 font-medium text-ink/75">
-                      <i data-lucide="map-pin" class="w-3 h-3 text-forest shrink-0"></i>
-                      <span>${esc(item.where)}</span>
-                    </span>` : ''}
-                  ${item.price ? `<span class="font-semibold text-forest">· ${esc(item.price)}</span>` : ''}
-                  ${halalChip ? `<span class="text-emerald-700 font-semibold">· ${esc(halalChip.label)}: ${esc(halalChip.text)}</span>` : ''}
-                </div>
+                ${item.where ? `
+                  <div class="text-[11px] text-muted flex items-center gap-1 truncate">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-forest/80 shrink-0"></i>
+                    <span class="truncate">${esc(item.where)}</span>
+                  </div>` : ''}
+                ${insidePreview}
               </div>
-            </button>
+            </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${isAdmin ? `
-                <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-                  class="edit-only w-8 h-8 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center transition">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>` : ''}
-              ${!item.inItinerary && isAdmin ? `
-                <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
-                  class="px-3 py-1.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[11px] transition">
-                  Schedule
-                </button>` : ''}
-              <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" aria-label="View place card"
-                class="w-9 h-9 rounded-full bg-softpill group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center transition">
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </button>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-hairline/60">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-display font-bold" style="background:${th.soft}; color:${th.text};">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${th.bar}"></span>
+                  <span>${esc(item.category)}</span>
+                </span>
+                ${taxMicro}
+                ${item.multi ? `<span class="px-1.5 py-0.5 rounded-full bg-canvas border border-hairline text-[9.5px] font-bold text-ink">${item.branches.length} branches</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                ${!item.inItinerary && isAdmin ? `
+                  <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
+                    class="px-2.5 py-0.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[10px] transition">
+                    + Schedule
+                  </button>` : statusPill}
+              </div>
             </div>
           </div>`;
-      }).join('');
+      };
+
+      const shouldGroup = ['city', 'category', 'status-itin', 'status-short'].includes(_placeSortBy);
+      if (shouldGroup) {
+        const groups = new Map();
+        filtered.forEach(item => {
+          const key = _placeSortBy === 'city'
+            ? item.primaryCity
+            : (_placeSortBy === 'category'
+                ? item.category
+                : (item.inItinerary ? 'In Itinerary' : 'Shortlist'));
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(item);
+        });
+        gridEl.innerHTML = [...groups.entries()].map(([grpName, grpItems]) => `
+          <section class="space-y-2.5">
+            <div class="flex items-center gap-2 px-0.5">
+              <span class="font-display font-extrabold text-xs uppercase tracking-wider text-forest">${esc(grpName)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10px]">${grpItems.length}</span>
+              <span class="flex-1 h-px bg-hairline/70"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${grpItems.map(renderCompactPlaceTile).join('')}
+            </div>
+          </section>
+        `).join('');
+      } else {
+        gridEl.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${filtered.map(renderCompactPlaceTile).join('')}
+          </div>`;
+      }
     }
 
     function placeBranchRowHtml(br = {}) {
       return `
-        <div class="pl-branch p-3 rounded-2xl border border-hairline space-y-2">
+        <div class="pl-branch p-3 rounded-2xl bg-white border border-hairline space-y-2" data-br-id="${esc(br.id || '')}">
           <div class="flex items-center justify-between">
             <span class="pl-branch-title font-bold text-muted uppercase text-[10px]">Location</span>
             <button type="button" onclick="removePlaceBranchRow(this)" class="pl-branch-remove text-[10px] font-bold text-red-700 hover:underline">Remove</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input class="f-br-city w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Tokyo)" value="${esc(br.city || '')}" />
-            <input class="f-br-area w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Area / Near (e.g. Aoto)" value="${esc(br.area || '')}" />
+            <input class="f-br-area w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Branch / Area (e.g. Harajuku)" value="${esc(br.area || '')}" />
           </div>
           <input class="f-br-map w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Google Maps link (optional)" value="${esc(br.mapUrl || '')}" />
-          <input class="f-br-note w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Branch note, e.g. walking time or hours (optional)" value="${esc(br.note || '')}" />
+          <input class="f-br-note w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Branch note, e.g. hours or exit (optional)" value="${esc(br.note || '')}" />
         </div>
       `;
     }
@@ -16162,6 +16329,27 @@
       if (document.querySelectorAll('#f-pl-branches .pl-branch').length <= 1) return;
       btn.closest('.pl-branch').remove();
       refreshPlaceBranchRows();
+    }
+
+    function placeInsideShopRowHtml(sh = {}) {
+      return `
+        <div class="pl-shop-row p-2.5 rounded-xl bg-white border border-hairline space-y-2" data-shop-done="${sh.done ? '1' : '0'}">
+          <div class="flex items-center gap-2">
+            <input class="f-sh-name flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-canvas border border-hairline font-semibold" placeholder="Shop name (e.g. GU, Seria)" value="${esc(sh.name || '')}" />
+            <input class="f-sh-floor w-20 shrink-0 px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline" placeholder="Floor (6F)" value="${esc(sh.floor || '')}" />
+            <button type="button" onclick="this.closest('.pl-shop-row').remove()" title="Remove shop" class="w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <input class="f-sh-note w-full px-3 py-1.5 rounded-lg bg-canvas border border-hairline" placeholder="What to look for / tax-free note (optional)" value="${esc(sh.note || '')}" />
+        </div>`;
+    }
+
+    function addPlaceInsideShopRow(sh = {}) {
+      const list = document.getElementById('f-pl-shops-list');
+      if (!list) return;
+      list.insertAdjacentHTML('beforeend', placeInsideShopRowHtml(sh));
+      if (window.lucide) lucide.createIcons();
     }
 
     function onPlaceCategoryChange(sel) {
@@ -16232,19 +16420,18 @@
     function openPlaceModal(placeId = '') {
       if (!requireAdmin()) return;
       const existing = placeId ? appState.places.find(p => p.id === placeId) : null;
-      const branches = existing ? getPlaceBranches(existing) : [{}];
-      const selectedCategory = existing ? existing.category : 'Grocer';
+      const branches = existing ? getPlaceBranches(existing) : [{ id: 'br-1', city: '', area: '', mapUrl: '', note: '' }];
+      if (existing && !branches[0].mapUrl && existing.mapUrl) branches[0].mapUrl = existing.mapUrl;
+      const shopsInside = Array.isArray(existing?.shopsInside) ? existing.shopsInside : [];
+      const selectedCategory = existing ? existing.category : 'Shopping';
       const categoryOptions = PLACE_CATEGORY_PRESETS.includes(selectedCategory) ? PLACE_CATEGORY_PRESETS : [...PLACE_CATEGORY_PRESETS, selectedCategory];
-      const detailRows = existing
-        ? (existing.details || [])
-        : [{ label: 'Halal status', text: '' }];
       const existingImg = (existing?.imageDataUrl || (Array.isArray(existing?.photos) && existing.photos[0]) || '').trim();
       _pendingPlaceImgDataUrl = null;
       _clearPlaceImgFlag = false;
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Place' : 'Add Place to Shortlist'}</h3>
+          <h3 class="font-display font-extrabold text-xl text-ink">${existing ? 'Edit Place' : 'Add Place'}</h3>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-softpill flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="savePlaceForm(event, '${existing ? esc(existing.id) : ''}')" class="space-y-3 text-xs">
@@ -16264,21 +16451,24 @@
                 </button>
               </div>
             </div>
-            <div id="f-pl-img-wrap" class="${existingImg ? '' : 'hidden '}relative h-32 w-full rounded-xl overflow-hidden border border-hairline bg-white">
+            <div id="f-pl-img-wrap" class="${existingImg ? '' : 'hidden '}relative h-24 w-24 rounded-xl overflow-hidden border border-hairline bg-white">
               <img id="f-pl-img-preview" src="${esc(existingImg)}" alt="Place preview" class="w-full h-full object-cover" />
             </div>
           </div>
 
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Place Name</label>
-            <input id="f-pl-name" required placeholder="e.g. Halal Mart Aoto / Gyomu Super" value="${existing ? esc(existing.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Place Name</label>
+              <input id="f-pl-name" required placeholder="e.g. UNIQLO / Namba Marui" value="${existing ? esc(existing.name) : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
+            </div>
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Category</label>
+              <select id="f-pl-cat" required onchange="onPlaceCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold">
+                ${categoryOptions.map(c => `<option value="${esc(c)}" ${c === selectedCategory ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Category</label>
-            <select id="f-pl-cat" required onchange="onPlaceCategoryChange(this)" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold">
-              ${categoryOptions.map(c => `<option value="${esc(c)}" ${c === selectedCategory ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-            </select>
-          </div>
+
           <div id="f-pl-tax-wrap" class="${selectedCategory === 'Shopping' ? '' : 'hidden'}">
             <label class="font-bold text-muted uppercase text-[10px]">Tax-Free Status</label>
             <div class="flex flex-wrap gap-2 mt-1">
@@ -16288,16 +16478,33 @@
             </div>
             <input type="hidden" id="f-pl-tax" value="${esc(existing?.tax || '')}" />
           </div>
-          <div>
-            <label class="font-bold text-muted uppercase text-[10px]">Location</label>
-            <div class="mt-1 p-3 rounded-2xl border border-hairline space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <input id="f-pl-city" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" required placeholder="City (e.g. Tokyo)" value="${esc(branches[0]?.city || '')}" />
-                <input id="f-pl-area" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Area / Near (e.g. Aoto)" value="${esc(branches[0]?.area || '')}" />
-              </div>
-              <input id="f-pl-map" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline" placeholder="Google Maps link (optional)" value="${esc(branches[0]?.mapUrl || existing?.mapUrl || '')}" />
+
+          <!-- Location(s) & Multiple Branches -->
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-muted uppercase text-[10px]">Location &amp; Branches</span>
+              <button type="button" onclick="addPlaceBranchRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[10.5px] font-display font-bold text-ink transition">
+                <i data-lucide="plus" class="w-3 h-3"></i> Add Branch
+              </button>
+            </div>
+            <div id="f-pl-branches" class="space-y-2">
+              ${branches.map(br => placeBranchRowHtml(br)).join('')}
             </div>
           </div>
+
+          <!-- Shops Inside This Place (Malls / Shopping Streets) -->
+          <div class="rounded-2xl bg-canvas border border-hairline p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-muted uppercase text-[10px]">Shops Inside (Optional — for malls)</span>
+              <button type="button" onclick="addPlaceInsideShopRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-lime border border-hairline text-[10.5px] font-display font-bold text-ink transition">
+                <i data-lucide="plus" class="w-3 h-3"></i> Add Shop
+              </button>
+            </div>
+            <div id="f-pl-shops-list" class="space-y-2">
+              ${shopsInside.map(sh => placeInsideShopRowHtml(sh)).join('')}
+            </div>
+          </div>
+
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Website (Optional)</label>
             <input id="f-pl-website" placeholder="https://..." value="${existing ? esc(existing.website || '') : ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline" />
@@ -16307,11 +16514,13 @@
             <textarea id="f-pl-notes" rows="2" placeholder="Why we want to go, distance from station, etc." class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline">${existing ? esc(existing.notes || '') : ''}</textarea>
           </div>
           <div class="flex items-center gap-2 pt-2">
-            <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">${existing ? 'Save Place' : 'Add to Shortlist'}</button>
+            <button type="submit" class="flex-1 py-3 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs transition">Save Place</button>
             ${existing ? `<button type="button" onclick="deletePlace('${esc(existing.id)}')" class="px-4 py-3 rounded-full bg-red-50 text-red-700 font-display font-bold text-xs">Delete</button>` : ''}
           </div>
         </form>
       `);
+      refreshPlaceBranchRows();
+      if (window.lucide) lucide.createIcons();
     }
 
     function savePlaceForm(e, placeId) {
@@ -16322,23 +16531,39 @@
       const website = safeWebUrl(websiteRaw);
       if (websiteRaw && !website) { showToast("That website link doesn't look right"); return; }
 
-      const cityVal = document.getElementById('f-pl-city').value.trim();
-      const areaVal = document.getElementById('f-pl-area').value.trim();
-      const mapRaw = document.getElementById('f-pl-map').value.trim();
-      const mapUrl = safeWebUrl(mapRaw);
-      if (mapRaw && !mapUrl) { showToast("That Google Maps link doesn't look right"); return; }
-      const branches = [{
-        id: 'br-1',
-        city: cityVal,
-        area: areaVal,
-        rating: '',
-        mapUrl,
-        note: ''
-      }];
+      const branchNodes = [...document.querySelectorAll('#f-pl-branches .pl-branch')];
+      const branches = [];
+      for (let i = 0; i < branchNodes.length; i++) {
+        const row = branchNodes[i];
+        const city = row.querySelector('.f-br-city')?.value.trim() || '';
+        const area = row.querySelector('.f-br-area')?.value.trim() || '';
+        const mapRaw = row.querySelector('.f-br-map')?.value.trim() || '';
+        const mapUrl = safeWebUrl(mapRaw);
+        if (mapRaw && !mapUrl) { showToast(`Branch ${i + 1} Google Maps link doesn't look right`); return; }
+        const note = row.querySelector('.f-br-note')?.value.trim() || '';
+        const existingBrId = row.getAttribute('data-br-id') || '';
+        branches.push({
+          id: existingBrId || ('br-' + (i + 1) + '-' + Date.now().toString(36).slice(-3)),
+          city,
+          area,
+          rating: '',
+          mapUrl,
+          note
+        });
+      }
+      if (!branches.length) {
+        showToast('Add at least one location');
+        return;
+      }
+
+      const shopsInside = [...document.querySelectorAll('#f-pl-shops-list .pl-shop-row')].map(row => ({
+        name: row.querySelector('.f-sh-name')?.value.trim() || '',
+        floor: row.querySelector('.f-sh-floor')?.value.trim() || '',
+        note: row.querySelector('.f-sh-note')?.value.trim() || '',
+        done: row.getAttribute('data-shop-done') === '1'
+      })).filter(s => s.name);
 
       const catVal = document.getElementById('f-pl-cat').value;
-      const details = [];
-
       const prevPlace = placeId ? appState.places.find(p => p.id === placeId) : null;
       const finalImg = _clearPlaceImgFlag
         ? ''
@@ -16349,15 +16574,16 @@
         name: document.getElementById('f-pl-name').value.trim(),
         category: catVal,
         tax: catVal === 'Shopping' ? (document.getElementById('f-pl-tax')?.value || '') : '',
-        city: cityVal,
-        area: areaVal,
-        mapUrl,
+        city: branches[0].city,
+        area: branches[0].area,
+        mapUrl: branches[0].mapUrl,
         website,
         imageDataUrl: finalImg,
         photos: finalImg ? [finalImg] : [],
-        price: '',
+        price: prevPlace?.price || '',
         branches,
-        details,
+        shopsInside,
+        details: Array.isArray(prevPlace?.details) ? prevPlace.details : [],
         notes: document.getElementById('f-pl-notes').value.trim()
       };
       _pendingPlaceImgDataUrl = null;
@@ -16382,7 +16608,7 @@
       appState.places = appState.places.filter(p => p.id !== placeId);
       (appState.days || []).forEach(d => {
         (d.activities || []).forEach(a => {
-          if (a.placeId === placeId) delete a.placeId;
+          if (a.placeId === placeId) { delete a.placeId; delete a.branchId; }
         });
       });
       persist();
@@ -16404,7 +16630,6 @@
         return;
       }
       const branches = getPlaceBranches(pl);
-      const mapHref = branchMapHref(pl, branches[0]);
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -16426,6 +16651,14 @@
               <input id="f-sched-time" type="time" required value="18:00" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-display font-bold" />
             </div>
           </div>
+          ${branches.length > 1 ? `
+            <div>
+              <label class="font-bold text-muted uppercase text-[10px]">Select Branch</label>
+              <select id="f-sched-branch" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold">
+                ${branches.map((br, bi) => `<option value="${esc(br.id || ('br-' + (bi + 1)))}">${esc([br.city, br.area].filter(Boolean).join(' · ') || `Branch ${bi + 1}`)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
           <div>
             <label class="font-bold text-muted uppercase text-[10px]">Activity Title</label>
             <input id="f-sched-title" required value="${esc(pl.name)}" class="w-full mt-1 px-3 py-2 rounded-xl bg-canvas border border-hairline font-semibold" />
@@ -16446,6 +16679,7 @@
       const dayId = document.getElementById('f-sched-day').value;
       const timeVal = document.getElementById('f-sched-time').value.trim() || '12:00';
       const titleVal = (document.getElementById('f-sched-title')?.value || pl.name).trim();
+      const branchIdVal = document.getElementById('f-sched-branch')?.value || '';
 
       const day = (appState.days || []).find(d => d.id === dayId);
       if (!day) return;
@@ -16467,6 +16701,7 @@
         tax: pl.category === 'Shopping' ? (pl.tax || '') : '',
         title: titleVal,
         placeId: pl.id,
+        branchId: branchIdVal,
         mapUrl: '',
         links: [],
         notes: '',

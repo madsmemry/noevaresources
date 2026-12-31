@@ -1128,10 +1128,10 @@
         <div class="space-y-2.5">
           <div class="relative w-full">
             <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="places-search-input" type="search" oninput="renderPlaces(); if(window.lucide) lucide.createIcons();"
+            <input id="places-search-input" type="search" oninput="_placePage=1; renderPlaces(); if(window.lucide) lucide.createIcons();"
               placeholder="Search places, branches, shops inside malls (e.g. GU, Seria), area..."
               class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-hairline focus:bg-white focus:border-forest focus:outline-none text-xs sm:text-sm font-medium text-ink transition" />
-            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} renderPlaces(); if(window.lucide) lucide.createIcons();"
+            <button type="button" id="places-search-clear" onclick="const i=document.getElementById('places-search-input'); if(i){i.value='';} _placePage=1; renderPlaces(); if(window.lucide) lucide.createIcons();"
               aria-label="Clear search"
               class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-softpill hover:bg-hairline text-ink items-center justify-center">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -1141,8 +1141,11 @@
           <div id="places-meta-bar" class="flex items-center justify-between gap-2 px-0.5 text-[11.5px] text-muted"></div>
         </div>
 
-        <!-- Places Grid Container -->
-        <div id="places-grid-container" class="space-y-6"></div>
+        <!-- Places Grid Container (Text-first cards; tap any card to view photo & details) -->
+        <div id="places-grid-container" class="space-y-5"></div>
+
+        <!-- Places Pagination Bar -->
+        <div id="places-pagination-bar" class="pt-1"></div>
           </div>
           </div>
 
@@ -15716,29 +15719,35 @@
       switchView('itinerary');
     }
 
+    const PLACES_PER_PAGE = 6;
     let _placeCityFilter = 'All';
     let _placeSortBy = 'city'; // 'city' | 'category' | 'status-itin' | 'status-short' | 'date-asc' | 'date-desc' | 'name'
+    let _placePage = 1;
 
     function setPlaceSourceTab(tab) {
       _placeSourceTab = ['all', 'itinerary', 'shortlist'].includes(tab) ? tab : 'all';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceCityFilter(city) {
       _placeCityFilter = city || 'All';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceCategoryFilter(cat) {
       selectedPlaceFilter = cat || 'All';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
 
     function setPlaceSortBy(sortVal) {
       _placeSortBy = sortVal || 'city';
+      _placePage = 1;
       renderPlaces();
       if (window.lucide) lucide.createIcons();
     }
@@ -15747,10 +15756,17 @@
       _placeSourceTab = 'all';
       _placeCityFilter = 'All';
       selectedPlaceFilter = 'All';
+      _placePage = 1;
       const inp = document.getElementById('places-search-input');
       if (inp) inp.value = '';
       renderPlaces();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function goPlacePage(p) {
+      _placePage = Math.max(1, Number(p) || 1);
+      renderPlaces();
+      document.getElementById('view-places')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openPlacePhotoLightbox(placeId, branchId = '') {
@@ -16012,6 +16028,7 @@
       const gridEl = document.getElementById('places-grid-container');
       const controlsEl = document.getElementById('places-controls-bar');
       const metaEl = document.getElementById('places-meta-bar');
+      const pagerEl = document.getElementById('places-pagination-bar');
       if (!gridEl) return;
 
       const searchInput = document.getElementById('places-search-input');
@@ -16138,15 +16155,23 @@
         filtered.sort(cmpName);
       }
 
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / PLACES_PER_PAGE));
+      if (_placePage > totalPages) _placePage = totalPages;
+      if (_placePage < 1) _placePage = 1;
+      const startIdx = (_placePage - 1) * PLACES_PER_PAGE;
+      const endIdx = Math.min(totalFiltered, startIdx + PLACES_PER_PAGE);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
       const hasActiveFilter = _placeSourceTab !== 'all' || _placeCityFilter !== 'All' || selectedPlaceFilter !== 'All' || !!searchQuery;
       if (metaEl) {
         metaEl.innerHTML = `
-          <span>Showing <b class="text-ink">${filtered.length}</b> of ${allItems.length} place${allItems.length === 1 ? '' : 's'}</span>
+          <span>${totalFiltered ? `Showing <b class="text-ink">${startIdx + 1}–${endIdx}</b> of <b class="text-ink">${totalFiltered}</b> place${totalFiltered === 1 ? '' : 's'}` : 'Showing <b class="text-ink">0</b> places'}${totalPages > 1 ? ` · Page ${_placePage} of ${totalPages}` : ''}</span>
           ${hasActiveFilter ? `<button type="button" onclick="resetPlaceFilters()" class="font-display font-bold text-forest hover:underline">Reset filters</button>` : ''}
         `;
       }
 
-      if (!filtered.length) {
+      if (!pageItems.length) {
         const emptyMsg = hasActiveFilter
           ? 'No places match your current filter. Try clearing or switching filters.'
           : 'Add shops, malls, restaurants, or sights you want to visit, then link them to your Itinerary days.';
@@ -16161,123 +16186,156 @@
               ? `<button type="button" onclick="resetPlaceFilters()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest text-lime font-display font-bold text-xs transition">Reset Filters</button>`
               : (isAdmin ? `<button type="button" onclick="openPlaceModal()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-xs shadow-xs transition">+ Add Place</button>` : '')}
           </div>`;
+        if (pagerEl) pagerEl.innerHTML = '';
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
+      // Clean Minimalist Card — NO front image (tap card to view full detail modal with photo)
       const renderCompactPlaceTile = (item) => {
         const pl = item.raw;
         const th = activityTheme(item.category);
-        const thumbSrc = (pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim();
+        const hasPhoto = !!((pl.imageDataUrl || (Array.isArray(pl.photos) && pl.photos[0]) || '').trim());
         const taxBadge = pl.tax === 'free'
-          ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9.5px] font-bold">Tax-free</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9.5px] font-bold">Tax-free</span>`
           : (pl.tax === 'partial'
-              ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Partial tax-free</span>`
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Partial tax-free</span>`
               : '');
         const firstSched = item.schedules[0];
         const statusBadge = item.inItinerary
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-[10px]">Day ${firstSched.dayNum}${item.schedules.length > 1 ? ` +${item.schedules.length - 1}` : (firstSched.time ? ` · ${esc(firstSched.time)}` : '')}</span>`
-          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-bold text-[10px]">Shortlist</span>`;
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-forest text-lime font-display font-bold text-[10px] shrink-0"><i data-lucide="calendar" class="w-2.5 h-2.5"></i>Day ${firstSched.dayNum}${item.schedules.length > 1 ? ` +${item.schedules.length - 1}` : (firstSched.time ? ` · ${esc(firstSched.time)}` : '')}</span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-bold text-[10px] shrink-0">Shortlist</span>`;
 
         return `
           <article data-place-card onclick="openLinkedPlaceCard('${esc(pl.id)}')"
-            class="group cursor-pointer rounded-[22px] bg-white border border-hairline hover:border-forest/55 overflow-hidden shadow-[0_4px_18px_rgba(27,59,43,0.045)] hover:shadow-[0_10px_26px_rgba(27,59,43,0.09)] transition flex flex-col justify-between min-w-0">
-            <div>
-              ${thumbSrc ? `
-                <div class="relative h-32 w-full overflow-hidden bg-softpill">
-                  <img src="${esc(thumbSrc)}" alt="${esc(item.name)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"></div>
+            class="group cursor-pointer rounded-[22px] bg-white border border-hairline hover:border-forest/55 shadow-[0_4px_16px_rgba(27,59,43,0.04)] hover:shadow-[0_10px_24px_rgba(27,59,43,0.085)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden min-w-0">
+
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                ${statusBadge}
+                <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
                   ${isAdmin ? `
-                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5" onclick="event.stopPropagation()">
-                      <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
-                        class="edit-only w-7 h-7 rounded-full bg-white/95 hover:bg-lime text-ink items-center justify-center shadow-xs transition">
-                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>` : ''}
-                  <div class="absolute bottom-2 left-2.5 flex items-center gap-1.5">
-                    ${statusBadge}
-                  </div>
-                </div>
-              ` : `
-                <div class="px-3.5 pt-3.5 flex items-center justify-between gap-2">
-                  ${statusBadge}
-                  ${isAdmin ? `
-                    <button type="button" onclick="event.stopPropagation(); openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
+                    <button type="button" onclick="openPlaceModal('${esc(pl.id)}')" title="Edit Place" aria-label="Edit Place"
                       class="edit-only w-7 h-7 rounded-full bg-softpill hover:bg-lime text-ink items-center justify-center transition">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>` : ''}
-                </div>
-              `}
-
-              <div class="p-3.5 space-y-1.5">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-display font-extrabold text-[15px] text-ink leading-snug truncate group-hover:text-forest transition">${esc(item.name)}</h3>
-                  <span class="w-6 h-6 rounded-full bg-softpill/80 group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center shrink-0 transition">
+                  <button type="button" onclick="openLinkedPlaceCard('${esc(pl.id)}')" title="View Place &amp; Photo" aria-label="View Place &amp; Photo"
+                    class="w-7 h-7 rounded-full bg-softpill/80 group-hover:bg-forest text-forest group-hover:text-lime flex items-center justify-center transition">
                     <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                  </span>
+                  </button>
                 </div>
+              </div>
 
+              <div class="space-y-1">
+                <h3 class="font-display font-extrabold text-[15.5px] text-ink leading-snug truncate group-hover:text-forest transition">${esc(item.name)}</h3>
                 ${item.where ? `
-                  <div class="text-[11.5px] text-muted flex items-center gap-1 truncate">
-                    <i data-lucide="map-pin" class="w-3 h-3 text-forest/80 shrink-0"></i>
+                  <div class="text-xs text-muted flex items-center gap-1 truncate">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-forest/80 shrink-0"></i>
                     <span class="truncate">${esc(item.where)}</span>
                   </div>` : ''}
-
-                ${item.shopsInside.length ? `
-                  <div class="flex items-center gap-1 text-[11px] font-semibold text-forest truncate pt-0.5">
-                    <i data-lucide="store" class="w-3 h-3 shrink-0"></i>
-                    <span class="truncate">${item.shopsInside.map(s => esc(s.name + (s.floor ? ` ${s.floor}` : ''))).join(' · ')}</span>
-                  </div>` : ''}
               </div>
+
+              ${item.shopsInside.length ? `
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card border border-hairline/75 text-[11px] font-semibold text-forest truncate">
+                  <i data-lucide="store" class="w-3.5 h-3.5 shrink-0 text-forest"></i>
+                  <span class="truncate">${item.shopsInside.map(s => esc(s.name + (s.floor ? ` ${s.floor}` : ''))).join(' · ')}</span>
+                </div>` : ''}
             </div>
 
-            <div class="px-3.5 py-2.5 bg-card/60 border-t border-hairline/60 flex items-center justify-between gap-2">
+            <div class="px-4 py-2.5 bg-card/65 border-t border-hairline/65 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-display font-bold" style="background:${th.soft}; color:${th.text};">
                   <span class="w-1.5 h-1.5 rounded-full" style="background:${th.bar}"></span>
                   <span>${esc(item.category)}</span>
                 </span>
                 ${taxBadge}
-                ${item.multi ? `<span class="px-1.5 py-0.5 rounded-full bg-white border border-hairline text-[9.5px] font-bold text-ink">${item.branches.length} branches</span>` : ''}
+                ${item.multi ? `<span class="px-2 py-0.5 rounded-full bg-white border border-hairline text-[9.5px] font-bold text-ink">${item.branches.length} branches</span>` : ''}
               </div>
-              ${!item.inItinerary && isAdmin ? `
-                <button type="button" onclick="event.stopPropagation(); openSchedulePlaceModal('${esc(pl.id)}')"
-                  class="px-2.5 py-0.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[10px] shrink-0 transition">
-                  + Schedule
-                </button>` : ''}
+
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                ${!item.inItinerary && isAdmin ? `
+                  <button type="button" onclick="openSchedulePlaceModal('${esc(pl.id)}')"
+                    class="px-2.5 py-0.5 rounded-full bg-lime hover:bg-lime-dark text-ink font-display font-extrabold text-[10px] transition">
+                    + Schedule
+                  </button>` : (hasPhoto ? `
+                  <span title="Tap card to view photo" class="inline-flex items-center gap-1 text-[10px] font-semibold text-muted group-hover:text-forest transition">
+                    <i data-lucide="image" class="w-3 h-3"></i>
+                  </span>` : '')}
+              </div>
             </div>
           </article>`;
       };
 
+      const groupKeyOf = (item) => _placeSortBy === 'city'
+        ? item.primaryCity
+        : (_placeSortBy === 'category'
+            ? item.category
+            : (item.inItinerary ? 'In Itinerary' : 'Shortlist'));
+
       const shouldGroup = ['city', 'category', 'status-itin', 'status-short'].includes(_placeSortBy);
       if (shouldGroup) {
         const groups = new Map();
-        filtered.forEach(item => {
-          const key = _placeSortBy === 'city'
-            ? item.primaryCity
-            : (_placeSortBy === 'category'
-                ? item.category
-                : (item.inItinerary ? 'In Itinerary' : 'Shortlist'));
+        pageItems.forEach(item => {
+          const key = groupKeyOf(item);
           if (!groups.has(key)) groups.set(key, []);
           groups.get(key).push(item);
         });
-        gridEl.innerHTML = [...groups.entries()].map(([grpName, grpItems]) => `
-          <section class="space-y-2.5">
-            <div class="flex items-center gap-2 px-0.5">
-              <span class="font-display font-extrabold text-xs uppercase tracking-wider text-forest">${esc(grpName)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10px]">${grpItems.length}</span>
-              <span class="flex-1 h-px bg-hairline/70"></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              ${grpItems.map(renderCompactPlaceTile).join('')}
-            </div>
-          </section>
-        `).join('');
+        gridEl.innerHTML = [...groups.entries()].map(([grpName, grpItems]) => {
+          const totalInGrp = filtered.filter(x => groupKeyOf(x) === grpName).length;
+          return `
+            <section class="space-y-2.5">
+              <div class="flex items-center gap-2 px-0.5">
+                <span class="font-display font-extrabold text-xs uppercase tracking-wider text-forest">${esc(grpName)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-softpill text-forest font-display font-bold text-[10px]">${totalInGrp}</span>
+                <span class="flex-1 h-px bg-hairline/70"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${grpItems.map(renderCompactPlaceTile).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
       } else {
         gridEl.innerHTML = `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            ${filtered.map(renderCompactPlaceTile).join('')}
+            ${pageItems.map(renderCompactPlaceTile).join('')}
           </div>`;
       }
+
+      if (pagerEl) {
+        if (totalPages > 1) {
+          const pagesArr = [];
+          for (let i = 1; i <= totalPages; i++) pagesArr.push(i);
+          pagerEl.innerHTML = `
+            <div class="flex items-center justify-between sm:justify-center gap-2 pt-3 border-t border-hairline/70">
+              <button type="button" onclick="goPlacePage(${_placePage - 1})" ${_placePage <= 1 ? 'disabled' : ''}
+                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-hairline text-xs font-display font-bold transition ${_placePage <= 1 ? 'bg-card/50 text-muted/45 cursor-not-allowed' : 'bg-card hover:bg-softpill hover:border-forest/50 text-ink'}">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <span>Prev</span>
+              </button>
+
+              <div class="flex items-center gap-1.5 flex-wrap justify-center">
+                ${pagesArr.map(n => `
+                  <button type="button" onclick="goPlacePage(${n})" aria-label="Page ${n}" aria-current="${n === _placePage ? 'page' : 'false'}"
+                    class="w-9 h-9 rounded-full font-display font-extrabold text-xs transition ${n === _placePage
+                      ? 'bg-forest text-lime shadow-xs'
+                      : 'bg-card border border-hairline hover:border-forest/50 text-ink'}">
+                    ${n}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button type="button" onclick="goPlacePage(${_placePage + 1})" ${_placePage >= totalPages ? 'disabled' : ''}
+                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-hairline text-xs font-display font-bold transition ${_placePage >= totalPages ? 'bg-card/50 text-muted/45 cursor-not-allowed' : 'bg-card hover:bg-softpill hover:border-forest/50 text-ink'}">
+                <span>Next</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>`;
+        } else {
+          pagerEl.innerHTML = '';
+        }
+      }
+
       if (window.lucide) lucide.createIcons();
     }
 

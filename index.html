@@ -7612,7 +7612,7 @@
       ...CURRENCY_CATALOG.map(c => c.iso)
     ])].sort((a, b) => b.length - a.length);
     const _CUR_TOKEN_RE = new RegExp(
-      '^(' + _ALL_CUR_TOKENS.map(t => t.replace(/[.*+?^${}()|[\]\]/g, '\$&')).join('|') + ')(?=[\s\d])\s*([\d,]+(?:\.\d+)?)',
+      '^(' + _ALL_CUR_TOKENS.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?=[\\s\\d])\\s*([\\d,]+(?:\\.\\d+)?)',
       'i'
     );
 

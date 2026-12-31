@@ -6315,34 +6315,34 @@
     const TRIP_COUNTRIES = [
       { name: 'Japan', code: 'jp', cur: '¥' },
       { name: 'Malaysia', code: 'my', cur: 'RM' },
-      { name: 'Singapore', code: 'sg', cur: 'SGD' },
-      { name: 'South Korea', code: 'kr', cur: 'KRW' },
-      { name: 'Thailand', code: 'th', cur: 'THB' },
-      { name: 'Indonesia', code: 'id', cur: 'IDR' },
-      { name: 'Vietnam', code: 'vn', cur: 'USD' },
-      { name: 'Philippines', code: 'ph', cur: 'USD' },
-      { name: 'Taiwan', code: 'tw', cur: 'USD' },
-      { name: 'China', code: 'cn', cur: 'CNY' },
-      { name: 'Hong Kong', code: 'hk', cur: 'HKD' },
-      { name: 'India', code: 'in', cur: 'USD' },
+      { name: 'Singapore', code: 'sg', cur: 'S$' },
+      { name: 'South Korea', code: 'kr', cur: '₩' },
+      { name: 'Thailand', code: 'th', cur: '฿' },
+      { name: 'Indonesia', code: 'id', cur: 'Rp' },
+      { name: 'Vietnam', code: 'vn', cur: '₫' },
+      { name: 'Philippines', code: 'ph', cur: '₱' },
+      { name: 'Taiwan', code: 'tw', cur: 'NT$' },
+      { name: 'China', code: 'cn', cur: 'CN¥' },
+      { name: 'Hong Kong', code: 'hk', cur: 'HK$' },
+      { name: 'India', code: 'in', cur: '₹' },
       { name: 'United Kingdom', code: 'gb', cur: '£' },
-      { name: 'France', code: 'fr', cur: 'EUR' },
-      { name: 'Italy', code: 'it', cur: 'EUR' },
-      { name: 'Switzerland', code: 'ch', cur: 'EUR' },
-      { name: 'Spain', code: 'es', cur: 'EUR' },
-      { name: 'Germany', code: 'de', cur: 'EUR' },
-      { name: 'Netherlands', code: 'nl', cur: 'EUR' },
-      { name: 'Turkey', code: 'tr', cur: 'USD' },
-      { name: 'United Arab Emirates', code: 'ae', cur: 'USD' },
-      { name: 'Saudi Arabia', code: 'sa', cur: 'USD' },
-      { name: 'Egypt', code: 'eg', cur: 'USD' },
-      { name: 'Australia', code: 'au', cur: 'AUD' },
-      { name: 'New Zealand', code: 'nz', cur: 'USD' },
-      { name: 'United States', code: 'us', cur: 'USD' },
-      { name: 'Canada', code: 'ca', cur: 'USD' },
-      { name: 'Brazil', code: 'br', cur: 'USD' },
-      { name: 'Mexico', code: 'mx', cur: 'USD' },
-      { name: 'Morocco', code: 'ma', cur: 'USD' }
+      { name: 'France', code: 'fr', cur: '€' },
+      { name: 'Italy', code: 'it', cur: '€' },
+      { name: 'Switzerland', code: 'ch', cur: 'CHF' },
+      { name: 'Spain', code: 'es', cur: '€' },
+      { name: 'Germany', code: 'de', cur: '€' },
+      { name: 'Netherlands', code: 'nl', cur: '€' },
+      { name: 'Turkey', code: 'tr', cur: '₺' },
+      { name: 'United Arab Emirates', code: 'ae', cur: 'AED' },
+      { name: 'Saudi Arabia', code: 'sa', cur: 'SAR' },
+      { name: 'Egypt', code: 'eg', cur: '$' },
+      { name: 'Australia', code: 'au', cur: 'A$' },
+      { name: 'New Zealand', code: 'nz', cur: 'NZ$' },
+      { name: 'United States', code: 'us', cur: '$' },
+      { name: 'Canada', code: 'ca', cur: 'C$' },
+      { name: 'Brazil', code: 'br', cur: '$' },
+      { name: 'Mexico', code: 'mx', cur: '$' },
+      { name: 'Morocco', code: 'ma', cur: '$' }
     ];
 
     let _wiz = { step: 1, country: null, cityCount: 1, cities: [], tripName: '', notes: '', travelCurrency: '', homeCurrency: 'RM', createdId: '' };
@@ -6602,13 +6602,12 @@
         <div id="wiz-step2-err" class="hidden wz-err" role="alert"></div>
         <button type="button" class="wz-go" onclick="proceedWizToStep3()">Continue</button>`;
       const nameBody = () => {
-        const curOpts = [...new Set([_wiz.travelCurrency || c.cur || 'USD', _wiz.homeCurrency || getDefaultHomeCurrency(), ...TRIP_CURRENCY_OPTIONS])];
-        const tCur = _wiz.travelCurrency || c.cur || 'USD';
-        const hCur = _wiz.homeCurrency || getDefaultHomeCurrency();
+        const tCur = toCurrencySymbol(_wiz.travelCurrency || c.cur || '$');
+        const hCur = toCurrencySymbol(_wiz.homeCurrency || getDefaultHomeCurrency());
         return `<label>Trip name<input id="wiz-trip-name" class="wz-input" maxlength="60" value="${esc(_wiz.tripName)}" placeholder="e.g. ${esc(c.name)} Adventure 2027" oninput="_wiz.tripName = this.value; clearWizErr('wiz-step3-err')" onkeydown="if(event.key==='Enter')finalizeNewWizardTrip()"></label>
-        <div class="wz-dates">
-          <label>Travel Currency<select id="wiz-travel-cur" class="wz-input" onchange="_wiz.travelCurrency = this.value">${curOpts.map(x => `<option value="${esc(x)}" ${x === tCur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
-          <label>Home Currency<select id="wiz-home-cur" class="wz-input" onchange="_wiz.homeCurrency = this.value">${curOpts.map(x => `<option value="${esc(x)}" ${x === hCur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label>Travel Currency<select id="wiz-travel-cur" class="wz-input" onchange="_wiz.travelCurrency = this.value">${currencySelectOptionsHtml(tCur)}</select></label>
+          <label>Home Currency<select id="wiz-home-cur" class="wz-input" onchange="_wiz.homeCurrency = this.value">${currencySelectOptionsHtml(hCur)}</select></label>
         </div>
         <p style="font-size:0.7rem;color:#5D6E63;margin-top:-6px;">Only these 2 currencies will appear across Stays, Budget, Book Early, Trains &amp; Wallet.</p>
         <label>Notes (optional)<textarea id="wiz-trip-notes" class="wz-input" rows="2" oninput="_wiz.notes = this.value">${esc(_wiz.notes)}</textarea></label>
@@ -7493,25 +7492,146 @@
         .replace(/"/g, '&quot;');
     }
 
+    const CURRENCY_CATALOG = [
+      { iso: 'JPY', symbol: '¥',   name: 'Japanese Yen' },
+      { iso: 'MYR', symbol: 'RM',  name: 'Malaysian Ringgit' },
+      { iso: 'USD', symbol: '$',   name: 'US Dollar' },
+      { iso: 'EUR', symbol: '€',   name: 'Euro (Europe)' },
+      { iso: 'GBP', symbol: '£',   name: 'British Pound' },
+      { iso: 'SGD', symbol: 'S$',  name: 'Singapore Dollar' },
+      { iso: 'KRW', symbol: '₩',   name: 'South Korean Won' },
+      { iso: 'THB', symbol: '฿',   name: 'Thai Baht' },
+      { iso: 'IDR', symbol: 'Rp',  name: 'Indonesian Rupiah' },
+      { iso: 'AUD', symbol: 'A$',  name: 'Australian Dollar' },
+      { iso: 'CNY', symbol: 'CN¥', name: 'Chinese Yuan' },
+      { iso: 'HKD', symbol: 'HK$', name: 'Hong Kong Dollar' },
+      { iso: 'TWD', symbol: 'NT$', name: 'New Taiwan Dollar' },
+      { iso: 'VND', symbol: '₫',   name: 'Vietnamese Dong' },
+      { iso: 'PHP', symbol: '₱',   name: 'Philippine Peso' },
+      { iso: 'CAD', symbol: 'C$',  name: 'Canadian Dollar' },
+      { iso: 'NZD', symbol: 'NZ$', name: 'New Zealand Dollar' },
+      { iso: 'CHF', symbol: 'CHF', name: 'Swiss Franc' },
+      { iso: 'AED', symbol: 'AED', name: 'UAE Dirham' },
+      { iso: 'SAR', symbol: 'SAR', name: 'Saudi Riyal' },
+      { iso: 'TRY', symbol: '₺',   name: 'Turkish Lira' },
+      { iso: 'INR', symbol: '₹',   name: 'Indian Rupee' },
+      { iso: 'BND', symbol: 'B$',  name: 'Brunei Dollar' }
+    ];
     const CURRENCY_ISO_MAP = {
       'RM': 'MYR', 'MYR': 'MYR',
-      '¥': 'JPY', 'JPY': 'JPY',
+      '¥': 'JPY', 'JP¥': 'JPY', 'JPY': 'JPY',
       '£': 'GBP', 'GBP': 'GBP',
       '€': 'EUR', 'EUR': 'EUR',
       '$': 'USD', 'USD': 'USD', 'US$': 'USD',
-      'SGD': 'SGD', 'KRW': 'KRW', '₩': 'KRW', 'THB': 'THB',
-      'IDR': 'IDR', 'AUD': 'AUD', 'CNY': 'CNY', 'HKD': 'HKD'
+      'S$': 'SGD', 'SGD': 'SGD',
+      '₩': 'KRW', 'KRW': 'KRW',
+      '฿': 'THB', 'THB': 'THB',
+      'RP': 'IDR', 'Rp': 'IDR', 'IDR': 'IDR',
+      'A$': 'AUD', 'AUD': 'AUD',
+      'CN¥': 'CNY', 'RMB': 'CNY', 'CNY': 'CNY',
+      'HK$': 'HKD', 'HKD': 'HKD',
+      'NT$': 'TWD', 'TWD': 'TWD',
+      '₫': 'VND', 'VND': 'VND',
+      '₱': 'PHP', 'PHP': 'PHP',
+      'C$': 'CAD', 'CAD': 'CAD',
+      'NZ$': 'NZD', 'NZD': 'NZD',
+      'CHF': 'CHF',
+      'AED': 'AED',
+      'SAR': 'SAR',
+      '₺': 'TRY', 'TRY': 'TRY',
+      '₹': 'INR', 'INR': 'INR',
+      'B$': 'BND', 'BND': 'BND'
     };
     const FALLBACK_USD_RATES = {
       USD: 1, MYR: 4.45, JPY: 155, GBP: 0.79, EUR: 0.95,
-      SGD: 1.35, KRW: 1430, THB: 34.5, IDR: 16100, AUD: 1.58, CNY: 7.28, HKD: 7.78
+      SGD: 1.35, KRW: 1430, THB: 34.5, IDR: 16100, AUD: 1.58,
+      CNY: 7.28, HKD: 7.78, TWD: 32.5, VND: 25400, PHP: 58.2,
+      CAD: 1.43, NZD: 1.76, CHF: 0.89, AED: 3.67, SAR: 3.75,
+      TRY: 35.2, INR: 85.0, BND: 1.35
     };
-    const TRIP_CURRENCY_OPTIONS = ['RM', '¥', 'JPY', 'USD', '$', 'SGD', '£', 'GBP', '€', 'EUR', 'KRW', 'THB', 'IDR', 'AUD', 'CNY', 'HKD'];
+    const TRIP_CURRENCY_OPTIONS = CURRENCY_CATALOG.map(c => c.symbol);
     const _fxCache = {};
 
     function toIsoCurrency(c) {
-      const k = String(c || '').trim().toUpperCase();
-      return CURRENCY_ISO_MAP[c] || CURRENCY_ISO_MAP[k] || k;
+      const raw = String(c || '').trim();
+      if (!raw) return '';
+      const up = raw.toUpperCase();
+      return CURRENCY_ISO_MAP[raw] || CURRENCY_ISO_MAP[up] || up;
+    }
+
+    function getCurrencyEntry(c) {
+      const raw = String(c || '').trim();
+      if (!raw) return null;
+      const iso = toIsoCurrency(raw);
+      return CURRENCY_CATALOG.find(item => item.iso === iso || item.symbol === raw) || null;
+    }
+
+    function toCurrencySymbol(c) {
+      const raw = String(c || '').trim();
+      if (!raw) return '';
+      const entry = getCurrencyEntry(raw);
+      return entry ? entry.symbol : raw;
+    }
+
+    function currencyOptionLabel(c) {
+      const entry = getCurrencyEntry(c);
+      return entry ? `${entry.name}, ${entry.iso}, ${entry.symbol}` : String(c || '').trim();
+    }
+
+    function currencySelectOptionsHtml(selectedCur) {
+      const selIso = toIsoCurrency(selectedCur);
+      const selSym = toCurrencySymbol(selectedCur);
+      const hasInCatalog = CURRENCY_CATALOG.some(item => item.iso === selIso || item.symbol === selSym);
+      const items = hasInCatalog
+        ? CURRENCY_CATALOG
+        : (selSym ? [{ iso: selIso || selSym, symbol: selSym, name: selSym }, ...CURRENCY_CATALOG] : CURRENCY_CATALOG);
+      return items.map(item => {
+        const isSel = item.iso === selIso || item.symbol === selSym;
+        const label = item.name === item.symbol ? item.symbol : `${item.name}, ${item.iso}, ${item.symbol}`;
+        return `<option value="${esc(item.symbol)}" ${isSel ? 'selected' : ''}>${esc(label)}</option>`;
+      }).join('');
+    }
+
+    function formatCurrencyAmount(cur, val, opts = {}) {
+      const sym = toCurrencySymbol(cur);
+      const n = Number(val || 0);
+      const isZeroDec = /^(¥|₩|Rp|₫)$/i.test(sym) || /^(JPY|KRW|IDR|VND)$/i.test(toIsoCurrency(cur));
+      const numStr = opts.fixed2 && !isZeroDec
+        ? Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : (isZeroDec
+            ? Math.round(Math.abs(n)).toLocaleString()
+            : Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 2 }));
+      const space = /^[A-Za-z]+$/.test(sym) ? ' ' : '';
+      return `${n < 0 ? '-' : ''}${sym}${space}${numStr}`;
+    }
+
+    // All recognized currency tokens sorted longest-first for reliable fare parsing
+    const _ALL_CUR_TOKENS = [...new Set([
+      ...Object.keys(CURRENCY_ISO_MAP),
+      ...CURRENCY_CATALOG.map(c => c.symbol),
+      ...CURRENCY_CATALOG.map(c => c.iso)
+    ])].sort((a, b) => b.length - a.length);
+    const _CUR_TOKEN_RE = new RegExp(
+      '^(' + _ALL_CUR_TOKENS.map(t => t.replace(/[.*+?^${}()|[\]\]/g, '\$&')).join('|') + ')(?=[\s\d])\s*([\d,]+(?:\.\d+)?)',
+      'i'
+    );
+
+    function formatFareDisplay(rawFare) {
+      const str = String(rawFare || '').trim();
+      if (!str) return '';
+      if (str.includes('+')) {
+        return str.split('+').map(part => formatFareDisplay(part.trim())).filter(Boolean).join(' + ');
+      }
+      const m = str.match(_CUR_TOKEN_RE);
+      if (m) {
+        const sym = toCurrencySymbol(m[1]);
+        const num = parseFloat(m[2].replace(/,/g, ''));
+        const rest = str.slice(m[0].length).trim();
+        if (isFinite(num)) {
+          return `${formatCurrencyAmount(sym, num)}${rest ? ' ' + rest : ''}`;
+        }
+      }
+      return str;
     }
 
     function formatRateNum(r) {
@@ -7522,7 +7642,7 @@
     }
 
     function getDefaultHomeCurrency() {
-      try { return localStorage.getItem('pinvara_home_currency') || 'RM'; } catch (e) { return 'RM'; }
+      try { return toCurrencySymbol(localStorage.getItem('pinvara_home_currency') || 'RM') || 'RM'; } catch (e) { return 'RM'; }
     }
 
     function estimateExchangeRate(fromCur, toCur) {
@@ -7544,10 +7664,10 @@
       const countryCode = String(m.countryCode || '').toLowerCase();
       const countryDef = (typeof TRIP_COUNTRIES !== 'undefined') ? TRIP_COUNTRIES.find(c => c.code === countryCode) : null;
 
-      let travel = m.travelCurrency || firstWallet?.currency || countryDef?.cur || m.currency || '¥';
-      let home = m.homeCurrency || firstWallet?.homeCurrency || getDefaultHomeCurrency();
+      let travel = toCurrencySymbol(m.travelCurrency || firstWallet?.currency || countryDef?.cur || m.currency || '¥');
+      let home = toCurrencySymbol(m.homeCurrency || firstWallet?.homeCurrency || getDefaultHomeCurrency());
       if (toIsoCurrency(travel) === toIsoCurrency(home) && !m.homeCurrency && !firstWallet?.homeCurrency) {
-        home = toIsoCurrency(travel) === 'MYR' ? 'USD' : 'RM';
+        home = toIsoCurrency(travel) === 'MYR' ? '$' : 'RM';
       }
 
       let rate = Number(m.exchangeRate);
@@ -7556,7 +7676,7 @@
         rate = estimateExchangeRate(travel, home);
       }
 
-      const budgetCur = m.currency || home;
+      const budgetCur = toCurrencySymbol(m.currency || home);
       const pair = toIsoCurrency(travel) === toIsoCurrency(home) ? [travel] : [travel, home];
       return { travel, home, rate, budgetCur, pair };
     }
@@ -7576,9 +7696,8 @@
     }
 
     function formatMoneyWithCur(val, cur) {
-      const c = cur || appState.meta.currency || getTripCurrencies().home || 'RM';
-      const rounded = Math.round(Number(val || 0) * 100) / 100;
-      return `${c} ${rounded.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const c = toCurrencySymbol(cur || appState.meta.currency || getTripCurrencies().home || 'RM');
+      return formatCurrencyAmount(c, val);
     }
 
     function selectCurrencyPill(btn) {
@@ -7601,7 +7720,7 @@
     function renderCurrencyToggleHtml(inputId, selectedCur, opts = {}) {
       const tc = getTripCurrencies();
       const choices = [...tc.pair];
-      const sel = String(selectedCur || '').trim();
+      const sel = toCurrencySymbol(selectedCur);
       let activeCur = choices[0];
       if (sel) {
         const matched = choices.find(c => c === sel || toIsoCurrency(c) === toIsoCurrency(sel));
@@ -7628,15 +7747,13 @@
     }
 
     function money(val, curOverride = '') {
-      const cur = curOverride || appState.meta.currency || getTripCurrencies().home || 'RM';
-      const rounded = Math.round(Number(val || 0) * 100) / 100;
-      return `${cur} ${rounded.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const cur = toCurrencySymbol(curOverride || appState.meta.currency || getTripCurrencies().home || 'RM');
+      return formatCurrencyAmount(cur, val);
     }
 
     function stayMoney(s) {
-      const cur = s.currency || getTripCurrencies().travel || appState.meta.currency || 'RM';
-      const rounded = Math.round(Number(s.cost || 0) * 100) / 100;
-      return `${esc(cur)} ${rounded.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const cur = toCurrencySymbol(s.currency || getTripCurrencies().travel || appState.meta.currency || 'RM');
+      return esc(formatCurrencyAmount(cur, s.cost));
     }
 
     const DEFAULT_STAY_IMAGES = [
@@ -10809,7 +10926,7 @@
         const routeStr = (tr.from && tr.to)
           ? `${tr.from}${fp ? ` (${fp})` : ''} → ${tr.to}${tp ? ` (${tp})` : ''}`
           : '';
-        return [routeStr, tr.line, tr.stops, tr.duration ? `(${tr.duration})` : '', tr.fare].filter(Boolean).join(' · ');
+        return [routeStr, tr.line, tr.stops, tr.duration ? `(${tr.duration})` : '', formatFareDisplay(tr.fare)].filter(Boolean).join(' · ');
       };
       const body = days.map(d => {
         const tmp = document.createElement('div');
@@ -11854,7 +11971,7 @@
                 </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-hairline text-[11px]">
-                <span class="text-muted font-medium">${esc(tr.duration || '')}${tr.fare ? ` • <b class="text-forest">${esc(tr.fare)}</b>` : ''}</span>
+                <span class="text-muted font-medium">${esc(tr.duration || '')}${tr.fare ? ` • <b class="text-forest">${esc(formatFareDisplay(tr.fare))}</b>` : ''}</span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${hasMap ? 'bg-forest text-lime' : 'bg-white border border-hairline text-ink'} font-display font-bold text-[10px]">
                   <i data-lucide="map" class="w-3 h-3"></i>
                   ${hasMap ? 'View Map' : (isAdmin ? 'Add Map' : 'Details')}
@@ -12001,7 +12118,7 @@
                         const showMapBtn = hasTransfers ? (hasAnyTransferMap || isAdmin) : (tr.mapFile || isAdmin);
                         const mapClickFn = hasTransfers ? `openTrainDetailPopup('${tr.id}')` : `openTrainMapModal('${tr.id}')`;
                         const linesHtml = renderTrainLinesWithDots(tr, 'w-2.5 h-2.5');
-                        const metaParts = [tr.stops, tr.duration, tr.fare].filter(Boolean).join(' · ');
+                        const metaParts = [tr.stops, tr.duration, formatFareDisplay(tr.fare)].filter(Boolean).join(' · ');
                         return `
                           <div class="flex items-center justify-between gap-2 rounded-2xl bg-card/90 border border-hairline px-3 py-2">
                             <button type="button" onclick="openTrainDetailPopup('${tr.id}')" class="flex-1 min-w-0 text-left group/tr">
@@ -12123,7 +12240,7 @@
         <div class="${wrap} space-y-1.5">
           <div class="text-[9px] uppercase font-bold ${title}">Transfer Details</div>
           ${steps.map((x, i) => {
-            const meta = [x.stops, x.duration, x.fare].filter(Boolean).join(' · ');
+            const meta = [x.stops, x.duration, formatFareDisplay(x.fare)].filter(Boolean).join(' · ');
             return `
             <div class="flex items-start gap-2 text-[11px]">
               <span class="shrink-0 w-4 h-4 rounded-full bg-lime text-ink font-display font-extrabold text-[9px] flex items-center justify-center mt-0.5">${i + 1}</span>
@@ -12308,7 +12425,7 @@
           leg.to ? `for ${esc(leg.to)}` : '',
           leg.duration ? esc(leg.duration) : '',
           leg.stops ? `(${esc(leg.stops)})` : '',
-          leg.fare ? esc(leg.fare) : ''
+          leg.fare ? esc(formatFareDisplay(leg.fare)) : ''
         ].filter(Boolean).join(' · ');
 
         const pfBadges = [];
@@ -12410,7 +12527,7 @@
               </div>
               <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-muted block">Fare</span>
-                <span class="font-display font-extrabold text-ink">${esc(tr.fare || '—')}</span>
+                <span class="font-display font-extrabold text-ink">${esc(formatFareDisplay(tr.fare) || '—')}</span>
               </div>
               <div class="rounded-xl bg-white border border-hairline px-2.5 py-1.5">
                 <span class="text-[9px] uppercase font-bold text-muted block">Transfers</span>
@@ -12664,7 +12781,7 @@
                 ${inPair ? `<span class="mt-[1px] shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-display font-extrabold uppercase tracking-wide ${isMirror ? 'bg-forest text-lime' : 'bg-softpill text-forest'}">${isMirror ? 'Return' : 'Outbound'}</span>` : `<span class="inline-flex items-center gap-1 mt-[3px] shrink-0">${rowDotsHtml}</span>`}
                 <span class="font-display font-bold text-ink leading-snug min-w-0 flex-1">${esc(tr.from)}${tr.fromPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.fromPlatform))})</span>` : ''} → ${esc(tr.to)}${tr.toPlatform ? ` <span class="text-[10px] font-bold text-forest">(${esc(formatPlatformLabel(tr.toPlatform))})</span>` : ''}</span>
               </div>
-              ${!inPair ? `<div class="text-[11px] text-muted mt-0.5">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(tr.fare)}` : ''}</div>` : ''}
+              ${!inPair ? `<div class="text-[11px] text-muted mt-0.5">${esc(tr.line)} • ${esc(tr.stops)} (${esc(tr.duration)})${tr.fare ? ` • ${esc(formatFareDisplay(tr.fare))}` : ''}</div>` : ''}
               ${mapCount ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">${mapCount > 1 ? mapCount + ' maps attached' : 'Map attached'}</div>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -12698,7 +12815,7 @@
                     </span>
                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-muted shrink-0">
                       <i data-lucide="arrow-left-right" class="w-3 h-3 text-forest"></i>
-                      <span>${esc(primary.stops)} • ${esc(primary.duration)}${primary.fare ? ` • ${esc(primary.fare)}` : ''}</span>
+                      <span>${esc(primary.stops)} • ${esc(primary.duration)}${primary.fare ? ` • ${esc(formatFareDisplay(primary.fare))}` : ''}</span>
                     </span>
                   </div>
                   <div class="divide-y divide-dashed divide-hairline">
@@ -13180,7 +13297,7 @@
           <div class="space-y-2.5">
             <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-dashed border-hairline text-[11px]">
               <div><span class="text-muted text-[9px] uppercase font-bold block">Duration</span><span class="font-bold text-ink">${esc(tr.duration)}</span></div>
-              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-forest">${esc(tr.fare)}</span></div>
+              <div><span class="text-muted text-[9px] uppercase font-bold block">Fare</span><span class="font-bold text-forest">${esc(formatFareDisplay(tr.fare))}</span></div>
               <div class="text-right"><span class="text-muted text-[9px] uppercase font-bold block">Transfers</span><span class="font-bold text-ink">${esc(tr.transfers)}</span></div>
             </div>
             ${renderTransferSteps(tr, false)}
@@ -13337,10 +13454,13 @@
     function parseTrainFare(rawFare) {
       const str = String(rawFare || '').trim();
       const tc = getTripCurrencies();
-      const currencies = [...new Set([...tc.pair, '¥', 'JPY', 'RM', 'USD', 'US$', 'SGD', 'KRW', 'EUR', 'GBP', 'THB', 'IDR', 'AUD', 'CNY', 'HKD', '₩', '$', '€', '£'])];
-      for (const cur of currencies) {
-        if (str.startsWith(cur)) {
-          return { currency: cur, amount: str.slice(cur.length).trim() };
+      const m = str.match(_CUR_TOKEN_RE);
+      if (m) {
+        return { currency: toCurrencySymbol(m[1]), amount: str.slice(m[1].length).trim() };
+      }
+      for (const cur of _ALL_CUR_TOKENS) {
+        if (str.toUpperCase().startsWith(cur.toUpperCase())) {
+          return { currency: toCurrencySymbol(cur), amount: str.slice(cur.length).trim() };
         }
       }
       return { currency: tc.travel, amount: str };
@@ -13716,14 +13836,13 @@
     function sumTransferFare(steps) {
       const parsed = steps.filter(x => x.fare).map(x => parseTrainFare(x.fare));
       if (!parsed.length) return '';
-      const sameCur = parsed.every(p => p.currency === parsed[0].currency);
+      const sameCur = parsed.every(p => toIsoCurrency(p.currency) === toIsoCurrency(parsed[0].currency));
       const nums = parsed.map(p => parseFloat(String(p.amount).replace(/,/g, '')));
       if (sameCur && nums.every(n => !isNaN(n))) {
         const t = Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100;
-        const c = parsed[0].currency;
-        return `${c}${c.length > 1 ? ' ' : ''}${t}`;
+        return formatCurrencyAmount(parsed[0].currency, t);
       }
-      return steps.map(x => x.fare).filter(Boolean).join(' + ');
+      return steps.map(x => formatFareDisplay(x.fare)).filter(Boolean).join(' + ');
     }
 
     // Keeps the Transfers field in step with the rows
@@ -13770,10 +13889,10 @@
       e.preventDefault();
       const existing = trainId ? appState.trains.find(t => t.id === trainId) : null;
       const finalMapFile = _pendingTrainModalMap !== undefined ? _pendingTrainModalMap : (existing?.mapFile || null);
-      const cur = document.getElementById('f-tr-currency').value.trim();
+      const cur = toCurrencySymbol(document.getElementById('f-tr-currency').value.trim());
       const rawAmt = document.getElementById('f-tr-fare').value.trim();
       const formattedFare = rawAmt
-        ? (rawAmt.startsWith(cur) ? rawAmt : `${cur}${cur.length > 1 ? ' ' : ''}${rawAmt}`)
+        ? formatFareDisplay(rawAmt.startsWith(cur) ? rawAmt : `${cur}${/^[A-Za-z]+$/.test(cur) ? ' ' : ''}${rawAmt}`)
         : '';
 
       const yes = _trainXferMode;
@@ -15288,21 +15407,26 @@
           kmEstimated = true;
         }
 
-        // 3. Fare
-        const fm = String(tr.fare || '').trim().match(/^(¥|RM|USD|SGD|KRW|EUR|GBP|THB|₩|\$|€|£)?\s*([\d,]+(?:\.\d+)?)/);
-        if (fm) {
-          const amt = parseFloat(fm[2].replace(/,/g, ''));
-          if (isFinite(amt)) {
-            const cur = fm[1] || '';
-            fareTotals[cur] = (fareTotals[cur] || 0) + amt;
-          }
+        // 3. Fare (supports both symbols like ¥ and ISO codes like JPY, merged under canonical symbol)
+        const rawFareStr = String(tr.fare || '').trim();
+        if (rawFareStr) {
+          rawFareStr.split('+').forEach(seg => {
+            const s = seg.trim();
+            const fm = s.match(_CUR_TOKEN_RE) || s.match(/^()([\d,]+(?:\.\d+)?)/);
+            if (!fm) return;
+            const amt = parseFloat(fm[2].replace(/,/g, ''));
+            if (isFinite(amt)) {
+              const cur = toCurrencySymbol(fm[1] || getTripCurrencies().travel || '');
+              fareTotals[cur] = (fareTotals[cur] || 0) + amt;
+            }
+          });
         }
       }));
 
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
-      const fmtMoney = (cur, v) => `${cur}${cur.length > 1 ? ' ' : ''}${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const fmtMoney = (cur, v) => formatCurrencyAmount(cur, v);
       const fareKeys = Object.keys(fareTotals);
-      const fallbackCur = appState.meta.currency || '$';
+      const fallbackCur = toCurrencySymbol(appState.meta.currency || getTripCurrencies().travel || '$');
       const farePerPax = fareKeys.length
         ? fareKeys.map(c => fmtMoney(c, fareTotals[c])).join(' + ')
         : fmtMoney(fallbackCur, 0);
@@ -15413,18 +15537,25 @@
       (day.activities || []).forEach(a => (a.trainIds || []).forEach(tid => {
         const tr = (appState.trains || []).find(t => t.id === tid);
         if (!tr) return;
-        const m = String(tr.fare || '').trim().match(/^(¥|RM|USD|SGD|KRW|EUR|GBP|THB|₩|\$|€|£)?\s*([\d,]+(?:\.\d+)?)/);
-        if (!m) return;
-        const amt = parseFloat(m[2].replace(/,/g, ''));
-        if (!isFinite(amt)) return;
-        const cur = m[1] || '';
-        totals[cur] = (totals[cur] || 0) + amt;
-        rides++;
+        const rawFareStr = String(tr.fare || '').trim();
+        if (!rawFareStr) return;
+        let matchedAny = false;
+        rawFareStr.split('+').forEach(seg => {
+          const s = seg.trim();
+          const m = s.match(_CUR_TOKEN_RE) || s.match(/^()([\d,]+(?:\.\d+)?)/);
+          if (!m) return;
+          const amt = parseFloat(m[2].replace(/,/g, ''));
+          if (!isFinite(amt)) return;
+          const cur = toCurrencySymbol(m[1] || getTripCurrencies().travel || '');
+          totals[cur] = (totals[cur] || 0) + amt;
+          matchedAny = true;
+        });
+        if (matchedAny) rides++;
       }));
       const keys = Object.keys(totals);
       if (!keys.length) return '';
       const pax = Math.max(1, Number(appState.meta.paxCount || 1));
-      const fmt = (cur, v) => `${cur}${cur.length > 1 ? ' ' : ''}${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+      const fmt = (cur, v) => formatCurrencyAmount(cur, v);
       const perPax = keys.map(c => fmt(c, totals[c])).join(' + ');
       const group = keys.map(c => fmt(c, totals[c] * pax)).join(' + ');
       return `
@@ -16999,10 +17130,8 @@
 
     function walletFmt(amount, curOverride) {
       const w = ensureWalletState();
-      const cur = curOverride || w.currency || '$';
-      const n = Number(amount || 0);
-      const absStr = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return `${n < 0 ? '-' : ''}${cur} ${absStr}`;
+      const cur = toCurrencySymbol(curOverride || w.currency || '$');
+      return formatCurrencyAmount(cur, amount, { fixed2: true });
     }
 
     function walletTodayIso() {
@@ -17034,7 +17163,7 @@
       const activeMember = fw.activeMember;
       const w = ensureWalletState();
       const curLbl = document.getElementById('wallet-currency-label');
-      if (curLbl) curLbl.textContent = toIsoCurrency(w.currency) !== toIsoCurrency(w.homeCurrency) ? `${w.currency} / ${w.homeCurrency}` : w.currency;
+      if (curLbl) curLbl.textContent = toIsoCurrency(w.currency) !== toIsoCurrency(w.homeCurrency) ? `${toCurrencySymbol(w.currency)} / ${toCurrencySymbol(w.homeCurrency)}` : toCurrencySymbol(w.currency);
 
       const txs = [...w.txs].sort((a, b) => {
         const da = `${a.date || ''} ${a.time || ''}`;
@@ -17172,8 +17301,8 @@
           <div class="relative z-10 mt-3.5">
             <div class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-ink leading-none">
               ${_walletHideBal
-                ? `<span>${esc(w.currency)} ••••••</span>`
-                : `<span>${balance < 0 ? '-' : ''}${esc(w.currency)} ${wholePart}</span><span class="text-xl sm:text-2xl text-muted font-bold">${decPart}</span>`}
+                ? `<span>${esc(toCurrencySymbol(w.currency))} ••••••</span>`
+                : `<span>${balance < 0 ? '-' : ''}${esc(toCurrencySymbol(w.currency))}${/^[A-Za-z]+$/.test(toCurrencySymbol(w.currency)) ? ' ' : ''}${wholePart}</span><span class="text-xl sm:text-2xl text-muted font-bold">${decPart}</span>`}
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
               ${showConv
@@ -17627,7 +17756,6 @@
       if (!canEditWallet()) { showToast('View-only mode'); return; }
       const showPax = !!(opts.showPax && isAdmin);
       const tc = getTripCurrencies();
-      const curs = [...new Set([tc.travel, tc.home, ...TRIP_CURRENCY_OPTIONS])];
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
@@ -17639,17 +17767,17 @@
         </div>
         <p class="text-[11.5px] text-muted mb-3">Set your <b>Travel</b> and <b>Home</b> currencies once — only these 2 will appear across Stays, Budget, Book Early, Trains &amp; Wallet.</p>
         <form onsubmit="saveTripCurrencySettings(event, ${showPax ? 'true' : 'false'})" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Travel Currency</label>
               <select id="f-w-cur" onchange="autoFillExchangeRate()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
-                ${curs.map(c => `<option value="${esc(c)}" ${tc.travel === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                ${currencySelectOptionsHtml(tc.travel)}
               </select>
             </div>
             <div>
               <label class="font-bold text-muted uppercase text-[10px]">Home Currency</label>
               <select id="f-w-home" onchange="autoFillExchangeRate()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-canvas border border-hairline font-semibold">
-                ${curs.map(c => `<option value="${esc(c)}" ${tc.home === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                ${currencySelectOptionsHtml(tc.home)}
               </select>
             </div>
           </div>
@@ -17701,8 +17829,8 @@
       e.preventDefault();
       if (!canEditWallet()) { showToast('View-only mode'); return; }
       const fw = ensureFamilyWallets();
-      const travelCur = document.getElementById('f-w-cur').value;
-      const homeCur = document.getElementById('f-w-home').value;
+      const travelCur = toCurrencySymbol(document.getElementById('f-w-cur').value);
+      const homeCur = toCurrencySymbol(document.getElementById('f-w-home').value);
       const rate = Number(document.getElementById('f-w-rate').value || 1);
 
       try { localStorage.setItem('pinvara_home_currency', homeCur); } catch (err) {}
@@ -17712,7 +17840,7 @@
       appState.meta.exchangeRate = rate;
 
       if (isAdmin) {
-        const bCur = document.getElementById('f-trip-budget-cur')?.value;
+        const bCur = toCurrencySymbol(document.getElementById('f-trip-budget-cur')?.value);
         if (bCur) appState.meta.currency = bCur;
         if (showPax) {
           const paxEl = document.getElementById('f-trip-pax');
@@ -17775,14 +17903,8 @@
     }
 
     function splitFmtAmt(val, cur) {
-      const c = cur || getTripCurrencies().home || 'RM';
-      const n = round2(val);
-      const isZeroDec = /^(¥|JPY|KRW|₩|IDR)$/i.test(String(c).trim());
-      const formatted = isZeroDec
-        ? Math.round(Math.abs(n)).toLocaleString()
-        : Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const space = c.length > 1 ? ' ' : '';
-      return `${n < 0 ? '-' : ''}${c}${space}${formatted}`;
+      const c = toCurrencySymbol(cur || getTripCurrencies().home || 'RM');
+      return formatCurrencyAmount(c, round2(val), { fixed2: true });
     }
 
     function splitToHome(amount, expCurrency, customRate) {
